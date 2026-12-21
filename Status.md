@@ -43,3 +43,9 @@ Rinse and Spin each passed their 900-frame capture checks. The decoded stereo tr
 Done passed its 900-frame video and event checks. The 46 pickups bring the score to 350. The basket scene begins on frame 3420, the landing is on frame 3465, and Mia appears on frame 3520. The lift begins on frame 3533. Both decoded audio channels matched the mix for the final 15 seconds.
 
 Wash passed with 900 frames, 87 pickups and two boosts. The complete run has 3,600 matching frame and event pairs. All four HD room files decode to 720 × 1280 video at 60 fps and two 48 kHz audio channels. Each is exactly 15 seconds long. The 60-second HD version preserves the original room video streams with one continuous stereo performance. All 3,600 HD timestamps and both audio channels passed the full-file decode.
+
+## Player and screen review
+
+The offline HD player was checked with real MP4s in a browser with touch enabled. The start page and video controls fit 1280 × 800, 360 × 800, 320 × 568, 393 × 873, 768 × 1024, 915 × 412 and 568 × 320. Each room stopped at 15 seconds without looping. Forward and back navigation, the close control, Escape, the direct video links and launching the WebGL game passed. The HD file on GitHub was downloaded again and matched the local movie byte for byte.
+
+The standalone screen ZIP was extracted and checked offline. Its 78 original PNGs include 14 start page and player views. Each PNG has a corresponding gallery entry, the expected pixel dimensions and a link to open the original. All seven filters and the full-screen viewer passed on six viewport sizes. The compact one-minute movie decoded to 1,800 evenly spaced frames at 540 × 960 and 30 fps with 48 kHz stereo sound.

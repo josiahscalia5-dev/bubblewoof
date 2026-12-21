@@ -15,6 +15,10 @@
     "bytes": 19532754,
     "sha256": "5579a001078c702d7625d39a3e2bdf948e89a82c263a829c60bc89192963e47f"
   },
+  "Full": {
+    "bytes": 15995001,
+    "sha256": "444d6760c116100171216def8111b217ee3d1a5b921ec456cb989b59117b712c"
+  },
   "Full-HD": {
     "bytes": 85098365,
     "sha256": "d41eef42a2aea3f6949e8c901f4ac97312d5fd9db8a40defa2bc1bbc31056f18"
