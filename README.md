@@ -21,6 +21,6 @@ Check a full checkout with `python3 Studio/tests/verify-project.py --full`. The 
 
 ## Gameplay recordings
 
-[Rinse](Clips/02%20Rinse.mp4) · [Spin](Clips/03%20Spin.mp4)
+[Rinse](Clips/02%20Rinse.mp4) · [Spin](Clips/03%20Spin.mp4) · [Done](Clips/04%20Done.mp4)
 
 The room clips are 15 seconds each, recorded from the game at 720 × 1280 with stereo sound using scripted touch controls.

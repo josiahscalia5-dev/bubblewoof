@@ -6,5 +6,9 @@
   "Spin": {
     "bytes": 21847963,
     "sha256": "243146f74d476b04e3d178cb039bf6ab01cc2f69e1d6bb257f80bab6fa99a755"
+  },
+  "Done": {
+    "bytes": 19532754,
+    "sha256": "5579a001078c702d7625d39a3e2bdf948e89a82c263a829c60bc89192963e47f"
   }
 }
