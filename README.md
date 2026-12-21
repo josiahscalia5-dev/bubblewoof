@@ -16,3 +16,9 @@ Extract the game ZIP and open **Play.html** in a WebGL 2 browser. Choose **Play*
 - [Recording and test tools](Studio/tests) and [replay timeline](Studio/work/Rooms/events.jsonl)
 
 The source checkpoint uses SHA256SUMS for verification. Full-resolution screen captures, videos and the downloadable game are stored separately from that checkpoint. Signing credentials, personal discussions and temporary render files are excluded.
+
+## Gameplay recordings
+
+[Rinse](Clips/02%20Rinse.mp4)
+
+The room clips are 15 seconds each, recorded from the game at 720 × 1280 with stereo sound using scripted touch controls.
