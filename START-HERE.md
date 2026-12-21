@@ -27,11 +27,11 @@ After extracting the ZIP on Linux, `sha256sum --check SHA256SUMS` verifies all s
 - Run `node Game/test/glass.cjs` to check the camera distance and the clearance inside the glass tube.
 - Run `node Game/test/collectibles.cjs` to check the spacing, bonus rows, pickup chimes and sparkle positions.
 - After exporting both editions, run `python3 Studio/tests/verify-build.py Game/build/Bubble-Wash-Kingdom.apk Game/Play.html`.
-- With Playwright available in Node and Chromium installed at `/usr/bin/chromium`, run `node Studio/tests/offline.cjs Game/Play.html`. It serves one in-memory HTML response, blocks all external requests and exercises the actual touch targets.
-- To record all four rooms, run `W=720 H=1280 node Studio/tests/rooms.cjs`. This saves 3,600 frames and their event logs in Studio/work/Rooms. Allow 9 GB of temporary space. Run `W=720 H=1280 node Studio/tests/check-frames.cjs` next to render every frame again and replace any with a stray line. Render each recording with `bash Studio/tests/encode-room.sh 1` through `bash Studio/tests/encode-room.sh 4`. Each MP4 is 15 seconds at 60 fps. Done includes the arrival in the basket. Run `bash Studio/tests/full-ride.sh` after encoding all four rooms to assemble the smaller 60-second video and the collection of HD clips.
+- With the Playwright package available in Node and Chromium installed at `/usr/bin/chromium` or located by `CHROMIUM`, run `node Studio/tests/offline.cjs Game/Play.html`. It serves one in-memory HTML response, blocks all external requests and exercises the actual touch targets.
+- To record all four rooms, run `W=720 H=1280 node Studio/tests/rooms.cjs`. This saves 3,600 frames and their event logs in Studio/work/Rooms. Allow 9 GB of temporary space. Render each recording with `bash Studio/tests/encode-room.sh 1` through `bash Studio/tests/encode-room.sh 4`. Each MP4 is 15 seconds at 60 fps. Done includes the arrival in the basket. Run `bash Studio/tests/full-ride.sh` after encoding all four rooms to assemble the smaller 60-second video and the collection of HD clips.
 - Run `W=720 H=1280 FORMAT=png node Studio/tests/take.cjs` from this directory to capture a 15-second touch-driven ride at 60 simulation frames per second. It needs about 2 GB of temporary space. The capture uses the live WebGL game and its HUD, with scripted pointer gestures. It is separate from phone performance testing.
 - With FFmpeg and FFprobe installed, run `bash Studio/tests/encode.sh` to render the game music and sound effects from that run, encode the MP4 and verify it. For a smaller video use `COMPACT=yes bash Studio/tests/encode.sh`. Outputs live in `Studio/work/`.
-- Run `node Studio/tests/playback.cjs Studio/work/Bubble-Wash-Kingdom-15s.mp4` to confirm the recording stops at 15 seconds.
+- Use `node Studio/tests/playback.cjs Studio/work/Rinse.mp4` to check one HD room. For the continuous videos use `node Studio/tests/playback.cjs Studio/work/Full-HD.mp4 60` and `node Studio/tests/playback.cjs Studio/work/Full.mp4 60 small`.
 
 ## Android checks
 
@@ -58,3 +58,20 @@ The source backup is editable and includes the full 60 Hz event timeline. The se
 With a recording in progress, each finished frame has a PNG and a JSON file under Studio/work/Rooms. Resume on the same computer by using the first missing frame number and the exclusive end number with rooms.cjs. After a move with only the source ZIP, capture the images again for the rooms you need. The portable edition lets you watch the small recordings immediately.
 
 The first room covers frames 0–899. Rinse covers 900–1799, Spin covers 1800–2699 and Done covers 2700–3599. The stereo mixer can recover all sound cues directly from the saved events, including earlier rooms. It checks the captured events against the replay before encoding. The continuous HD export reuses the four video tracks with uninterrupted sound. A separate 540 × 960 version and four smaller clips are created from the same run.
+
+## Screen gallery
+
+In the full project, open **SCREENS.html** to browse the story, ride, return, controls, HD stills, screen sizes and video player. Choose a picture for a larger view, then swipe or use the left and right arrow keys to move between images. Use **Open PNG** for the original. The separate screen ZIP opens the same way and does not include the game.
+
+The compact source contains the gallery tools. Its full-size gallery is a separate download. With the Screens folder in place, use the commands below from the project root to rebuild it and check the result.
+
+```sh
+python3 Studio/gallery.py . --zip ../Bubble-Wash-Screens.zip
+node Studio/tests/gallery.cjs .
+```
+
+## Verify a transfer
+
+In a fresh copy, run `python3 Studio/tests/verify-project.py`. For a complete repository checkout, add `--full` to also compare the player ZIP and original video files with their recorded checksums. The lower-resolution portable edition uses its own SHA256SUMS manifest. Its video files differ from the HD originals.
+
+Use `python3 Studio/package.py ../Bubble-Wash-Everything.zip` from the full checkout to create a single archive with the gallery, project, game and completed media. Add `--compact` for the small editable source. If you are starting with only the compact source, the packager creates another compact copy.

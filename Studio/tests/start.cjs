@@ -10,6 +10,8 @@ const files=['Start.html','Game/Play.html','Game/web/art/yarn.webp','Game/web/ar
  'Studio/Rooms.jpg','Game/web/art/nunito.ttf',...names.map((n,i)=>'Clips/0'+(i+1)+' '+n+'.mp4')];
 const mime={'.mp4':'video/mp4','.html':'text/html; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.ttf':'font/ttf'};
 const data=new Map(files.map(f=>[f,fs.readFileSync(path.join(root,f))]));
+const hd=process.argv[3]==='hd';
+const dimensions=hd?[720,1280]:[540,960];
 const shots=process.env.CHECK_DIR;
 if(shots)fs.mkdirSync(shots,{recursive:true});
 (async()=>{
@@ -46,7 +48,7 @@ if(shots)fs.mkdirSync(shots,{recursive:true});
        v.loop,v.muted,v.controls,v.src===document.querySelector('#open').href,
        document.querySelector('#previous').disabled,document.querySelector('#next').disabled];
     });
-    assert.deepEqual(result,[names[i],540,960,15,false,false,true,true,i===0,i===3]);
+    assert.deepEqual(result,[names[i],...dimensions,15,false,false,true,true,i===0,i===3]);
   };
   for(const [w,h] of [[1280,800],[360,800],[320,568],[393,873],[768,1024],[915,412],[568,320]]){
     await p.setViewportSize({width:w,height:h});
@@ -84,6 +86,6 @@ if(shots)fs.mkdirSync(shots,{recursive:true});
   assert.equal(p.url(),origin+'/Game/Play.html');
   assert.equal(await p.evaluate(()=>BW.app.paint.gl.getError()),0);
   assert.deepEqual(errors,[]);assert.deepEqual(files.filter(f=>!seen.has(f)),[]);
-  console.log('All four recordings and the embedded game opened from the extracted portable edition offline.');
+  console.log('All four recordings and the embedded game opened offline.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

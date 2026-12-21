@@ -29,3 +29,29 @@ The offline browser suite passed in Chromium 156 with the HTML read from memory 
 For recording, the optional Mesa path uses Chromium WebGL 2 with four antialiasing samples on this Linux host. Frame files are written via temporary files and renamed on completion. The browser game itself does not require Mesa.
 
 The recovered event log has 3,600 entries from a deterministic replay of the game's touch controls. The first 1,571 entries matched the uploaded log byte for byte. Separate checks compare the rendered frame records to this timeline. To check one completed room, run `python3 Studio/tests/check-capture.py 2` for Rinse, for example. Omit the number to check all four rooms.
+
+## Screen gallery
+
+The offline game test captures the title, opening, ride, controls and return. The decoder seeks directly to the middle of opening frames 227 and 228 for the images on either side of the cut. The complete film is also tested separately at normal playback speed. The 55 initial gallery images decoded at their listed sizes. The category controls, image viewer, original PNG links, touch controls and keyboard navigation passed checks in six desktop, tablet and phone viewports, including 320 × 568 and landscape 568 × 320.
+
+## Recovery check
+
+A fresh GitHub checkout reproduced the saved standalone HTML byte for byte. The ride, room, collectible, glass and framing checks passed in the restored copy. Both a full project ZIP and a compact transfer were then extracted into clean folders, verified against their manifests and compared with the working HTML. The compact copy regenerated all 3,600 game steps from the saved touch route with no temporary frames available. The gallery checker compares each current PNG with the gallery entry and its original-file link.
+
+Rinse and Spin each passed their 900-frame capture checks. The decoded stereo tracks matched their portions of the game mix. A trial cut across the room change preserved the frames in order and each half finished at 15 seconds.
+
+Done passed its 900-frame video and event checks. The 46 pickups bring the score to 350. The basket scene begins on frame 3420, the landing is on frame 3465, and Mia appears on frame 3520. The lift begins on frame 3533. Both decoded audio channels matched the mix for the final 15 seconds.
+
+Wash passed with 900 frames, 87 pickups and two boosts. The complete run has 3,600 matching frame and event pairs. All four HD room files decode to 720 × 1280 video at 60 fps and two 48 kHz audio channels. Each is exactly 15 seconds long. The 60-second HD version preserves the original room video streams with one continuous stereo performance. All 3,600 HD timestamps and both audio channels passed the full-file decode.
+
+## Player and screen review
+
+The offline HD player was checked with real MP4s in a browser with touch enabled. The start page and video controls fit 1280 × 800, 360 × 800, 320 × 568, 393 × 873, 768 × 1024, 915 × 412 and 568 × 320. Each room stopped at 15 seconds without looping. Forward and back navigation, the close control, Escape, the direct video links and launching the WebGL game passed. The HD file on GitHub was downloaded again and matched the local movie byte for byte.
+
+The standalone screen ZIP was extracted and checked offline. Its 78 original PNGs include 14 start page and player views. Each PNG has a corresponding gallery entry, the expected pixel dimensions and a link to open the original. All seven filters and the full-screen viewer passed on six viewport sizes. The compact one-minute movie decoded to 1,800 evenly spaced frames at 540 × 960 and 30 fps with 48 kHz stereo sound.
+
+## Final movie comparisons
+
+Both one-minute files were decoded and compared frame by frame with their respective sets of four clips. All 3,600 HD frames and all 1,800 smaller frames matched in order, including the three room transitions. The stereo tracks were compared with the original 48 kHz game mix in half-second windows for each channel. The lowest correlation across all recordings was 0.9704. Neither continuous file had a gap between rooms.
+
+The portable player was tested with the four smaller videos. All four were 540 × 960 at 30 fps. They opened, stopped at 15 seconds, and remained stopped. The game opened offline from the same page. The compact source and full project preserve the same game logic, artwork and controls.

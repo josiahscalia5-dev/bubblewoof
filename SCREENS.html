@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#21132e">
+<title>Screen gallery · Bubble Wash Kingdom</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Nunito;src:url("Game/web/art/nunito.ttf") format("truetype");font-weight:900;font-display:swap}
+:root{color-scheme:dark;--ivory:#fff3dc;--gold:#ffe3a4;--aqua:#89f3eb;--mute:#e2cde7;--plum:#241435}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ivory);background:#20122f;font:900 18px/1.3 Nunito,system-ui,sans-serif}
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
+body::before{background:radial-gradient(ellipse at 2% 0,#195069 0,transparent 55%),radial-gradient(ellipse at 98% 5%,#602957,transparent 65%),linear-gradient(#2d1844,#180f27)}
+body::after{background:url("Game/web/art/yarn.webp") center / 380px;opacity:.12;mix-blend-mode:soft-light}
+body:has(dialog[open]){overflow:hidden}
+main{width:min(91vw,1220px);margin:auto;padding:clamp(26px,4.5vh,52px) 0 66px}
+h1,h2,p,figure{margin:0}
+header{display:flex;justify-content:space-between;align-items:center;gap:22px}
+.brand{display:flex;align-items:center;gap:13px;font-size:clamp(20px,2.1vw,27px);color:var(--gold);letter-spacing:-.025em}
+.brand svg{width:1.33em;transform:rotate(-20deg);filter:drop-shadow(0 4px 0 #7e3050)}
+h1{font-size:clamp(39px,5.1vw,68px);letter-spacing:-.045em;line-height:1.1;margin-top:14px;text-shadow:0 4px 0 #280f37}
+p,small{font:600 15px/1.5 system-ui,sans-serif;color:var(--mute)}
+p{margin-top:9px;font-size:clamp(14px,1.35vw,17px)}
+a,button{font:inherit;color:inherit;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+a:focus-visible,button:focus-visible{outline:3px solid var(--aqua);outline-offset:5px}
+button{display:inline-flex;align-items:center;justify-content:center;border:none;padding:0;background:none}
+nav{margin:25px 0 16px;display:flex;flex-wrap:wrap;gap:10px}
+nav button,.cta{border-radius:99px;padding:9px 18px;border:1px solid #e3bfd74a;background:#2912358c;color:#fff4ee;font-size:16px}
+nav button:hover,.cta:hover,dialog a:hover{color:var(--aqua);border-color:var(--aqua)}
+nav button[aria-pressed=true]{background:var(--gold);color:#491d44;border-color:var(--gold);box-shadow:0 3px 0 #a15158}
+.cta{border:2px solid var(--gold);background:linear-gradient(#f5668d,#db194d);box-shadow:0 4px 0 #821840;padding-inline:24px;white-space:nowrap;font-size:18px}
+section{border-top:2px dashed #c59ac35c;padding-top:24px;margin-top:30px}
+h2{font-size:clamp(25px,2.6vw,33px);letter-spacing:-.028em;display:flex;align-items:baseline;gap:12px}
+h2 span{color:var(--gold);font-size:16px;letter-spacing:0}
+.grid{margin-top:18px;display:grid;gap:clamp(16px,2vw,30px) clamp(13px,1.75vw,24px);grid-template-columns:repeat(5,minmax(0,1fr))}
+.shot{min-width:0;display:flex;flex-direction:column;align-items:flex-start;border-radius:18px}
+.shot.wide{grid-column:span 2}
+.shot img{display:block;width:100%;height:auto;object-fit:contain;aspect-ratio:9 / 18;background:#140d24;border-radius:18px;box-shadow:0 0 0 2px #e9bd88,0 5px 0 #762a53,0 12px 22px #0c081f6e}
+.shot.wide img{aspect-ratio:1.05}
+.shot:hover img{box-shadow:0 0 0 3px var(--aqua),0 5px 0 #128586,0 12px 22px #0c081f6e}
+.shot:hover{color:var(--aqua)}
+.shot b{display:block;margin:15px 0 3px;font-weight:900;line-height:1.2;font-size:clamp(16px,1.5vw,20px)}
+.shot small{font-size:13px}
+dialog{background:#21132ef7;color:var(--ivory);border:none;border-radius:22px;padding:12px 16px 16px;width:min(94vw,1080px);max-width:100%;max-height:97vh;max-height:97dvh;box-shadow:0 0 0 1px #ffe3a488,0 14px 78px #070612aa}
+dialog::backdrop{background:#0a0515e8}
+dialog header,dialog footer{display:flex;align-items:center;gap:14px;justify-content:space-between}
+dialog h2{font-size:20px;line-height:1.15}
+dialog button{flex-shrink:0;width:44px;height:44px;background:#ffecff14;border-radius:50%}
+dialog button:disabled{opacity:.22;cursor:default}
+dialog button:not(:disabled):hover{background:#78517b}
+dialog svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#display{width:100%;height:calc(95vh - 155px);height:calc(95dvh - 155px);object-fit:contain;margin:8px 0 12px;display:block;touch-action:pan-y pinch-zoom;user-select:none}
+dialog footer>div{display:flex;gap:12px;align-items:center}
+dialog a{font-size:16px;color:var(--gold)}
+#counter{font:700 14px/1 system-ui,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:770px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.cta{font-size:15px;padding:9px 15px}}
+@media(max-width:580px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:23px}.shot img{border-radius:14px}main>header{flex-wrap:wrap;gap:16px}nav{gap:8px;margin-top:20px}nav button{padding:8px 12px;font-size:15px}section{margin-top:20px;padding-top:20px}.shot.wide img{aspect-ratio:1.52}dialog{padding:9px 12px 12px}dialog header,dialog footer,dialog footer>div{gap:7px}dialog h2{font-size:17px}dialog a{font-size:14px}#counter{font-size:13px}}
+@media(max-height:520px) and (min-aspect-ratio:5/4){dialog[open]{display:grid;grid-template-columns:1fr 190px;grid-template-rows:1fr auto;gap:10px;width:min(98vw,950px);padding:10px}#display{grid-area:1 / 1 / 3 / 2;height:87vh;height:87dvh;margin:0}dialog header,dialog footer{flex-direction:column;justify-content:center}dialog h2{font-size:17px;text-align:center}dialog footer{margin-bottom:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div>
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#ffc651" stroke="#fff2c9" stroke-width="2"/><circle cx="20" cy="20" r="14" fill="#f5a234" stroke="#c2692d" stroke-width="2"/><path d="M10 11a14 14 0 0 1 20 0" fill="none" stroke="#ffe8ae" stroke-width="2" stroke-linecap="round"/><g fill="#752648"><circle cx="15" cy="15" r="3"/><circle cx="25" cy="15" r="3"/><circle cx="15" cy="25" r="3"/><circle cx="25" cy="25" r="3"/></g></svg>Bubble Wash Kingdom</div>
+<h1>Screen gallery</h1>
+<p>Browse Pip’s journey from the laundry basket to the star door and back.</p>
+</div>
+<a class="cta" href="Game/Play.html">Play game</a>
+</header>
+<nav aria-label="Filter screens"><button aria-pressed="true" data-section="all">All screens</button><button aria-pressed="false" data-section="opening">Opening</button><button aria-pressed="false" data-section="ride">Four rooms</button><button aria-pressed="false" data-section="ending">Homecoming</button><button aria-pressed="false" data-section="controls">Controls</button><button aria-pressed="false" data-section="hd">HD stills</button><button aria-pressed="false" data-section="sizes">Screen sizes</button><button aria-pressed="false" data-section="watch">Play &amp; watch</button></nav>
+<section id="opening"><h2>Opening <span>9</span></h2><div class="grid">
+<a class="shot" href="Screens/title.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/title.png" alt="Title screen"><b>Title screen</b><small>360 × 800 px</small></a>
+<a class="shot" href="Screens/intro.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/intro.png" alt="In the laundry basket"><b>In the laundry basket</b><small>360 × 800 px</small></a>
+<a class="shot" href="Screens/loading.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/loading.png" alt="Loading the washer"><b>Loading the washer</b><small>360 × 800 px</small></a>
+<a class="shot" href="Screens/start-washer.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/start-washer.png" alt="Mia starts the wash"><b>Mia starts the wash</b><small>360 × 800 px</small></a>
+<a class="shot" href="Screens/alone.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/alone.png" alt="Inside the drum"><b>Inside the drum</b><small>360 × 800 px</small></a>
+<a class="shot" href="Screens/surprise.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/surprise.png" alt="Pip wakes up"><b>Pip wakes up</b><small>Film frame 227</small></a>
+<a class="shot" href="Screens/whirlpool.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/whirlpool.png" alt="Into the whirlpool"><b>Into the whirlpool</b><small>Film frame 228</small></a>
+<a class="shot" href="Screens/smile.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/smile.png" alt="Ready to ride"><b>Ready to ride</b><small>360 × 800 px</small></a>
+<a class="shot" href="Screens/orbit.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/orbit.png" alt="Camera handoff"><b>Camera handoff</b><small>360 × 800 px</small></a>
+</div></section>
+<section id="ride"><h2>Four rooms <span>16</span></h2><div class="grid">
+<a class="shot" href="Screens/endtoend-0.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-0.png" alt="Wash begins"><b>Wash begins</b><small>0.00 s · frame 0</small></a>
+<a class="shot" href="Screens/endtoend-899.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-899.png" alt="Leaving Wash"><b>Leaving Wash</b><small>14.98 s · frame 899</small></a>
+<a class="shot" href="Screens/endtoend-960.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-960.png" alt="Bubble Cavern"><b>Bubble Cavern</b><small>16.00 s · frame 960</small></a>
+<a class="shot" href="Screens/endtoend-1120.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-1120.png" alt="Rinse"><b>Rinse</b><small>18.67 s · frame 1120</small></a>
+<a class="shot" href="Screens/endtoend-1295.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-1295.png" alt="Over the falls"><b>Over the falls</b><small>21.58 s · frame 1295</small></a>
+<a class="shot" href="Screens/endtoend-1480.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-1480.png" alt="Heart of buttons"><b>Heart of buttons</b><small>24.67 s · frame 1480</small></a>
+<a class="shot" href="Screens/endtoend-1799.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-1799.png" alt="Leaving Rinse"><b>Leaving Rinse</b><small>29.98 s · frame 1799</small></a>
+<a class="shot" href="Screens/endtoend-1800.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-1800.png" alt="Spin begins"><b>Spin begins</b><small>30.00 s · frame 1800</small></a>
+<a class="shot" href="Screens/endtoend-1960.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-1960.png" alt="Inside the glass"><b>Inside the glass</b><small>32.67 s · frame 1960</small></a>
+<a class="shot" href="Screens/endtoend-2320.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-2320.png" alt="Spiral of buttons"><b>Spiral of buttons</b><small>38.67 s · frame 2320</small></a>
+<a class="shot" href="Screens/endtoend-2699.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-2699.png" alt="Leaving Spin"><b>Leaving Spin</b><small>44.98 s · frame 2699</small></a>
+<a class="shot" href="Screens/endtoend-2700.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-2700.png" alt="Done begins"><b>Done begins</b><small>45.00 s · frame 2700</small></a>
+<a class="shot" href="Screens/endtoend-2940.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-2940.png" alt="The golden current"><b>The golden current</b><small>49.00 s · frame 2940</small></a>
+<a class="shot" href="Screens/endtoend-3150.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-3150.png" alt="The star door"><b>The star door</b><small>52.50 s · frame 3150</small></a>
+<a class="shot" href="Screens/endtoend-3370.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-3370.png" alt="The final approach"><b>The final approach</b><small>56.17 s · frame 3370</small></a>
+<a class="shot" href="Screens/endtoend-3419.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-3419.png" alt="Through the door"><b>Through the door</b><small>56.98 s · frame 3419</small></a>
+</div></section>
+<section id="ending"><h2>Homecoming <span>7</span></h2><div class="grid">
+<a class="shot" href="Screens/endtoend-3420.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-3420.png" alt="Back in the laundry room"><b>Back in the laundry room</b><small>57.00 s · frame 3420</small></a>
+<a class="shot" href="Screens/endtoend-3458.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-3458.png" alt="The drop"><b>The drop</b><small>57.63 s · frame 3458</small></a>
+<a class="shot" href="Screens/endtoend-3465.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-3465.png" alt="On the clean towels"><b>On the clean towels</b><small>57.75 s · frame 3465</small></a>
+<a class="shot" href="Screens/endtoend-3519.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-3519.png" alt="Before Mia returns"><b>Before Mia returns</b><small>58.65 s · frame 3519</small></a>
+<a class="shot" href="Screens/endtoend-3520.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-3520.png" alt="Mia appears"><b>Mia appears</b><small>58.67 s · frame 3520</small></a>
+<a class="shot" href="Screens/endtoend-3599.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/endtoend-3599.png" alt="The basket lift"><b>The basket lift</b><small>59.98 s · frame 3599</small></a>
+<a class="shot" href="Screens/home.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/home.png" alt="Final score"><b>Final score</b><small>360 × 800 px</small></a>
+</div></section>
+<section id="controls"><h2>Controls <span>5</span></h2><div class="grid">
+<a class="shot" href="Screens/touch-jump.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/touch-jump.png" alt="Swipe to jump"><b>Swipe to jump</b><small>360 × 800 px</small></a>
+<a class="shot" href="Screens/edge-right.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/edge-right.png" alt="Steering right"><b>Steering right</b><small>360 × 800 px</small></a>
+<a class="shot" href="Screens/pause.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/pause.png" alt="Paused"><b>Paused</b><small>360 × 800 px</small></a>
+<a class="shot" href="Screens/pause-muted.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/pause-muted.png" alt="Sound off"><b>Sound off</b><small>360 × 800 px</small></a>
+<a class="shot" href="Screens/retry.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/retry.png" alt="Time’s up"><b>Time’s up</b><small>360 × 800 px</small></a>
+</div></section>
+<section id="hd"><h2>HD stills <span>12</span></h2><div class="grid">
+<a class="shot" href="Screens/HD/Wash-0240.png"><img loading="lazy" decoding="async" width="720" height="1280" src="Screens/HD/Wash-0240.png" alt="Wash tunnel"><b>Wash tunnel</b><small>Wash · 4.00 s</small></a>
+<a class="shot" href="Screens/HD/Wash-0292.png"><img loading="lazy" decoding="async" width="720" height="1280" src="Screens/HD/Wash-0292.png" alt="Foam jump"><b>Foam jump</b><small>Wash · 4.87 s</small></a>
+<a class="shot" href="Screens/HD/Wash-0540.png"><img loading="lazy" decoding="async" width="720" height="1280" src="Screens/HD/Wash-0540.png" alt="Wash boost"><b>Wash boost</b><small>Wash · 9.00 s</small></a>
+<a class="shot" href="Screens/HD/Rinse-1150.png"><img loading="lazy" decoding="async" width="720" height="1280" src="Screens/HD/Rinse-1150.png" alt="Bubble Cavern"><b>Bubble Cavern</b><small>Rinse · 19.17 s</small></a>
+<a class="shot" href="Screens/HD/Rinse-1480.png"><img loading="lazy" decoding="async" width="720" height="1280" src="Screens/HD/Rinse-1480.png" alt="Heart of buttons"><b>Heart of buttons</b><small>Rinse · 24.67 s</small></a>
+<a class="shot" href="Screens/HD/Spin-2320.png"><img loading="lazy" decoding="async" width="720" height="1280" src="Screens/HD/Spin-2320.png" alt="Spiral of buttons"><b>Spiral of buttons</b><small>Spin · 38.67 s</small></a>
+<a class="shot" href="Screens/HD/Spin-2550.png"><img loading="lazy" decoding="async" width="720" height="1280" src="Screens/HD/Spin-2550.png" alt="Rainbow rings"><b>Rainbow rings</b><small>Spin · 42.50 s</small></a>
+<a class="shot" href="Screens/HD/Done-2980.png"><img loading="lazy" decoding="async" width="720" height="1280" src="Screens/HD/Done-2980.png" alt="Golden approach"><b>Golden approach</b><small>Done · 49.67 s</small></a>
+<a class="shot" href="Screens/HD/Done-3300.png"><img loading="lazy" decoding="async" width="720" height="1280" src="Screens/HD/Done-3300.png" alt="Star door"><b>Star door</b><small>Done · 55.00 s</small></a>
+<a class="shot" href="Screens/HD/Done-3465.png"><img loading="lazy" decoding="async" width="720" height="1280" src="Screens/HD/Done-3465.png" alt="Landing"><b>Landing</b><small>Done · 57.75 s</small></a>
+<a class="shot" href="Screens/HD/Done-3520.png"><img loading="lazy" decoding="async" width="720" height="1280" src="Screens/HD/Done-3520.png" alt="Mia returns"><b>Mia returns</b><small>Done · 58.67 s</small></a>
+<a class="shot" href="Screens/HD/Done-3599.png"><img loading="lazy" decoding="async" width="720" height="1280" src="Screens/HD/Done-3599.png" alt="Basket lift"><b>Basket lift</b><small>Done · 59.98 s</small></a>
+</div></section>
+<section id="sizes"><h2>Screen sizes <span>14</span></h2><div class="grid">
+<a class="shot" href="Screens/menu-320.png"><img loading="lazy" decoding="async" width="320" height="568" src="Screens/menu-320.png" alt="Title · 320 × 568"><b>Title · 320 × 568</b><small>Browser viewport</small></a>
+<a class="shot" href="Screens/play-320.png"><img loading="lazy" decoding="async" width="320" height="568" src="Screens/play-320.png" alt="Ride · 320 × 568"><b>Ride · 320 × 568</b><small>Browser viewport</small></a>
+<a class="shot" href="Screens/menu-360.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/menu-360.png" alt="Title · 360 × 800"><b>Title · 360 × 800</b><small>Browser viewport</small></a>
+<a class="shot" href="Screens/play-360.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/play-360.png" alt="Ride · 360 × 800"><b>Ride · 360 × 800</b><small>Browser viewport</small></a>
+<a class="shot" href="Screens/menu-393.png"><img loading="lazy" decoding="async" width="393" height="873" src="Screens/menu-393.png" alt="Title · 393 × 873"><b>Title · 393 × 873</b><small>Browser viewport</small></a>
+<a class="shot" href="Screens/play-393.png"><img loading="lazy" decoding="async" width="393" height="873" src="Screens/play-393.png" alt="Ride · 393 × 873"><b>Ride · 393 × 873</b><small>Browser viewport</small></a>
+<a class="shot" href="Screens/menu-412.png"><img loading="lazy" decoding="async" width="412" height="915" src="Screens/menu-412.png" alt="Title · 412 × 915"><b>Title · 412 × 915</b><small>Browser viewport</small></a>
+<a class="shot" href="Screens/play-412.png"><img loading="lazy" decoding="async" width="412" height="915" src="Screens/play-412.png" alt="Ride · 412 × 915"><b>Ride · 412 × 915</b><small>Browser viewport</small></a>
+<a class="shot" href="Screens/menu-432.png"><img loading="lazy" decoding="async" width="432" height="864" src="Screens/menu-432.png" alt="Title · 432 × 864"><b>Title · 432 × 864</b><small>Browser viewport</small></a>
+<a class="shot" href="Screens/play-432.png"><img loading="lazy" decoding="async" width="432" height="864" src="Screens/play-432.png" alt="Ride · 432 × 864"><b>Ride · 432 × 864</b><small>Browser viewport</small></a>
+<a class="shot" href="Screens/menu-768.png"><img loading="lazy" decoding="async" width="768" height="1024" src="Screens/menu-768.png" alt="Title · 768 × 1024"><b>Title · 768 × 1024</b><small>Browser viewport</small></a>
+<a class="shot" href="Screens/play-768.png"><img loading="lazy" decoding="async" width="768" height="1024" src="Screens/play-768.png" alt="Ride · 768 × 1024"><b>Ride · 768 × 1024</b><small>Browser viewport</small></a>
+<a class="shot" href="Screens/menu-915.png"><img loading="lazy" decoding="async" width="313" height="412" src="Screens/menu-915.png" alt="Title · 915 × 412"><b>Title · 915 × 412</b><small>Browser viewport</small></a>
+<a class="shot" href="Screens/play-915.png"><img loading="lazy" decoding="async" width="313" height="412" src="Screens/play-915.png" alt="Ride · 915 × 412"><b>Ride · 915 × 412</b><small>Browser viewport</small></a>
+</div></section>
+<section id="watch"><h2>Play &amp; watch <span>15</span></h2><div class="grid">
+<a class="shot wide" href="Screens/Start-screen.png"><img loading="lazy" decoding="async" width="1240" height="800" src="Screens/Start-screen.png" alt="Play or watch"><b>Play or watch</b><small>1240 × 800 px</small></a>
+<a class="shot" href="Screens/Player/start-320.png"><img loading="lazy" decoding="async" width="320" height="1413" src="Screens/Player/start-320.png" alt="Start page · 320 px"><b>Start page · 320 px</b><small>320 × 1413 px</small></a>
+<a class="shot" href="Screens/Player/video-320.png"><img loading="lazy" decoding="async" width="320" height="568" src="Screens/Player/video-320.png" alt="Room player · 320 px"><b>Room player · 320 px</b><small>320 × 568 px</small></a>
+<a class="shot" href="Screens/Player/start-360.png"><img loading="lazy" decoding="async" width="360" height="1521" src="Screens/Player/start-360.png" alt="Start page · 360 px"><b>Start page · 360 px</b><small>360 × 1521 px</small></a>
+<a class="shot" href="Screens/Player/video-360.png"><img loading="lazy" decoding="async" width="360" height="800" src="Screens/Player/video-360.png" alt="Room player · 360 px"><b>Room player · 360 px</b><small>360 × 800 px</small></a>
+<a class="shot" href="Screens/Player/start-393.png"><img loading="lazy" decoding="async" width="393" height="1582" src="Screens/Player/start-393.png" alt="Start page · 393 px"><b>Start page · 393 px</b><small>393 × 1582 px</small></a>
+<a class="shot" href="Screens/Player/video-393.png"><img loading="lazy" decoding="async" width="393" height="873" src="Screens/Player/video-393.png" alt="Room player · 393 px"><b>Room player · 393 px</b><small>393 × 873 px</small></a>
+<a class="shot" href="Screens/Player/start-568.png"><img loading="lazy" decoding="async" width="568" height="1154" src="Screens/Player/start-568.png" alt="Start page · 568 px"><b>Start page · 568 px</b><small>568 × 1154 px</small></a>
+<a class="shot wide" href="Screens/Player/video-568.png"><img loading="lazy" decoding="async" width="568" height="320" src="Screens/Player/video-568.png" alt="Room player · 568 px"><b>Room player · 568 px</b><small>568 × 320 px</small></a>
+<a class="shot" href="Screens/Player/start-768.png"><img loading="lazy" decoding="async" width="768" height="1158" src="Screens/Player/start-768.png" alt="Start page · 768 px"><b>Start page · 768 px</b><small>768 × 1158 px</small></a>
+<a class="shot" href="Screens/Player/video-768.png"><img loading="lazy" decoding="async" width="768" height="1024" src="Screens/Player/video-768.png" alt="Room player · 768 px"><b>Room player · 768 px</b><small>768 × 1024 px</small></a>
+<a class="shot wide" href="Screens/Player/start-915.png"><img loading="lazy" decoding="async" width="915" height="583" src="Screens/Player/start-915.png" alt="Start page · 915 px"><b>Start page · 915 px</b><small>915 × 583 px</small></a>
+<a class="shot wide" href="Screens/Player/video-915.png"><img loading="lazy" decoding="async" width="915" height="412" src="Screens/Player/video-915.png" alt="Room player · 915 px"><b>Room player · 915 px</b><small>915 × 412 px</small></a>
+<a class="shot wide" href="Screens/Player/start-1280.png"><img loading="lazy" decoding="async" width="1280" height="800" src="Screens/Player/start-1280.png" alt="Start page · 1280 px"><b>Start page · 1280 px</b><small>1280 × 800 px</small></a>
+<a class="shot wide" href="Screens/Player/video-1280.png"><img loading="lazy" decoding="async" width="1280" height="800" src="Screens/Player/video-1280.png" alt="Room player · 1280 px"><b>Room player · 1280 px</b><small>1280 × 800 px</small></a>
+</div></section>
+</main>
+<dialog aria-labelledby="caption">
+<header><h2 id="caption"></h2><button id="close" aria-label="Close image" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19L19 5"/></svg></button></header>
+<img id="display" alt="">
+<footer><div><button id="prev" aria-label="Previous image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="counter" aria-live="polite"></span><button id="next" aria-label="Next image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><a id="original" target="_blank" rel="noopener">Open PNG <svg aria-hidden="true" viewBox="0 0 24 24" style="width:.95em;height:.95em;vertical-align:-.08em"><path d="M6 18L18 6M7 6h11v11"/></svg></a></footer>
+</dialog>
+<script>
+'use strict';
+const el=q=>document.querySelector(q),all=q=>Array.from(document.querySelectorAll(q));
+const dlg=el('dialog'),img=el('#display'),prev=el('#prev'),next=el('#next'),links=all('.shot');
+let items=links,index=0,touch=null;
+function select(id){
+  all('section').forEach(group=>group.hidden=id!=='all'&&group.id!==id);
+  all('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.section===id)));
+  items=links.filter(a=>!a.closest('section').hidden);
+}
+function inspect(n){
+  const a=items[n];
+  if(!a)return;
+  index=n;
+  el('#caption').textContent=a.querySelector('b').textContent;
+  el('#counter').textContent=(n+1)+' / '+items.length;
+  img.src=el('#original').href=a.href;
+  img.alt=a.querySelector('img').alt;
+  prev.disabled=n===0;
+  next.disabled=n===items.length-1;
+  if(!dlg.open)dlg.showModal();
+}
+all('nav button').forEach(b=>b.onclick=()=>select(b.dataset.section));
+if(typeof dlg.showModal==='function'){
+  links.forEach(a=>a.onclick=e=>{
+    if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey)return;
+    e.preventDefault();inspect(items.indexOf(a));
+  });
+  prev.onclick=()=>inspect(index-1);
+  next.onclick=()=>inspect(index+1);
+  el('#close').onclick=()=>dlg.close();
+  dlg.addEventListener('close',()=>{img.removeAttribute('src');touch=null});
+  dlg.addEventListener('click',e=>{
+    if(e.target!==dlg)return;
+    const rect=dlg.getBoundingClientRect();
+    if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dlg.close();
+  });
+  dlg.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();inspect(index+(e.key==='ArrowLeft'?-1:1));
+    }
+  });
+  img.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
+  img.addEventListener('touchend',e=>{
+    if(!touch)return;
+    const point=e.changedTouches[0],dx=touch.clientX-point.clientX,dy=touch.clientY-point.clientY;
+    touch=null;
+    if(Math.abs(dx)>44&&Math.abs(dx)>Math.abs(dy)*1.4)inspect(index+Math.sign(dx));
+  },{passive:true});
+}
+</script>
+</body>
+</html>

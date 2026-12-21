@@ -1,6 +1,6 @@
-# Bubble Wash Kingdom · 2026-12-21 20:02:15 UTC
+# Bubble Wash Kingdom · 2026-12-21 20:01:34 UTC
 
-This is the editable project. Extract the ZIP into its own folder. The browser game, Android source, art, music, controls and recording tools are included. The exported game, temporary images, rendered videos and signing keys are separate.
+Start with [the handoff](HANDOFF.md) for the file map and platform details. After downloading the project, extract it into its own folder. The browser game, Android source, art, music, controls and recording tools are included. The full repository also has the playable HTML, the screen gallery and verified recordings. The compact source download omits those exports. Temporary render frames and signing keys are excluded.
 
 This compact edition includes the 480 × 848 opening with all 385 frames and stereo audio. The washer scene cuts to the whirlpool at 9.5 seconds. The original high-resolution video is outside this edition.
 
@@ -9,8 +9,8 @@ This compact edition includes the 480 × 848 opening with all 385 frames and ste
 ## Recording progress
 
 - The transfer holds 3,600 of 3,600 event records in Studio/work/Rooms/events.jsonl. The timeline can be recovered from the scripted touches before the video images are finished.
-- Frame pairs on the exporting computer at the time of this backup were Wash 623/900, Rinse 288/900, Spin 568/900, Done 578/900. Images stay on that computer.
-- Video checksums on record in Studio/recordings.json cover Rinse. An entry identifies an external MP4 and does not put the video in this ZIP.
+- Frame pairs on the exporting computer at the time of this backup were Wash 900/900, Rinse 900/900, Spin 900/900, Done 900/900. Images stay on that computer.
+- Video checksums on record in Studio/recordings.json cover Wash, Rinse, Spin, Done, Full, Full-HD. An entry identifies an external MP4 and does not put the video in this ZIP.
 - The scripted run uses the same steering and jumping controls as a player. The dial starts at 75 seconds. The clean route reaches the basket after 57 seconds and the lift fits in the remaining three seconds of the video.
 
 ## Play offline
@@ -20,6 +20,7 @@ From the extracted folder, use Node.js 18 or later. The HTML export needs no ext
 ```sh
 sha256sum --check --quiet SHA256SUMS
 node Game/scripts/export.cjs
+python3 Studio/tests/verify-build.py --web-only Game/Play.html
 for test in ride rooms collectibles glass framing; do node "Game/test/$test.cjs"; done
 ```
 
@@ -31,12 +32,9 @@ Use Node.js with Playwright, Chromium, FFmpeg, FFprobe and Python 3. Allow 9 GB 
 
 ```sh
 W=720 H=1280 node Studio/tests/rooms.cjs 0 3600
-W=720 H=1280 node Studio/tests/check-frames.cjs 0 3600
 for room in 1 2 3 4; do bash Studio/tests/encode-room.sh "$room"; done
 bash Studio/tests/full-ride.sh
 ```
-
-Mesa occasionally leaves a stray one-pixel line in a random frame. check-frames.cjs renders every saved frame again, compares the two and replaces a faulty image. To save time, split rooms.cjs and check-frames.cjs into frame ranges and run one per processor core with `LP_NUM_THREADS=1`.
 
 To regenerate a single room, capture from its first frame to the first frame after it. For Rinse use `W=720 H=1280 node Studio/tests/rooms.cjs 900 1800` then `bash Studio/tests/encode-room.sh 2`. The mixer checks the captured events against the saved timeline. Full exports require all four sets of images. The continuous versions have uninterrupted sound. The four smaller recordings are written into Studio/work/compact.
 

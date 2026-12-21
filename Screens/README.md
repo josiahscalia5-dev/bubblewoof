@@ -1,6 +1,6 @@
 # Bubble Wash Kingdom · Screen gallery
 
-[Project handoff](../CONTINUE-HERE.md) · [Offline game](../Downloads/Bubble-Wash-Kingdom.zip) · [Full resolution gameplay stills](HD)
+[Project handoff](../HANDOFF.md) · [Offline game](../Downloads/Bubble-Wash-Kingdom.zip) · [Full resolution gameplay stills](HD)
 
 ![Watch or play](Start-screen.png)
 
@@ -53,3 +53,15 @@
 | 915 × 412 | [Menu](menu-915.png) | [Play](play-915.png) |
 
 Files named endtoend show the game at a frame number on the 60 fps recording timeline. Frames 0, 900, 1800 and 2700 mark the room starts. The move into the basket begins at 3420.
+
+## Offline player
+
+| Viewport | Start page | Room viewer |
+| --- | --- | --- |
+| 1280 × 800 | [Play or watch](Player/start-1280.png) | [Watch a room](Player/video-1280.png) |
+| 360 × 800 | [Play or watch](Player/start-360.png) | [Watch a room](Player/video-360.png) |
+| 320 × 568 | [Play or watch](Player/start-320.png) | [Watch a room](Player/video-320.png) |
+| 393 × 873 | [Play or watch](Player/start-393.png) | [Watch a room](Player/video-393.png) |
+| 768 × 1024 | [Play or watch](Player/start-768.png) | [Watch a room](Player/video-768.png) |
+| 915 × 412 | [Play or watch](Player/start-915.png) | [Watch a room](Player/video-915.png) |
+| 568 × 320 | [Play or watch](Player/start-568.png) | [Watch a room](Player/video-568.png) |

@@ -42,7 +42,11 @@ def combine(source, game, clips, out):
 - To edit, use **Game/web**. The complete event log and recording scripts are in **Studio**. The 720 × 1280 originals and the two continuous videos are separate downloads.
 
 """
-    text = entries["CONTINUE-HERE.md"].decode()
+    text = entries["CONTINUE-HERE.md"].decode().replace("# Bubble Wash Kingdom · ", "## Source snapshot · ", 1)
+    text = text.replace(
+        "The full repository also has the playable HTML, the screen gallery and verified recordings. The compact source download omits those exports. Temporary render frames and signing keys are excluded.",
+        "This edition includes the playable HTML and four compact videos. The gallery and HD movies are available in the full project."
+    )
     entries["CONTINUE-HERE.md"] = (about + text.replace(
         "The exported game, temporary images, rendered videos and signing keys are separate.",
         "This edition includes the playable HTML and four compact videos. Temporary frames and signing keys are excluded."
