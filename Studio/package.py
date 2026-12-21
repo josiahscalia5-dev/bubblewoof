@@ -6,9 +6,9 @@ from hashlib import sha256
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TOP = ["START-HERE.md", "Status.md", "Conversation.md", "SCREENS.html",
+TOP = ["START-HERE.md", "HANDOFF.md", "Status.md", "Conversation.md", "SCREENS.html",
        "Studio/package.py", "Studio/checkpoint.py", "Studio/portable.py",
-       "Studio/start.html.in", "Game/.gitignore"]
+       "Studio/start.html.in", "Studio/gallery.py", "Studio/gallery.html.in", "Game/.gitignore"]
 DIRS = ["Studio/guides", "Archived-story", "Design notes", "Screens", "Videos", "Game/app/src",
         "Game/web", "Game/native", "Game/scripts", "Game/test", "Studio/tests"]
 EXCLUDE = {"private", "build", ".git", "node_modules", ".gradle", "work", "__pycache__", ".cache"}

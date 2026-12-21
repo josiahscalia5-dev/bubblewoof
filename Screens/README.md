@@ -1,6 +1,6 @@
 # Bubble Wash Kingdom · Screen gallery
 
-[Project handoff](../CONTINUE-HERE.md) · [Offline game](../Downloads/Bubble-Wash-Kingdom.zip) · [Full resolution gameplay stills](HD)
+[Project handoff](../HANDOFF.md) · [Offline game](../Downloads/Bubble-Wash-Kingdom.zip) · [Full resolution gameplay stills](HD)
 
 ![Watch or play](Start-screen.png)
 

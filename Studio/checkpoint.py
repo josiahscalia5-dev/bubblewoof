@@ -24,7 +24,7 @@ for folder in ('Game/app/src','Game/web','Game/native','Game/scripts','Game/test
       any(i in {'private','build','.git','node_modules','.gradle','work','__pycache__','.cache'} for i in f.relative_to(root).parts) or
       f.name.lower().endswith(('.local.html','.log','.zip','.apk','.jks','.pem','.key','.env','.pyc','.keystore','.p12','.pass','.idsig','.aab'))) :continue
   data[f.relative_to(root).as_posix()]=f.read_bytes()
-for name in ('START-HERE.md','Status.md','Game/.gitignore','Studio/checkpoint.py','Studio/portable.py','Studio/start.html.in','Studio/package.py','Conversation.md'):
+for name in ('START-HERE.md','HANDOFF.md','Status.md','Game/.gitignore','Studio/checkpoint.py','Studio/portable.py','Studio/start.html.in','Studio/gallery.py','Studio/gallery.html.in','Studio/package.py','Conversation.md'):
  data[name]=(root/name).read_bytes()
 logs=root/'Studio/work/Rooms'
 saved=logs/'events.jsonl'
@@ -60,7 +60,7 @@ This compact edition includes the 480 × 848 opening with all 385 frames and ste
 ''' if (root/'Game/web/art/landing.mp4').stat().st_size==4451380 else ''
 data['CONTINUE-HERE.md']=f"""# Bubble Wash Kingdom · {when}
 
-This is the editable project. Extract the ZIP into its own folder. The browser game, Android source, art, music, controls and recording tools are included. The exported game, temporary images, rendered videos and signing keys are separate.
+Start with [the handoff](HANDOFF.md) for the file map and platform details. Extract the ZIP into its own folder. The browser game, Android source, art, music, controls and recording tools are included. The exported game, temporary images, rendered videos and signing keys are separate.
 {small}
 ![Wash, Rinse, Spin and Done](Studio/Rooms.jpg)
 

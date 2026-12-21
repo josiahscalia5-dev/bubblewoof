@@ -2,5 +2,9 @@
   "Rinse": {
     "bytes": 21843097,
     "sha256": "33ce329568c25e6d4c2b03fcf9a4666098fdead2bce6374201d5dddf1bde0cae"
+  },
+  "Spin": {
+    "bytes": 21847963,
+    "sha256": "243146f74d476b04e3d178cb039bf6ab01cc2f69e1d6bb257f80bab6fa99a755"
   }
 }

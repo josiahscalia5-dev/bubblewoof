@@ -58,3 +58,14 @@ The source backup is editable and includes the full 60 Hz event timeline. The se
 With a recording in progress, each finished frame has a PNG and a JSON file under Studio/work/Rooms. Resume on the same computer by using the first missing frame number and the exclusive end number with rooms.cjs. After a move with only the source ZIP, capture the images again for the rooms you need. The portable edition lets you watch the small recordings immediately.
 
 The first room covers frames 0–899. Rinse covers 900–1799, Spin covers 1800–2699 and Done covers 2700–3599. The stereo mixer can recover all sound cues directly from the saved events, including earlier rooms. It checks the captured events against the replay before encoding. The continuous HD export reuses the four video tracks with uninterrupted sound. A separate 540 × 960 version and four smaller clips are created from the same run.
+
+## Screen gallery
+
+In the full project, open **SCREENS.html** to browse the story, ride, return, controls, HD stills, screen sizes and video player. Choose a picture for a larger view, then swipe or use the left and right arrow keys to move between images. Use **Open PNG** for the original. The separate screen ZIP opens the same way and does not include the game.
+
+The compact source contains the gallery tools. Its full-size gallery is a separate download. With the Screens folder in place, use the commands below from the project root to rebuild it and check the result.
+
+```sh
+python3 Studio/gallery.py . --zip ../Bubble-Wash-Screens.zip
+node Studio/tests/gallery.cjs .
+```

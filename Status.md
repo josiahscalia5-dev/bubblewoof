@@ -29,3 +29,7 @@ The offline browser suite passed in Chromium 156 with the HTML read from memory 
 For recording, the optional Mesa path uses Chromium WebGL 2 with four antialiasing samples on this Linux host. Frame files are written via temporary files and renamed on completion. The browser game itself does not require Mesa.
 
 The recovered event log has 3,600 entries from a deterministic replay of the game's touch controls. The first 1,571 entries matched the uploaded log byte for byte. Separate checks compare the rendered frame records to this timeline. To check one completed room, run `python3 Studio/tests/check-capture.py 2` for Rinse, for example. Omit the number to check all four rooms.
+
+## Screen gallery
+
+The offline game test captures the title, opening, ride, controls and return. The decoder seeks directly to the middle of opening frames 227 and 228 for the images on either side of the cut. The complete film is also tested separately at normal playback speed. The 55 initial gallery images decoded at their listed sizes. The category controls, image viewer, original PNG links, touch controls and keyboard navigation passed checks in six desktop, tablet and phone viewports, including 320 × 568 and landscape 568 × 320.
