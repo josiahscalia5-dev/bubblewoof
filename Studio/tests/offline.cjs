@@ -79,17 +79,33 @@ fs.mkdirSync(out,{recursive:true});
   const jumping=await check('play');assert(jumping.jump>0);
   assert.equal(jumping.audio,'running');
   await snap('touch-jump');
-  await button(0);const frozen=await check('pause');await step(100);assert.equal((await state()).t,frozen.t);
+  await button(0);const frozen=await check('pause');await snap('pause');await step(100);assert.equal((await state()).t,frozen.t);
   await button(0);assert.equal((await check('play')).t,frozen.t);
   await step(60);assert((await check('play')).t>frozen.t);
   await p.evaluate(()=>window.gameBackground());await step();await check('pause');
-  await button(2);assert(!(await state()).soundOn);
+  await button(2);assert(!(await state()).soundOn);await snap('pause-muted');
   assert(await p.evaluate(()=>window.gameBack()));await step();await check('title');
   assert(!await p.evaluate(()=>window.gameBack()));
   await p.reload();await ready();await step();assert(!(await state()).soundOn);
   await button(1);assert((await state()).soundOn);
   console.log('Offline images and font, Quick play, drag both ways, jump, pause, resume, audio and mute persistence passed.');
-  await button(0);await check('clip');await snap('intro');
+  await button(0);await check('clip');
+  // Freeze the decoder at the midpoint of a precise movie frame. A slow GPU
+  // can otherwise advance past the cut while it reads back the screenshot.
+  await p.waitForFunction(()=>BW.app.video.readyState>=2,undefined,{polling:50,timeout:30000});
+  for (const [frame,name] of [[0,'intro'],[96,'loading'],[144,'start-washer'],[168,'alone'],[227,'surprise'],[228,'whirlpool'],[384,'smile']]){
+    await p.evaluate(async frame=>{
+      const v=BW.app.video;
+      v.pause();
+      await new Promise((resolve,reject)=>{
+        v.addEventListener('seeked',resolve,{once:true});
+        v.addEventListener('error',()=>reject(new Error('Cannot seek movie')),{once:true});
+        v.currentTime=(frame+.5)/24;
+      });
+    },frame);
+    assert.equal(await p.evaluate(()=>Math.floor(BW.app.video.currentTime*24)),frame);
+    await check('clip');await snap(name);
+  }
   await button(0);await check('play');await step(33);await check('play');
   await p.evaluate(()=>{BW.app.advance(101);window.frame()});await check('late');await snap('retry');
   await button(0);assert.equal((await check('play')).score,0);
@@ -99,8 +115,8 @@ fs.mkdirSync(out,{recursive:true});
   await movieTime(.1);
   await p.evaluate(()=>BW.app.pause());await check('pause');
   assert(await p.evaluate(()=>BW.app.video.paused));await button(0);await check('clip');
-  await movieTime(9.31);await step();await check('clip');await snap('surprise');
-  await movieTime(9.60);await step();await check('clip');await snap('whirlpool');
+  await movieTime(9.31);await step();await check('clip');
+  await movieTime(9.60);await step();await check('clip');
   await p.waitForFunction(()=>BW.app.video.ended||!!BW.app.video.error,undefined,{polling:200,timeout:45000});
   const movie=await p.evaluate(()=>{const v=BW.app.video;return [v.currentTime,v.videoWidth,v.videoHeight,v.error?.message||null]});
   assert.equal(movie[3],null); assert(Math.abs(movie[0]-16.048)<.02);assert(movie[1]>0);

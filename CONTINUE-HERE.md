@@ -1,4 +1,4 @@
-# Bubble Wash Kingdom · 2026-12-21 19:39:04 UTC
+# Bubble Wash Kingdom · 2026-12-21 19:41:04 UTC
 
 This is the editable project. Extract the ZIP into its own folder. The browser game, Android source, art, music, controls and recording tools are included. The exported game, temporary images, rendered videos and signing keys are separate.
 
@@ -9,7 +9,7 @@ This compact edition includes the 480 × 848 opening with all 385 frames and ste
 ## Recording progress
 
 - The transfer holds 3,600 of 3,600 event records in Studio/work/Rooms/events.jsonl. The timeline can be recovered from the scripted touches before the video images are finished.
-- Frame pairs on the exporting computer at the time of this backup were Wash 0/900, Rinse 900/900, Spin 494/900, Done 0/900. Images stay on that computer.
+- Frame pairs on the exporting computer at the time of this backup were Wash 0/900, Rinse 900/900, Spin 675/900, Done 0/900. Images stay on that computer.
 - Video checksums on record in Studio/recordings.json cover Rinse. An entry identifies an external MP4 and does not put the video in this ZIP.
 - The scripted run uses the same steering and jumping controls as a player. The dial starts at 75 seconds. The clean route reaches the basket after 57 seconds and the lift fits in the remaining three seconds of the video.
 
