@@ -27,11 +27,11 @@ After extracting the ZIP on Linux, `sha256sum --check SHA256SUMS` verifies all s
 - Run `node Game/test/glass.cjs` to check the camera distance and the clearance inside the glass tube.
 - Run `node Game/test/collectibles.cjs` to check the spacing, bonus rows, pickup chimes and sparkle positions.
 - After exporting both editions, run `python3 Studio/tests/verify-build.py Game/build/Bubble-Wash-Kingdom.apk Game/Play.html`.
-- With Playwright available in Node and Chromium installed at `/usr/bin/chromium`, run `node Studio/tests/offline.cjs Game/Play.html`. It serves one in-memory HTML response, blocks all external requests and exercises the actual touch targets.
+- With the Playwright package available in Node and Chromium installed at `/usr/bin/chromium` or located by `CHROMIUM`, run `node Studio/tests/offline.cjs Game/Play.html`. It serves one in-memory HTML response, blocks all external requests and exercises the actual touch targets.
 - To record all four rooms, run `W=720 H=1280 node Studio/tests/rooms.cjs`. This saves 3,600 frames and their event logs in Studio/work/Rooms. Allow 9 GB of temporary space. Render each recording with `bash Studio/tests/encode-room.sh 1` through `bash Studio/tests/encode-room.sh 4`. Each MP4 is 15 seconds at 60 fps. Done includes the arrival in the basket. Run `bash Studio/tests/full-ride.sh` after encoding all four rooms to assemble the smaller 60-second video and the collection of HD clips.
 - Run `W=720 H=1280 FORMAT=png node Studio/tests/take.cjs` from this directory to capture a 15-second touch-driven ride at 60 simulation frames per second. It needs about 2 GB of temporary space. The capture uses the live WebGL game and its HUD, with scripted pointer gestures. It is separate from phone performance testing.
 - With FFmpeg and FFprobe installed, run `bash Studio/tests/encode.sh` to render the game music and sound effects from that run, encode the MP4 and verify it. For a smaller video use `COMPACT=yes bash Studio/tests/encode.sh`. Outputs live in `Studio/work/`.
-- Run `node Studio/tests/playback.cjs Studio/work/Bubble-Wash-Kingdom-15s.mp4` to confirm the recording stops at 15 seconds.
+- Use `node Studio/tests/playback.cjs Studio/work/Rinse.mp4` to check one HD room. For the continuous videos use `node Studio/tests/playback.cjs Studio/work/Full-HD.mp4 60` and `node Studio/tests/playback.cjs Studio/work/Full.mp4 60 small`.
 
 ## Android checks
 

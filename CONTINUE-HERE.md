@@ -1,4 +1,4 @@
-# Bubble Wash Kingdom · 2026-12-21 19:51:09 UTC
+# Bubble Wash Kingdom · 2026-12-21 19:55:17 UTC
 
 Start with [the handoff](HANDOFF.md) for the file map and platform details. After downloading the project, extract it into its own folder. The browser game, Android source, art, music, controls and recording tools are included. The full repository also has the playable HTML, the screen gallery and verified recordings. The compact source download omits those exports. Temporary render frames and signing keys are excluded.
 
@@ -9,7 +9,7 @@ This compact edition includes the 480 × 848 opening with all 385 frames and ste
 ## Recording progress
 
 - The transfer holds 3,600 of 3,600 event records in Studio/work/Rooms/events.jsonl. The timeline can be recovered from the scripted touches before the video images are finished.
-- Frame pairs on the exporting computer at the time of this backup were Wash 61/900, Rinse 900/900, Spin 900/900, Done 900/900. Images stay on that computer.
+- Frame pairs on the exporting computer at the time of this backup were Wash 619/900, Rinse 900/900, Spin 900/900, Done 900/900. Images stay on that computer.
 - Video checksums on record in Studio/recordings.json cover Rinse, Spin, Done. An entry identifies an external MP4 and does not put the video in this ZIP.
 - The scripted run uses the same steering and jumping controls as a player. The dial starts at 75 seconds. The clean route reaches the basket after 57 seconds and the lift fits in the remaining three seconds of the video.
 

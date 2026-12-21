@@ -13,7 +13,7 @@ REQUIRED = [
     "Studio/work/Rooms/events.jsonl", "Studio/Rooms.jpg", "Studio/recordings.json", "Game/.gitignore",
 ]
 OPTIONAL = [
-    ".gitignore", "README.md", "COMPACT.md", "Start.html", "How to play.txt", "Game/Play.html",
+    ".gitignore", ".gitattributes", "README.md", "COMPACT.md", "Start.html", "How to play.txt", "Game/Play.html",
     "Downloads/Bubble-Wash-Kingdom.zip", "Downloads/Bubble-Wash-Continue.zip",
     "Downloads/Bubble-Wash-Portable.zip",
 ]

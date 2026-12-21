@@ -8,7 +8,9 @@ Extract the game ZIP and open **Play.html** in a WebGL 2 browser. Choose **Play*
 
 To browse the gallery offline, download or clone the repository and open **SCREENS.html**. Select any screenshot to enlarge it. Swipe or use the arrow keys to move through the story.
 
-![The four rooms](Studio/Rooms.jpg)
+[![Twelve moments from the four rooms and the basket ending](Previews/Ride.png)](Screens)
+
+[Download the full repository](https://github.com/josiahscalia5-dev/bubblewoof/archive/refs/heads/main.zip) · [Browse the screen gallery on GitHub](Screens)
 
 ## Project files
 

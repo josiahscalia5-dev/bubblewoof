@@ -1,0 +1,10 @@
+# Keep source and manifest bytes stable on Windows, macOS and Linux.
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.jpg binary
+*.mp4 binary
+*.ttf binary
+*.zip binary
+Game/Play.html text eol=lf -diff
+Studio/work/Rooms/events.jsonl text eol=lf -diff
