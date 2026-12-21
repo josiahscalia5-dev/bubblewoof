@@ -89,9 +89,12 @@ Use Node.js with Playwright, Chromium, FFmpeg, FFprobe and Python 3. Allow 9 GB 
 
 ```sh
 W=720 H=1280 node Studio/tests/rooms.cjs 0 3600
+W=720 H=1280 node Studio/tests/check-frames.cjs 0 3600
 for room in 1 2 3 4; do bash Studio/tests/encode-room.sh "$room"; done
 bash Studio/tests/full-ride.sh
 ```
+
+Mesa occasionally leaves a stray one-pixel line in a random frame. check-frames.cjs renders every saved frame again, compares the two and replaces a faulty image. To save time, split rooms.cjs and check-frames.cjs into frame ranges and run one per processor core with `LP_NUM_THREADS=1`.
 
 To regenerate a single room, capture from its first frame to the first frame after it. For Rinse use `W=720 H=1280 node Studio/tests/rooms.cjs 900 1800` then `bash Studio/tests/encode-room.sh 2`. The mixer checks the captured events against the saved timeline. Full exports require all four sets of images. The continuous versions have uninterrupted sound. The four smaller recordings are written into Studio/work/compact.
 

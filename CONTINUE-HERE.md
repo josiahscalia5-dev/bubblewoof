@@ -1,4 +1,4 @@
-# Bubble Wash Kingdom · 2026-12-21 19:41:04 UTC
+# Bubble Wash Kingdom · 2026-12-21 20:02:15 UTC
 
 This is the editable project. Extract the ZIP into its own folder. The browser game, Android source, art, music, controls and recording tools are included. The exported game, temporary images, rendered videos and signing keys are separate.
 
@@ -9,7 +9,7 @@ This compact edition includes the 480 × 848 opening with all 385 frames and ste
 ## Recording progress
 
 - The transfer holds 3,600 of 3,600 event records in Studio/work/Rooms/events.jsonl. The timeline can be recovered from the scripted touches before the video images are finished.
-- Frame pairs on the exporting computer at the time of this backup were Wash 0/900, Rinse 900/900, Spin 675/900, Done 0/900. Images stay on that computer.
+- Frame pairs on the exporting computer at the time of this backup were Wash 623/900, Rinse 288/900, Spin 568/900, Done 578/900. Images stay on that computer.
 - Video checksums on record in Studio/recordings.json cover Rinse. An entry identifies an external MP4 and does not put the video in this ZIP.
 - The scripted run uses the same steering and jumping controls as a player. The dial starts at 75 seconds. The clean route reaches the basket after 57 seconds and the lift fits in the remaining three seconds of the video.
 
@@ -31,9 +31,12 @@ Use Node.js with Playwright, Chromium, FFmpeg, FFprobe and Python 3. Allow 9 GB 
 
 ```sh
 W=720 H=1280 node Studio/tests/rooms.cjs 0 3600
+W=720 H=1280 node Studio/tests/check-frames.cjs 0 3600
 for room in 1 2 3 4; do bash Studio/tests/encode-room.sh "$room"; done
 bash Studio/tests/full-ride.sh
 ```
+
+Mesa occasionally leaves a stray one-pixel line in a random frame. check-frames.cjs renders every saved frame again, compares the two and replaces a faulty image. To save time, split rooms.cjs and check-frames.cjs into frame ranges and run one per processor core with `LP_NUM_THREADS=1`.
 
 To regenerate a single room, capture from its first frame to the first frame after it. For Rinse use `W=720 H=1280 node Studio/tests/rooms.cjs 900 1800` then `bash Studio/tests/encode-room.sh 2`. The mixer checks the captured events against the saved timeline. Full exports require all four sets of images. The continuous versions have uninterrupted sound. The four smaller recordings are written into Studio/work/compact.
 
