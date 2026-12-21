@@ -577,6 +577,44 @@ if(typeof module!=='undefined') module.exports=BW;
  Object.assign(B,{Ride,Drag,SPEED,DURATION,HEIGHT,SURGE,jumpAt,makeCourse,sockX,pace,shapePoint});
 })(typeof BW==='undefined'?require('./track.js'):BW);
 
+</script><script>
+'use strict';
+((B)=>{
+ // Slower phones keep a smooth ride by drawing the 3D water at a lower
+ // resolution. The menu, score and buttons always stay at full sharpness.
+ // Steps only go down during a visit. The next visit tries one step higher.
+ const steps=[1,.84,.70,.58,.48];
+ const WINDOW=40,SLOW=23,STALL=400,GAIN=.93;
+ class Quality {
+   constructor(saved=0){
+     this.level=B.clamp(Math.floor(saved)-1||0,0,steps.length-1);
+     this.settled=false;this.start=null;this.rest();
+   }
+   get scale(){return steps[this.level]}
+   // Drop the partial window after a pause, a menu or a resolution change.
+   rest(){this.count=-8;this.total=0}
+   // Feed the milliseconds between two frames. True means the scale changed.
+   frame(ms){
+     if(this.settled||!(ms>0)||ms>STALL)return false;
+     if(++this.count<=0)return false;
+     this.total+=ms;
+     if(this.count<WINDOW)return false;
+     const mean=this.total/this.count;this.rest();
+     if(mean<=SLOW){this.start=null;return false}
+     if(!this.start)this.start={level:this.level,mean};
+     if(this.level<steps.length-1){this.level++;return true}
+     // The screen refresh can hide the gain of a single step, so judge the
+     // whole descent. If fewer pixels never helped, something else sets the
+     // pace (a 30 Hz power saver, for example). Return to the sharper picture.
+     this.settled=true;
+     const {level,mean:first}=this.start;
+     if(level===this.level||mean<=first*GAIN)return false;
+     this.level=level;return true;
+   }
+ }
+ B.Quality=Quality;
+})(typeof BW==='undefined'?require('./track.js'):BW);
+
 </script>
 <script>
 'use strict';
@@ -3491,6 +3529,7 @@ if(typeof module!=='undefined') module.exports=BW;
      this.drag=new B.Drag(this.g);
      this.mode='title';this.buttons=[];this.keys=new Set();
      this.best=Number(local('best'))||0;
+     this.quality=new B.Quality(Number(local('quality'))||0);
      this.elapsed=0;this.now=0;this.last=0;this.motion=0;
      this.video.src=media('landing.mp4');this.resize();this.bind();el('await').style.display='none';
      this.paint.draw(this.g,0,this.W/this.H);this.draw();
@@ -3503,7 +3542,7 @@ if(typeof module!=='undefined') module.exports=BW;
      this.W=400;this.H=400/aspect;
      const screen=Number(devicePixelRatio||1),ui=Math.min(1152,round(box.width*screen));
      const maxPixels=1130000;
-     let full=min(round(Math.sqrt(maxPixels*aspect)),round(box.width*screen),850);
+     let full=round(min(Math.sqrt(maxPixels*aspect),box.width*screen,850)*this.quality.scale);
      this.paint.size(full,round(full/aspect));this.canvas.width=ui;this.canvas.height=round(ui/aspect);
      this.k=ui/this.W;
      const style=getComputedStyle(el('safe'));
@@ -3615,7 +3654,11 @@ if(typeof module!=='undefined') module.exports=BW;
      }
    }
    loop(t){
-     const dt=this.last?clamp((t-this.last)/1000,0,.10):0;this.last=t;
+     const dt=this.last?clamp((t-this.last)/1000,0,.10):0;
+     if(['play','orbit'].includes(this.mode)&&this.last&&!document.hidden){
+       if(this.quality.frame(t-this.last)){local('quality',this.quality.level);this.resize()}
+     }else this.quality.rest();
+     this.last=t;
      if(!document.hidden){this.advance(dt);this.draw()}
      requestAnimationFrame(this.loop);
    }

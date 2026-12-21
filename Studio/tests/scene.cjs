@@ -29,7 +29,7 @@ const p=await b.newPage({viewport:{width:W,height:H},hasTouch:true,isMobile:true
 p.on('pageerror',e=>console.error('ERROR',e));
 p.on('console',m=>{if(!m.text().includes('GPU stall'))console.log(m.type(),m.text().slice(0,2000))});
 if(where==='scene') {
-const source=['track','play','gl','shading','channel','render','park','objects','toy','effects','sound','ui','arrival','story'].filter(n=>fs.existsSync(root+'/'+n+'.js'));
+const source=['track','play','quality','gl','shading','channel','render','park','objects','toy','effects','sound','ui','arrival','story'].filter(n=>fs.existsSync(root+'/'+n+'.js'));
 fs.writeFileSync(path.join(__dirname,'scene.local.html'),'<meta name="viewport" content="width=device-width,initial-scale=1"><style>*{margin:0}body{background:black}canvas{position:absolute;inset:0;}</style><canvas id=gfx></canvas><canvas id=hud></canvas>'+source.map(k=>'<script src="../../Game/web/'+k+'.js"></script>').join(''));
 await p.goto(localURL(path.join(__dirname,'scene.local.html')));
 await p.evaluate(async ({W,H})=>{
