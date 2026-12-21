@@ -55,3 +55,5 @@ The standalone screen ZIP was extracted and checked offline. Its 78 original PNG
 Both one-minute files were decoded and compared frame by frame with their respective sets of four clips. All 3,600 HD frames and all 1,800 smaller frames matched in order, including the three room transitions. The stereo tracks were compared with the original 48 kHz game mix in half-second windows for each channel. The lowest correlation across all recordings was 0.9704. Neither continuous file had a gap between rooms.
 
 The portable player was tested with the four smaller videos. All four were 540 × 960 at 30 fps. They opened, stopped at 15 seconds, and remained stopped. The game opened offline from the same page. The compact source and full project preserve the same game logic, artwork and controls.
+
+The offline real-time playback check serves the MP4 in byte ranges of up to 2 MiB. This keeps the 85 MB HD file from being sent as a single oversized browser debugging message. The video itself is unchanged.

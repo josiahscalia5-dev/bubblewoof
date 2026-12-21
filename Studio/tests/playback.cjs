@@ -17,7 +17,10 @@ const fps=compact?30:60;
   await page.route(url,route=>{
     const range=route.request().headers().range;
     const [,a,b]=range?.match(/^bytes=(\d+)-(\d*)$/)||[];
-    const first=+(a||0),last=b?+b:bytes.length-1;
+    // The browser requests open-ended byte ranges. Keep each debugging
+    // protocol response small even for a complete minute of HD video.
+    const first=+(a||0);
+    const last=Math.min(b?+b:bytes.length-1,range?first+2*1024*1024-1:bytes.length-1);
     const headers={'Accept-Ranges':'bytes','Content-Type':'video/mp4'};
     if(range)headers['Content-Range']='bytes '+first+'-'+last+'/'+bytes.length;
     return route.fulfill({body:bytes.subarray(first,last+1),status:range?206:200,headers});

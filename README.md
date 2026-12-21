@@ -34,3 +34,23 @@ In the full project, open **Start.html** to play or watch a room. Open **SCREENS
 - [Capture tools](Studio/tests), [gameplay timeline](Studio/work/Rooms/events.jsonl) and [video checksums](Studio/recordings.json)
 
 Run `python3 Studio/tests/verify-project.py --full` from a fresh checkout to verify the source, downloads and original video files. The public handoff includes the design decisions. Personal chats, signing credentials and temporary render frames stay outside the repository.
+
+<details>
+<summary>Recording and browser playback checks</summary>
+
+The four HD clips match the 3,600 decoded frames of the HD movie. The four smaller clips match all 1,800 frames of the compact movie. Both sets keep the same order across all three room changes. The stereo tracks were checked against the game mix.
+
+Each file then played through once and stopped on its own in offline Chromium 156 on the Linux build computer, after rendering had finished. The last column gives frames skipped by that browser during real-time playback. All encoded frames were present. Performance on a phone depends on the device and has not been measured here.
+
+| Recording | Duration | FPS | Encoded frames | Browser skips |
+| --- | ---: | ---: | ---: | ---: |
+| Wash | 15 s | 60 | 900 | 9 |
+| Rinse | 15 s | 60 | 900 | 5 |
+| Spin | 15 s | 60 | 900 | 2 |
+| Done | 15 s | 60 | 900 | 6 |
+| Full ride, compact | 60 s | 30 | 1,800 | 7 |
+| Full ride, HD | 60 s | 60 | 3,600 | 14 |
+
+Use [the handoff](HANDOFF.md) for the build environment and [the checks](Status.md) for the story, controls and screen sizes. A typical playback check is `node Studio/tests/playback.cjs "Clips/01 Wash.mp4"`.
+
+</details>
