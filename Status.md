@@ -41,3 +41,5 @@ A fresh GitHub checkout reproduced the saved standalone HTML byte for byte. The 
 Rinse and Spin each passed their 900-frame capture checks. The decoded stereo tracks matched their portions of the game mix. A trial cut across the room change preserved the frames in order and each half finished at 15 seconds.
 
 Done passed its 900-frame video and event checks. The 46 pickups bring the score to 350. The basket scene begins on frame 3420, the landing is on frame 3465, and Mia appears on frame 3520. The lift begins on frame 3533. Both decoded audio channels matched the mix for the final 15 seconds.
+
+Wash passed with 900 frames, 87 pickups and two boosts. The complete run has 3,600 matching frame and event pairs. All four HD room files decode to 720 × 1280 video at 60 fps and two 48 kHz audio channels. Each is exactly 15 seconds long. The 60-second HD version preserves the original room video streams with one continuous stereo performance. All 3,600 HD timestamps and both audio channels passed the full-file decode.

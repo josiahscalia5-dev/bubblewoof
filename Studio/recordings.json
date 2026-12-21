@@ -1,4 +1,8 @@
 {
+  "Wash": {
+    "bytes": 21882929,
+    "sha256": "d88f233cb2db33e5b377f1e94cb40530839a54481d0879b8fd617df67561f9eb"
+  },
   "Rinse": {
     "bytes": 21843097,
     "sha256": "33ce329568c25e6d4c2b03fcf9a4666098fdead2bce6374201d5dddf1bde0cae"
@@ -10,5 +14,9 @@
   "Done": {
     "bytes": 19532754,
     "sha256": "5579a001078c702d7625d39a3e2bdf948e89a82c263a829c60bc89192963e47f"
+  },
+  "Full-HD": {
+    "bytes": 85098365,
+    "sha256": "d41eef42a2aea3f6949e8c901f4ac97312d5fd9db8a40defa2bc1bbc31056f18"
   }
 }

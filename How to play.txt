@@ -1,0 +1,18 @@
+Welcome to Bubble Wash Kingdom!
+
+Unzip the folder on your computer, then open Start.html to play or watch a room. Use a recent browser with WebGL 2, such as Chrome or Edge. The game runs offline.
+
+Choose Play to watch the washer and whirlpool movies, or Quick play to start on the water.
+
+Help Pip get back to the basket before the 75-second dial runs out. Steer through rainbow rings to speed up, dodge the floating socks and jump over foam waves. Follow the gold buttons down the middle or try for bonus rows at the edges and in the air. Aim for the center of the heart in Bubble Cavern and the spiral in the glass tube. Follow the last row of buttons through the glowing star door to get Pip home.
+
+Touch controls
+Drag sideways to steer and swipe up to jump.
+
+Keyboard controls
+Left and right arrows to steer
+Up arrow or Space to jump
+Escape to pause or resume
+M to toggle sound
+
+Have fun!
