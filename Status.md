@@ -33,3 +33,9 @@ The recovered event log has 3,600 entries from a deterministic replay of the gam
 ## Screen gallery
 
 The offline game test captures the title, opening, ride, controls and return. The decoder seeks directly to the middle of opening frames 227 and 228 for the images on either side of the cut. The complete film is also tested separately at normal playback speed. The 55 initial gallery images decoded at their listed sizes. The category controls, image viewer, original PNG links, touch controls and keyboard navigation passed checks in six desktop, tablet and phone viewports, including 320 × 568 and landscape 568 × 320.
+
+## Recovery check
+
+A fresh GitHub checkout reproduced the saved standalone HTML byte for byte. The ride, room, collectible, glass and framing checks passed in the restored copy. Both a full project ZIP and a compact transfer were then extracted into clean folders, verified against their manifests and compared with the working HTML. The compact copy regenerated all 3,600 game steps from the saved touch route with no temporary frames available. The gallery checker compares each current PNG with the gallery entry and its original-file link.
+
+Rinse and Spin each passed their 900-frame capture checks. The decoded stereo tracks matched their portions of the game mix. A trial cut across the room change preserved the frames in order and each half finished at 15 seconds.

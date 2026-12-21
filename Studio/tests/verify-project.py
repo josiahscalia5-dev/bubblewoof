@@ -17,6 +17,34 @@ def digest(path):
     return h.hexdigest()
 
 
+def check_download(root, name, portable=False):
+    file = root / "Downloads" / name
+    if not file.is_file():
+        return
+    with ZipFile(file) as z:
+        assert z.testzip() is None
+        contents = z.namelist()
+        assert len(contents) == len(set(contents))
+        table = {}
+        for line in z.read("SHA256SUMS").decode().splitlines():
+            h, key = line.split("  ", 1)
+            path = PurePosixPath(key)
+            assert not path.is_absolute() and ".." not in path.parts and key not in table
+            assert not {"private", ".git", "node_modules"}.intersection(path.parts)
+            data = z.read(key)
+            assert sha256(data).hexdigest() == h, key
+            table[key] = h
+            if portable and (key == "CONTINUE-HERE.md" or key.startswith("Clips/")):
+                continue
+            assert data == (root/key).read_bytes(), key
+        assert set(contents) == set(table) | {"SHA256SUMS"}
+        assert {"Conversation.md", "HANDOFF.md", "Game/web/index.html", "Studio/work/Rooms/events.jsonl"} <= set(table)
+        if portable:
+            assert {"Start.html", "Game/Play.html", "How to play.txt"} <= set(table)
+            assert {k for k in table if k.startswith("Clips/")} == {f"Clips/{i:02} {r}.mp4" for i,r in enumerate(ROOMS,1)}
+        print(f"Verified {name} against the checked-out source.")
+
+
 def verify(root, full):
     root = root.resolve()
     table = {}
@@ -49,6 +77,8 @@ def verify(root, full):
     with ZipFile(root/"Downloads/Bubble-Wash-Kingdom.zip") as z:
         assert not z.testzip() and sorted(z.namelist()) == ["How to play.txt", "Play.html"]
         assert z.read("Play.html") == (root/"Game/Play.html").read_bytes()
+    check_download(root, "Bubble-Wash-Continue.zip")
+    check_download(root, "Bubble-Wash-Portable.zip", portable=True)
     print("Verified the browser download and full-resolution video registry.", ", ".join(verified))
 
 

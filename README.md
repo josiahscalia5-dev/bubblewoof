@@ -2,7 +2,7 @@
 
 Ride with Pip through **Wash, Rinse, Spin and Done**. Steer through knitted tunnels, jump over foam, follow the golden buttons and land in the laundry basket.
 
-[Download the offline game](Downloads/Bubble-Wash-Kingdom.zip) · [Project handoff](HANDOFF.md) · [Build and recording progress](CONTINUE-HERE.md) · [Checks and device support](Status.md)
+[Download the offline game](https://github.com/josiahscalia5-dev/bubblewoof/raw/refs/heads/main/Downloads/Bubble-Wash-Kingdom.zip) · [Editable source ZIP](https://github.com/josiahscalia5-dev/bubblewoof/raw/refs/heads/main/Downloads/Bubble-Wash-Continue.zip) · [Project handoff](HANDOFF.md) · [Build and recording progress](CONTINUE-HERE.md) · [Checks and device support](Status.md)
 
 Extract the game ZIP and open **Play.html** in a WebGL 2 browser. Choose **Play** for the story or **Quick play** for the ride. Drag sideways to steer and swipe up to jump. The clean route takes one minute, including the ending.
 

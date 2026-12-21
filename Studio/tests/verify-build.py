@@ -4,6 +4,7 @@ import sys
 import zipfile
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "Game/web"
@@ -16,13 +17,13 @@ class Gallery(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
-        if tag == "img":
+        if tag == "img" and attributes.get("src"):
             self.images.append(attributes["src"])
-        if tag == "a":
+        if tag == "a" and attributes.get("href"):
             self.links.append(attributes["href"])
 
 
-def verify(apk, html):
+def verify_app(apk):
     files = {p.relative_to(WEB).as_posix(): p.read_bytes() for p in WEB.rglob("*") if p.is_file()}
     with zipfile.ZipFile(apk) as app:
         assert app.testzip() is None
@@ -48,6 +49,8 @@ def verify(apk, html):
         assert not any(n.endswith((".p12", ".key", ".pass", ".jks", ".keystore")) for n in app.namelist())
     print(f"APK contains all {len(files)} source assets without modification.")
 
+def verify_browser(html):
+    files = {p.relative_to(WEB).as_posix(): p.read_bytes() for p in WEB.rglob("*") if p.is_file()}
     page = Path(html).read_text(encoding="utf8")
     assert "<script src=" not in page and "url(art/" not in page
     for name, data in files.items():
@@ -63,14 +66,28 @@ def verify(apk, html):
         return
     gallery = Gallery()
     gallery.feed((ROOT / "SCREENS.html").read_text(encoding="utf8"))
-    assert len(gallery.images) == 95
+    # The gallery is built from the current screenshots. Compare the paths
+    # directly so omissions and duplicates cannot hide behind a fixed count.
+    shots = {p.relative_to(ROOT).as_posix() for p in (ROOT / "Screens").rglob("*.png")}
+    shown = [unquote(src) for src in gallery.images]
+    assert shots and len(shown) == len(shots) and set(shown) == shots, set(shown) ^ shots
+    linked = {unquote(link) for link in gallery.links}
+    assert shots <= linked
     for src in gallery.links + gallery.images:
-        p = (ROOT / src).resolve()
+        url = urlsplit(src)
+        assert not url.netloc and not url.scheme, src
+        p = (ROOT / unquote(url.path)).resolve()
         assert ROOT in p.parents and p.is_file(), src
-    print(f"All {len(gallery.images)} gallery items and both film references are linked.")
+    print(f"All {len(gallery.images)} current screenshots have working local links.")
+
+
+def verify(apk, html):
+    if apk != "--web-only":
+        verify_app(apk)
+    verify_browser(html)
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 3:
-        raise SystemExit("Usage: python3 Studio/tests/verify-build.py game.apk game.html")
+        raise SystemExit("Usage: python3 Studio/tests/verify-build.py <game.apk|--web-only> game.html")
     verify(*sys.argv[1:])

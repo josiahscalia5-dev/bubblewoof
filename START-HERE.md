@@ -69,3 +69,9 @@ The compact source contains the gallery tools. Its full-size gallery is a separa
 python3 Studio/gallery.py . --zip ../Bubble-Wash-Screens.zip
 node Studio/tests/gallery.cjs .
 ```
+
+## Verify a transfer
+
+In a fresh copy, run `python3 Studio/tests/verify-project.py`. For a complete repository checkout, add `--full` to also compare the player ZIP and original video files with their recorded checksums. The lower-resolution portable edition uses its own SHA256SUMS manifest. Its video files differ from the HD originals.
+
+Use `python3 Studio/package.py ../Bubble-Wash-Everything.zip` from the full checkout to create a single archive with the gallery, project, game and completed media. Add `--compact` for the small editable source. If you are starting with only the compact source, the packager creates another compact copy.

@@ -78,6 +78,7 @@ From the extracted folder, use Node.js 18 or later. The HTML export needs no ext
 ```sh
 sha256sum --check --quiet SHA256SUMS
 node Game/scripts/export.cjs
+python3 Studio/tests/verify-build.py --web-only Game/Play.html
 for test in ride rooms collectibles glass framing; do node "Game/test/$test.cjs"; done
 ```
 
