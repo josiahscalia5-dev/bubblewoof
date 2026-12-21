@@ -1,4 +1,4 @@
-# Bubble Wash Kingdom · 2026-12-21 20:00:04 UTC
+# Bubble Wash Kingdom · 2026-12-21 20:01:34 UTC
 
 Start with [the handoff](HANDOFF.md) for the file map and platform details. After downloading the project, extract it into its own folder. The browser game, Android source, art, music, controls and recording tools are included. The full repository also has the playable HTML, the screen gallery and verified recordings. The compact source download omits those exports. Temporary render frames and signing keys are excluded.
 

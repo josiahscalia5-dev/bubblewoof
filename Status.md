@@ -49,3 +49,9 @@ Wash passed with 900 frames, 87 pickups and two boosts. The complete run has 3,6
 The offline HD player was checked with real MP4s in a browser with touch enabled. The start page and video controls fit 1280 × 800, 360 × 800, 320 × 568, 393 × 873, 768 × 1024, 915 × 412 and 568 × 320. Each room stopped at 15 seconds without looping. Forward and back navigation, the close control, Escape, the direct video links and launching the WebGL game passed. The HD file on GitHub was downloaded again and matched the local movie byte for byte.
 
 The standalone screen ZIP was extracted and checked offline. Its 78 original PNGs include 14 start page and player views. Each PNG has a corresponding gallery entry, the expected pixel dimensions and a link to open the original. All seven filters and the full-screen viewer passed on six viewport sizes. The compact one-minute movie decoded to 1,800 evenly spaced frames at 540 × 960 and 30 fps with 48 kHz stereo sound.
+
+## Final movie comparisons
+
+Both one-minute files were decoded and compared frame by frame with their respective sets of four clips. All 3,600 HD frames and all 1,800 smaller frames matched in order, including the three room transitions. The stereo tracks were compared with the original 48 kHz game mix in half-second windows for each channel. The lowest correlation across all recordings was 0.9704. Neither continuous file had a gap between rooms.
+
+The portable player was tested with the four smaller videos. All four were 540 × 960 at 30 fps. They opened, stopped at 15 seconds, and remained stopped. The game opened offline from the same page. The compact source and full project preserve the same game logic, artwork and controls.

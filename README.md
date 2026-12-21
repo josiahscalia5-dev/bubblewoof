@@ -10,6 +10,7 @@ Help Pip get back to the laundry basket before Mia returns. Steer through bubble
 
 | Download | What you get | Size |
 | --- | --- | ---: |
+| [Play, watch and edit](https://github.com/josiahscalia5-dev/bubblewoof/raw/refs/heads/main/Downloads/Bubble-Wash-Portable.zip) | The game, four smaller room videos and source. Open **Start.html**. | 31.4 MB |
 | [Game only](https://github.com/josiahscalia5-dev/bubblewoof/raw/refs/heads/main/Downloads/Bubble-Wash-Kingdom.zip) | Extract and open **Play.html** in a WebGL 2 browser. | 7.3 MB |
 | [Editable handoff](https://github.com/josiahscalia5-dev/bubblewoof/raw/refs/heads/main/Downloads/Bubble-Wash-Continue.zip) | Game source, artwork, build scripts and the complete replay log. | 8.0 MB |
 | [One-minute ride](https://github.com/josiahscalia5-dev/bubblewoof/raw/refs/heads/main/Videos/Full.mp4) | 540 × 960 at 30 fps with uninterrupted stereo sound. | 16.0 MB |
