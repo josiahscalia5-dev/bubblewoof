@@ -1,0 +1,12 @@
+build/
+private/
+.gradle/
+local.properties
+*.jks
+*.keystore
+*.p12
+Play.html
+*.apk
+*.aab
+*.pass
+*.idsig

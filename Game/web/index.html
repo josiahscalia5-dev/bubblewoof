@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#32113f">
+<title>Bubble Wash Kingdom</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Pillow;font-style:normal;font-weight:900;font-display:swap;src:url(art/nunito.ttf) format("truetype")}
+:root{--top:env(safe-area-inset-top,0px);--right:env(safe-area-inset-right,0px);--bottom:env(safe-area-inset-bottom,0px);--left:env(safe-area-inset-left,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-touch-callout:none}
+html,body{margin:0;position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 15%,#552052,#23102f 77%);overscroll-behavior:none}
+body{color:#fff5e0;font:900 1rem Pillow,sans-serif;display:flex;align-items:center;justify-content:center}
+main{position:relative;overflow:hidden;width:min(100%,76vh);height:100%;isolation:isolate;box-shadow:0 0 4rem #1f081f}
+canvas,video,#await{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+video{pointer-events:none;display:none}
+#await{pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:8%;background:#42174c;font-size:1.2rem}
+#await::before{content:'';width:44px;height:44px;border-radius:50%;border:4px solid #ffdd9f;border-bottom-color:#a83b7a;box-shadow:0 0 20px #db599966;animation:spin 1.3s infinite linear}
+@keyframes spin{to{transform:rotate(360deg)}}
+#safe{position:absolute;pointer-events:none;visibility:hidden;inset:var(--top) var(--right) var(--bottom) var(--left)}
+</style>
+</head><body>
+<main id="game" role="application" aria-label="Bubble Wash Kingdom. Swipe sideways to steer and up to jump.">
+<canvas id="water"></canvas>
+<video playsinline preload="auto" webkit-playsinline id="movie" disablepictureinpicture></video>
+<canvas id="menu"></canvas>
+<div id="safe"></div>
+<div id="await">Filling the washer…</div>
+</main>
+<script src="track.js"></script><script src="play.js"></script>
+<script src="gl.js"></script><script src="shading.js"></script><script src="channel.js"></script>
+<script src="render.js"></script><script src="park.js"></script><script src="objects.js"></script>
+<script src="toy.js"></script><script src="effects.js"></script><script src="sound.js"></script><script src="ui.js"></script>
+<script src="arrival.js"></script><script src="story.js"></script><script src="app.js"></script>
+</body></html>

@@ -1,0 +1,17 @@
+private/
+build/
+node_modules/
+__pycache__/
+.env
+.env.*
+*.pem
+*.key
+*.jks
+*.keystore
+*.p12
+*.pass
+*.part*
+Studio/work/*
+!Studio/work/Rooms/
+Studio/work/Rooms/*
+!Studio/work/Rooms/events.jsonl

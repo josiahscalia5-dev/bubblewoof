@@ -1,0 +1,31 @@
+# Bubble Wash Kingdom • release checks
+
+The starting dial is 75 seconds. A clean run reaches the basket scene in 57 seconds and shows the drop, landing and lift during the next 3 seconds. Obstacle hits and missed rings can lengthen a ride. The first collision slows the current for about 2 seconds. Repeated collisions extend the slowdown, and any boost clears it.
+
+| Room | In the recording | Buttons placed | Largest gap between available buttons |
+| --- | --- | --- | --- |
+| Wash | 0–15 seconds | 154 | 0.659 seconds |
+| Rinse | 15–30 seconds | 157 | 0.817 seconds |
+| Spin | 30–45 seconds | 211 | 0.560 seconds |
+| Done | 45–60 seconds | 80 | 0.556 seconds |
+
+The 602 buttons include alternate routes. The gap checks use half of normal speed in the first three rooms and the actual easing curve in Done. Each heart or spiral contains 16 individual buttons. The last 16 buttons on the central path lead through the star door. The door starts to open at 6.22 seconds into Done and is fully open by 9.86 seconds. Pip crosses at 11.42 seconds.
+
+## Checks on this version
+
+- The browser edition embeds 385 movie frames at 24 fps in art/landing.mp4. The first 228 frames come from the supplied Kling clip and the next 157 from the whirlpool. The source's preview watermark remains. The offline Chromium test checks that the joined movie plays, Skip and Quick play work, and the clock starts after the opening.
+- Simulations at 24, 30, 60, 90 and 120 Hz returned home with 348–350 buttons, 11 boosts, four cleared foam waves and no hits. The idle run timed out. The longest gap between course events was 4.53 seconds.
+- The touch recording takes two optional rows and scores 350. The game plays a sound for every pickup. The checks for the two 16-button shapes verify the position of each burst.
+- Across 28,089 sampled ride positions, the camera stayed 4.806 metres from the seat in Rinse and Spin. During Spin both the camera and the seated model stayed inside the glass. The framing test also checked repeated swipes and both edges.
+- The offline test uses the exported Play.html in Chromium, with requests blocked. It covers seven viewport sizes, the opening, controls, mute, pause, retry, all rooms, the ending and high-score persistence. Screen recordings advance the game at 60 steps per second and use its event log to render audio. No physical phone frame rate has been measured.
+- The current deliverable is the browser game. The Android sources are included for further work. Previous Android builds and historical emulator tests described in older notes predate this version. The new rooms have not been verified on an Android device.
+
+## Compact edition verification · 21 December 2026
+
+Both source ZIPs supplied for this pass contained the same 84 files. Their checksums passed. The game assets and controls are unchanged. The joined opening is 480 × 848 with 385 frames at 24 fps and a stereo AAC track. Inspection of consecutive frames 227 and 228 confirmed the cut at 9.5 seconds.
+
+The offline browser suite passed in Chromium 156 with the HTML read from memory and external requests blocked. All seven screen sizes, touch and keyboard controls, audio, pausing, timeout, retry, the ending and the saved best score passed. The full scripted run reached 350 buttons with 11 boosts and no collisions. The game ZIP contains the same HTML plus its controls. The native JavaScript bridge check covered 37 packets using test doubles for OpenGL. No Android phone test was performed in this pass.
+
+For recording, the optional Mesa path uses Chromium WebGL 2 with four antialiasing samples on this Linux host. Frame files are written via temporary files and renamed on completion. The browser game itself does not require Mesa.
+
+The recovered event log has 3,600 entries from a deterministic replay of the game's touch controls. The first 1,571 entries matched the uploaded log byte for byte. Separate checks compare the rendered frame records to this timeline. To check one completed room, run `python3 Studio/tests/check-capture.py 2` for Rinse, for example. Omit the number to check all four rooms.

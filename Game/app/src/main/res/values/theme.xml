@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Bubble Wash Kingdom</string>
+  <color name="mint">#1DDDCF</color>
+  <style name="BaseTheme" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">#42174C</item>
+    <item name="android:windowNoTitle">true</item>
+    <item name="android:windowActionModeOverlay">true</item>
+    <item name="android:windowFullscreen">true</item>
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+    <item name="android:colorAccent">@color/mint</item>
+  </style>
+  <style name="AppTheme" parent="@style/BaseTheme" />
+</resources>
