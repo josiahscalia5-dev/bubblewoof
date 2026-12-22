@@ -82,6 +82,10 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
   Then (20:05 UTC): "That's why I'm asking you. I don't remember which video it was. That's why I'm asking you for the third world." Answered: it is the Bubble Cavern; how to find it (search the phone for `bubble-cavern` or `guide-1`, KLING's
   own list of finished videos, older chats before 21 Dec, 14:40 US Eastern). ("$2.19 a month" in that message was the owner's TV, it means nothing.) If the owner sends the video: save it in `Studio/originals/`, finish the newest order first,
   then ask where the world goes (after the laundry room?) before building.
+  Then (20:12 UTC): "Is there somehow you could give me a prompt for [Kling] to ask him to make a third world so it goes well and beautifully with the second world? So the third world blends beautifully with the second world, so they all go
+  together beautifully." Made and sent: `Studio/for-kling/` (start picture = the very last picture of World 2, picture 360 of `room2-laundry-tube.mp4`, without the two letterings; prompt; negative prompt). Idea: the striped shirt lifts like a
+  curtain, behind it the golden ring with a wall of bubbles, then the lavender bubble cavern; 15 seconds, no cut, he stays upright in the middle at the same size (that makes building the room much easier). **World 3 comes after World 2; it
+  is built when the owner sends the finished video and says yes, after the newest order is approved.**
 
 ## Where it stands
 
