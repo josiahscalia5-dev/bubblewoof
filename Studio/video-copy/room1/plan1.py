@@ -38,4 +38,6 @@ if __name__=='__main__':
         else:
             t=f-44;R=float(np.interp(t,(0,1,2,4,8,14),(105,110,120,135,165,190)));Z.append([round(62-2.2*t),round(556+4.6*t),round(1.30*R),round(float(np.interp(f,(51,56),(1,0))),2)])
     p['flash']=dict([('from',F0),('at',Z)])
+    # solid: while a rainbow ring comes up behind him his wave covers it, as in the video: [grows from, to, goes from, to]
+    p['solid']=[[t-13,t-10,t-1,t+1.5] for t in (186.5,219.5,237.5,260,276.3,292.5)]
     json.dump(p,open('plan.json','w'),separators=(',',':'));print(len(G),'big',len(B),'small',os.path.getsize('plan.json'),'bytes, seen up to',round(lead,2),'s before');print(G);print([(b[0],b[1],b[3][0],len(b[3][1])//5) for b in B])

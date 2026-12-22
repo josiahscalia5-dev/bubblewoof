@@ -447,11 +447,18 @@ void main(){
         if(arm>0.){z+=vec2(44.,40.);other=mix(other,foam(z,changed(z),gild)*(1.-smoothstep(.004,.03,him(z))),arm);}     // behind his arm: the foam a little further on
         lay=mix(lay,other,lit);
       }
+      if(e.w<0.)lay=mix(lay,vec4(film(s),1.)*m,-e.w);  // a rainbow ring stands behind his wave: the wave covers it
       vec2 r=u-seat-side*h.x;
       float close=1.-smoothstep(.9,1.25,length(vec2(dot(r,side)/140.,(dot(r,vec2(-side.y,side.x))+18.)/66.)));
       on*=max(slide(w),close);
       c=c*(1.-lay.a*on)+lay.rgb*on;
     }
+  }
+  if(e.w<0.&&d>uWake.x){                           // where the ring meets his wave it ends in white light, as in the video
+    vec2 q=vec2(abs(u.x-240.),u.y);
+    float l=(q.y-max(425.+.9*q.x,505.))/1.345;     // how far below the line of his wave
+    vec3 k=world(w);float top=max(k.r,max(k.g,k.b)),ring=smoothstep(.62,.9,top)*smoothstep(.18,.5,top-min(k.r,min(k.g,k.b)));
+    c=mix(c,vec3(1.),-e.w*ring*exp(-l*l/(l<0.?700.:900.)));
   }
   if(uRest>0.)c=mix(c,film(w),uRest);
   color=vec4(c,1.);
@@ -528,12 +535,13 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      this.rooms=film.films.map(f=>{
        const video=this.texture(gl.LINEAR);
        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
-       const data=this.texture(gl.NEAREST),n=f.info.frames,a=new Float32Array(n*12),p=f.info.pose,flash=f.info.flash;
+       const data=this.texture(gl.NEAREST),n=f.info.frames,a=new Float32Array(n*12),p=f.info.pose,flash=f.info.flash,solid=f.info.solid||[];
        for(let i=0;i<n;i++){
          a.set([p.x[i]/10,p.y[i]/10,p.lean[i]/1000,p.w?p.w[i]*1e-6:RUN],i*4);
+         if(solid.length)a[(2*n+i)*4+3]=-solid.reduce((m,q)=>max(m,smooth(q[0],q[1],i)*(1-smooth(q[2],q[3],i))),0);
          a.set([p.ax[i]/1000,p.ay[i]/1000,p.ex[i],p.ey[i]],(n+i)*4);
        }
-       if(flash)flash.at.forEach((v,i)=>{const k=flash.from+i;if(k>=0&&k<n)a.set(v,(2*n+k)*4)});     // light over his wave: [x, y, radius, how strong]
+       if(flash)flash.at.forEach((v,i)=>{const k=flash.from+i;if(k>=0&&k<n)a.set(v,(2*n+k)*4)});     // light over his wave: [x, y, radius, how strong]. Less than 0: how solid his wave is while a ring goes by behind it
        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,n,3,0,gl.RGBA,gl.FLOAT,a);
        return {film:f,video,data,got:false};
      });
