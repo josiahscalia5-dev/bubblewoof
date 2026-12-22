@@ -21,7 +21,7 @@
   // JUMP=1: only the last seconds of the girl film and of room 1, that is much quicker
   if(process.env.JUMP){if(how==='play'){await p.waitForFunction(()=>BW.app.video.currentTime>.6,undefined,{timeout:20000});await p.evaluate(()=>{const v=BW.app.video;v.currentTime=v.duration-1.6})}
     await p.waitForFunction(()=>BW.app.mode==='play'&&BW.app.g.t>2.2,undefined,{timeout:60000,polling:50});await p.evaluate(()=>{BW.app.film.now.v.currentTime=11.1;BW.app.g.t=11.1})}
-  await p.waitForFunction(()=>BW.app.mode==='play'&&BW.app.g.t>14.5,undefined,{timeout:90000,polling:100});
+  await p.waitForFunction(end=>BW.app.mode==='play'&&BW.app.g.t>end,+(process.env.END||14.5),{timeout:90000,polling:100});         // END=2: only two seconds of the ride
   // OPEN=1: what each film said about its own first pictures: milliseconds since it was set off, number of the picture, when it should be seen, its clock
   if(process.env.OPEN)console.log((await p.evaluate(()=>calls.map(q=>{const v=[...document.querySelectorAll('video')].find(v=>(v.dataset.file||'film'+BW.app.movies.indexOf(v))===q[1]);return q[1]+': '+v.told.filter(x=>x[0]>=q[0]).slice(0,9).map(x=>[Math.round(x[0]-q[0]),Math.round(x[1]*24),Math.round(x[2]-q[0]),x[3]].join('/')).join('  ')}))).join('\n'),'\nwaits',JSON.stringify(await p.evaluate(()=>BW.waits)));
   const {log,calls}=await p.evaluate(()=>({log,calls}));if(ear)ear.kill();await S.close();
