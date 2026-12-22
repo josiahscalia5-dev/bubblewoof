@@ -364,6 +364,18 @@ float him(vec2 p){
   if(q.x<.002||q.y<.002||q.x>.998||q.y>.998)return 0.;
   return clamp((px(vec2(1288.,662.)+q*vec2(405.,418.)).g-.035)*1.075,0.,1.);
 }
+float gold(vec3 c){return c.r-c.b;}
+// The water under his wave and at his edge. A gold button that hides behind him there
+// is not part of it: then the water further down is taken.
+vec3 under(vec2 s,vec3 o,float seen){
+  vec3 k=clean(s);
+  vec2 e=vec2(6.,0.);
+  float g=max(gold(k),max(max(gold(clean(s+e)),gold(clean(s-e))),max(gold(clean(s+e.yx)),gold(clean(s-e.yx)))));
+  if(g<.02)return k;
+  vec3 v=abs(o-k);
+  float h=smoothstep(.02,.16,g)*(1.-smoothstep(.10,.30,max(gold(o),seen)))*smoothstep(.03,.12,max(v.r,max(v.g,v.b)));
+  return h>0.?mix(k,clean(s+vec2(0.,120.)),h):k;
+}
 vec3 world(vec2 p){
   float m=changed(p);
   if(m<.004)return film(p);
@@ -415,17 +427,13 @@ void main(){
     float m=changed(s),on=smoothstep(uWake.x,uWake.y,dot(s-seat,ax))*h.y*(1.-smoothstep(.004,.03,him(s)));
     on*=1.-uFade*smoothstep(-44.,0.,far);          // where the wave has no line yet that could go on, it runs out softly
     if(m*on>.004){
-      vec3 o=film(s),k=clean(s);
-      // A gold button hidden behind him is not part of his wave: there the water further down is taken.
-      float hid=smoothstep(.10,.30,k.r-k.b)*(1.-smoothstep(.10,.30,o.r-o.b));
-      if(hid>0.)k=mix(k,clean(s+vec2(0.,120.)),hid);
-      k=mix(o,k,m);
+      vec3 o=film(s),k=mix(o,under(s,o,0.),m);
       vec3 q=(o+.02)/(k+.02);
       float t=clamp(1.-min(q.r,min(q.g,q.b)),0.,1.);
       // On a gold button his foam lies on top. Added to the gold it would turn orange.
-      float gold=smoothstep(.12,.34,c.r-c.b);
-      t=mix(t,clamp((o.r-k.r)/max(.94-k.r,.1),0.,1.),gold);
-      vec3 dif=abs(o-k);on*=mix(1.,smoothstep(.04,.16,max(dif.r,max(dif.g,dif.b))),gold);
+      float on_gold=smoothstep(.12,.34,gold(c));
+      t=mix(t,clamp((o.r-k.r)/max(.94-k.r,.1),0.,1.),on_gold);
+      vec3 dif=abs(o-k);on*=mix(1.,smoothstep(.04,.16,max(dif.r,max(dif.g,dif.b))),on_gold);
       vec3 paint=max(o-k*(1.-t),0.);
       vec2 r=u-seat-side*h.x;
       float close=1.-smoothstep(.9,1.25,length(vec2(dot(r,side)/140.,(dot(r,vec2(-side.y,side.x))+18.)/66.)));
@@ -457,7 +465,16 @@ in vec2 p;flat in vec4 a,b;out vec4 color;uniform float uRest;uniform vec4 uHim;
 void main(){
   float m=him(p);
   if(m<.004)discard;
-  vec3 o=film(p),w=world(p),q=(o+.02)/(w+.02);
+  vec3 o=film(p),w=o;
+  if(m<.996){
+    float n=changed(p);
+    if(n>.004){                                  // is the button beside him to be seen in the video, or does it hide?
+      vec2 e=vec2(9.,0.);
+      float seen=max(max(gold(film(p+e)),gold(film(p-e))),max(gold(film(p+e.yx)),gold(film(p-e.yx))));
+      w=mix(o,under(p,o,seen),n);
+    }
+  }
+  vec3 q=(o+.02)/(w+.02);
   // Right under him his soft edge and the start of his rainbow are one piece.
   float joined=smoothstep(uWake.x,uWake.y,dot(p-a.xy,b.xy))*uHim.w;
   float t=max(m,clamp(1.-min(q.r,min(q.g,q.b)),0.,1.)*joined);
@@ -791,16 +808,19 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
        else if(e.type==='drop'){
          const h=e.seed,h2=B.hash(floor_(e.seed*9973)),h3=B.hash(floor_(e.seed*7919)+3);
          this.drop(x0+e.side*(62+30*h3),y0-4-22*h2,e.side*(90+210*h),-(60+190*h2),t,1.3+2.6*h3*h3,(1-smooth(.16,.40+.2*h,t))*.75);
-       }else if(e.type==='gold'&&t<.62){
-         const [bx,by]=e.at_?[e.at_[0]-cam,e.at_[1]]:[FAR_X-2+e.x-cam,FAR_Y+LINE_-(e.high||34)];
-         const flash=1-smooth(.0,.20,t),big=e.big||1;
-         this.quad('glow',bx,by,(70+190*t)*big,(70+190*t)*big,0,1,.70,.22,flash*.80,1);
-         for(let i=0;i<30;i++){           // the button bursts into gold, like the big ones in the video
-           const h=B.hash(i*13+e.seed*37),h2=B.hash(i*57+e.seed*11+5),an=TAU*(i+h*.9)/30,v=70+330*h2*h2+60*h;
-           const f=1-exp(-t*5.5),d=(14+v*f*.34)*big,px=bx+cos(an)*d,py=by+sin(an)*d*.9+150*t*t,a=1-smooth(.16,.36+.24*h,t);
-           const l=(5+15*h2)*(1.15-f*.75);
-           this.quad('spark',px,py,l,l*.34,Math.atan2(sin(an)*.9*v*(1-f)+300*t,cos(an)*v*(1-f)),1,.74+.22*h,.24+.42*h2*h,a,1);
-           if(i%5===0){const tw=max(0,sin(t*26+i))*a;this.quad('glow',px,py,9+7*h,9+7*h,0,1,.86,.5,tw,1)}
+       }else if(e.type==='gold'&&t<BURST){
+         // The button lights up and bursts into soft golden sparkles, like the big ones in the video. The stream carries them along.
+         const [bx,by]=e.at_?[e.at_[0]-cam,e.at_[1]]:[FAR_X-2+e.x-cam,FAR_Y+LINE_-(e.high||34)],big=e.big||1,n=big>1?46:26;
+         const lit=1-smooth(.03,.24,t),r=(58+210*t)*big;
+         this.quad('glow',bx,by,r*1.25,r,0,1,.72,.20,.95*lit);this.quad('glow',bx,by,r*.80,r*.62,0,1,.94,.62,1-smooth(.02,.17,t));
+         for(let i=0;i<n;i++){
+           const h=B.hash(i*13+e.seed*37),h2=B.hash(i*57+e.seed*11+5),h3=B.hash(i*29+e.seed*7+1),an=TAU*(i+h*.9)/n*3,v=(26+92*h2)*(big>1?1.35:1);
+           const f=1-exp(-t*6.5),x=bx+cos(an)*v*f*1.2,y=by+sin(an)*v*f*.86+8*t,go=1+(.75+.9*h3)*t;   // outwards, then past the camera
+           const a=smooth(0,.05,t)*(1-smooth(.18+.20*h3,.42+.33*h3,t));
+           if(a<=.01)continue;
+           const px=FAR_X+(x-FAR_X)*go,py=FAR_Y+(y-FAR_Y)*go,l=(2.4+5.2*h*h)*(big>1?1.35:1)*go*(.82+.18*sin(t*31+i*2.4));
+           this.quad('glow',px,py,l*3.1,l*3.1,0,1,.60,.12,.62*a);this.quad('glow',px,py,l*1.55,l*1.55,0,1,.90,.46,a);
+           if(i%4===0){this.quad('spark',px,py,l*2.6,l*.62,0,1,.95,.66,a);this.quad('spark',px,py,l*2.6,l*.62,TAU/4,1,.95,.66,a)}   // some twinkle like little stars
          }
        }
      }
@@ -809,8 +829,8 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
  // jump, landing, rainbow ring: how big and how long the water flies
  const SPLASH={launch:{power:.55,size:.50,life:.22,low:26,drops:14,force:.7},land:{power:1,size:.80,life:.40,low:22,drops:40,force:1},ring:{power:1,size:1.04,life:.46,low:8,drops:64,force:1.35}};
  // STEP: pictures between two of his last places. RUN: how fast the water runs, if the file does not say it.
- // ABOVE: how a button in the air rises over the camera when he has passed under it. TOUCH: so near he takes it (then a button never slides through him untaken). AWAY: seconds until a missed button has surely left the picture.
- const ABOVE=430,AWAY=.9,TOUCH=84,STEP=.32,RUN=6.0e-4,LINE_=303,FAR_X=240,FAR_Y=320,floor_=Math.floor;
+ // ABOVE: how a button in the air rises over the camera when he has passed under it. TOUCH: so near he takes it (then a button never slides through him untaken). AWAY: seconds until a missed button has surely left the picture. BURST: how long the golden sparkles of a taken one can be seen.
+ const ABOVE=430,AWAY=.9,TOUCH=84,BURST=.76,STEP=.32,RUN=6.0e-4,LINE_=303,FAR_X=240,FAR_Y=320,floor_=Math.floor;
  // Where the slide bends, a button's way stands in the file: its first
  // picture, then x*4, y*4, nearness*1000, lean*1000, radius*10 per picture.
  function along(b,f){
