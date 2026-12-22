@@ -86,6 +86,9 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
   together beautifully." Made and sent: `Studio/for-kling/` (start picture = the very last picture of World 2, picture 360 of `room2-laundry-tube.mp4`, without the two letterings; prompt; negative prompt). Idea: the striped shirt lifts like a
   curtain, behind it the golden ring with a wall of bubbles, then the lavender bubble cavern; 15 seconds, no cut, he stays upright in the middle at the same size (that makes building the room much easier). **World 3 comes after World 2; it
   is built when the owner sends the finished video and says yes, after the newest order is approved.**
+  Then (20:20 UTC): "I don't know if I can do 15 seconds. That's the problem. That's too many credits. [...] I said that 15 seconds is too much. My credits." New plan, given to the owner: **pieces of 5 seconds**, cheapest quality (720p is
+  enough), sound off if it costs extra (the sound can be made here from the other worlds). Piece 1 = `world-3-part-1-prompt-5-seconds.txt` with the start picture. When it comes: save it in `Studio/originals/`, take its last picture as start
+  picture for piece 2 (curve, rainbow ring, heart of gold buttons, calm end toward a warm golden light), write that prompt and send both. ("3 spike tracks dodged" in that message was most likely the TV; nothing of it goes into the game.)
 
 ## Where it stands
 
