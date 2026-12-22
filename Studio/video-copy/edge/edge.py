@@ -4,6 +4,7 @@ import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/vace')
 from film import *
 R1=D+'bw/r1/';K=1.5;Y0,Y1=-104,696
 P=dict(L=dict(x0=-48,a=31,b=59,un=(-48,0),full=(33,57),use=(33,34,49,54)),R=dict(x0=352,a=80,b=132,un=(480,528),full=(81,128),use=(80,82,125,129)))      # the painter works in groups of four pictures (a+1..a+4 ...): known and unknown must not meet inside a group. use = where the new edge fades in and out
+P['S']=dict(x0=352,a=104,b=132,un=(480,528),full=(109,128))      # the end of R once more: goes on from R's pictures 104..108
 def pic(f,x0,d='ext'):
     a=cv2.imread(R1+f'{d}/{f:03d}.png')[round((Y0+104)*K):round((Y1+104)*K),round((x0+48)*K):round((x0+48+176)*K)];return cv2.resize(a,(176,Y1-Y0),interpolation=cv2.INTER_AREA)
 if sys.argv[1]=='job':
@@ -11,7 +12,8 @@ if sys.argv[1]=='job':
         p=P[k];V=[];M=[]
         for f in range(p['a'],p['b']+1):
             c=pic(f,p['x0']);m=np.zeros(c.shape[:2],np.uint8)
-            if p['full'][0]<=f<=p['full'][1]:m[:,max(p['un'][0]-p['x0']-(4 if k=='R' else 0),0):p['un'][1]-p['x0']+(4 if k=='L' else 0)]=255
+            if p['full'][0]<=f<=p['full'][1]:m[:,max(p['un'][0]-p['x0']-(4 if k!='L' else 0),0):p['un'][1]-p['x0']+(4 if k=='L' else 0)]=255
+            if k=='S' and f<=108:c[:,480-p['x0']-4:]=take('edge_R',5)[f-80][:,480-p['x0']-4:]
             V.append(c);M.append(m)
         job('edge_'+k,V,M,'world');q=J+f'edge_{k}.job';t=os.path.getmtime(q)-1800;os.utime(q,(t,t));print(k,len(V),V[0].shape)
 if sys.argv[1]=='look':
@@ -26,6 +28,7 @@ if sys.argv[1]=='join':                            # the painted edge goes into 
     os.makedirs('old',exist_ok=True)
     for k in sys.argv[2]:
         p=P[k];r=take('edge_'+k,5).astype(np.float32);left=k=='L'
+        if k=='R':r=np.concatenate([r[:29],take('edge_S',5).astype(np.float32)[5:]])
         for f in range(p['full'][0],p['full'][1]+1):
             u=p['use'];tw=float(min(ss(u[0]-.01,u[1],f) if f<u[1] else 1,1-ss(u[2],u[3],f)));print(f,round(tw,2),end=' ')
             for d,n in (('ext',f'{f:03d}.png'),('cw',f'{f:03d}.png')):

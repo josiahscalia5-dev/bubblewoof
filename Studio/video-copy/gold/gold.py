@@ -71,6 +71,20 @@ def lamps(T):
             h=cv2.morphologyEx(q.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((15,15),np.uint8));w=np.maximum(w,h.astype(np.float32))
     if not w.any():return T
     w=cv2.GaussianBlur(cv2.dilate(w,np.ones((3,3),np.uint8)),(0,0),1.6)[...,None];v=T.max(-1);t=np.stack([v*.80,v*.955,np.minimum(v*1.04,1)],-1);return T*(1-w)+t*w
+# (used only where the button is half hidden or in the flash; otherwise far_list)
+FAR=[[(56,336.7,5.5),(60,336.7,6),(64,338,6.8),(70,340,8.6),(76,342.5,10),(83,346.8,12)],[(272,297,7),(274,291,8.5),(276,284,10),(278,280,11),(280,277,12),(282,276,13.2),(284,276.6,14.2),(286,279.5,16),(288,285,17.6),(289,288,18)],
+     [(286,217,8),(288,221,9),(290,233,9.5),(291,238,9.8),(293,253,10.5),(295,271,11),(297,288,11.5),(299,303,12),(301,316,12.5),(303,327.5,13.5),(305,334,15),(307,340,16),(309,342.5,16),(311,345,16),(313,352,16),(315,358,16)]]      # the big buttons while they are still far away: picture, middle y, radius (middle x 240.5)
+def far(a,x,y,f,free=None):
+    """brown small buttons far away: the same bright gold as the near ones, their own light and shade stays"""
+    for t in FAR:
+        t=np.array(t,float)
+        if not t[0,0]-1<=f<=t[-1,0]:continue
+        cy=np.interp(f,t[:,0],t[:,1]);r=np.interp(f,t[:,0],t[:,2]);d=np.hypot(x-240.5,y-cy);w=1-ss(r+1,r+4,d)
+        if w.max()<=0:continue
+        b,g,q=a[...,0],a[...,1],a[...,2];w=w*ss(.07,.20,q-b)*ss(-.01,.05,q-g)*(1-ss(.80,.92,g))
+        if free is not None:w=w*free
+        w=cv2.GaussianBlur(w.astype(np.float32),(0,0),.7)[...,None];v=np.clip((cv2.GaussianBlur(q,(0,0),.5)-.40)/.55,0,1);P=np.array([[.03,.38,.74],[.05,.54,.90],[.08,.68,.98],[.42,.88,1.]],np.float32);k=np.array([0,.35,.7,1.]);t2=np.stack([np.interp(v,k,P[:,c]) for c in range(3)],-1).astype(np.float32);a=a*(1-w)+t2*w
+    return a
 def warm(a,keep=None):
     """gold as strong as in the first room: brownish and olive gold becomes warm gold; blue water, pink, purple and white stay. The metal keeps its own light and shade"""
     h=cv2.cvtColor(a.astype(np.float32),cv2.COLOR_BGR2HSV);H,S,V=h[...,0],h[...,1],h[...,2]                    # H 0..360
@@ -106,13 +120,27 @@ def thin(a,x,y,f,free=1.):
     return a*(1-.90*al[...,None])+g*(.90*al[...,None])
 def grid(k,x0,y0,w,h):
     y,x=np.mgrid[0:h,0:w].astype(np.float32);return (x+.5)/k[0]+x0,(y+.5)/k[1]+y0
+def far_list():
+    """the same buttons while they are still far away (farfit.py measured them; they also spin there): f -> [(middle x, middle y, half width, half height, strength)]"""
+    o={}
+    if not os.path.exists(D+'gold/far.npy'):return o
+    A=np.unique(np.load(D+'gold/far.npy').round(4),axis=0)
+    for i,(p,q,e) in enumerate(((56,83,58),(277,289,279),(288,310,290))):
+        t=A[(A[:,0]==i)&(A[:,1]>=p-2)&(A[:,1]<=q)];x=np.arange(t[0,1],t[-1,1]+1);v=np.stack([np.interp(x,t[:,1],t[:,c]) for c in (2,3,4,5)],1);v=cv2.GaussianBlur(np.pad(v,((4,4),(0,0)),mode='reflect',reflect_type='odd').astype(np.float32),(1,0),sigmaX=.01,sigmaY=1.1)[4:-4]
+        for f,(cx,cy,rx,ry) in zip(x,v):
+            if f>=p:o.setdefault(int(f),[]).append((float(cx),float(cy),float(rx*1.02+.25),float(ry*1.02+.25),float(ss(p-1,e,f))))
+    return o
+FL=far_list()
 def lay(a,k,x0,y0,f,him):
-    if f not in GI:return a
-    i,cx,cy,r=GI[f];r=r*1.035;on=float(ss(ON[i][0]-1,ON[i][1],f));kx,ky=k
-    n=max(8,int(np.ceil(2*r*max(k)*1.0)));c=cv2.resize(COIN,(n,n),interpolation=cv2.INTER_AREA);x,y=grid(k,x0,y0,a.shape[1],a.shape[0]);q=1024/1004.
-    u=((x-cx)/(r*q)+1)*n/2-.5;v=((y-cy)/(r*q)+1)*n/2-.5;p=cv2.remap(np.dstack([c[...,:3]*c[...,3:],c[...,3]]).astype(np.float32),u.astype(np.float32),v.astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT)
-    al=p[...,3]*on;sh=cv2.GaussianBlur(al,(0,0),max(1.,r*.05*kx));free=1-him
-    a=a*(1-(.16*np.clip(sh-al,0,1)*free)[...,None]);return a*(1-(al*free)[...,None])+p[...,:3]*(on*free)[...,None]
+    if f not in GI and f not in FL:return a
+    kx,ky=k;x,y=grid(k,x0,y0,a.shape[1],a.shape[0]);W=list(FL.get(f,[]))
+    if f in GI:i,cx,cy,r=GI[f];W.append((cx,cy,r,r,1. if i<2 else float(ss(ON[i][0]-1,ON[i][1],f))))
+    for cx,cy,rx,ry,on in W:
+        rx,ry=rx*1.035,ry*1.035;n=max(8,int(np.ceil(2*max(rx,ry)*max(k))));c=cv2.resize(COIN,(n,n),interpolation=cv2.INTER_AREA);q=1024/1004.;r=max(rx,ry)
+        u=((x-cx)/(rx*q)+1)*n/2-.5;v=((y-cy)/(ry*q)+1)*n/2-.5;p=cv2.remap(np.dstack([c[...,:3]*c[...,3:],c[...,3]]).astype(np.float32),u.astype(np.float32),v.astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT)
+        al=p[...,3]*on;sh=cv2.GaussianBlur(al,(0,0),max(.6,r*.05*kx));free=1-him
+        a=a*(1-(.16*np.clip(sh-al,0,1)*free)[...,None]);a=a*(1-(al*free)[...,None])+p[...,:3]*(on*free)[...,None]
+    return a
 def himat(o,x,y):
     a=o[662:1080,1288:1693,1];m=cv2.remap(a,((x-BOX[0])/BOX[2]*405-.5).astype(np.float32),((y-BOX[1])/BOX[3]*418-.5).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT).astype(np.float32)/255
     m=np.clip((m-.035)*1.075,0,1);m[(x<BOX[0]+.6)|(x>BOX[0]+BOX[2]-.6)|(y<BOX[1]+.6)|(y>BOX[1]+BOX[3]-.6)]=0;return m
@@ -121,13 +149,15 @@ XT,YT=grid((1,1),-48,-104,576,112)
 STILL=np.load(D+'gold/still.npy')/255*1.1;STILLL=cv2.resize(STILL[135:],(576,100),interpolation=cv2.INTER_AREA)       # rows y 750.. at 1.5, and y 840..940 at 1
 def put(o,x,y,a,pad=8):
     h,w=a.shape[:2];x0,y0,x1,y1=max(x-pad,0),max(y-pad,0),min(x+w+pad,PW),min(y+h+pad,PH);b=(a.clip(0,1)*255+.5).astype(np.uint8);o[y0:y1,x0:x1]=cv2.copyMakeBorder(b,y-y0,y1-y-h,x-x0,x1-x-w,cv2.BORDER_REPLICATE)[:y1-y0,:x1-x0]
-def fix(f,o):
+LOWA=np.load(D+'gold/lowA.npy') if os.path.exists(D+'gold/lowA.npy') else None      # low.py: the strip below the video while the big button goes past, pictures 125..139
+def fix(f,o,low=True):
     s=o.copy();M=cv2.transpose(o[0:864,0:1272]).astype(np.float32)/255;C=o[8:654,1288:1808].astype(np.float32)/255;Tp=o[880:992,600:1176].astype(np.float32)/255;L=o[880:1056,8:584].astype(np.float32)/255
     him=himat(o,X1,Y1);M=blob(f,M,X1,Y1,him);C=blob(f,C,X2,Y2,0*X2)
     pale=wings(f,X1,Y1);pal2=wings(f,X2,Y2)
     M=warm(M,np.maximum(him,pale));C=warm(C,pal2);Tp=lamps(warm(Tp));L=warm(L);L,M=foot(f,L,M)
     m=1-ss(2,9,np.abs(np.clip(f,24,40)-f)) if not 24<=f<=40 else 1.;M[1125:]-=STILL[:147]*(1-m);L[:100]-=STILLL[:100]*(1-m)      # faint flat lines that stood still in the flowing water (still.py)
     M=thin(M,X1,Y1,f,1-him);C=thin(C,X2,Y2,f);Tp=thin(Tp,XT,YT,f)
+    M=far(M,X1,Y1,f,1-him);C=far(C,X2,Y2,f)
     if f in PL:M=plain(M,X1,Y1,f,1-him);C=plain(C,X2,Y2,f);Tp=plain(Tp,XT,YT,f)
     if f in GI:                                             # what is left of the old brown button in the hidden world: water instead
         i,cx,cy,r=GI[f];g=(C[...,2]-C[...,0]);slide=(np.abs(X2-240)<.50*(Y2-320)+3)&(Y2>326 if i==0 else np.hypot(X2-cx,Y2-cy)<1.45*r);old=((g>-.02)&slide&(Y2<cy+1.5*r)&(Y2>cy-(3.2 if i==0 else 1.5)*r)).astype(np.uint8)
@@ -135,6 +165,7 @@ def fix(f,o):
         if old.any():
             q=(C.clip(0,1)*255).astype(np.uint8);q=cv2.inpaint(q,old,7,cv2.INPAINT_TELEA);w=cv2.GaussianBlur(old.astype(np.float32),(0,0),1.5)[...,None];C=C*(1-w)+q.astype(np.float32)/255*w
     M=lay(M,(1.5,1.5),-48,0,f,him);C=lay(C,(520/576.,646/716.),-48,300,f,0*X2)
+    if low and LOWA is not None and 125<=f<125+len(LOWA):L=LOWA[f-125].astype(np.float32)/255
     put(s,600,880,Tp);put(s,8,880,L)
     m=(M.clip(0,1)*255+.5).astype(np.uint8);s[0:864,0:1272]=cv2.transpose(m);s[0:864,1272:1280]=s[0:864,1271:1272];s[864:872,0:1280]=s[863:864,0:1280]
     put(s,1288,8,C);return s
