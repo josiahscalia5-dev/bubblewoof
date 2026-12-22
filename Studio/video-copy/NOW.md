@@ -46,7 +46,7 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 - [x] **New app with that built (08:25 UTC, same test key, goes over the older ones) and sent to the owner: this is the one to use.**
 - [ ] Honest scores out of 10 for the owner in the closing message.
 
-## What I am doing at this moment (22 Dec, 12:25 UTC)
+## What I am doing at this moment (22 Dec, 12:46 UTC)
 
 The owner played the app on their real phone and sent a recording (not in this repository: it shows private things of their phone). It runs evenly there. Then new wishes came. In this order:
 
@@ -68,9 +68,13 @@ The owner played the app on their real phone and sent a recording (not in this r
 > swimming through the real world, the real game, somehow make it where the real game and the video doesn't look like it's cut off. And make it connected where it looks clean. And same for the rest of the
 > game, if there's any issues that I just mentioned right now.
 
-4. [ ] **0:20 = the second half of the camera turn** (`cam/comp.py`, whirlpool numbers 186 to 202): there Room 1's world is laid over the film's world with a soft upright edge that travels to the left, faster
-      than the walls: it looks like a wipe. New: one wide picture of the place (film's wall and window | a painted piece in between | Room 1's first picture, without his wake), and the camera swings over it
-      as over one real place; his wake grows behind him while he starts to swim; the water goes slowly from turquoise to the game's blue. Tools: `bridge/`.
+4. [ ] **0:20 = the second half of the camera turn** (`cam/comp.py`, whirlpool numbers 186 to 202): there Room 1's world was laid over the film's world with a soft upright edge that travels to the left,
+      faster than the walls: it looked like a wipe. New (tools in `bridge/`): one wide picture of the place (film's wall and window | a painted piece in between | Room 1's first picture, without his wake), and the
+      camera swings over it as over one real place; his wake grows behind him while he starts to swim; the water goes slowly from turquoise to the game's blue.
+      State 12:45 UTC: `canvas.py`, `paint1.py`, `calm0.py`, `wide.py`, `way2.py` (the turn is 8 pictures longer now: 72 instead of 64, pictures 154 to 225, softer landing), `sign.py`, `swing.py` are done, the
+      result looks like one place, no edge and no double picture any more (`bash bridge/look.sh s.jpg 232 11 182 184 ...` makes the pictures and lays them out). Next: `wall2.py` paints the wall above the video
+      without the visible row at y = 0 (pieces 168 and 180), then `cam/topwall.py all 0 1`, `cam/comp.py` 154..183, `bridge/wide.py`, `bridge/swing.py 0 1`; then sound (`cam/sound.py`, 72/24 s instead of 64/24),
+      `cam/pack.sh` (72 pictures) -> `Game/web/art/turn.mp4`, `cut/turn.webm`, `cut/mv/turn/`, and 64 -> 72 in `Game/test/ride.cjs` lines 112 and 127.
 5. [ ] **The girl's video fills the whole phone**: all opening pictures (228 girl + 170 `whirlpool.mp4`) sharpened like the rooms (`open/up.py` -> `open/up/`), and above and below real scenery instead of the
       blurred mirror image. Content untouched. New free tool for painting what no picture shows: Stable Diffusion (`sd/`, model dreamshaper-8-inpainting + LCM, licence CreativeML OpenRAIL-M: results may be used
       in a paid app; `sd/get2.sh`, `sd/fill.py`). First try on picture 1: very good. The camera's way is measured in `open/cam.npz` (`open/cam.py`).
@@ -92,4 +96,7 @@ The owner played the app on their real phone and sent a recording (not in this r
 
 9. [ ] **Gold rings of the laundry room** (and the lamp arches of Room 1): colour strong and warm as in the owner's approved video, not faded or brown when they come near and pass, also above and below the video.
 10. [ ] **Go through the whole ride picture by picture at phone size** and repair every small thing that is not clean.
+**Fourth message (12:44 UTC), word for word:** "Make sure you're saving everything every 5 minutes to my GitHub repository and for my other Claude account that has credits, just in case I run out of credits on
+here. And when I say continue on my other Claude account [...] just automatically, from the word continue, automatically continue on where we exactly left off on here when I run out of credits."
+
 6. [ ] Checked in the recording: golden doorway (Room 1 to Room 2) and the way into the ending look clean on the phone.
