@@ -161,9 +161,10 @@
      this.lastLaunch=this.lastLand=this.lastButton=-10;this.squash=0;
      this.score=this.combo=0;this.perfect=0;this.orbit=0;this.steered=this.leapt=0;
      this.past=[{t:0,x:0,on:1}];this.fx=[];this.spray=0;
-     this.giants=f.list('giants',(g,r)=>({t:r.from+[g].flat()[0]/r.info.fps,worth:[g].flat()[1]||GIANT,taken:false}));
-     this.rings=f.list('rings',(t,r)=>({t:r.from+t/r.info.fps,taken:false}));
-     this.buttons=f.list('buttons',([t,x,high,way],r)=>({t:r.from+t,x,high:high||0,room:r,way:way||null,taken:false,gone:false}));
+     // giants: the video's own big buttons, [picture, worth, x, y]. With a place they are a line on the water.
+     this.giants=f.list('giants',(g,r)=>{const [n,worth,x,y]=[g].flat();return {t:r.from+n/r.info.fps,worth:worth||GIANT,at:y?[x,y]:null,taken:false}});
+     this.rings=f.list('rings',(q,r)=>{const [n,power]=[q].flat();return {t:r.from+n/r.info.fps,power:power||0,taken:false}});
+     this.buttons=f.list('buttons',([t,x,high,way],r)=>({t:r.from+t,x,high:high||0,room:r,way:way||null,far:r.info.far||1.65,taken:false,gone:false}));
      this.end=f.length;
    }
    steer(d){
@@ -215,7 +216,7 @@
      const since=this.real-this.lastLand;
      this.squash=since<.34?exp(-since*13)*cos(since*22)*.075:0;
      const a=this.past;a.push({t:this.real,x:this.x,on:this.air>=0?0:1});
-     while(a.length>2&&a[1].t<this.real-.5)a.shift();
+     while(a.length>2&&a[1].t<this.real-.75)a.shift();
      // Water thrown up by a quick swerve.
      if(this.air<0&&abs(this.vx)>150){
        this.spray+=dt*abs(this.vx)*.20;
@@ -233,12 +234,15 @@
    meet(old,t){
      for(const g of this.giants)if(!g.taken&&t>=g.t){
        g.taken=true;this.score+=g.worth;this.lastButton=this.t;this.perfect++;
-       this.emit('clear');
+       if(g.at){                         // the video lets it burst where he sits; beside it or above it the game does
+         if(this.air>=0||abs(this.x)>16)this.fx.push({type:'gold',at:this.real,x:0,high:0,at_:g.at,big:1.7,seed:this.score});
+         this.emit('button',this.combo++);
+       }else this.emit('clear');
      }
      // The rings splash in the video itself. Where he steers, water flies too.
      for(const r of this.rings)if(!r.taken&&t>=r.t){
        r.taken=true;this.emit('splash');
-       this.fx.push({type:'ring',at:this.real,x:this.x,seed:round(r.t*24),power:this.air>=0?0:smooth(14,70,abs(this.x))});
+       this.fx.push({type:'ring',at:this.real,x:this.x,seed:round(r.t*24),power:this.air>=0?0:max(r.power,smooth(14,70,abs(this.x)))});
      }
      for(const b of this.buttons){
        if(b.taken||b.gone||t<b.t-.035)continue;
@@ -318,7 +322,7 @@ void main(){
 }`;
  const WORLD_F=COMMON+LOOK+`
 in vec2 p;flat in vec4 a,b;out vec4 color;
-uniform vec2 uPast[14];uniform float uRest,uStep,uTilt;
+uniform vec2 uPast[14],uWake;uniform float uRest,uStep,uTilt,uMirror;
 vec2 past(float n){float k=clamp(n/uStep,0.,12.999);int i=int(k);return mix(uPast[i],uPast[i+1],fract(k));}
 float on_(float n,float soft){                  // was he on the water then? with soft, round ends
   return .25*(past(n-soft).y+past(n-soft*.35).y+past(n+soft*.35).y+past(n+soft).y);
@@ -331,18 +335,24 @@ void main(){
   u.x+=uCam.x*clamp((u.y-320.)/LINE,1.,1.75);      // he and his trail move as one piece
   vec2 seat=a.xy,side=vec2(cos(a.z),sin(a.z)),ax=b.xy,ap=b.zw;
   float d=dot(u-seat,ax);
-  if(d>-80.){
-    float n=(1./LINE-1./(LINE+max(d,0.)))/6.0e-4;
+  if(d>uWake.x-34.){                               // a.w: how fast the water runs away behind him
+    float n=(1./LINE-1./(LINE+max(d,0.)))/a.w;
     vec2 h=past(n);
-    h.y=on_(n+.42*pow(dot(u-seat,side)-h.x,2.)/9000.,max(.34,26./((LINE+max(d,0.))*(LINE+max(d,0.))*6.0e-4)));
+    h.y=on_(n+.42*pow(dot(u-seat,side)-h.x,2.)/9000.,max(.34,26./((LINE+max(d,0.))*(LINE+max(d,0.))*a.w)));
     vec2 s=u-side*h.x*(1.+max(d-36.,0.)/LINE);
     float lean=uTilt*(1.-smoothstep(6.,70.,d));                 // it leans with him where it starts
     vec2 v=s-seat;s=seat+vec2(cos(lean)*v.x+sin(lean)*v.y,cos(lean)*v.y-sin(lean)*v.x);
-    float l=1.;
-    if(s.x>524.)l=(524.-ap.x)/max(s.x-ap.x,1.);else if(s.x<-44.)l=(-44.-ap.x)/min(s.x-ap.x,-1.);
-    if(s.y>1010.)l=min(l,(1010.-ap.y)/max(s.y-ap.y,1.));
-    s=ap+(s-ap)*l;
-    float m=changed(s),on=smoothstep(-46.,-22.,dot(s-seat,ax))*h.y*(1.-smoothstep(.004,.03,him(s)));
+    if(uMirror>0.){                                // a wide wave goes on down beyond the edge of the picture
+      s.y-=uMirror*(max(s.x-524.,0.)+max(-44.-s.x,0.));
+      if(s.x>524.)s.x=1048.-s.x;else if(s.x<-44.)s.x=-88.-s.x;
+      if(s.y>1010.)s.y=2020.-s.y;
+    }else{                                         // a narrow trail runs along its own lines
+      float l=1.;
+      if(s.x>524.)l=(524.-ap.x)/max(s.x-ap.x,1.);else if(s.x<-44.)l=(-44.-ap.x)/min(s.x-ap.x,-1.);
+      if(s.y>1010.)l=min(l,(1010.-ap.y)/max(s.y-ap.y,1.));
+      s=ap+(s-ap)*l;
+    }
+    float m=changed(s),on=smoothstep(uWake.x,uWake.y,dot(s-seat,ax))*h.y*(1.-smoothstep(.004,.03,him(s)));
     if(m*on>.004){
       vec3 o=film(s),k=mix(o,clean(s),m);
       vec3 q=(o+.02)/(k+.02);
@@ -374,13 +384,13 @@ void main(){
   gl_Position=vec4(v.x*2.-1.,1.-v.y*2.,0.,1.);
 }`;
  const HIM_F=COMMON+LOOK+`
-in vec2 p;flat in vec4 a,b;out vec4 color;uniform float uRest;uniform vec4 uHim;
+in vec2 p;flat in vec4 a,b;out vec4 color;uniform float uRest;uniform vec4 uHim;uniform vec2 uWake;
 void main(){
   float m=him(p);
   if(m<.004)discard;
   vec3 o=film(p),w=world(p),q=(o+.02)/(w+.02);
   // Right under him his soft edge and the start of his rainbow are one piece.
-  float joined=smoothstep(-46.,-22.,dot(p-a.xy,b.xy))*uHim.w;
+  float joined=smoothstep(uWake.x,uWake.y,dot(p-a.xy,b.xy))*uHim.w;
   float t=max(m,clamp(1.-min(q.r,min(q.g,q.b)),0.,1.)*joined);
   vec4 cut=vec4(min(max(o-w*(1.-t),0.),vec3(max(t,joined))),t)*smoothstep(.004,.03,m);
   color=mix(cut,vec4(o,1.)*smoothstep(.004,.35,m),uRest);
@@ -422,7 +432,7 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
        const data=this.texture(gl.NEAREST),n=f.info.frames,a=new Float32Array(n*8),p=f.info.pose;
        for(let i=0;i<n;i++){
-         a.set([p.x[i]/10,p.y[i]/10,p.lean[i]/1000,0],i*4);
+         a.set([p.x[i]/10,p.y[i]/10,p.lean[i]/1000,p.w?p.w[i]*1e-6:RUN],i*4);
          a.set([p.ax[i]/1000,p.ay[i]/1000,p.ex[i],p.ey[i]],(n+i)*4);
        }
        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,n,2,0,gl.RGBA,gl.FLOAT,a);
@@ -523,7 +533,7 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
    pose(g,film){                     // where he sits in the video right now, between two pictures
      const p=film.info.pose,n=film.info.frames,q=clamp((g.t-film.from)*film.info.fps-.5,0,n-1.001),i=q|0,k=q-i;
      const at=a=>mix(a[i],a[i+1],k);
-     return {x:at(p.x)/10,y:at(p.y)/10,lean:at(p.lean)/1000,ax:at(p.ax)/1000,ay:at(p.ay)/1000};
+     return {x:at(p.x)/10,y:at(p.y)/10,lean:at(p.lean)/1000,ax:at(p.ax)/1000,ay:at(p.ay)/1000,run:p.w?at(p.w)*1e-6:RUN};
    }
    quad(name,x,y,rx,ry,turn=0,r=1,g=1,b=1,a=1,glow=0){
      if(a<=.003||this.count>=900)return;
@@ -562,14 +572,16 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      const view=this.view(aspect),after=max(0,g.t-g.end),zoom=1+after*.42;
      const moved=max(abs(g.x)*.5,g.jump*.5,abs(g.tilt)*90,abs(g.squash)*60);
      let rest=1-smooth(.25,3.2,moved);
-     const list=g.ago?Array.from({length:14},(_,i)=>g.ago(i*STEP/24)):[];
-     if(list.some(q=>q.on<.999||abs(q.x)>.4))rest=min(rest,1-smooth(.2,3,list.reduce((m,q)=>max(m,(1-q.on)*4,abs(q.x)*.5),0)));
+     // His last places, as far back as the water behind him can still be seen.
+     for(const r of old?[old,now]:[now]){
+       r.step=STEP*RUN/this.pose(g,r.film).run;r.past=new Float32Array(28);
+       if(g.ago)for(let i=0;i<14;i++){const q=g.ago(i*r.step/24);r.past.set([q.x,q.on],i*2);if(q.on<.999||abs(q.x)>.4)rest=min(rest,1-smooth(.2,3,max((1-q.on)*4,abs(q.x)*.5)))}
+     }
      // Nothing new to show: leave the finished picture on the glass.
      const same=[fresh,this.live(g),trip.at,trip.over,g.x.toFixed(2),g.jump.toFixed(1),g.tilt.toFixed(3),g.squash.toFixed(3),rest.toFixed(2),zoom,this.width].join();
      if(!fresh&&!this.live(g)&&!old&&same===this.painted)return;
      this.painted=same;
-     const past=new Float32Array(28);list.forEach((q,i)=>{past[i*2]=q.x;past[i*2+1]=q.on});
-     const all={view,zoom,rest,past};
+     const all={view,zoom,rest};
      if(old&&old.got){                         // two rooms at once, for a few pictures
        this.scene(g,old,all,null);this.scene(g,now,all,this.second());
        gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
@@ -587,17 +599,17 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      }
      return o.frame;
    }
-   scene(g,room,{view,zoom,rest,past},target){
-     const gl=this.gl,film=room.film,o=this.pose(g,film),sx=cos(o.lean),sy=sin(o.lean),cam=FOLLOW*g.x*sx;
+   scene(g,room,{view,zoom,rest},target){
+     const gl=this.gl,film=room.film,o=this.pose(g,film),sx=cos(o.lean),sy=sin(o.lean),cam=FOLLOW*g.x*sx,wake=film.info.wake||[-46,-22];
      gl.bindFramebuffer(gl.FRAMEBUFFER,target);gl.viewport(0,0,this.width,this.height);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
      [room.video,room.data,this.atlas].forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)});
      const shared=({p,u})=>{
        gl.useProgram(p);gl.uniform1i(u.V,0);gl.uniform1i(u.D,1);gl.uniform4fv(u.uView,view);
        gl.uniform4fv(u.uBox,film.info.box);gl.uniform1f(u.uFrame,min(film.info.frames-1,(g.t-film.from)*film.info.fps));
-       gl.uniform3f(u.uCam,cam,0,zoom);gl.uniform1f(u.uRest,rest);
+       gl.uniform3f(u.uCam,cam,0,zoom);gl.uniform1f(u.uRest,rest);gl.uniform2fv(u.uWake,wake);
      };
      shared(this.world);
-     gl.uniform2fv(this.world.u.uPast,past);gl.uniform1f(this.world.u.uStep,STEP);gl.uniform1f(this.world.u.uTilt,g.tilt);
+     gl.uniform2fv(this.world.u.uPast,room.past);gl.uniform1f(this.world.u.uStep,room.step);gl.uniform1f(this.world.u.uTilt,g.tilt);gl.uniform1f(this.world.u.uMirror,film.info.mirror||0);
      gl.bindVertexArray(this.empty);gl.drawArrays(gl.TRIANGLES,0,3);
      this.behind(g,o,cam,sx,sy);this.flush(view);
      shared(this.him);
@@ -610,7 +622,7 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      gl.bindVertexArray(null);
    }
    live(g){
-     return g.fx.length>0||g.buttons.some(b=>!b.taken&&!b.gone&&b.t-g.t<1.7&&b.t-g.t>-.2);
+     return g.fx.length>0||g.buttons.some(b=>!b.taken&&!b.gone&&b.t-g.t<b.far+.05&&b.t-g.t>-.2);
    }
    place(b,t,cam){                   // a gold button on its way: from the far point, straight at him
      if(b.way){                      // or along the bends of the slide, as the file says
@@ -625,7 +637,7 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
    each(g,cam,front,fn){
      for(let i=g.buttons.length-1;i>=0;i--){
        const b=g.buttons[i];
-       if(b.taken||b.t-g.t>1.65||b.t-g.t<-.16)continue;
+       if(b.taken||b.t-g.t>b.far||b.t-g.t<-.16)continue;
        const q=this.place(b,g.t,cam);
        if(!q||(q.k>1.02)!==front)continue;
        fn(q,b,i);
@@ -680,11 +692,11 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
          this.drop(x0+e.side*(62+30*h3),y0-4-22*h2,e.side*(90+210*h),-(60+190*h2),t,1.3+2.6*h3*h3,(1-smooth(.16,.40+.2*h,t))*.75);
        }else if(e.type==='gold'&&t<.62){
          const [bx,by]=e.at_?[e.at_[0]-cam,e.at_[1]]:[FAR_X-2+e.x-cam,FAR_Y+LINE_-(e.high||34)];
-         const flash=1-smooth(.0,.20,t);
-         this.quad('glow',bx,by,70+190*t,70+190*t,0,1,.70,.22,flash*.80,1);
+         const flash=1-smooth(.0,.20,t),big=e.big||1;
+         this.quad('glow',bx,by,(70+190*t)*big,(70+190*t)*big,0,1,.70,.22,flash*.80,1);
          for(let i=0;i<30;i++){           // the button bursts into gold, like the big ones in the video
            const h=B.hash(i*13+e.seed*37),h2=B.hash(i*57+e.seed*11+5),an=TAU*(i+h*.9)/30,v=70+330*h2*h2+60*h;
-           const f=1-exp(-t*5.5),d=14+v*f*.34,px=bx+cos(an)*d,py=by+sin(an)*d*.9+150*t*t,a=1-smooth(.16,.36+.24*h,t);
+           const f=1-exp(-t*5.5),d=(14+v*f*.34)*big,px=bx+cos(an)*d,py=by+sin(an)*d*.9+150*t*t,a=1-smooth(.16,.36+.24*h,t);
            const l=(5+15*h2)*(1.15-f*.75);
            this.quad('spark',px,py,l,l*.34,Math.atan2(sin(an)*.9*v*(1-f)+300*t,cos(an)*v*(1-f)),1,.74+.22*h,.24+.42*h2*h,a,1);
            if(i%5===0){const tw=max(0,sin(t*26+i))*a;this.quad('glow',px,py,9+7*h,9+7*h,0,1,.86,.5,tw,1)}
@@ -695,7 +707,8 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
  }
  // jump, landing, rainbow ring: how big and how long the water flies
  const SPLASH={launch:{power:.55,size:.50,life:.22,low:26,drops:14,force:.7},land:{power:1,size:.80,life:.40,low:22,drops:40,force:1},ring:{power:1,size:1.04,life:.46,low:8,drops:64,force:1.35}};
- const STEP=.32,LINE_=303,FAR_X=240,FAR_Y=320,floor_=Math.floor;
+ // STEP: pictures between two of his last places. RUN: how fast the water runs, if the file does not say it.
+ const STEP=.32,RUN=6.0e-4,LINE_=303,FAR_X=240,FAR_Y=320,floor_=Math.floor;
  // Where the slide bends, a button's way stands in the file: its first
  // picture, then x*4, y*4, nearness*1000, lean*1000, radius*10 per picture.
  function along(b,f){

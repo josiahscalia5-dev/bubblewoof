@@ -1,0 +1,32 @@
+# plan1.py : everything that happens in Room 1 -> plan.json
+#  giants: the video's own line of floating gold buttons: [picture, worth, x, y]; the video lets each of them burst there.
+#  rings:  the six rainbow rings: picture, or [picture, how big the game's own splash is] where the video itself has only a small one.
+#  buttons: small spinning gold buttons: [seconds, x at him, height, [first picture, [x*4, y*4, nearness*1000, lean*1000, radius*10, ...]]].
+#           They ride on the river exactly like the video's own ones (flow.py), appear behind the crest of the water and come towards him.
+import sys,json
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+from calm import *
+R,L_=106,-108
+ROW=[(R,(40,45,50)),(L_,(66,71,76)),('H',(87,91)),(R,(101,106,111)),('H',(123,127)),(L_,(143,147.,152)),(R,(161,165,170)),
+     (L_,(205,209)),(R,(226,230)),(L_,(246,250)),(R,(266,270)),(L_,(282,286)),('H',(302,306))]
+def rimat(f,X): return float(rim(f)[0,int(np.clip(X-PX0,0,PW_-1))])
+def way(n,x,high):
+    n=int(n);rs=SEAT[n][1]-HZ;o=[];sz=rs/362.;h=(250 if high else 36)*sz
+    for m in range(-3,60):                                                   # m pictures before it reaches him
+        f=n-m
+        if f<0 or f>=N: continue
+        X,Y=(flow.back(n,240.+x,SEAT[n][1],m) if m>=0 else flow.fore(n,240.+x,SEAT[n][1],-m));X,Y=float(X),float(Y);k=(Y-HZ)/rs
+        if m>0 and (k<.10 or (not high and Y<rimat(f,X)+7)): break
+        o.append((f,[round(X*4),round((Y-h*k)*4),round(k*1000),0,round(32*sz*k*10)]))
+    o.sort();return [o[0][0],sum((v for _,v in o),[])]
+if __name__=='__main__':
+    T=tracks();G=[]
+    for k,t in ARR.items():
+        if k=='A': continue
+        i=int(t);a=T[k][i];b=T[k].get(i+1,a);u=t-i;G.append([t,5,round(a[0]*(1-u)+b[0]*u),round(a[1]*(1-u)+b[1]*u)])
+    B=[]
+    for x,ns in ROW:
+        for n in ns: hi=x=='H';w=way(n,0 if hi else x,hi);B.append([round(int(n)/24+1/48,4),0 if hi else x,250 if hi else 0,w])
+    lead=max(b[0]*24-b[3][0] for b in B)/24
+    p=dict(limit=14,next=318,far=round(lead+.05,2),wake=[-172,-140],mirror=2.06,giants=G,rings=[186.5,[219.5,.8],[237.5,.8],[260,.8],[276.3,.8],[292.5,.8]],buttons=B)
+    json.dump(p,open('plan.json','w'),separators=(',',':'));print(len(G),'big',len(B),'small',os.path.getsize('plan.json'),'bytes, seen up to',round(lead,2),'s before');print(G);print([(b[0],b[1],b[3][0],len(b[3][1])//5) for b in B])

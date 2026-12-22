@@ -1,15 +1,15 @@
-# pack.py out.mp4 [first last] : all layers of the room side by side in one video file, with its numbers and its own sound inside
+# pack.py out.mp4 [first last [numbers]] : Room 1, all layers of the room side by side in one video file, with its numbers and its own sound inside
 import sys,json,subprocess
 sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from rl import *
-import geo;G=geo.G
+from flow import C,PW as POW,HZ
 PW,PH=1920,1088
 def hm(f): return cv2.imread(f'mat/{f:03d}.png',0)
 def box():
     """the smallest frame that always holds all of him (video pixels)"""
     if os.path.exists('box.npy'): return [float(v) for v in np.load('box.npy')]
     u=np.zeros((512,512),np.uint8)
-    for f in range(361): u=np.maximum(u,cv2.threshold(hm(f),6,255,0)[1])
+    for f in range(331): u=np.maximum(u,cv2.threshold(hm(f),6,255,0)[1])
     y,x=np.nonzero(u);k=320/512.;b=[HX+x.min()*k-3,HY+y.min()*k-3,HX+(x.max()+1)*k+3,HY+(y.max()+1)*k+3];b=[float(np.floor(b[0])),float(np.floor(b[1])),float(np.ceil(b[2])),float(np.ceil(b[3]))]
     np.save('box.npy',[b[0],b[1],b[2]-b[0],b[3]-b[1]]);return [b[0],b[1],b[2]-b[0],b[3]-b[1]]
 BOX=box()
@@ -35,14 +35,18 @@ def picture(f):
     for i,b in enumerate(bits): o[1040:1056,1704+16*i:1720+16*i]=255*b
     return o
 def info(plan):
-    s=np.load('seat.npy');l=np.load('lean.npy');I=lambda a,m=1:[int(round(float(v)*m)) for v in a]
-    d=dict(v=1,frames=361,fps=24,limit=plan['limit'],box=[round(v,2) for v in BOX],
-        pose=dict(x=I(s[:,0],10),y=I(s[:,1],10),lean=I(l,1000),ax=I(G.axis[:,0],1000),ay=I(G.axis[:,1],1000),ex=I(G.apex[:,0]),ey=I(G.apex[:,1])),giants=plan['giants'],rings=plan.get('rings',[]),buttons=plan['buttons'])
-    return d
+    """the room's numbers. w: how fast the water runs away behind him (the pictures since it passed him, at 200 pixels behind him), in millionths"""
+    s=np.load('seat.npy');l=np.load('lean.npy');I=lambda a,m=1:[int(round(float(v)*m)) for v in a];n=331;rs=s[:,1]-HZ
+    past=(rs**(1-POW)-(rs+200)**(1-POW))/((POW-1)*C);w=np.clip((1/303.-1/503.)/past,1.55e-4,6e-4)
+    return dict(v=1,frames=n,fps=24,limit=plan['limit'],next=plan['next'],far=plan['far'],wake=plan['wake'],mirror=plan['mirror'],box=[round(v,2) for v in BOX],
+        pose=dict(x=I(s[:,0],10),y=I(s[:,1],10),lean=I(l,1000),ax=[0]*n,ay=[1000]*n,ex=[240]*n,ey=[283]*n,w=I(w,1e6)),giants=plan['giants'],rings=plan['rings'],buttons=plan['buttons'])
 if __name__=='__main__':
-    out=sys.argv[1];a,b=(int(sys.argv[2]),int(sys.argv[3])) if len(sys.argv)>3 else (0,361)
+    out=sys.argv[1];a,b=(int(sys.argv[2]),int(sys.argv[3])) if len(sys.argv)>3 else (0,331)
     head='BWROOM'+json.dumps(info(json.load(open('plan.json'))),separators=(',',':'))+'BWROOM';open(out+'.meta.txt','w').write(';FFMETADATA1\ncomment='+head.replace('\\','\\\\').replace('=','\\=').replace(';','\\;').replace('#','\\#')+'\n')
     web=out.endswith('.webm')
+    if len(sys.argv)>4 and sys.argv[4]=='numbers':        # only new numbers for a file that is there already
+        t=out.replace('.','.old.',1) if '/' not in out else os.path.join(os.path.dirname(out),'old.'+os.path.basename(out))
+        os.replace(out,t);sys.exit(subprocess.call(['ffmpeg','-v','error','-y','-i',t,'-i',out+'.meta.txt','-map','0','-map_metadata','1','-c','copy','-movflags','+faststart',out]))
     code=['-c:v','libvpx-vp9','-crf','17','-b:v','0','-row-mt','1','-cpu-used','4','-deadline','good','-g','48','-c:a','libopus','-b:a','160k'] if web else ['-c:v','libx264','-preset',os.environ.get('PRESET','slow'),'-crf',os.environ.get('CRF','17'),'-profile:v','high','-level','4.0','-g','48','-bf','2','-maxrate','18M','-bufsize','18M','-c:a','copy','-movflags','+faststart']
     p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{PW}x{PH}','-r','24','-i','-','-ss',str(a/24),'-i',os.environ['ROOM_VIDEO'],'-i',out+'.meta.txt','-map','0:v','-map','1:a','-map_metadata','2',
         '-vf','scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-r','24','-t',f'{(b-a)/24:.6f}']+code+[out],stdin=subprocess.PIPE)
