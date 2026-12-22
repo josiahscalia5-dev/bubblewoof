@@ -25,10 +25,10 @@ function serve(map={}){
   });
 }
 // stills: "tunnel=folder,tube=folder" (or one folder, then it is the tube's). tube, tunnel: the room files this browser can open.
-async function open({w=400,h=867,dpr=2,tube=process.env.TUBE,tunnel=process.env.TUNNEL,movies={},stills=null,movie=null,query='',real=false}={}){
+async function open({w=400,h=867,dpr=2,tube=process.env.TUBE,tunnel=process.env.TUNNEL,movies={},stills=null,movie=null,query='',real=false,launch={}}={}){
   const map={};if(tube)map['art/tube.mp4']=tube;if(tunnel)map['art/tunnel.mp4']=tunnel;for(const k in movies)map['art/'+k+'.mp4']=movies[k];if(movie)map['movie/']=movie;
   if(stills)for(const q of stills.split(',')){const [a,b]=q.includes('=')?q.split('='):['tube',q];map['still/'+a+'/']=b}
-  const server=await serve(map),browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+  const server=await serve(map),browser=await chromium.launch({...launch,args:['--autoplay-policy=no-user-gesture-required','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   const page=await browser.newPage({viewport:{width:w,height:h},deviceScaleFactor:dpr});
   const said=[];page.on('pageerror',e=>said.push('ERROR '+(e.stack||e.message).split('\n').slice(0,6).join(' | ')));page.on('console',m=>{if(['error','warning'].includes(m.type())&&!/ReadPixels/.test(m.text()))said.push(m.type()+' '+m.text())});
   if(!real)await page.addInitScript(()=>{

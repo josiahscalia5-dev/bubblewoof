@@ -1,0 +1,32 @@
+// ear.cjs [quick|play] : how the game's joins run on a phone with a real loudspeaker. A phone's sound is late (about 0.2 s), and the video player's clock waits for it.
+//   xvfb-run -a bash ear.sh 200 node ear.cjs quick      (200 = how late the loudspeaker is, in milliseconds; 30 = like a computer)
+// It writes down every picture that reached the glass, and prints where a picture stood longer than 1/12 s and where pictures were skipped or came twice. LIST=1 prints all of them.
+// EAR=sound.wav records what the loudspeaker plays, WEB= another copy of the game, OPEN=1 lets the browser say what the films say about themselves.
+'use strict';const {open}=require('./stage.cjs'),{spawn}=require('child_process');const C='/tmp/claude-0/s/518830892029/scratchpad/cut/';
+(async()=>{
+  const how=process.argv[2]||'quick',S=await open({w:160,h:347,dpr:1,tube:'/tmp/claude-0/s/518830892029/scratchpad/r2/stage/tube.webm',tunnel:'/tmp/claude-0/s/518830892029/scratchpad/r1/stage/quick.webm',movies:{landing:C+'landing.webm',whirlpool:C+'whirlpool.webm',turn:C+'turn.webm'},real:true,launch:{headless:!process.env.DISPLAY,ignoreDefaultArgs:['--mute-audio']}}),p=S.page;
+  const ear=process.env.EAR?spawn('parec',['-d','ear.monitor','--file-format=wav','--latency-msec=20',process.env.EAR],{stdio:'ignore'}):null;
+  await p.evaluate(()=>{
+    window.log=[];const a=BW.app,trip=a.film,F=trip.films[0].constructor.prototype,up=F.upload;
+    F.upload=function(gl){up.call(this,gl);this.code=Math.round((this.v.media||0)*24)};
+    window.calls=[];const P=HTMLMediaElement.prototype,play=P.play;P.play=function(){const q=this.dataset.file||this.id||'film'+a.movies.indexOf(this);calls.push([performance.now(),q,+this.currentTime.toFixed(3),this.volume]);return play.call(this)};
+    [...a.movies,...trip.films.map(f=>f.v)].forEach(v=>{const f=(t,m)=>{v.media=m.mediaTime;v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)});
+    // place: seconds on the way from the beginning of the camera's film (0) through room 1 (2.25) and room 2 (15)
+    const k=()=>{let place=null,what='';if(a.mode==='clip'){what='film'+a.reel;place=a.video.media===undefined?null:a.video.media+(a.reel===2?0:a.reel===1?-6.375:-15.875)}
+      else if(a.mode==='play'){const f=trip.now;what='room'+(trip.at+1);place=2.25+f.from+(f.code??0)/24}
+      log.push([performance.now(),what,place===null?null:+place.toFixed(4),a.mode==='play'&&trip.at?+trip.over.toFixed(2):'',+(a.mode==='play'?trip.now.v.currentTime:a.video.currentTime).toFixed(3),+(a.mode==='play'?trip.now.v.volume:a.video.volume).toFixed(2)]);requestAnimationFrame(k)};requestAnimationFrame(k);
+  });
+  const b=await p.locator(how==='play'?'#play':'#quick').boundingBox();await p.mouse.click(b.x+b.width/2,b.y+b.height/2);
+  await p.waitForFunction(()=>BW.app.mode==='play'&&BW.app.g.t>14.5,undefined,{timeout:90000,polling:100});
+  const {log,calls}=await p.evaluate(()=>({log,calls}));if(ear)ear.kill();await S.close();
+  const t0=calls[0][0],T=x=>((x-t0)/1000).toFixed(2);
+  if(process.env.LIST)for(const x of log)console.log(T(x[0]),...x.slice(1));
+  console.log('films set off:',calls.map(q=>`${q[1]} at ${T(q[0])} s, volume ${q[3]}`).join('; '));
+  // runs of the same picture
+  const run=[];for(const x of log){if(x[2]===null||!x[1])continue;const l=run.at(-1);if(l&&l.place===x[2])l.to=x[0];else{if(l)l.to=x[0];run.push({what:x[1],place:x[2],from:x[0],to:x[0]})}}
+  const gone=x=>((x.place-2.25)*24).toFixed(0);let bad=0;
+  for(let i=1;i<run.length;i++){const a=run[i-1],b=run[i],d=(b.place-a.place)*24,ms=a.to-a.from;
+    if(ms>84&&a.place>-15.8){bad=Math.max(bad,ms);console.log(`  ${T(a.from)} s: ${a.what} picture ${gone(a)} stood ${Math.round(ms)} ms${a.what===b.what?'':' (then '+b.what+')'}`)}
+    if(d<-.5||d>2.5)console.log(`  ${T(b.from)} s: ${a.what} -> ${b.what}: ${d>0?'skipped '+(d-1).toFixed(0):'went back '+(-d).toFixed(0)} pictures (${gone(a)} -> ${gone(b)})`)}
+  console.log(how,'with a loudspeaker',process.env.PULSE_LATENCY_MSEC,'ms late: longest stand-still',Math.round(bad),'ms;',S.said.filter(x=>!/404/.test(x)).slice(0,4));
+})().catch(e=>{console.error('FAILED',e);process.exit(1)});
