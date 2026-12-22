@@ -53,7 +53,10 @@ def clean(f):
         W0=O*(1-np.maximum(Wk,R)[...,None])+P*np.maximum(Wk,R)[...,None];hole=(cv2.dilate((A>.05).astype(np.float32),E(wide+2))>.5).astype(np.float32)
         x0,y0,n=48,326,384;r=np.s_[y0-PY0:y0-PY0+n,x0-PX0:x0-PX0+n];L=W0.copy();L[r]=tall.lama(W0[r],hole[r])
         m0=float(np.interp(f,RIMM[:,0],RIMM[:,1]));lo=float(np.interp(f,(183,206,214,331),(900,900,500,500)));low=ss(545,600,yy) if f<60 else ss(m0+45,m0+85,yy) if f<183 else ss(lo,lo+60,yy);q=(l*(1-low))[...,None];P=np.where((Ag>.002)[...,None],P*(1-q)+L*q,P)
-    P=draw_buttons(P,f);keep=(1-ss(0.,.02,M))[...,None];P=O*keep+P*(1-keep);S=ss(6,26,yy-rim(f));return O,A,P.clip(0,1),M.clip(0,1).astype(np.float32),S.astype(np.float32)
+    if 43<=f<=66:                                          # the golden burst of button B on his left belongs to what moves with him: under it is calm water
+        t=max(f-45,0);k=float(np.interp(f,(43,44,60,66),(0,1,1,0)));M=np.maximum(M,k*(1-ss(.62,1.,np.hypot((xx-(52-2.*t))/(165+4*t),(yy-(585+5*t))/(150+4*t))))*ss(6,40,yy-rim(f)))
+    P=draw_buttons(P,f);keep=(1-ss(0.,.02,M))[...,None]
+    P=O*keep+P*(1-keep);S=ss(6,26,yy-rim(f));return O,A,P.clip(0,1),M.clip(0,1).astype(np.float32),S.astype(np.float32)
 # --- the game's own way of putting the layers together, for looking at the result here
 def at_(img,X,Y,mode=cv2.BORDER_CONSTANT): return cv2.remap(img,(X-PX0-.5).astype(np.float32),(Y-PY0-.5).astype(np.float32),cv2.INTER_LINEAR,borderMode=mode)
 def compose(f,ox,oy,parts,cam=.34,wet=1.):
