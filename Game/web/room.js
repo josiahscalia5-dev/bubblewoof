@@ -42,6 +42,7 @@
    constructor(video,url){
      this.v=video;this.url=url;this.info=null;this.fresh=false;this.shown=-1;
      this.heard=0;this.winding=0;
+     this.held=null;                   // closed at this second, its last picture still stands
      this.from=0;                      // when this room begins, in seconds of the whole ride
      video.playsInline=true;video.loop=false;video.preload='auto';
      video.addEventListener('seeked',()=>{this.winding=0;this.fresh=true});
@@ -64,8 +65,8 @@
      });
      this.fresh=true;return this;
    }
-   close(){                          // a phone can only hold a few videos open
-     const v=this.v;v.pause();this.winding=0;
+   close(at=null){                   // a phone can only hold a few videos open
+     const v=this.v;v.pause();this.winding=0;this.held=at;
      if(v.src){v.removeAttribute('src');v.load()}
    }
    // While it winds back, the picture still belongs to the last ride.
@@ -73,12 +74,13 @@
      if(this.winding&&performance.now()-this.winding>1500)this.winding=0;
      return !this.winding&&this.v.readyState>=2;
    }
-   get time(){return this.winding?0:this.v.currentTime}
+   get time(){return this.held??(this.winding?0:this.v.currentTime)}
    get stopped(){return this.v.paused&&!this.v.ended}
    get frames(){return this.info.next||this.info.frames}      // pictures until the next room takes over
    rewind(){
-     const v=this.v;v.pause();v.volume=1;
-     if(v.currentTime>0||v.ended){this.winding=performance.now();v.currentTime=0}
+     const v=this.v;v.pause();v.volume=1;this.held=null;
+     if(!v.src)this.open().catch(()=>{});          // it had made room for the next one
+     else if(v.currentTime>0||v.ended){this.winding=performance.now();v.currentTime=0}
      this.fresh=true;
    }
    play(sound){
@@ -112,7 +114,7 @@
      this.length=t;this.limit=this.films.reduce((n,f)=>n+f.info.limit,0);
      return this;
    }
-   reset(){this.at=0;this.over=1;this.called=false;this.woken=false}
+   reset(){this.at=0;this.over=1;this.late=0;this.called=this.woken=this.failed=false}
    get now(){return this.films[this.at]}
    get past(){return this.over<1?this.films[this.at-1]:null}
    get time(){return this.now.from+this.now.time}
@@ -131,6 +133,10 @@
    }
    pause(){for(const f of this.films)f.pause()}
    mute(off){this.sound=!off;for(const f of this.films)f.mute(off)}
+   wake(next){
+     this.woken=true;this.failed=false;
+     next.open().then(()=>{next.v.volume=0},()=>{next.close();this.failed=true});
+   }
    step(dt){
      const f=this.now,next=this.films[this.at+1];
      if(this.over<1){
@@ -141,8 +147,13 @@
      }
      if(!next)return;
      const left=next.from-(f.from+f.time);
-     if(!this.woken&&f.time>1.5){      // while this room plays, let the phone open the next one
-       this.woken=true;next.open().then(()=>{next.v.volume=0},()=>{this.woken=false;next.close()});
+     if(!this.woken&&f.time>1.5)this.wake(next);       // while this room plays, let the phone open the next one
+     // A weak phone cannot hold two big films open. Then this one makes room at its
+     // end: its last picture stays until the next room moves.
+     this.late=left>.05||this.called||next.ready?0:this.late+dt;
+     if(this.late>(this.failed?0:1)&&(f.held===null||this.failed)){
+       if(f.held===null)f.close(f.time);
+       next.close();this.wake(next);
      }
      if(!this.called&&left<.092&&next.ready){this.called=true;next.play(this.sound)}
      if(this.called&&next.time>.02){this.at++;this.over=0;this.called=this.woken=false}
