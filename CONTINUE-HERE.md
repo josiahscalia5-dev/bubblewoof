@@ -73,6 +73,10 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
 - First screen (22 Dec): exactly the picture the owner sent, `Studio/originals/moonlit-menu.png`, unchanged, with real buttons on the
   painted ones. Instructions in `Studio/originals/start-screen-instructions.md`.
 
+- **Third world? (owner's question, 22 Dec, 19:55 UTC, word for word: "Isn't there a third part that had a third world that Claude hadn't built yet?")** Answer given: yes, two more Kling videos exist that are not in the game: the
+  **Bubble Cavern** (`guide-1-rinse-bubble-cavern.mp4`: through a wall of bubbles into a lavender cave, waterfalls, giant rainbow bubbles, heart of gold buttons; small pictures in `Studio/guides/rinse.jpg`) and the slow golden tunnel with the star
+  door (`Studio/guides/done.jpg`). Both were dropped earlier in the owner's order of the rooms. The videos themselves are not in the project. Asked: does the owner want the cavern as World 3, and to send its video again. **Build nothing of it before a yes.**
+
 ## Where it stands
 
 | Part | State |
