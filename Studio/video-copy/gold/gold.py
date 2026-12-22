@@ -33,21 +33,38 @@ def blob(f):
             return full,cv2.GaussianBlur(m.astype(np.float32)/255,(0,0),3.5)
     return None
 def warm(a,keep=None):
-    """gold as strong as in the first room: brownish and olive gold becomes warm gold; blue water, pink, purple and white stay"""
+    """gold as strong as in the first room: brownish and olive gold becomes warm gold; blue water, pink, purple and white stay. The metal keeps its own light and shade"""
     h=cv2.cvtColor(a.astype(np.float32),cv2.COLOR_BGR2HSV);H,S,V=h[...,0],h[...,1],h[...,2]                    # H 0..360
     w=ss(14,24,H)*(1-ss(56,70,H))*ss(.22,.42,S)*ss(.10,.24,V)
     if keep is not None:w=w*(1-keep)
-    w=cv2.GaussianBlur(w,(0,0),.8);S2=np.clip(S*(1+.17*w)+.03*w,0,1);lift=w*(1-ss(.52,.74,V))*ss(.12,.30,V);V2=np.clip(V*(1+.27*w*(1-ss(.70,.98,V)))+.17*lift,0,1);S2=np.clip(S2+.13*lift*(1-ss(.62,.85,S)),0,1);H2=H-w*np.clip(H-39,0,30)*.70+w*np.clip(38-H,0,12)*.55
+    w=cv2.GaussianBlur(w,(0,0),.8);shade=V-cv2.GaussianBlur(V,(0,0),5)
+    S2=np.clip(S*(1+.15*w)+.03*w,0,1);V2=np.clip(V*(1+.20*w*(1-ss(.70,.98,V)))+.45*w*shade*(1-ss(.85,1,V)),0,1);H2=H-w*np.clip(H-39,0,30)*.70+w*np.clip(38-H,0,12)*.55
     return cv2.cvtColor(np.dstack([H2,S2,V2]).astype(np.float32),cv2.COLOR_HSV2BGR)
-TH={int(q[0]):q[1:4] for q in np.load(D+'gold/thin.npy')};TH[222]=np.array([222.,333.,272.])
+PL={}
+for q in np.load(D+'gold/plain.npy'):PL.setdefault(int(q[0]),[]).append(q[1:])
+RAMP=np.array([[0,.30,.165,.03],[.28,.58,.345,.075],[.55,.86,.56,.145],[.8,.99,.76,.32],[1,1,.92,.62]])           # deep gold .. shine (r g b)
+def plain(a,x,y,f,free=1.):
+    """the two rings without lamps in the bends were brown and grey: the same shapes, light and shade in real gold"""
+    for n,cx,cy,ro,ri in PL.get(f,()):
+        rho=np.hypot(x-cx,y-cy);z=2.5+.02*ro;zone=ss(ri-2.2*z,ri-.8*z,rho)*(1-ss(ro+.6*z,ro+2*z,rho))
+        if zone.max()<.02:continue
+        kx=a.shape[1]/576.;b=cv2.GaussianBlur(a.astype(np.float32),(0,0),(.55+.0045*ro)*kx);q=b[...,2]-b[...,0];V=a.max(-1);L=.11*a[...,0]+.59*a[...,1]+.30*a[...,2];g=b[...,1]-b[...,0]
+        S=(V-a.min(-1))/np.maximum(V,.05);foam=ss(.44,.56,L)*(1-ss(.16,.30,S));w=zone*ss(-.24,-.05,q)*ss(-.16,-.03,g)*(1-ss(.66,.80,L))*(1-foam)*free*float(ss(166 if n==0 else 179,172 if n==0 else 186,f));w=cv2.GaussianBlur(w.astype(np.float32),(0,0),.9*kx)
+        L=cv2.GaussianBlur(L,(0,0),(1.0+.004*ro)*kx);D_=L-cv2.GaussianBlur(L,(0,0),5*kx);t=np.clip((L-.20)/.36+.6*D_,0,1);r=np.stack([np.interp(t,RAMP[:,0],RAMP[:,k]) for k in (3,2,1)],-1).astype(np.float32);a=a*(1-.92*w[...,None])+r*(.92*w[...,None])
+    return a
+TP=np.load(D+'gold/thinp.npz');TF={int(f):i for i,f in enumerate(TP['f'])}
 def thin(a,x,y,f,free=1.):
-    """the one thin grey ring in the bend: gold like the others"""
-    if not 207<=f<=222:return a
-    cx,cy,r=TH[f];rho=np.hypot(x-cx,y-cy);t=.021*r+1.3;band=np.exp(-((rho-r)/t)**2*.8)
-    if band.max()<.02:return a
-    q=a[...,2]-.35*a[...,0];kx=a.shape[1]/576.;d=cv2.GaussianBlur(q,(0,0),.8*kx)-cv2.GaussianBlur(q,(0,0),max(2.5,.05*r)*kx);vis=cv2.GaussianBlur(ss(.004,.040,d).astype(np.float32),(0,0),1.2*kx)
-    al=np.clip(band*1.25,0,1)*vis*float(ss(206,210,f))*free*(1-ss(.74,.90,a.min(-1)));V=a.max(-1);k=np.clip(.80+1.0*(V-.60),.55,1.12);ang=np.clip(-(y-cy)/r*.6+.5,0,1)
-    g=np.dstack([.13+.10*ang,.50+.16*ang,.80+.13*ang]).astype(np.float32)*k[...,None];return a*(1-(al*.92)[...,None])+g*(al*.92)[...,None]
+    """the one thin grey ring in the bend: a thin ring of gold like the others, exactly on its own line (thinp.py)"""
+    if f not in TF:return a
+    i=TF[f];cx,cy,r=TP['c'][i];rho=np.hypot(x-cx,y-cy);k=(np.rad2deg(np.arctan2(y-cy,x-cx))%360)*2;z=np.zeros_like(k,np.float32);look=lambda v:cv2.remap(np.r_[v,v[:2]].astype(np.float32)[None],k.astype(np.float32),z,cv2.INTER_LINEAR)
+    old=rho-r-look(TP['off'][i]);d=rho-r-look(TP['line'][i]);t=.013*r+1.15;al=np.exp(-(np.abs(d)/t)**2.6);see=look(ss(.003,.022,TP['con'][i]));mn=a.min(-1);on=free*(1-ss(.66,.82,mn))*float(ss(205.5,210,f)*(1-ss(221.6,223.4,f)));al=al*see*on
+    h=2.1*t+.8;gone=(see*on*(1-ss(.75*h,h,np.abs(old)))).astype(np.float32)                                    # the grey line itself: water from both sides of it
+    if gone.max()>.02:
+        ux,uy=(x-cx)/np.maximum(rho,1),(y-cy)/np.maximum(rho,1);x0,y0,kx,ky=x[0,0],y[0,0],x[0,1]-x[0,0],y[1,0]-y[0,0];side=lambda m:cv2.remap(a.astype(np.float32),((x+ux*(m-old)-x0)/kx).astype(np.float32),((y+uy*(m-old)-y0)/ky).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+        v=np.clip(old/h*.5+.5,0,1)[...,None];a=a*(1-gone[...,None])+(side(-h)*(1-v)+side(h)*v)*gone[...,None]
+    if al.max()<.02:return a
+    lum=look(TP['lum'][i]);u=d/t;up=np.clip(-(y-cy)/r,-1,1);s=np.clip(.52+.22*up-.42*u+1.3*(lum-lum.mean()),0,1);g=np.stack([np.interp(s,RAMP[:,0],RAMP[:,k]) for k in (3,2,1)],-1).astype(np.float32)
+    return a*(1-.90*al[...,None])+g*(.90*al[...,None])
 def grid(k,x0,y0,w,h):
     y,x=np.mgrid[0:h,0:w].astype(np.float32);return (x+.5)/k[0]+x0,(y+.5)/k[1]+y0
 def lay(a,k,x0,y0,f,him):
@@ -62,6 +79,7 @@ def himat(o,x,y):
     m=np.clip((m-.035)*1.075,0,1);m[(x<BOX[0]+.6)|(x>BOX[0]+BOX[2]-.6)|(y<BOX[1]+.6)|(y>BOX[1]+BOX[3]-.6)]=0;return m
 X1,Y1=grid((1.5,1.5),-48,0,864,1272);X2,Y2=grid((520/576.,646/716.),-48,300,520,646)
 XT,YT=grid((1,1),-48,-104,576,112)
+STILL=np.load(D+'gold/still.npy')/255*1.1;STILLL=cv2.resize(STILL[135:],(576,100),interpolation=cv2.INTER_AREA)       # rows y 750.. at 1.5, and y 840..940 at 1
 def put(o,x,y,a,pad=8):
     h,w=a.shape[:2];x0,y0,x1,y1=max(x-pad,0),max(y-pad,0),min(x+w+pad,PW),min(y+h+pad,PH);b=(a.clip(0,1)*255+.5).astype(np.uint8);o[y0:y1,x0:x1]=cv2.copyMakeBorder(b,y-y0,y1-y-h,x-x0,x1-x-w,cv2.BORDER_REPLICATE)[:y1-y0,:x1-x0]
 def fix(f,o):
@@ -75,7 +93,9 @@ def fix(f,o):
             if which==0:M=r
             else:C=r
     M=warm(M,np.maximum(him,0));C=warm(C);Tp=warm(Tp);L=warm(L)
+    m=1-ss(2,9,np.abs(np.clip(f,24,40)-f)) if not 24<=f<=40 else 1.;M[1125:]-=STILL[:147]*(1-m);L[:100]-=STILLL[:100]*(1-m)      # faint flat lines that stood still in the flowing water (still.py)
     M=thin(M,X1,Y1,f,1-him);C=thin(C,X2,Y2,f);Tp=thin(Tp,XT,YT,f)
+    if f in PL:M=plain(M,X1,Y1,f,1-him);C=plain(C,X2,Y2,f);Tp=plain(Tp,XT,YT,f)
     if f in GI:                                             # what is left of the old brown button in the hidden world: water instead
         i,cx,cy,r=GI[f];g=(C[...,2]-C[...,0]);slide=(np.abs(X2-240)<.50*(Y2-320)+3)&(Y2>326 if i==0 else np.hypot(X2-cx,Y2-cy)<1.45*r);old=((g>-.02)&slide&(Y2<cy+1.5*r)&(Y2>cy-(3.2 if i==0 else 1.5)*r)).astype(np.uint8)
         old=cv2.dilate(old,np.ones((7,7),np.uint8));old[np.hypot(X2-cx,Y2-cy)<.90*r]=1
