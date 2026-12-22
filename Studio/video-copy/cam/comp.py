@@ -58,9 +58,27 @@ def ground(P,F,g):
     b=base(g)+4;t=np.maximum(yy-b,0);wob=2.2*np.sin(yy*.55+g*.9)*ss(0,30,t)+1.4*np.sin(yy*.23-g*.6);m=at(F,xx+wob,b-t*1.05);k=.34*np.exp(-t/42)*(yy>b-1)*(1-ss(186,196,g));m=cv2.GaussianBlur(m,(0,0),1.6)
     P=P*(1-m[...,3:]*k[...,None])+m[...,:3]*k[...,None];w=.5*F[...,3].max(0)
     e=np.exp(-(((xx-240)/112)**2+((yy-b+2)/17)**2)**1.2);return P*(1-(.38*e*(1-.6*ss(190,200,g)))[...,None])
+def _noise(q,_r=np.random.default_rng(11)):
+    n=np.tile(_r.random((256,512)).astype(np.float32),(3,3));n=cv2.GaussianBlur(n,(0,0),q)[256:512,512:1024];n=(n-n.mean())/n.std();return cv2.resize(n,(1024,512),interpolation=cv2.INTER_CUBIC)
+NOI=[_noise(q) for q in (1.2,2.6,6.)]
+def noi(i,X,Y): return cv2.remap(NOI[i],np.mod(X,1023.).astype(np.float32),np.mod(Y,511.).astype(np.float32),cv2.INTER_LINEAR)
+def foam(O,F,g):
+    """the water closes round him: his lowest edge dips in a little, with a broken line of foam along it"""
+    k=ss(157,165,g)*(1-ss(191,198,g))
+    if k<=0: return O
+    A=F[...,3];h=CH-1-np.argmax(A[::-1]>.5,0);has=(A>.5).any(0)&(xx[0]>90)&(xx[0]<390);i=np.flatnonzero(has);yb=np.interp(np.arange(CW),i,h[i]/K-MT);yb=np.minimum(cv2.GaussianBlur(yb[None].astype(np.float32),(0,0),sigmaX=5,sigmaY=.1)[0],yb+1.5)
+    mid=(xx[0][i[0]]+xx[0][i[-1]])/2;half=(xx[0][i[-1]]-xx[0][i[0]])/2;u=(xx-mid)/half;side=(1-ss(.93,1.10,np.abs(u)))*(1-ss(34,52,base(g)-yb))[None];d=yy-yb[None];D=CU(g)*.55
+    n1,n2,n3=noi(0,(xx+D)*1.7,yy*3.1+g*1.9),noi(1,(xx+D)*1.5,yy*3.+g*1.1),noi(2,(xx+D)*1.2,yy*2.+g*.7)
+    dip=ss(-5.5,1.5,d+1.6*n2)*.62*side;W_=P0_=O;wat=cv2.GaussianBlur(O[np.minimum(np.arange(CH)+14,CH-1)],(0,0),2.)*.75+np.array([.98,.93,.80],np.float32)*.25;inside=dip*A;o=O*(1-(inside*k)[...,None])+wat*(inside*k)[...,None]
+    line=np.exp(-((d-.6-1.0*n3)/1.9)**2)*(.55+.33*n2).clip(0,1);sp=np.exp(-((d-5-2.*n3)/(5.5+1.5*n3).clip(2,9))**2)*ss(.15,1.5,n1+.55*n2)*.62;f=((line*.72+sp)*side*k).clip(0,.85)[...,None];return o*(1-f)+np.array([1.,.985,.95],np.float32)*f
+def real(p):
+    """he himself, cut out of room 1's picture p (premultiplied)"""
+    a=at(cv2.imread(R1+f'mat/{p:03d}.png',0).astype(np.float32)/255,xx,yy,80,380,1.6,cv2.BORDER_CONSTANT,cv2.INTER_LINEAR)[...,None];return np.dstack([rd(R1+f'ext/{p:03d}.png')*a,a])
 def shot(g):
-    P=back(g);F=him_on(g);P=ground(P,F,g);O=P*(1-F[...,3:])+F[...,:3];e=ss(200.5,205.5,g)
-    if e>0: O=O*(1-e)+room(g-196,False)*e
+    if g>=206: return room(g-196,False)
+    P=back(g);F=him_on(g);e=ss(200.5,205.5,g);P=ground(P,F,g)
+    if e>0: F=F*(1-e)+real(g-196)*e                              # only he goes over into his real self; the world behind him is one picture all the time
+    O=foam(P*(1-F[...,3:])+F[...,:3],F,g)
     k={154:.8,155:.55,156:.3,157:.12}.get(g,0)
     if k:                                                        # the two small signs go out softly
         n=cv2.resize(nat(g),(720,1272),interpolation=cv2.INTER_CUBIC);c=np.zeros((848,480),np.float32);c[804:842,312:468]=1;c[12:58,2:64]=1;c=cv2.resize(lp(c,1.5),(720,1272))[...,None]*k;O[156:1428,72:792]=O[156:1428,72:792]*(1-c)+n*c

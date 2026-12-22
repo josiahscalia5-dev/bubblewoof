@@ -17,5 +17,25 @@ def start():
     w=(1-ss(-5,-3,y))*ss(38,42,x)*(1-ss(-4,0,edge))*(1-keep);O=P*(1-w[...,None])+s*w[...,None]
     m=((y>-13)&(y<1.5)&(x>36)&(edge<8)&(tip>12))|((np.abs(edge)<10)&(y<1.5))|((x>196)&(x<272)&(y>-13)&(y<9))|((x>36)&(x<47)&(y<1.5));O=paint(O,m.astype(np.float32),x0=8);save('start1.png',O)
     v=np.s_[0:round((104+120)*1.5)];t=np.vstack([P[v],O[v]]);cv2.imwrite('/tmp/claude-0/s/383958245476/scratchpad/t.jpg',(cv2.resize(t,None,fx=1.7,fy=1.7,interpolation=cv2.INTER_CUBIC).clip(0,1)*255).astype(np.uint8),[1,92])
+LAST=48
+def run():
+    """the same way of carrying along as tall2.py; the sliver of the button at the upper border of pictures 0..9 becomes wool first"""
+    src=open('tall2.py').read().split("if __name__=='__main__':")[0];g=globals();exec(src,g);c0=g['canvas0']
+    def cv(t):
+        E=c0(t)
+        if t>9: return E
+        P=cv.last if cv.last is not None else E;ins=IN[...,None];V=np.where(ins,E,P);m=((x>192)&(x<284)&(y>-6)&(y<9.5)).astype(np.float32);V=paint(V,m,x0=8);return np.where(ins,V,0).astype(np.float32)
+    cv.last=rd('start1.png');g['canvas0']=cv;os.makedirs('ext_w',exist_ok=True)
+    P=cv.last;k=(ss(0,3.,DO)*IN)[...,None];P=cv(0)*k+P*(1-k);st=g['unbadge'](P);save('ext_w/000.png',P)
+    for t in range(1,LAST):
+        cv.last=st;P,st=g['step2'](t,st,cv(t));st=g['unbadge'](st);save(f'ext_w/{t:03d}.png',P);print(t,flush=True)
+def put():
+    os.makedirs('ext_c',exist_ok=True)
+    for t in range(LAST):
+        n=f'ext/{t:03d}.png';b=f'ext_c/{t:03d}.png'
+        if not os.path.exists(b): os.link(n,b)
+        A,N=rd(b),rd(f'ext_w/{t:03d}.png');w=1-ss(-1,2,y)
+        if t<=9: w=np.maximum(w,ss(186,194,x)*(1-ss(282,290,x))*(1-ss(9,12,y)))
+        v=(w*(1-ss(LAST-6,LAST,t)))[...,None];save(f'ext/{t:03d}.png',A*(1-v)+N*v)
 if __name__=='__main__':
-    {'start':start}[sys.argv[1]]()
+    {'start':start,'run':run,'put':put}[sys.argv[1]]()
