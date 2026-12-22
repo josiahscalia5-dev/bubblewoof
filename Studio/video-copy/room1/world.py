@@ -1,0 +1,67 @@
+# world.py : Room 1's clean world (calm.py's water, the video's own buttons and rings, and what is behind his hat) -> cw/NNN.png, cw/NNN_m.png
+#   python3 -I world.py save part parts [first last]      python3 -I world.py look out f...   (video | clean | steered left | right | jump)
+import sys
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+from calm import *
+import tall
+RC=np.load('ringc.npy');RP=np.load('ringp.npy')
+def ringband(f):
+    a=np.zeros_like(xx);c=np.zeros(xx.shape+(3,),np.float32)
+    for k,p,cx,cy,r in RC[RC[:,1]==f]:
+        if r>1500 or r<40: continue
+        u=np.hypot(xx-cx,yy-cy)/r;b=ss(.63,.73,u)*(1-ss(1.245,1.31,u));low=ss(40,220,yy-cy);col=np.stack([np.interp(u,RP[:,0],RP[:,1+i]) for i in range(3)],-1).astype(np.float32)
+        col=col+(1-col)*(low*ss(1.02,1.16,u)*.8)[...,None];b=(b*(1-.45*low)).astype(np.float32);c=c*(1-b[...,None])+col*b[...,None];a=np.maximum(a,b)
+    return a,c/np.maximum(a,1e-3)[...,None]
+SPR=None
+def sprite():
+    """the video's own floating button, cut from the picture where it is near and whole"""
+    global SPR
+    if SPR is None:
+        f=34;x,y=tracks()['B'][f];r=(y-HZ)*.29;im=cv2.imread(f'ext/{f:03d}.png').astype(np.float32)/255;n=192;v,u=np.mgrid[0:n,0:n].astype(np.float32);u=(u+.5)/n*3-1.5;v=(v+.5)/n*3-1.5
+        a=samp(im,x+u*r,y+v*r,K,-MX,-MT);g=a[...,2]-a[...,0];m=((g>.22)&(np.hypot(u/1.12,(v-.02)/.86)<1)).astype(np.uint8);m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,E(6));k,l,s,_=cv2.connectedComponentsWithStats(m);m=(l==1+s[1:,4].argmax()).astype(np.uint8)
+        c=cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0];m=cv2.drawContours(m*0,[cv2.convexHull(max(c,key=len))],-1,1,-1);SPR=(a,cv2.GaussianBlur(cv2.erode(m,E(1)).astype(np.float32),(0,0),1.2))
+    return SPR
+def draw_buttons(P,f):
+    """the line of gold buttons goes on behind him until it reaches him"""
+    a,m=sprite()
+    for k,t in tracks().items():
+        if f not in t or f>=ARR.get(k,999): continue
+        x,y=t[f]
+        if y<372: continue
+        r=float(y-HZ)*.29;u=(((xx-x)/r+1.5)/3*192-.5).astype(np.float32);v=(((yy-y)/r+1.5)/3*192-.5).astype(np.float32);q=cv2.remap(m,u,v,cv2.INTER_AREA if r<40 else cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT)[...,None]*float(ss(372,392,y))
+        c=cv2.remap(a,u,v,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE);P=P*(1-q)+c*q
+    return P
+def wk(f): return float(np.interp(f,(183,186,203,209,331),(1,0,0,1,1)))              # during the big splash there is no wake of his own
+def lamaset(f): return 1. if 183<=f<=206 else float(np.interp(f,(103,109,178,183),(0,1,1,1))) if 103<f<183 else float(np.interp(f,(206,210),(1,0)))
+def clean(f):
+    O=patch(f);A=him(f);Ag=cv2.GaussianBlur(cv2.dilate((A>.05).astype(np.float32),E(7)),(0,0),2.5)
+    b,_,w=base(f);d,acc,mid=ripples(f);P=(b+d).clip(0,1);P=draw_buttons(P,f)
+    ra,rc=ringband(f);P=P*(1-ra[...,None])+rc*ra[...,None]
+    e=edge(f)-15;Wk=ss(-8,9,yy-e)*wk(f);R=rainbow(f);M=np.maximum(np.maximum(Ag,Wk),R)
+    l=lamaset(f)
+    if l>0:
+        W0=O*(1-np.maximum(Wk,R)[...,None])+P*np.maximum(Wk,R)[...,None];hole=(cv2.dilate((A>.05).astype(np.float32),E(9))>.5).astype(np.float32)
+        x0,y0,n=48,326,384;r=np.s_[y0-PY0:y0-PY0+n,x0-PX0:x0-PX0+n];L=W0.copy();L[r]=tall.lama(W0[r],hole[r])
+        m0=float(np.interp(f,RIMM[:,0],RIMM[:,1]));low=ss(m0+45,m0+85,yy) if f<183 else np.zeros_like(yy);q=(l*(1-low))[...,None];P=np.where((Ag>.002)[...,None],P*(1-q)+L*q,P)
+    keep=(1-ss(0.,.02,M))[...,None];P=O*keep+P*(1-keep);S=ss(6,26,yy-rim(f));return O,A,P.clip(0,1),M.clip(0,1).astype(np.float32),S.astype(np.float32)
+# --- the game's own way of putting the layers together, for looking at the result here
+def at_(img,X,Y,mode=cv2.BORDER_CONSTANT): return cv2.remap(img,(X-PX0-.5).astype(np.float32),(Y-PY0-.5).astype(np.float32),cv2.INTER_LINEAR,borderMode=mode)
+def compose(f,ox,oy,parts,cam=.34,wet=1.):
+    O,A,P,M,S=parts;W=O*(1-M[...,None])+P*M[...,None];s=SEAT[f];ap=(240.,283.)
+    d=yy-s[1];at=(1-((O+.02)/(W+.02)).min(-1)).clip(0,1);dom=ss(-46,-22,d);body=A<=.004;A2=np.where(body,0,np.maximum(A,at*dom));T=(O-W*(1-at[...,None])).clip(0,1);dm=dom*body;T=T*dm[...,None];at=at*dm
+    y1=yy-320;q=np.minimum(np.maximum(y1,.9*np.hypot(xx-240,y1))/303,1.75);c=cam*ox;wx=xx+c*q;o=at_(W,wx,yy,cv2.BORDER_REPLICATE)
+    ux=xx+c*np.clip(y1/303,1,1.75);k=ox*(1+np.maximum(yy-s[1]-36,0)/303);X=ux-k;Y=yy.copy();l=np.where(X>524,(524-ap[0])/np.maximum(X-ap[0],1),np.where(X<-44,(-44-ap[0])/np.minimum(X-ap[0],-1),1.));X,Y=ap[0]+(X-ap[0])*l,ap[1]+(Y-ap[1])*l
+    if wet>0:
+        cl=at_(S,wx,yy)*wet;a=at_(at.astype(np.float32),X,Y)*cl;o=o*(1-a[...,None])+at_(T.astype(np.float32),X,Y)*cl[...,None]
+    hx,hy=ux-ox,yy+oy;a=at_(A2.astype(np.float32),hx,hy);H=np.minimum((O-W*(1-A2[...,None])).clip(0,1),np.maximum(A2,dom)[...,None])*(A>.004)[...,None];o=o*(1-a[...,None])+at_(H.astype(np.float32),hx,hy);return o.clip(0,1)
+if __name__=='__main__':
+    if sys.argv[1]=='look':
+        r=[]
+        for f in [int(v) for v in sys.argv[3:]]:
+            p=clean(f);O,A,P,M,S=p;v=np.hstack([O,O*(1-M[...,None])+P*M[...,None],compose(f,-80,0,p),compose(f,80,0,p),compose(f,30,112,p,wet=0.)]);v=cv2.resize(v,None,fx=.62,fy=.62,interpolation=cv2.INTER_AREA);v=(v*255).astype(np.uint8);cv2.putText(v,str(f),(5,20),0,.7,(255,255,255),2);r.append(v)
+        cv2.imwrite(sys.argv[2],np.vstack(r),[1,90])
+    if sys.argv[1]=='save':
+        a,b=int(sys.argv[2]),int(sys.argv[3]);lo,hi=(int(sys.argv[4]),int(sys.argv[5])) if len(sys.argv)>5 else (0,N);os.makedirs('cw',exist_ok=True)
+        for f in range(lo,hi):
+            if f%b==a:
+                O,A,P,M,S=clean(f);save(f'cw/{f:03d}.png',P);save(f'cw/{f:03d}_m.png',np.dstack([M,S,M*0]))
