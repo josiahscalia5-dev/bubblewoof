@@ -159,13 +159,16 @@ WIPE={37:0,38:0,39:0,267:1,268:2,279:1,280:1,291:1,292:1}                    # t
 ARC={267:285,268:300,279:285,280:305}                                    # the thin rainbow arc in these pictures: up to here nothing is wiped
 def wipe(t):
     O=pic(t);W=near_water(O);M=melted(O,W) if WIPE[t]==0 else ss(.07,.16,np.abs(lp(O,2.)-W).max(-1));m=np.clip(lp(cv2.dilate((M*OUT).astype(np.float32),EL(25)),6.)*1.5,0,1)*(1-ss(330,420,Y))*ss(ARC.get(t,0),ARC.get(t,0)+30,np.hypot(X-240,Y-305))*(WIPE[t]<2);bad=np.where(OUT,m,0);P=fill(O,m,bad,t);return O*(1-m[...,None])+P*m[...,None],np.zeros(X.shape,np.float32)
+SIDE=np.exp(-np.hypot(np.maximum(np.maximum(-X,X-480),0),np.maximum(-Y,0))/34.)*OUT
 def seamed(N,t):
-    """at the edge of the owner's video the water in the new strips takes on its light (every place from the nearest place of the edge, also round the corners; the ring keeps its own), and goes over within two pixels"""
-    N,a=N;O=pic(t);y0,x0,x1=156,72,791;ok=((1-np.clip(melted(O)*1.5,0,1))*(1-np.clip(a*2,0,1)))[...,None];e=(O-N)*ok
-    path=lambda v:np.concatenate([v[y0:,x0+1:x0+7].mean(1)[::-1],v[y0+1:y0+7,x0:x1+1].mean(0),v[y0:,x1-6:x1].mean(1)]);G=lambda v:cv2.GaussianBlur(v[None],(0,0),9)[0].reshape(len(v),-1);b=(G(path(e))/(G(path(ok))+.05)).clip(-.14,.14)                       # up the left side, along the top, down the right side
-    n=1428-y0;w=x1+1-x0;yi=np.clip(np.arange(1428)-y0,0,n-1)[:,None];xi=np.clip(np.arange(864)-x0,0,w-1)[None];k=np.where(X<0,np.where(Y<0,n,n-1-yi),np.where(X>480,np.where(Y<0,n+w-1,n+w+yi),n+xi)).astype(int)
-    N=N+b[np.clip(k,0,len(b)-1)]*(np.exp(-np.hypot(np.maximum(np.maximum(-X,X-480),0),np.maximum(-Y,0))/34.)*OUT*(1-a))[...,None]
-    k=ss(-1.6,.4,DI)[...,None];low=(1-ss(690,730,Y))[...,None];return N*k*low+O*(1-k*low)
+    """at the edge of the owner's video the new strips take on its light (every place from the nearest place of the edge, also round the corners; water from water, ring from ring). The first few pixels are the video itself, mirrored: no line"""
+    N,a=N;O=pic(t);y0,x0,x1=156,72,791;M=melted(O);n=1428-y0;w=x1+1-x0
+    path=lambda v:np.concatenate([v[y0:,x0+1:x0+7].mean(1)[::-1],v[y0+1:y0+7,x0:x1+1].mean(0),v[y0:,x1-6:x1].mean(1)]);G=lambda v:cv2.GaussianBlur(v[None],(0,0),9)[0].reshape(len(v),-1)                       # up the left side, along the top, down the right side
+    yi=np.clip(np.arange(1428)-y0,0,n-1)[:,None];xi=np.clip(np.arange(864)-x0,0,w-1)[None];k=np.clip(np.where(X<0,np.where(Y<0,n,n-1-yi),np.where(X>480,np.where(Y<0,n+w-1,n+w+yi),n+xi)).astype(int),0,2*n+w-1);D=np.zeros_like(N)
+    for ok,where,most in (((1-np.clip(M*1.5,0,1))*(1-np.clip(a*2,0,1)),1-a,.14),(np.clip(M*1.3-.3,0,1)*np.clip(a*1.5-.5,0,1),a,.45)):
+        e=(O-N)*ok[...,None];D+=(G(path(e))/(G(path(ok[...,None]))+.05)).clip(-most,most)[k]*(SIDE*where)[...,None]
+    N=N+D;ox=np.where(X<0,1.2,np.where(X>480,-1.2,0));oy=np.where(Y<0,1.2,0);mir=cv2.remap(O,(MX+ox).astype(np.float32),(MY+oy).astype(np.float32),cv2.INTER_LINEAR);q=((1-ss(1.,13.,DI))*OUT)[...,None];N=N*(1-q)+mir*q
+    low=((1-ss(690,730,Y))*OUT)[...,None];return N*low+O*(1-low)                    # the video itself stays untouched up to its last pixel
 def todo():
     for R in json.load(open(G_+'ringtop.json')):
         tc=clean_after(R);h=flowk(tc,min(tc+1,360))
