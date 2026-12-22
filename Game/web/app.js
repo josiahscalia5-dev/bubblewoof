@@ -37,7 +37,7 @@
  async function loadRoom(){
    if(old)return;
    const image=art.bits=new Image();image.src=media('bits.webp');
-   film=new B.Film(el('room'),media('tube.mp4'));
+   film=new B.Journey([...document.querySelectorAll('.room')].map(v=>new B.Film(v,media(v.dataset.file+'.mp4'))));
    await Promise.all([film.load(),image.decode()]);
  }
  class Application {
@@ -186,7 +186,7 @@
        const k=this.keys,g=this.g;
        let turn=Number(k.has('ArrowRight')||k.has('KeyD'))-Number(k.has('ArrowLeft')||k.has('KeyA'));
        if(turn)g.steer(turn*5.41*dt);
-       g.step(dt);this.motion+=dt;
+       film?.step(dt);g.step(dt);this.motion+=dt;
        if(film){
          this.paint.pace(dt*1000);
          if(this.blend>0&&film.time>.02&&!(this.blend=max(0,this.blend-dt/.16)))this.video.pause();

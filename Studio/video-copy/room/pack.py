@@ -43,6 +43,9 @@ if __name__=='__main__':
     out=sys.argv[1];a,b=(int(sys.argv[2]),int(sys.argv[3])) if len(sys.argv)>3 else (0,361)
     head='BWROOM'+json.dumps(info(json.load(open('plan.json'))),separators=(',',':'))+'BWROOM';open(out+'.meta.txt','w').write(';FFMETADATA1\ncomment='+head.replace('\\','\\\\').replace('=','\\=').replace(';','\\;').replace('#','\\#')+'\n')
     web=out.endswith('.webm')
+    if len(sys.argv)>4 and sys.argv[4]=='numbers':        # only new numbers for a file that is there already
+        t=out.replace('.','.old.',1) if '/' not in out else os.path.join(os.path.dirname(out),'old.'+os.path.basename(out))
+        os.replace(out,t);sys.exit(subprocess.call(['ffmpeg','-v','error','-y','-i',t,'-i',out+'.meta.txt','-map','0','-map_metadata','1','-c','copy','-movflags','+faststart',out]))
     code=['-c:v','libvpx-vp9','-crf','17','-b:v','0','-row-mt','1','-cpu-used','4','-deadline','good','-g','48','-c:a','libopus','-b:a','160k'] if web else ['-c:v','libx264','-preset',os.environ.get('PRESET','slow'),'-crf',os.environ.get('CRF','17'),'-profile:v','high','-level','4.0','-g','48','-bf','2','-maxrate','18M','-bufsize','18M','-c:a','copy','-movflags','+faststart']
     p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{PW}x{PH}','-r','24','-i','-','-ss',str(a/24),'-i',os.environ['ROOM_VIDEO'],'-i',out+'.meta.txt','-map','0:v','-map','1:a','-map_metadata','2',
         '-vf','scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-r','24','-t',f'{(b-a)/24:.6f}']+code+[out],stdin=subprocess.PIPE)

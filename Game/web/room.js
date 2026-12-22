@@ -1,11 +1,12 @@
 'use strict';
 // A room made from one of the owner's videos.
 //
-// One room = one video file (art/tube.mp4). The file holds the video itself
+// One room = one video file (art/tunnel.mp4, art/tube.mp4). The file holds the video itself
 // and, beside it in the same picture, him cut out and the water without him,
 // so the layers can never drift apart. Its numbers (where he sits, how he
 // leans, when things happen) travel inside the file too. Nothing in this
 // program knows which video it is playing: put in another file and it plays.
+// The rooms follow each other without a gap: see Journey.
 ((B)=>{
  const {clamp,mix,smooth,TAU,PI}=B;
  const {min,max,abs,sin,cos,exp,round,ceil,hypot,sqrt}=Math;
@@ -41,17 +42,18 @@
    constructor(video,url){
      this.v=video;this.url=url;this.info=null;this.fresh=false;this.shown=-1;
      this.heard=0;this.winding=0;
+     this.from=0;                      // when this room begins, in seconds of the whole ride
      video.playsInline=true;video.loop=false;video.preload='auto';
      video.addEventListener('seeked',()=>{this.winding=0;this.fresh=true});
-     video.src=url;
      if(video.requestVideoFrameCallback){
        const next=()=>{this.fresh=true;this.heard=performance.now();video.requestVideoFrameCallback(next)};
        video.requestVideoFrameCallback(next);
      }
    }
-   async load(){
-     this.info=await numbers(this.url);
+   async read(){this.info=await numbers(this.url)}
+   async open(){
      const v=this.v;
+     if(!v.src)v.src=this.url;
      if(v.readyState<2)await new Promise((ok,no)=>{
        const late=setTimeout(()=>no(new Error('The room video did not open.')),20000);
        const done=()=>{if(v.readyState>=2){clearTimeout(late);ok()}};
@@ -61,6 +63,10 @@
      });
      this.fresh=true;return this;
    }
+   close(){                          // a phone can only hold a few videos open
+     const v=this.v;v.pause();this.winding=0;
+     if(v.src){v.removeAttribute('src');v.load()}
+   }
    // While it winds back, the picture still belongs to the last ride.
    get ready(){
      if(this.winding&&performance.now()-this.winding>1500)this.winding=0;
@@ -68,8 +74,9 @@
    }
    get time(){return this.winding?0:this.v.currentTime}
    get stopped(){return this.v.paused&&!this.v.ended}
+   get frames(){return this.info.next||this.info.frames}      // pictures until the next room takes over
    rewind(){
-     const v=this.v;v.pause();
+     const v=this.v;v.pause();v.volume=1;
      if(v.currentTime>0||v.ended){this.winding=performance.now();v.currentTime=0}
      this.fresh=true;
    }
@@ -91,22 +98,73 @@
    }
  }
 
+ // ---- one room after the other ------------------------------------------
+ // The end of a room's video and the start of the next one show the same
+ // place. The next video is set off just before that place is reached; as
+ // soon as it moves, its picture is laid over within a few pictures.
+ const OVER=5/24;                    // seconds until only the new room is seen
+ class Journey{
+   constructor(films){this.films=films;this.reset()}
+   async load(){
+     await Promise.all([...this.films.map(f=>f.read()),this.films[0].open()]);
+     let t=0;for(const f of this.films){f.from=t;t+=f.frames/f.info.fps}
+     this.length=t;this.limit=this.films.reduce((n,f)=>n+f.info.limit,0);
+     return this;
+   }
+   reset(){this.at=0;this.over=1;this.called=false;this.woken=false}
+   get now(){return this.films[this.at]}
+   get past(){return this.over<1?this.films[this.at-1]:null}
+   get time(){return this.now.from+this.now.time}
+   get ready(){return this.now.ready}
+   get stopped(){return this.now.stopped}
+   room(t){let i=this.films.length-1;while(i>0&&t<this.films[i].from)i--;return this.films[i]}
+   // All that happens in the rooms, on the clock of the whole ride.
+   list(name,make){
+     return this.films.flatMap(f=>(f.info[name]||[]).map(q=>make(q,f)).filter(q=>q.t<f.from+f.frames/f.info.fps+.001));
+   }
+   rewind(){this.reset();this.films.forEach((f,i)=>i?f.close():f.rewind())}
+   play(sound){
+     this.sound=sound;
+     if(this.past)this.past.play(sound);else if(this.called)this.films[this.at+1].play(sound);
+     return this.now.play(sound);
+   }
+   pause(){for(const f of this.films)f.pause()}
+   mute(off){this.sound=!off;for(const f of this.films)f.mute(off)}
+   step(dt){
+     const f=this.now,next=this.films[this.at+1];
+     if(this.over<1){
+       this.over=min(1,this.over+dt/OVER);
+       const old=this.films[this.at-1];
+       f.v.volume=smooth(0,1,this.over);old.v.volume=1-smooth(0,1,this.over);
+       if(this.over>=1)old.pause();
+     }
+     if(!next)return;
+     const left=next.from-(f.from+f.time);
+     if(!this.woken&&f.time>1.5){      // while this room plays, let the phone open the next one
+       this.woken=true;next.open().then(()=>{next.v.volume=0},()=>{this.woken=false;next.close()});
+     }
+     if(!this.called&&left<.075&&next.ready){this.called=true;next.play(this.sound)}
+     if(this.called&&next.time>.02){this.at++;this.over=0;this.called=this.woken=false}
+     else if(this.called&&next.stopped&&left<-.25)next.play(this.sound);
+   }
+ }
+
  // ---- the ride ----------------------------------------------------------
  // The video sets the pace. The game's clock follows it, and waits if it
  // ever has to wait. Steering and jumping run on the display's own time.
  class FilmRide{
-   constructor(emit,film){this.film=film;this.emit=emit||(()=>{});this.info=film.info;this.reset()}
+   constructor(emit,film){this.film=film;this.emit=emit||(()=>{});this.reset()}
    reset(){
-     const f=this.info;
+     const f=this.film;
      this.t=0;this.limit=f.limit;this.time=f.limit;this.status='riding';this.real=0;
      this.x=this.target=this.vx=this.tilt=this.jump=0;this.air=-1;this.jumpBuffer=0;
      this.lastLaunch=this.lastLand=this.lastButton=-10;this.squash=0;
      this.score=this.combo=0;this.perfect=0;this.orbit=0;this.steered=this.leapt=0;
      this.past=[{t:0,x:0,on:1}];this.fx=[];this.spray=0;
-     this.giants=(f.giants||[]).map(g=>({t:g/f.fps,taken:false}));
-     this.rings=(f.rings||[]).map(t=>({t:t/f.fps,taken:false}));
-     this.buttons=(f.buttons||[]).map(([t,x,high])=>({t,x,high:high||0,taken:false,gone:false}));
-     this.end=f.frames/f.fps;
+     this.giants=f.list('giants',(g,r)=>({t:r.from+[g].flat()[0]/r.info.fps,worth:[g].flat()[1]||GIANT,taken:false}));
+     this.rings=f.list('rings',(t,r)=>({t:r.from+t/r.info.fps,taken:false}));
+     this.buttons=f.list('buttons',([t,x,high,way],r)=>({t:r.from+t,x,high:high||0,room:r,way:way||null,taken:false,gone:false}));
+     this.end=f.length;
    }
    steer(d){
      if(this.status!=='riding')return;
@@ -174,19 +232,20 @@
    }
    meet(old,t){
      for(const g of this.giants)if(!g.taken&&t>=g.t){
-       g.taken=true;this.score+=GIANT;this.lastButton=this.t;this.perfect++;
+       g.taken=true;this.score+=g.worth;this.lastButton=this.t;this.perfect++;
        this.emit('clear');
      }
      // The rings splash in the video itself. Where he steers, water flies too.
      for(const r of this.rings)if(!r.taken&&t>=r.t){
        r.taken=true;this.emit('splash');
-       this.fx.push({type:'ring',at:this.real,x:this.x,seed:r.t*24|0,power:this.air>=0?0:smooth(14,70,abs(this.x))});
+       this.fx.push({type:'ring',at:this.real,x:this.x,seed:round(r.t*24),power:this.air>=0?0:smooth(14,70,abs(this.x))});
      }
      for(const b of this.buttons){
        if(b.taken||b.gone||t<b.t-.035)continue;
        if(abs(this.x-b.x)<62&&(b.high?this.jump>40:this.jump<78)){
          b.taken=true;this.score+=SMALL;this.lastButton=this.t;
-         this.fx.push({type:'gold',at:this.real,x:b.x,high:b.high,seed:this.score});
+         const p=b.way?along(b,(b.t-b.room.from)*b.room.info.fps):null;
+         this.fx.push({type:'gold',at:this.real,x:b.x,high:b.high,at_:p&&[p.x,p.y],seed:this.score});
          this.emit('button',this.combo++);
        }else if(t>b.t+.05){b.gone=true;this.combo=0}
      }
@@ -339,8 +398,8 @@ void main(){vec4 c=texture(A,t);color=vec4(c.rgb*abs(k.rgb),c.a)*k.a;color.a*=st
 precision highp float;out vec2 t;
 void main(){t=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(t*2.-1.,0.,1.);}`;
  const COPY_F=`#version 300 es
-precision mediump float;in vec2 t;out vec4 color;uniform sampler2D P;
-void main(){color=vec4(texture(P,t).rgb,1.);}`;
+precision mediump float;in vec2 t;out vec4 color;uniform sampler2D P;uniform float uSolid;
+void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
 
  // Small pictures cut from the same video: gold button, foam, sparks.
  const BIT={ // x,y,w,h in art/bits.webp
@@ -354,18 +413,21 @@ void main(){color=vec4(texture(P,t).rgb,1.);}`;
      const gl=this.gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,
        desynchronized:false,powerPreference:'high-performance'});
      if(!gl)throw new Error('This phone needs WebGL 2 for the ride.');
-     this.canvas=canvas;this.film=film;const f=film.info;
-     this.world=this.program(WORLD_V,WORLD_F);this.him=this.program(HIM_V,HIM_F);this.bits=this.program(BITS_V,BITS_F);
+     this.canvas=canvas;this.film=film;
+     this.world=this.program(WORLD_V,WORLD_F);this.him=this.program(HIM_V,HIM_F);this.bits=this.program(BITS_V,BITS_F);this.copy=this.program(COPY_V,COPY_F);
      gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
-     this.video=this.texture(gl.LINEAR);
-     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
-     this.data=this.texture(gl.NEAREST);
-     const n=f.frames,a=new Float32Array(n*8),p=f.pose;
-     for(let i=0;i<n;i++){
-       a.set([p.x[i]/10,p.y[i]/10,p.lean[i]/1000,0],i*4);
-       a.set([p.ax[i]/1000,p.ay[i]/1000,p.ex[i],p.ey[i]],(n+i)*4);
-     }
-     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,n,2,0,gl.RGBA,gl.FLOAT,a);
+     // Every room has its own picture and its own list of where he sits.
+     this.rooms=film.films.map(f=>{
+       const video=this.texture(gl.LINEAR);
+       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
+       const data=this.texture(gl.NEAREST),n=f.info.frames,a=new Float32Array(n*8),p=f.info.pose;
+       for(let i=0;i<n;i++){
+         a.set([p.x[i]/10,p.y[i]/10,p.lean[i]/1000,0],i*4);
+         a.set([p.ax[i]/1000,p.ay[i]/1000,p.ex[i],p.ey[i]],(n+i)*4);
+       }
+       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,n,2,0,gl.RGBA,gl.FLOAT,a);
+       return {film:f,video,data,got:false};
+     });
      this.atlas=this.texture(gl.LINEAR);
      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bits);
@@ -378,7 +440,7 @@ void main(){color=vec4(texture(P,t).rgb,1.);}`;
      gl.bufferData(gl.ARRAY_BUFFER,this.quads.byteLength,gl.DYNAMIC_DRAW);
      [[0,2,0],[1,2,8],[2,4,16]].forEach(([i,k,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,k,gl.FLOAT,false,32,o)});
      gl.bindVertexArray(null);
-     this.width=this.height=2;this.scale=1;this.slow=0;this.quick=0;this.box=f.box;this.painted='';
+     this.width=this.height=2;this.scale=1;this.slow=0;this.quick=0;this.painted='';
    }
    program(vs,fs){
      const gl=this.gl,p=gl.createProgram();
@@ -410,7 +472,7 @@ void main(){color=vec4(texture(P,t).rgb,1.);}`;
        s=this.show={gl,time:0,g:{s:0,boost:0,jump:0},cam:{C:[0,0,0],R:[1,0,0],U:[0,1,0],F:[0,0,1],focal:1,aspect:1},
          pics:[pic(0,a.yarn,true),pic(2,a.plush),pic(6,a.return),pic(7,a.nest)],
          soft:gl.createFramebuffer(),flat:gl.createFramebuffer(),ink:gl.createRenderbuffer(),deep:gl.createRenderbuffer(),
-         page:this.texture(gl.LINEAR),copy:this.program(COPY_V,COPY_F),done:()=>this.present()};
+         page:this.texture(gl.LINEAR),copy:this.copy,done:()=>this.present()};
      }
      if(s.w!==w||s.h!==h){
        s.w=w;s.h=h;const n=min(4,gl.getParameter(gl.MAX_SAMPLES));
@@ -435,7 +497,7 @@ void main(){color=vec4(texture(P,t).rgb,1.);}`;
      gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
      gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]);
      gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
-     gl.useProgram(s.copy.p);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,s.page);gl.uniform1i(s.copy.u.P,3);
+     gl.useProgram(s.copy.p);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,s.page);gl.uniform1i(s.copy.u.P,3);gl.uniform1f(s.copy.u.uSolid,1);
      gl.bindVertexArray(this.empty);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);
    }
    size(w,h){this.fullW=w;this.fullH=h;this.fit()}
@@ -458,8 +520,8 @@ void main(){color=vec4(texture(P,t).rgb,1.);}`;
      y=h>=H?-.3725*(h-H):(H-h)*.55;
      return [(W-w)/2,y,w,h];
    }
-   pose(g){                          // where he sits in the video right now, between two pictures
-     const p=this.film.info.pose,n=this.film.info.frames,q=clamp(g.t*this.film.info.fps-.5,0,n-1.001),i=q|0,k=q-i;
+   pose(g,film){                     // where he sits in the video right now, between two pictures
+     const p=film.info.pose,n=film.info.frames,q=clamp((g.t-film.from)*film.info.fps-.5,0,n-1.001),i=q|0,k=q-i;
      const at=a=>mix(a[i],a[i+1],k);
      return {x:at(p.x)/10,y:at(p.y)/10,lean:at(p.lean)/1000,ax:at(p.ax)/1000,ay:at(p.ay)/1000};
    }
@@ -483,39 +545,58 @@ void main(){color=vec4(texture(P,t).rgb,1.);}`;
      gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
      gl.drawArrays(gl.TRIANGLES,0,this.count*6);this.count=0;
    }
-   coin(x,y,r,turn,light,a){         // one gold button, spinning about its upright axis
-     const c=cos(turn),s=sin(turn),w=max(abs(c),.10),e=.15*s*r;
+   coin(x,y,r,turn,light,a,lean=0){  // one gold button, spinning about its upright axis
+     const c=cos(turn),s=sin(turn),w=max(abs(c),.10),e=.15*s*r,lx=cos(lean),ly=sin(lean);
      const k=light*(.72+.28*abs(c));
-     for(let i=3;i>0;i--)this.quad('rim',x-e*i/3,y,r*w,r,0,k*.80,k*.80,k*.80,a);
-     this.quad('coin',x+e*.05,y,r*w,r,0,k,k,k,a);
+     for(let i=3;i>0;i--)this.quad('rim',x-e*i/3*lx,y-e*i/3*ly,r*w,r,lean,k*.80,k*.80,k*.80,a);
+     this.quad('coin',x+e*.05*lx,y+e*.05*ly,r*w,r,lean,k,k,k,a);
    }
    draw(g,motion,aspect){
-     const gl=this.gl,film=this.film,fresh=film.changed();
-     if(fresh){
-       gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.video);
-       film.upload(gl);this.got=true;
+     const gl=this.gl,trip=this.film,now=this.rooms[trip.at],old=trip.past?this.rooms[trip.at-1]:null;
+     let fresh=false;
+     for(const r of old?[old,now]:[now])if(r.film.changed()){
+       gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,r.video);
+       r.film.upload(gl);r.got=fresh=true;
      }
-     if(!this.got||!film.ready)return;         // keep the last picture until the first one is there
-     const view=this.view(aspect),o=this.pose(g),sx=cos(o.lean),sy=sin(o.lean);
-     const after=max(0,g.t-g.end),zoom=1+after*.42;
-     const cam=FOLLOW*g.x*sx,moved=max(abs(g.x)*.5,g.jump*.5,abs(g.tilt)*90,abs(g.squash)*60);
+     if(!now.got||!now.film.ready)return;      // keep the last picture until the first one is there
+     const view=this.view(aspect),after=max(0,g.t-g.end),zoom=1+after*.42;
+     const moved=max(abs(g.x)*.5,g.jump*.5,abs(g.tilt)*90,abs(g.squash)*60);
      let rest=1-smooth(.25,3.2,moved);
      const list=g.ago?Array.from({length:14},(_,i)=>g.ago(i*STEP/24)):[];
      if(list.some(q=>q.on<.999||abs(q.x)>.4))rest=min(rest,1-smooth(.2,3,list.reduce((m,q)=>max(m,(1-q.on)*4,abs(q.x)*.5),0)));
-     const live=this.live(g,o,cam,sx,sy);
      // Nothing new to show: leave the finished picture on the glass.
-     const same=[fresh,live,g.x.toFixed(2),g.jump.toFixed(1),g.tilt.toFixed(3),g.squash.toFixed(3),rest.toFixed(2),zoom,this.width].join();
-     if(!fresh&&!live&&same===this.painted)return;
+     const same=[fresh,this.live(g),trip.at,trip.over,g.x.toFixed(2),g.jump.toFixed(1),g.tilt.toFixed(3),g.squash.toFixed(3),rest.toFixed(2),zoom,this.width].join();
+     if(!fresh&&!this.live(g)&&!old&&same===this.painted)return;
      this.painted=same;
-     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,this.width,this.height);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
-     [this.video,this.data,this.atlas].forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)});
+     const past=new Float32Array(28);list.forEach((q,i)=>{past[i*2]=q.x;past[i*2+1]=q.on});
+     const all={view,zoom,rest,past};
+     if(old&&old.got){                         // two rooms at once, for a few pictures
+       this.scene(g,old,all,null);this.scene(g,now,all,this.second());
+       gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+       gl.useProgram(this.copy.p);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,this.over.page);
+       gl.uniform1i(this.copy.u.P,3);gl.uniform1f(this.copy.u.uSolid,smooth(0,1,trip.over));
+       gl.bindVertexArray(this.empty);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);
+     }else this.scene(g,now,all,null);
+   }
+   second(){                         // a sheet as large as the screen for the room that is coming
+     const gl=this.gl,o=this.over||(this.over={page:this.texture(gl.LINEAR),frame:gl.createFramebuffer(),w:0,h:0});
+     if(o.w!==this.width||o.h!==this.height){
+       o.w=this.width;o.h=this.height;gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,o.page);
+       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,o.w,o.h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+       gl.bindFramebuffer(gl.FRAMEBUFFER,o.frame);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,o.page,0);
+     }
+     return o.frame;
+   }
+   scene(g,room,{view,zoom,rest,past},target){
+     const gl=this.gl,film=room.film,o=this.pose(g,film),sx=cos(o.lean),sy=sin(o.lean),cam=FOLLOW*g.x*sx;
+     gl.bindFramebuffer(gl.FRAMEBUFFER,target);gl.viewport(0,0,this.width,this.height);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
+     [room.video,room.data,this.atlas].forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)});
      const shared=({p,u})=>{
        gl.useProgram(p);gl.uniform1i(u.V,0);gl.uniform1i(u.D,1);gl.uniform4fv(u.uView,view);
-       gl.uniform4fv(u.uBox,this.box);gl.uniform1f(u.uFrame,min(film.info.frames-1,g.t*film.info.fps));
+       gl.uniform4fv(u.uBox,film.info.box);gl.uniform1f(u.uFrame,min(film.info.frames-1,(g.t-film.from)*film.info.fps));
        gl.uniform3f(u.uCam,cam,0,zoom);gl.uniform1f(u.uRest,rest);
      };
      shared(this.world);
-     const past=new Float32Array(28);list.forEach((q,i)=>{past[i*2]=q.x;past[i*2+1]=q.on});
      gl.uniform2fv(this.world.u.uPast,past);gl.uniform1f(this.world.u.uStep,STEP);gl.uniform1f(this.world.u.uTilt,g.tilt);
      gl.bindVertexArray(this.empty);gl.drawArrays(gl.TRIANGLES,0,3);
      this.behind(g,o,cam,sx,sy);this.flush(view);
@@ -532,6 +613,11 @@ void main(){color=vec4(texture(P,t).rgb,1.);}`;
      return g.fx.length>0||g.buttons.some(b=>!b.taken&&!b.gone&&b.t-g.t<1.7&&b.t-g.t>-.2);
    }
    place(b,t,cam){                   // a gold button on its way: from the far point, straight at him
+     if(b.way){                      // or along the bends of the slide, as the file says
+       const p=along(b,(t-b.room.from)*b.room.info.fps);
+       if(p)p.x-=cam*min(p.k,1.75);
+       return p;
+     }
      const n=(b.t-t)*24,d=1/max(1/LINE_+n*5.6e-4,1/900),k=d/LINE_;
      const y=b.high?FAR_Y+(LINE_-b.high)*k:FAR_Y+(LINE_-34)*k;
      return {x:FAR_X-2*k+b.x*k-cam*min(k,1.75),y,r:31*k,k,n};
@@ -541,14 +627,14 @@ void main(){color=vec4(texture(P,t).rgb,1.);}`;
        const b=g.buttons[i];
        if(b.taken||b.t-g.t>1.65||b.t-g.t<-.16)continue;
        const q=this.place(b,g.t,cam);
-       if((q.k>1.02)!==front)continue;
+       if(!q||(q.k>1.02)!==front)continue;
        fn(q,b,i);
      }
    }
    behind(g,o,cam,sx,sy){
      this.each(g,cam,false,(q,b,i)=>{
-       const a=smooth(1.62,1.35,b.t-g.t),turn=.62*sin((g.t-b.t)*5.2+i*1.1);
-       this.coin(q.x,q.y,q.r,turn,mix(.86,1.06,smooth(.1,1,q.k)),a);
+       const a=b.way?q.a:smooth(1.62,1.35,b.t-g.t),turn=.62*sin((g.t-b.t)*5.2+i*1.1);
+       this.coin(q.x,q.y,q.r,turn,mix(.86,1.06,smooth(.1,1,q.k)),a,q.lean);
        const glint=max(0,sin(g.t*4.6+i*1.7))**12;
        this.quad('glow',q.x-q.r*.32,q.y-q.r*.36,q.r*.75,q.r*.75,0,1,.95,.7,.55*glint*a,1);
      });
@@ -583,7 +669,7 @@ void main(){color=vec4(texture(P,t).rgb,1.);}`;
    }
    front(g,o,cam,sx,sy){
      this.each(g,cam,true,(q,b,i)=>{
-       this.coin(q.x,q.y,q.r,.62*sin((g.t-b.t)*5.2+i*1.1),1.05,1-smooth(1.03,1.45,q.k));
+       this.coin(q.x,q.y,q.r,.62*sin((g.t-b.t)*5.2+i*1.1),1.05,1-smooth(1.03,1.45,q.k),q.lean);
      });
      const now=g.real;
      for(const e of g.fx){
@@ -593,7 +679,7 @@ void main(){color=vec4(texture(P,t).rgb,1.);}`;
          const h=e.seed,h2=B.hash(floor_(e.seed*9973)),h3=B.hash(floor_(e.seed*7919)+3);
          this.drop(x0+e.side*(62+30*h3),y0-4-22*h2,e.side*(90+210*h),-(60+190*h2),t,1.3+2.6*h3*h3,(1-smooth(.16,.40+.2*h,t))*.75);
        }else if(e.type==='gold'&&t<.62){
-         const bx=FAR_X-2+e.x-cam,by=e.high?FAR_Y+LINE_-e.high:FAR_Y+LINE_-34;
+         const [bx,by]=e.at_?[e.at_[0]-cam,e.at_[1]]:[FAR_X-2+e.x-cam,FAR_Y+LINE_-(e.high||34)];
          const flash=1-smooth(.0,.20,t);
          this.quad('glow',bx,by,70+190*t,70+190*t,0,1,.70,.22,flash*.80,1);
          for(let i=0;i<30;i++){           // the button bursts into gold, like the big ones in the video
@@ -610,6 +696,14 @@ void main(){color=vec4(texture(P,t).rgb,1.);}`;
  // jump, landing, rainbow ring: how big and how long the water flies
  const SPLASH={launch:{power:.55,size:.50,life:.22,low:26,drops:14,force:.7},land:{power:1,size:.80,life:.40,low:22,drops:40,force:1},ring:{power:1,size:1.04,life:.46,low:8,drops:64,force:1.35}};
  const STEP=.32,LINE_=303,FAR_X=240,FAR_Y=320,floor_=Math.floor;
+ // Where the slide bends, a button's way stands in the file: its first
+ // picture, then x*4, y*4, nearness*1000, lean*1000, radius*10 per picture.
+ function along(b,f){
+   const [first,w]=b.way,n=w.length/5,q=f-.5-first;
+   if(q<0||q>n-1.001)return null;
+   const i=(q|0)*5,k=q%1,at=(j,m)=>mix(w[i+j],w[i+j+5],k)/m;
+   return {x:at(0,4),y:at(1,4),k:at(2,1000),lean:at(3,1000),r:at(4,10),a:smooth(0,4,q)};
+ }
 
  // ---- score, clock, pause and the two hints ------------------------------
  // The glass over the ride is only repainted when something on it changes.
@@ -643,5 +737,5 @@ void main(){color=vec4(texture(P,t).rgb,1.);}`;
      c.save();c.globalAlpha=smooth(0,1,app.blend);B.storyFrame(app,w,h);c.restore();
    }
  }
- Object.assign(B,{Film,FilmRide,FilmPaint,filmHud,LEAP,filmLift:lift});
+ Object.assign(B,{Film,Journey,FilmRide,FilmPaint,filmHud,LEAP,filmLift:lift});
 })(typeof BW==='undefined'?require('./track.js'):BW);

@@ -5,10 +5,10 @@
   await p.evaluate(()=>{
     window.rec=[];const a=BW.app,k=document.createElement('canvas');k.width=k.height=8;const kc=k.getContext('2d',{willReadFrequently:true});let was=null,n0=performance.now();
     const tick=()=>{const n=performance.now();kc.drawImage(document.getElementById('water'),0,0,8,8);kc.drawImage(document.getElementById('menu'),0,0,8,8);const d=kc.getImageData(0,0,8,8).data;let m=0,diff=0;for(let i=0;i<256;i+=4){const v=d[i]+d[i+1]+d[i+2];m+=v;if(was)diff+=Math.abs(v-was[i/4])}was=Array.from({length:64},(_,i)=>d[i*4]+d[i*4+1]+d[i*4+2]);
-      rec.push([+(n-n0).toFixed(0),a.mode+(a.mode==='clip'?a.reel:''),+a.video.currentTime.toFixed(3),a.film?+a.film.v.currentTime.toFixed(3):-1,Math.round(m/192),Math.round(diff/192),+a.blend.toFixed(2)]);requestAnimationFrame(tick)};requestAnimationFrame(tick);
+      rec.push([+(n-n0).toFixed(0),a.mode+(a.mode==='clip'?a.reel:''),+a.video.currentTime.toFixed(3),a.film?+a.film.now.v.currentTime.toFixed(3):-1,Math.round(m/192),Math.round(diff/192),+a.blend.toFixed(2)]);requestAnimationFrame(tick)};requestAnimationFrame(tick);
   });
   const tap=async(x,y)=>{const b=await p.evaluate(()=>{const r=document.getElementById('menu').getBoundingClientRect();return [r.width/400,r.height]});await p.mouse.move(x*b[0],y<0?b[1]+y*b[0]:y*b[0]);await p.mouse.down();await p.waitForTimeout(30);await p.mouse.up()};
-  const until=(f,ms=30000)=>p.waitForFunction(f,undefined,{timeout:ms,polling:20});const now=()=>p.evaluate(()=>[BW.app.mode,BW.app.reel,+BW.app.video.currentTime.toFixed(2),BW.app.video.paused,+BW.app.film.v.currentTime.toFixed(2),BW.app.film.v.paused]);
+  const until=(f,ms=30000)=>p.waitForFunction(f,undefined,{timeout:ms,polling:20});const now=()=>p.evaluate(()=>[BW.app.mode,BW.app.reel,+BW.app.video.currentTime.toFixed(2),BW.app.video.paused,+BW.app.film.now.v.currentTime.toFixed(2),BW.app.film.now.v.paused]);
   await p.waitForTimeout(300);
   if(how==='play'){await tap(200,-76);await until(()=>BW.app.mode==='play'&&BW.app.g.t>1.2)}
   if(how==='quick'){await tap(200,-23);await until(()=>BW.app.mode==='play'&&BW.app.g.t>1)}

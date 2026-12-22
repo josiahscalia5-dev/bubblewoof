@@ -5,6 +5,8 @@
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const WEB=process.env.WEB||'/home/user/bubblewoof/Game/web';
 const TYPES={html:'text/html',js:'application/javascript',webp:'image/webp',ttf:'font/ttf',mp4:'video/mp4',webm:'video/webm',jpg:'image/jpeg',png:'image/png'};
+// Which rooms to put into the page: ROOMS="tube" leaves the others out.
+const ROOMS=(process.env.ROOMS||'').split(',').filter(Boolean);
 function serve(map={}){
   return new Promise(ok=>{
     const s=http.createServer((q,r)=>{
@@ -12,14 +14,20 @@ function serve(map={}){
       for(const k of Object.keys(map))if(name===k||k.endsWith('/')&&name.startsWith(k))file=k.endsWith('/')?path.join(map[k],name.slice(k.length)):map[k];
       file=file||path.join(WEB,name);
       if(!fs.existsSync(file)||!fs.statSync(file).isFile()){r.writeHead(404);r.end();return}
+      if(name==='index.html'&&ROOMS.length){
+        const line=n=>`<video playsinline preload="auto" webkit-playsinline class="room" data-file="${n}" disablepictureinpicture aria-hidden="true"></video>\n`;let t=fs.readFileSync(file,'utf8'),first=true;
+        t=t.replace(/<video[^>]*class="room"[^>]*><\/video>\n/g,()=>{const o=first?ROOMS.map(line).join(''):'';first=false;return o});
+        r.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'});r.end(t);return}
       const size=fs.statSync(file).size,m=/bytes=(\d+)-(\d*)/.exec(q.headers.range||''),h={'Content-Type':TYPES[file.split('.').pop()]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':'no-store'};
       let a=0,b=size-1;if(m){a=+m[1];if(m[2])b=Math.min(b,+m[2]);h['Content-Range']=`bytes ${a}-${b}/${size}`}
       h['Content-Length']=b-a+1;r.writeHead(m?206:200,h);fs.createReadStream(file,{start:a,end:b}).pipe(r);
     }).listen(0,'127.0.0.1',()=>ok(s));
   });
 }
-async function open({w=400,h=867,dpr=2,tube,movies={},stills=null,movie=null,query='',real=false}={}){
-  const map={'art/tube.mp4':tube};for(const k in movies)map['art/'+k+'.mp4']=movies[k];if(stills)map['still/']=stills;if(movie)map['movie/']=movie;
+// stills: "tunnel=folder,tube=folder" (or one folder, then it is the tube's). tube, tunnel: the room files this browser can open.
+async function open({w=400,h=867,dpr=2,tube=process.env.TUBE,tunnel=process.env.TUNNEL,movies={},stills=null,movie=null,query='',real=false}={}){
+  const map={};if(tube)map['art/tube.mp4']=tube;if(tunnel)map['art/tunnel.mp4']=tunnel;for(const k in movies)map['art/'+k+'.mp4']=movies[k];if(movie)map['movie/']=movie;
+  if(stills)for(const q of stills.split(',')){const [a,b]=q.includes('=')?q.split('='):['tube',q];map['still/'+a+'/']=b}
   const server=await serve(map),browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   const page=await browser.newPage({viewport:{width:w,height:h},deviceScaleFactor:dpr});
   const said=[];page.on('pageerror',e=>said.push('ERROR '+(e.stack||e.message).split('\n').slice(0,6).join(' | ')));page.on('console',m=>{if(['error','warning'].includes(m.type())&&!/ReadPixels/.test(m.text()))said.push(m.type()+' '+m.text())});
@@ -34,21 +42,31 @@ async function open({w=400,h=867,dpr=2,tube,movies={},stills=null,movie=null,que
   await page.waitForFunction(()=>typeof BW!=='undefined'&&BW.app||/not|could|missing/i.test(document.getElementById('await').innerText),undefined,{polling:100,timeout:90000});
   if(!await page.evaluate(()=>!!BW.app))throw new Error('The game did not start: '+await page.evaluate(()=>document.getElementById('await').innerText)+'\n'+said.join('\n'));
   if(!real&&stills)await page.evaluate(()=>{
-    const film=BW.app.film,cache=new Map();let t=0,on=false,shown=-1,fresh=true,now=null;
-    const last=film.info.frames-1,end=film.info.frames/film.info.fps;
-    Object.defineProperties(film,{time:{get:()=>t},ready:{get:()=>true},stopped:{get:()=>false}});
-    film.play=()=>{on=true;return Promise.resolve()};film.pause=()=>{on=false};
-    film.rewind=()=>{on=false;t=0;fresh=true};film.mute=()=>{};
-    film.changed=()=>fresh&&!!now;
-    film.upload=gl=>{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,now);fresh=false};
-    const get=async n=>{const r=await fetch('/still/'+String(n).padStart(3,'0')+'.'+(window.STILL||'png'));return createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'})};
+    const trip=BW.app.film,cards=[];
+    for(const film of trip.films){
+      const name=film.v.dataset.file,last=film.info.frames-1,end=film.info.frames/film.info.fps,o={t:0,on:false,shown:-1,fresh:true,now:null,name};cards.push(o);
+      Object.defineProperties(film,{time:{get:()=>o.t},ready:{get:()=>!!o.now},stopped:{get:()=>!o.on}});
+      film.v={volume:1,currentTime:0,dataset:{file:name}};
+      film.play=()=>{o.on=true;return Promise.resolve()};film.pause=()=>{o.on=false};film.open=()=>Promise.resolve(film);
+      film.rewind=film.close=()=>{o.on=false;o.t=0;o.fresh=true};film.mute=()=>{};
+      film.changed=()=>o.fresh&&!!o.now;
+      film.upload=gl=>{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,o.now);o.fresh=false};
+      const get=async n=>{const r=await fetch('/still/'+name+'/'+String(n).padStart(3,'0')+'.'+(window.STILL||'png'));return createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'})};
+      o.load=async()=>{const n=Math.min(last,Math.floor(o.t*film.info.fps+1e-6));if(n!==o.shown&&!window.skim){if(o.now)o.now.close();o.now=await get(n);o.shown=n;o.fresh=true}return n};
+      o.go=async dt=>{if(o.on)o.t=Math.min(end,o.t+dt);return o.load()};
+    }
+    // reel(dt): let the videos run on; reel(0,t): put the ride at second t
     window.reel=async(dt=0,force)=>{
-      if(on)t=Math.min(end,t+dt);if(force!==undefined){t=force}
-      const n=Math.min(last,Math.floor(t*film.info.fps+1e-6));
-      if(n!==shown&&!window.skim){if(now)now.close();now=await get(n);shown=n;fresh=true}
+      if(force!==undefined){
+        const f=trip.room(force),i=trip.films.indexOf(f);trip.reset();trip.at=i;cards.forEach((o,j)=>{o.on=j===i&&o.on;o.t=j===i?force-f.from:0});
+      }
+      let n=0;for(let i=0;i<cards.length;i++){const k=i===trip.at||cards[i].on?await cards[i].go(dt):-1;if(i===trip.at)n=k}
       return n;
     };
+    window.roomStart=name=>name?trip.films.find((f,i)=>cards[i].name===name).from:0;
+    window.cards=cards;
   });
+  if(!real&&stills)await page.evaluate(()=>{window.STILL='jpg';return Promise.all(cards.map(o=>o.load()))});
   // the three opening files, picture by picture, each behaving like the video player it stands for
   if(!real&&movie){
     const count=Object.fromEntries(['landing','whirlpool','turn'].map(n=>[n,fs.readdirSync(path.join(movie,n)).length]));
