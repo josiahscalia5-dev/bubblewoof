@@ -51,8 +51,9 @@ def info(plan,a=0,b=331):
     return dict(v=1,frames=n,fps=24,flash=flash,solid=[[round(v-a,2) for v in q] for q in plan.get('solid',[])],limit=plan['limit'],next=plan['next']-a,far=plan['far'],wake=plan['wake'],mirror=plan['mirror'],fade=[30,42],grow=1.12,flow=[1.105,-.4],box=[round(v,2) for v in BOX],
         pose=dict(x=I(s[:,0],10),y=I(s[:,1],10),lean=I(l,1000),ax=[0]*n,ay=[1000]*n,ex=[240]*n,ey=[283]*n,w=I(w,1e6)),giants=giants,rings=rings,buttons=buttons)
 if __name__=='__main__':
+    sys.path.append('/tmp/claude-0/s/518830892029/scratchpad/suds');import foes
     out=sys.argv[1];a,b=(int(sys.argv[2]),int(sys.argv[3])) if len(sys.argv)>3 else (0,331)
-    head='BWROOM'+json.dumps(info(json.load(open('plan.json')),a,b),separators=(',',':'))+'BWROOM';open(out+'.meta.txt','w').write(';FFMETADATA1\ncomment='+head.replace('\\','\\\\').replace('=','\\=').replace(';','\\;').replace('#','\\#')+'\n')
+    head='BWROOM'+json.dumps(foes.add(info(json.load(open('plan.json')),a,b),'r1'),separators=(',',':'))+'BWROOM';open(out+'.meta.txt','w').write(';FFMETADATA1\ncomment='+head.replace('\\','\\\\').replace('=','\\=').replace(';','\\;').replace('#','\\#')+'\n')
     web=out.endswith('.webm')
     if len(sys.argv)>4 and sys.argv[4]=='numbers':        # only new numbers for a file that is there already
         t=out.replace('.','.old.',1) if '/' not in out else os.path.join(os.path.dirname(out),'old.'+os.path.basename(out))

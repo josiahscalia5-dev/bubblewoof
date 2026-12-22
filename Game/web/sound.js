@@ -76,6 +76,30 @@
            this.tone(t+.051+j*.041,f,f*1.62,.118,.061,'sine',.004,false,j%2?.54:-.54);
          }
          break;
+       // Suds, the foam enemy. v: the side he comes from
+       case 'bubbling':
+         this.hiss(t,310,640,.85,.075,.22,1.4,v*.5);
+         for(let j=0;j<13;j++){
+           const f=210+B.hash(j*37+5)*430,at=t+j*.058+B.hash(j*11)*.03;
+           this.tone(at,f,f*(1.7+.5*B.hash(j*7)),.085,.030+.034*(j/12),'sine',.006,j%3===0,v*(.35+.3*B.hash(j*3)));
+         }
+         break;
+       case 'surge':
+         this.hiss(t,380,1900,.62,.15,.16,.62,v*.6);
+         this.hiss(t+.10,2600,900,.55,.05,.12,.7,v*.3);
+         [67,71,69,74].forEach((n,j)=>this.tone(t+.10+j*.095,hz(n)*.94,hz(n)*1.05,.085,.050,'triangle',.012,true,v*.45));break;     // he giggles
+       case 'pops':
+         this.hiss(t,2400,700,.34,.07,.02,.6,v*.5);
+         for(let j=0;j<15;j++){
+           const f=430+B.hash(j*29+3)*900,at=t+.02+j*.032+B.hash(j*13)*.022;
+           this.tone(at,f,f*2.3,.042,.058*(1-j*.035),'sine',.002,j%4===0,v*(.6-.07*j));
+         }
+         this.chord(t+.10,[86,90,93],.055,.030);break;
+       case 'bump':
+         this.tone(t,190,68,.20,.17,'sine',.006,false,v*.25);
+         this.hiss(t,900,240,.42,.26,.012,.5,v*.3);
+         for(let j=0;j<10;j++){const f=300+B.hash(j*17+1)*560;this.tone(t+.05+j*.041,f,f*2.1,.05,.050,'sine',.003,false,v*(.5-.1*j))}
+         break;
        case 'home':this.chord(t,[62,66,69,74,78,81,86],.106,.10);this.hiss(t,760,2500,1.2,.123,.3);break;
        case 'freeze':
          this.tone(t,137,53,.21,.15,'sine',.014);

@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
 const web=path.join(__dirname,'../web'),BW=require('../web/base.js');
 require('../web/swipe.js');
 let now=0;
-for(const f of ['room','arrival','story'])
+for(const f of ['suds','room','arrival','story'])
   vm.runInNewContext(fs.readFileSync(path.join(web,f+'.js'),'utf8'),{BW,performance:{now:()=>now},console,setTimeout,clearTimeout});
 const {Film,Journey,FilmRide,Drag}=BW;
 
@@ -17,7 +17,7 @@ function numbers(file){
 }
 // A video that runs when it is told to, and needs a moment to start, like on a phone.
 class Tape{
-  constructor(length,delay=.05){Object.assign(this,{length,delay,currentTime:0,paused:true,ended:false,volume:1,muted:false,readyState:4,src:'x',wait:0})}
+  constructor(length,delay=.05){Object.assign(this,{length,delay,currentTime:0,paused:true,ended:false,volume:1,playbackRate:1,muted:false,readyState:4,src:'x',wait:0})}
   addEventListener(){}
   removeAttribute(){this.src=''}
   load(){if(!this.src)Object.assign(this,{currentTime:0,paused:true,ended:false,error:null})}
@@ -25,7 +25,7 @@ class Tape{
   pause(){this.paused=true}
   run(dt){
     if(this.paused||this.ended)return;
-    const d=Math.max(0,dt-this.wait);this.wait=Math.max(0,this.wait-dt);
+    const d=Math.max(0,dt-this.wait)*this.playbackRate;this.wait=Math.max(0,this.wait-dt);
     this.currentTime=Math.min(this.length,this.currentTime+d);this.ended=this.currentTime>=this.length;
   }
 }

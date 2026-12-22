@@ -40,8 +40,9 @@ def info(plan):
         pose=dict(x=I(s[:,0],10),y=I(s[:,1],10),lean=I(l,1000),ax=I(G.axis[:,0],1000),ay=I(G.axis[:,1],1000),ex=I(G.apex[:,0]),ey=I(G.apex[:,1])),giants=plan['giants'],rings=plan.get('rings',[]),buttons=plan['buttons'])
     return d
 if __name__=='__main__':
+    sys.path.append('/tmp/claude-0/s/518830892029/scratchpad/suds');import foes
     out=sys.argv[1];a,b=(int(sys.argv[2]),int(sys.argv[3])) if len(sys.argv)>3 else (0,361)
-    head='BWROOM'+json.dumps(info(json.load(open('plan.json'))),separators=(',',':'))+'BWROOM';open(out+'.meta.txt','w').write(';FFMETADATA1\ncomment='+head.replace('\\','\\\\').replace('=','\\=').replace(';','\\;').replace('#','\\#')+'\n')
+    head='BWROOM'+json.dumps(foes.add(info(json.load(open('plan.json'))),'r2'),separators=(',',':'))+'BWROOM';open(out+'.meta.txt','w').write(';FFMETADATA1\ncomment='+head.replace('\\','\\\\').replace('=','\\=').replace(';','\\;').replace('#','\\#')+'\n')
     web=out.endswith('.webm')
     if len(sys.argv)>4 and sys.argv[4]=='numbers':        # only new numbers for a file that is there already
         t=out.replace('.','.old.',1) if '/' not in out else os.path.join(os.path.dirname(out),'old.'+os.path.basename(out))
