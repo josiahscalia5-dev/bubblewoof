@@ -76,6 +76,12 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
 - **Third world? (owner's question, 22 Dec, 19:55 UTC, word for word: "Isn't there a third part that had a third world that Claude hadn't built yet?")** Answer given: yes, two more Kling videos exist that are not in the game: the
   **Bubble Cavern** (`guide-1-rinse-bubble-cavern.mp4`: through a wall of bubbles into a lavender cave, waterfalls, giant rainbow bubbles, heart of gold buttons; small pictures in `Studio/guides/rinse.jpg`) and the slow golden tunnel with the star
   door (`Studio/guides/done.jpg`). Both were dropped earlier in the owner's order of the rooms. The videos themselves are not in the project. Asked: does the owner want the cavern as World 3, and to send its video again. **Build nothing of it before a yes.**
+  The owner asked twice more (20:00 UTC, word for word: "So do I have a third world that I built with, remember, KLING? I thought I did it before, and I thought you built two of them, but I swear there's a third one that I sent you the proof
+  of video from KLING built, but not sure." and "I love that there's a third part that remember the KLING built? Remember that I sent to you KLING built, and there's a third part of my game. I know you built two, but I thought there was
+  another one."). Answered: yes, the Bubble Cavern; both small picture sheets sent; asked for a "yes" and the video again. **Looked everywhere: the video is in no branch and in no older version of the project.**
+  Then (20:05 UTC): "That's why I'm asking you. I don't remember which video it was. That's why I'm asking you for the third world." Answered: it is the Bubble Cavern; how to find it (search the phone for `bubble-cavern` or `guide-1`, KLING's
+  own list of finished videos, older chats before 21 Dec, 14:40 US Eastern). ("$2.19 a month" in that message was the owner's TV, it means nothing.) If the owner sends the video: save it in `Studio/originals/`, finish the newest order first,
+  then ask where the world goes (after the laundry room?) before building.
 
 ## Where it stands
 
