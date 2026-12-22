@@ -1,4 +1,4 @@
-import sys;sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r2")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
 from rl import *
 a=cv2.imread('out/041.png');e=cv2.imread('../r2/ext/000.png');print(a.shape,e.shape)
 x=432;r=[a[100:420,x-150:x+150],e[100:420,x-150:x+150]]

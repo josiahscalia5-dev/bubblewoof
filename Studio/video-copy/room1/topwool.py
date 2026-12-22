@@ -1,7 +1,7 @@
 # topwool.py start : the strip above the video in room 1's first picture gets real knitted wall from picture 156 of the same video (instead of a blurry fill and a completed button on the ceiling)
 #                    -> start1.png;  topwool.py run : tall2.py carries it through pictures 0..47 -> ext_w/, topwool.py put : its strip goes into ext/ (originals in ext_c/)
 import sys,subprocess
-sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 import tall
 from tall import *
 rd=lambda n:cv2.imread(n).astype(np.float32)/255
@@ -16,7 +16,7 @@ def start():
     u,v=P[ref],s[own];s=((s-v.mean(0))*(u.std(0)/v.std(0)).clip(.8,1.45)+u.mean(0)).clip(0,1);glow=np.exp(-np.hypot(x-215,(y-20)*1.3)/75)[...,None];s=1-(1-s)*(1-glow*np.array([.02,.12,.30],np.float32))      # and the star's warm light
     w=(1-ss(-5,-3,y))*ss(38,42,x)*(1-ss(-4,0,edge))*(1-keep);O=P*(1-w[...,None])+s*w[...,None]
     m=((y>-13)&(y<1.5)&(x>36)&(edge<8)&(tip>12))|((np.abs(edge)<10)&(y<1.5))|((x>196)&(x<272)&(y>-13)&(y<9))|((x>36)&(x<47)&(y<1.5));O=paint(O,m.astype(np.float32),x0=8);save('start1.png',O)
-    v=np.s_[0:round((104+120)*1.5)];t=np.vstack([P[v],O[v]]);cv2.imwrite('/tmp/claude-0/s/058206007938/scratchpad/bw/bw/t.jpg',(cv2.resize(t,None,fx=1.7,fy=1.7,interpolation=cv2.INTER_CUBIC).clip(0,1)*255).astype(np.uint8),[1,92])
+    v=np.s_[0:round((104+120)*1.5)];t=np.vstack([P[v],O[v]]);cv2.imwrite('/tmp/claude-0/s/518830892029/scratchpad/t.jpg',(cv2.resize(t,None,fx=1.7,fy=1.7,interpolation=cv2.INTER_CUBIC).clip(0,1)*255).astype(np.uint8),[1,92])
 LAST=48
 def run():
     """the same way of carrying along as tall2.py; the sliver of the button at the upper border of pictures 0..9 becomes wool first"""

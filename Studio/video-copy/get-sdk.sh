@@ -2,7 +2,7 @@
 # Downloads the free Android SDK parts used by Game/scripts/build-android.sh.
 set -euo pipefail
 base=https://dl.google.com/android/repository
-dl=/tmp/claude-0/s/058206007938/scratchpad/bw/bw/dl
+dl=/tmp/claude-0/s/518830892029/scratchpad/dl
 sdk=/opt/android-sdk
 cd "$dl"
 get(){ [[ -s "$1" ]] || curl -sS --fail --retry 4 --retry-delay 3 --cacert /root/.ccr/ca-bundle.crt -o "$1.part" "$base/$1" && { [[ -f "$1.part" ]] && mv "$1.part" "$1" || true; }; }

@@ -1,6 +1,6 @@
 # ext.py frames... : the picture on the bigger canvas. Around the video, what just left it, joined without seams.
 import sys,os
-sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from importlib.machinery import SourceFileLoader
 rl=SourceFileLoader('rl','rl.py').load_module();cv2,np=rl.cv2,rl.np
 from rl import *

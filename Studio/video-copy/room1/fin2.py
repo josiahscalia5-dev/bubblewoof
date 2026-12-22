@@ -2,7 +2,7 @@
 # While a rainbow ring flies past, the strip under the video is not carried along but goes on along the lines of his wake (they all come from one point),
 # so there is no border to be seen, and the ring above the video gets the very colours it has inside.
 import sys,shutil
-sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 import tall2
 from tall2 import *
 WIN=((183,186,190,193),(216,218,223,226),(234,236,241,244),(256,258,263,266),(272,274,279,282),(289,291,296,299))

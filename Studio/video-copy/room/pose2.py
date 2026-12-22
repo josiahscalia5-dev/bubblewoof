@@ -1,6 +1,6 @@
 # pose2.py a b out : his pose from colours only, and how trustworthy the raw cut-out is
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r2")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
 from rl import *
 E=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*n+1,2*n+1))
 yb,xb=np.mgrid[0:320,0:320].astype(np.float32);xb+=HX+.5;yb+=HY+.5

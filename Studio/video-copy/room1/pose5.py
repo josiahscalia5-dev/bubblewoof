@@ -1,6 +1,6 @@
 # pose5.py : where Room 1's toy sits (middle of his bottom) and how he leans in every picture, measured on the final cut-outs -> seat.npy, lean.npy
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from rl import *
 N=331
 def gs(a,s):

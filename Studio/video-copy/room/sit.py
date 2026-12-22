@@ -1,7 +1,7 @@
 # sit.py [frames] : in the jump (pictures 229-253) he keeps sitting: his own lower half with both paw pads from picture 227 stays with him,
 # also for the cut-out that is used when he is steered. Reads keep/*.jump.png, writes ext/ and mat/
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r2")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
 from rl import *
 from geo import gs,med
 SRC,SEAM=227,-50.

@@ -1,6 +1,6 @@
 #!/bin/bash
 # pack.sh : out/154..217.png + turn.wav -> Game/web/art/turn.mp4 (864x1680, 64 pictures, 2.67 s; the last 10 = the first 10 of the ride, LEAD in story.js), and the copies the test programs use (cut/turn.webm, cut/mv/turn/*.jpg)
-W=/tmp/claude-0/s/058206007938/scratchpad/bw/bw; G=/home/user/bubblewoof/Game/web/art/turn.mp4; cd $W/cam || exit 1
+W=/tmp/claude-0/s/518830892029/scratchpad; G=/home/user/bubblewoof/Game/web/art/turn.mp4; cd $W/cam || exit 1
 [ "$(ls out/*.png | wc -l)" -ge 64 ] || { echo "pictures missing"; exit 1; }
 I=(-framerate 24 -start_number 154 -i out/%d.png -i turn.wav -frames:v 64); V=scale=in_range=pc:out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p; C=(-color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709)
 ( ffmpeg -v error -y "${I[@]}" -vf $V -c:v libx264 -preset veryslow -crf ${CRF:-15} -profile:v high -level 4.0 -g 24 -bf 2 "${C[@]}" -video_track_timescale 12288 -c:a aac -b:a 160k -movflags +faststart turn.new.mp4 && mv turn.new.mp4 $G ) &

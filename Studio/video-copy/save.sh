@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # save.sh [message] : copies the tools into the repository, commits and pushes to this session's own branch. Prints one line.
 # It works from any workshop folder: in the repository every tool keeps the usual path (O), setup.sh changes it when needed.
-S=$(cd "$(dirname "$0")" && pwd); O=/tmp/claude-0/s/058206007938/scratchpad/bw/bw; R=/home/user/bubblewoof; V=$R/Studio/video-copy; B=$(git -C $R branch --show-current)
+S=$(cd "$(dirname "$0")" && pwd); O=/tmp/claude-0/s/518830892029/scratchpad; R=/home/user/bubblewoof; V=$R/Studio/video-copy; B=$(git -C $R branch --show-current)
 case "$B" in ""|main|master) echo "NOT SAVED: '$B' is not an own branch"; exit 1;; esac
 L=${CLAUDE_CODE_REMOTE_SESSION_ID:+https://claude.ai/code/session_${CLAUDE_CODE_REMOTE_SESSION_ID#cse_}}
 exec 9>$S/save.lock; flock 9

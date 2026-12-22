@@ -1,6 +1,6 @@
 # zf.py out ox scale cols frames... : full-size crop around him in the steered picture
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r2")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
 from fin import *
 ox=float(sys.argv[2]);s=float(sys.argv[3]);n=int(sys.argv[4]);r=[]
 for f in [int(v) for v in sys.argv[5:]]:

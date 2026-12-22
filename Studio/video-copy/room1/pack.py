@@ -1,7 +1,7 @@
 # pack.py out.mp4 first last [numbers] : Room 1, all layers of the room side by side in one video file, with its numbers and its own sound inside
 #   first = the video's picture this file begins with (12: the pictures 0..11 are the end of the camera's way round him, see cam/), last = 331
 import sys,json,subprocess
-sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from rl import *
 from flow import C,PW as POW,HZ
 PW,PH=1920,1088

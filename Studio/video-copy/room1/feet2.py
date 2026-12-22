@@ -1,5 +1,5 @@
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from prop import *
 r=[];n=6
 for f in [int(v) for v in sys.argv[2:]]:

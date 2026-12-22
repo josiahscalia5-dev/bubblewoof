@@ -1,5 +1,5 @@
 # plan.py : the way of the camera round him -> figplan.json (for fig.cjs) and way.npy (g, angle, camera share). The angle follows the real sideways movement of the video's wall.
-import sys,json;sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/cam")
+import sys,json;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/cam")
 from cl import *
 M=np.load('wallmove.npz');G=np.arange(153,208);dx=np.array([0]+[(M[f'back_{g}']@np.array([240,330,1.]))[0]-240 for g in range(154,207)]+[0.]);c=np.cumsum(dx)
 th=180*c/1490;i=list(G).index(196);a,s=th[i],th[i]-th[i-1];n=203-196                                                     # from 196 on it comes softly to rest, straight behind him at 203

@@ -1,6 +1,6 @@
 # zoomr.py out cols pictures... : the cut-out in use (matte_r if there, else matte), outline at 50% green and at 10% yellow
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from rl import *
 r=[];n=int(sys.argv[2])
 for f in [int(v) for v in sys.argv[3:]]:

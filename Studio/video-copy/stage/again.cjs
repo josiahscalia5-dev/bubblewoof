@@ -1,5 +1,5 @@
 // again.cjs : how many videos are open at each moment, and does everything open again: ride to its end, Play again, main menu, Play, the clock running out
-'use strict';const {open}=require('./stage.cjs');const C='/tmp/claude-0/s/058206007938/scratchpad/bw/bw/cut/';
+'use strict';const {open}=require('./stage.cjs');const C='/tmp/claude-0/s/518830892029/scratchpad/cut/';
 (async()=>{
   const S=await open({w:200,h:434,dpr:1,tube:process.env.TUBE,tunnel:process.env.TUNNEL,movies:{landing:C+'landing.webm',whirlpool:C+'whirlpool.webm',turn:C+'turn.webm'},real:true}),p=S.page;
   const until=(f,ms=30000)=>p.waitForFunction(f,undefined,{timeout:ms,polling:20});let worst=0;

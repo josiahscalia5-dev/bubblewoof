@@ -1,5 +1,5 @@
 # where the rings are at the drop: centre and radius in every picture, measured on what he leaves visible
-import sys;sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from rl import *
 X0,Y0=-48,-104                                             # ext starts here
 _e={}

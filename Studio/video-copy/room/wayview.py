@@ -1,4 +1,4 @@
-import sys,json;sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r2")
+import sys,json;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
 from rl import *
 p=json.load(open('plan.json'));W=[b for b in p['buttons'] if len(b)>3];r=[];a_,b_,s_=[int(v) for v in sys.argv[1:4]]
 for f in range(a_,b_,s_):

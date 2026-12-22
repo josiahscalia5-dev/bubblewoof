@@ -1,6 +1,6 @@
 # ringfit2.py : exact circles while the rings leave the video (matched with their own colours) -> ringc.npy [ring, picture, cx, cy, r], ringp.npy (colours from inside to outside)
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from rl import *
 A=np.load('rings.npy');U=np.arange(.4,1.6,.004);rows=[]
 for f in (178,182,214,216,233,234,256,257,272,273,288,289,290):

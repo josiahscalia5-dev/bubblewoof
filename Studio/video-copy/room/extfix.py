@@ -1,6 +1,6 @@
 # extfix.py : the strip under the video while the big gold button passes under him (pictures 128-136)
 import sys,shutil
-sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r2")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
 from rl import *
 import behind
 from clean import disc,ride_back

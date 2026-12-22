@@ -1,6 +1,6 @@
 # c.py : the title picture without the leaping toy (free tool: LaMa)
 import sys,time
-S='/tmp/claude-0/s/058206007938/scratchpad/bw/bw'
+S='/tmp/claude-0/s/518830892029/scratchpad'
 sys.path.insert(0,S+'/pylib')
 import cv2,numpy as np,onnxruntime as ort
 o=ort.SessionOptions();o.intra_op_num_threads=4;o.inter_op_num_threads=1;o.log_severity_level=3;o.enable_cpu_mem_arena=False;o.enable_mem_pattern=False

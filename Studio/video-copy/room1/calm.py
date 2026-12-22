@@ -4,7 +4,7 @@
 # Calm water = its plain colour (taken from this picture's calm places and from the dark water between the foam) + the video's own ripples,
 # which are carried along by the measured motion (flow.py): what is hidden now was open water a few pictures earlier.
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from rl import *
 import flow
 from flow import HZ,PW as POW,C,SX,BD,N

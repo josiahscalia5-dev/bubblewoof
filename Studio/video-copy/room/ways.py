@@ -1,7 +1,7 @@
 # ways.py : the way of every small gold button in the picture where the slide bends, drops or rises. Reads plan.json, writes plan.json (4th entry).
 # A way is [first picture, [x*4, y*4, nearness*1000, lean*1000, radius*10, ...]], five numbers per video picture, until just after it has reached him.
 import sys,json
-sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r2")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
 from rl import *
 from geo import G,gs
 seat=np.load('seat.npy');lean=np.load('lean.npy');LINE_=303.

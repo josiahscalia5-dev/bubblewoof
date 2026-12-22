@@ -2,9 +2,9 @@
 //   xvfb-run -a bash ear.sh 200 node ear.cjs quick      (200 = how late the loudspeaker is, in milliseconds; 30 = like a computer)
 // It writes down every picture that reached the glass, and prints where a picture stood longer than 1/12 s and where pictures were skipped or came twice. LIST=1 prints all of them.
 // EAR=sound.wav records what the loudspeaker plays, WEB= another copy of the game, OPEN=1 lets the browser say what the films say about themselves.
-'use strict';const {open}=require('./stage.cjs'),{spawn}=require('child_process');const C='/tmp/claude-0/s/058206007938/scratchpad/bw/bw/cut/';
+'use strict';const {open}=require('./stage.cjs'),{spawn}=require('child_process');const C='/tmp/claude-0/s/518830892029/scratchpad/cut/';
 (async()=>{
-  const how=process.argv[2]||'quick',S=await open({w:160,h:347,dpr:1,tube:'/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r2/stage/tube.webm',tunnel:'/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1/stage/quick.webm',movies:{landing:C+'landing.webm',whirlpool:C+'whirlpool.webm',turn:C+'turn.webm'},real:true,launch:{headless:!process.env.DISPLAY,ignoreDefaultArgs:['--mute-audio']}}),p=S.page;
+  const how=process.argv[2]||'quick',S=await open({w:160,h:347,dpr:1,tube:'/tmp/claude-0/s/518830892029/scratchpad/r2/stage/tube.webm',tunnel:'/tmp/claude-0/s/518830892029/scratchpad/r1/stage/quick.webm',movies:{landing:C+'landing.webm',whirlpool:C+'whirlpool.webm',turn:C+'turn.webm'},real:true,launch:{headless:!process.env.DISPLAY,ignoreDefaultArgs:['--mute-audio']}}),p=S.page;
   const ear=process.env.EAR?spawn('parec',['-d','ear.monitor','--file-format=wav','--latency-msec=20',process.env.EAR],{stdio:'ignore'}):null;
   await p.evaluate(()=>{
     window.log=[];const a=BW.app,trip=a.film,F=trip.films[0].constructor.prototype,up=F.upload;

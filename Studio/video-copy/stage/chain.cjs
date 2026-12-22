@@ -1,5 +1,5 @@
 // chain.cjs : the whole row of files in real time with the real video player: how long is each change-over, does anything flash, does pause work everywhere
-'use strict';const {open}=require('./stage.cjs');const C='/tmp/claude-0/s/058206007938/scratchpad/bw/bw/cut/';
+'use strict';const {open}=require('./stage.cjs');const C='/tmp/claude-0/s/518830892029/scratchpad/cut/';
 (async()=>{
   const how=process.argv[2]||'play',w=+(process.env.VW||200),S=await open({w,h:Math.round(w*2.1675),dpr:1,tube:process.env.TUBE,tunnel:process.env.TUNNEL,movies:{landing:C+'landing.webm',whirlpool:C+'whirlpool.webm',turn:C+'turn.webm'},real:true,query:process.env.Q||''}),p=S.page;
   await p.evaluate(()=>{

@@ -1,7 +1,7 @@
 # world.py : Room 1's clean world (calm.py's water, the video's own buttons and rings, and what is behind his hat) -> cw/NNN.png, cw/NNN_m.png
 #   python3 -I world.py save part parts [first last]      python3 -I world.py look out f...   (video | clean | steered left | right | jump)
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from calm import *
 import tall
 RC=np.load('ringc.npy');RP=np.load('ringp.npy')

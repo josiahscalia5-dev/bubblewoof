@@ -1,6 +1,6 @@
 # sr.py model(general|anime) outdir width threads srcdir f1 f2 ...
 import sys,time
-S='/tmp/claude-0/s/058206007938/scratchpad/bw/bw'
+S='/tmp/claude-0/s/518830892029/scratchpad'
 sys.path.insert(0,S+'/pylib')
 import cv2,numpy as np,onnxruntime as ort
 kind,out,W,th,src=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]

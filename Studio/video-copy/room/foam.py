@@ -1,6 +1,6 @@
 # foam.py : the white landing splash from the owner's video (pictures 134-137), lifted off the water as see-through pictures
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r2")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
 from rl import *
 X0,Y0,WW,HH=70,540,340,212.5                                   # what each little picture covers, in video pixels
 k=320/WW;y,x=np.mgrid[0:200,0:320].astype(np.float32);x=(x+.5)/k+X0;y=(y+.5)/k+Y0

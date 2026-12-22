@@ -1,6 +1,6 @@
 # cmp.py : first and last picture of the move next to the owner's own pictures
 import sys
-S='/tmp/claude-0/s/058206007938/scratchpad/bw/bw';sys.path.insert(0,S+'/pylib')
+S='/tmp/claude-0/s/518830892029/scratchpad';sys.path.insert(0,S+'/pylib')
 import cv2,numpy as np
 a=cv2.imread('c0.png');b=cv2.imread('c1.png');k=a.shape[1]/576
 A=np.zeros((1120,576,3),np.uint8);A[104:952,48:528]=cv2.imread('in/152.png');E=cv2.resize(cv2.imread(S+'/r2/ext/000.png'),(576,1120),interpolation=cv2.INTER_AREA)

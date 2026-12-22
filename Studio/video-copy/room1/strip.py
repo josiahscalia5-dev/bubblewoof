@@ -1,6 +1,6 @@
 # strip.py out start... : twelve pictures in a row of the place where he was, without him
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from rl import *
 rows=[]
 for s in map(int,sys.argv[2:]):

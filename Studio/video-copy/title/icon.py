@@ -1,4 +1,4 @@
-import sys;sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r2")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
 from rl import *
 R='/home/user/bubblewoof/Game/app/src/main/res/mipmap-xxxhdpi/';os.makedirs(R,exist_ok=True);N=432
 u=cv2.imread(S+'/turn/up/152.png').astype(np.float32)/255;m=cv2.imread(S+'/turn/S_matte.png',0).astype(np.float32)/255
