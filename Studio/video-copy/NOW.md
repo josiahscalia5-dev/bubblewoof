@@ -84,7 +84,9 @@ The owner played the app on their real phone and sent a recording (not in this r
 
 7. [ ] **Gold buttons ("yellow coins") sharp**, clean and without glitches in the whole ride: when they come near, when he passes or takes them (`room.js` `coin()`, `front()`; the videos' own buttons too).
 8. [ ] **Something he must watch out for** (enemy or obstacle) in both rooms, in the look of the owner's world; steer round it or jump over it; touching it loses the game: friendly panel, start the ride again.
-      Must not ruin the game: nothing else changes. Picture of the enemy to the owner first or together with the app.
+      **WAIT FOR THE OWNER'S YES before building it.** Owner, 22 Dec, 13:08 UTC, word for word: "Well, first tell me what enemy or whatever that tries to stop the main character succeeding in the level.
+      First tell me what you think it should be before doing it." "That main character, the pink character." My idea and the picture I sent: see the end of this list. Until the yes: go on with the other points.
+      Must not ruin the game: nothing else changes.
 **Third message (12:31 UTC), word for word, about pictures of the end of the laundry room (last 2 s of the ride):**
 
 > make sure that that gold reins [= rings], you know, like where he's swimming through, make sure that the gold reins look, the color looks good. It looks like my approved video, and also just looks good in general.

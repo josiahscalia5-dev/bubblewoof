@@ -47,6 +47,8 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
   want to ruin the game. I just want to make it where maybe there's like something that tries to stop the pink character, or maybe there's like an enemy [...] throughout the game, maybe they have to be careful
   and watch very closely through the whole game where the pink character swimming through [...] something might make it where it might cause the pink character to lose the game and then users have to start
   over the level."
+  **But first ask (22 Dec, 13:08 UTC), word for word:** "Well, first tell me what enemy or whatever that tries to stop the main character succeeding in the level. First tell me what you think it should be before
+  doing it." "That main character, the pink character." So: no enemy in the game before the owner has said yes to the idea (state of it: `Studio/video-copy/NOW.md`).
 - **And (22 Dec, 12:31 UTC), word for word:** "make sure that the gold [rings], you know, like where he's swimming through, [...] the color looks good. It looks like my approved video [...] Make sure it doesn't
   look like faded [...] every little detail is very, very important to me. So make sure every little even small thing that doesn't look right to you, please fix it, so it doesn't look messy for my game."
 - Leave the ending as it is. The owner will make a new ending movie with the girl from the opening (same face, hair, pyjamas). Later: he
