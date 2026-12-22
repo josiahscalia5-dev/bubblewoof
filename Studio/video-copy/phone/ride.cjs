@@ -3,7 +3,7 @@
 // "one": the second room's film only opens when the first one has closed, as on a weak phone; the emulator does not survive two big films at once.
 'use strict';const {execSync}=require('child_process'),fs=require('fs');const A='/opt/android-sdk/platform-tools/adb -s emulator-5554 ',E=__dirname+'/';
 (async()=>{
-  const most=+(process.argv[2]||60),gap=+(process.argv[3]||3)*1000;for(const f of fs.readdirSync(E))if(/^ride_\d+\.jpg$/.test(f))fs.unlinkSync(E+f);
+  const most=+(process.argv[2]||60),gap=+(process.argv[3]||3)*1000;for(const f of fs.readdirSync(E))if(/^ride_\d+\.(jpg|png)$/.test(f))fs.unlinkSync(E+f);
   const sock=execSync(A+'shell cat /proc/net/unix').toString().match(/@(webview_devtools_remote_\d+)/);if(!sock)throw Error('no web view open');execSync(A+`forward tcp:9333 localabstract:${sock[1]}`);
   const ws=new WebSocket((await (await fetch('http://127.0.0.1:9333/json')).json())[0].webSocketDebuggerUrl);await new Promise((y,n)=>{ws.onopen=y;ws.onerror=n});
   let id=0;const wait={};ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.id&&wait[d.id]){wait[d.id](d.result||d.error);delete wait[d.id]}};ws.onclose=()=>{console.log('the web view is gone');process.exit(1)};
@@ -16,7 +16,8 @@
   const [x,y,w,h]=JSON.parse(await run(`JSON.stringify((r=>[r.x,r.y,innerWidth,innerHeight])(document.getElementById('quick').getBoundingClientRect()))`));console.log(now(),'page',w,'x',h);
   await run(`document.getElementById('quick').click()`);let done=0;
   for(let i=1;i<=most&&done<5;i++){
-    const s=await run(state);console.log(now(),s);const p=await ask('Page.captureScreenshot',{format:'jpeg',quality:85});if(p.data)fs.writeFileSync(E+'ride_'+String(i).padStart(2,'0')+'.jpg',Buffer.from(p.data,'base64'));else console.log('no picture:',JSON.stringify(p).slice(0,120));
+    const s=await run(state);console.log(now(),s);const p=await ask('Page.captureScreenshot',{format:'jpeg',quality:85});const file=E+'ride_'+String(i).padStart(2,'0');
+    if(p.data&&p.data.length>12000)fs.writeFileSync(file+'.jpg',Buffer.from(p.data,'base64'));else try{const q=execSync(A+'exec-out screencap -p',{maxBuffer:3e7,timeout:60000});if(q.length>9000)fs.writeFileSync(file+'.png',q);else console.log('no picture')}catch(e){console.log('no picture:',e.message.slice(0,80))}
     if(/^play/.test(s))await [()=>touch(w*.5,h*.65,w*.78,h*.65),()=>touch(w*.5,h*.65,w*.5,h*.4),()=>touch(w*.5,h*.65,w*.15,h*.65),()=>touch(w*.5,h*.65,w*.75,h*.65)][i%4]();
     if(/^(home|late)/.test(s))done++;await pause(gap);
   }
