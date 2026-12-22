@@ -22,6 +22,21 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 - [ ] Test programs `record`, `chain`, `real`, `after`, `old`, `go`, `begin` must tap the real buttons `#play` and `#quick`.
 - [ ] One recording of the whole game, test app (APK) with easy steps, tests, old notes, `SHA256SUMS`, honest scores out of 10.
 
-## What I am doing at this moment
+## What I am doing at this moment (paused by the owner at 10:43 UTC, go on when they say "continue")
 
-Room 1: sharpening (331 pictures) and cutting him out are running. Next: poses, tall pictures, world without him.
+Room 1. All 331 pictures are sharpened (`r1/up`, stored in `stock/r1-up`). The raw cut-outs of him are in `r1/matte` (stored in `stock/r1-matte`; if
+some of 268-331 are missing: `cd r1; python3 -I mat4.py m_lite 2 matte $(seq 268 1 331)`). They are very good; only pictures 22-122 have extras to
+take off (gold buttons over the pompom, small foam corners under him): run `pose2.py` -> `redo.py` -> `mat4p.py` as in Room 2.
+
+Next, in this order:
+1. Final cut-outs `mat/`, then `seat.npy`. He leans a little in the curves, but the water is flat: write `lean.npy` as zeros, steering stays level.
+2. Tall pictures `ext/`: as in Room 2, but the camera turns, so the strips beside the video come from earlier AND later pictures; what no picture shows
+   (first pictures) is filled in once in picture 0 (LaMa) and carried along. Motion of the camera: `maps.npy` (done). Speed of the water: about
+   1.1 x maps[:,0] x 1e-4 (checked against `flowlow.npy`).
+3. World without him `cw/`: everything below his foam lines is his wake and moves with him. Plain water = smooth fill from the bare water + glints.
+4. The video's own gold buttons: `gold.py` finds them, `link.py` joins them to tracks (`tracks.npy`, arrivals at about pictures 44, 65, 80, 95, 106,
+   112, 118, 128; the one that passes left at 0-31 is never collected in the video). While he steers, the game draws them itself, so the player only
+   gets them when he is really there. At rest the video shows its own.
+5. `room.js` needs per picture: distance of the far point, water speed, how far up his wake begins (Room 2 keeps its numbers), and a mask for things
+   that are not his (buttons, gold sparks).
+6. `plan.json` (rings, more small buttons left, right and high, `next` 318, `limit` about 14) -> `pics.py` -> `pack.py` -> `Game/web/art/tunnel.mp4`.
