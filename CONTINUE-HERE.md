@@ -1,7 +1,7 @@
 # Continue here
 
 For the next Claude session (any account). Everything needed is in this repository on the branch
-`claude/determined-bell-0fswon` (it carries on from `claude/eager-mccarthy-gyatqf`). Where the work stands right now and the next
+`claude/hopeful-wright-wubq70` (it carries on from `claude/determined-bell-0fswon`). Where the work stands right now and the next
 step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a session is working.
 
 **The owner only has to say "continue" in the other account.**
@@ -89,6 +89,10 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
   Then (20:20 UTC): "I don't know if I can do 15 seconds. That's the problem. That's too many credits. [...] I said that 15 seconds is too much. My credits." New plan, given to the owner: **pieces of 5 seconds**, cheapest quality (720p is
   enough), sound off if it costs extra (the sound can be made here from the other worlds). Piece 1 = `world-3-part-1-prompt-5-seconds.txt` with the start picture. When it comes: save it in `Studio/originals/`, take its last picture as start
   picture for piece 2 (curve, rainbow ring, heart of gold buttons, calm end toward a warm golden light), write that prompt and send both. ("3 spike tracks dodged" in that message was most likely the TV; nothing of it goes into the game.)
+  **Newest (22:56 UTC, new session), word for word: "I'm just trying to figure out what the third world should be on the next one. I don't know what it should look like, and I'm having difficulty trying to figure out what it should be."**
+  So the cavern is NOT decided. Three ideas were painted and sent, with one recommendation: `Studio/world-3-ideas/README.md`. **Wait for the owner's choice; build nothing of World 3 before the owner has chosen AND sent the finished KLING video.**
+  Two things in the older plan above were wrong for the KLING version the owner uses (4.5 Preview, checked 22 Dec, 23:00 UTC): there is **no 720p**, only 480p ("Draft Mode", about a third of the price or less) and 1080p. World 1, World 2 and the
+  whirlpool film are 480x848 themselves, so 480p is the right setting. And there is **no negative prompt field**: what must not happen has to stand in the prompt itself. New and useful: this version takes a **start picture and an end picture** together.
 
 ## Where it stands
 

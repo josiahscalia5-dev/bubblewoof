@@ -1,6 +1,14 @@
 # Where the work stands right now
 
-Newest branch: `claude/determined-bell-0fswon` (since 22 Dec, 19:45 UTC; it carries on from `claude/eager-mccarthy-gyatqf`). The counts at the bottom of `STATE.txt` are written by every save.
+Newest branch: `claude/hopeful-wright-wubq70` (since 22 Dec, 22:58 UTC; it carries on from `claude/determined-bell-0fswon`). The counts at the bottom of `STATE.txt` are written by every save.
+
+## NEWEST (22 Dec, 22:56 UTC): the owner does not know yet what World 3 should be
+
+Word for word: "I'm just trying to figure out what the third world should be on the next one. I don't know what it should look like, and I'm having difficulty trying to figure out what it should be."
+
+IN PROGRESS (23:16 UTC): three ideas are being painted (kingdom, dryer, meadow; my pick is the kingdom). A first rough look of the kingdom was sent to the owner at 23:15 UTC (`Studio/world-3-ideas/first-rough-look.jpg`). Still to come: the three
+finished pictures, the overview, the end picture for KLING. The prompt is ready (`Studio/for-kling/world-3-kingdom-part-1-prompt-5-seconds.txt`). Everything is explained in `Studio/world-3-ideas/README.md`. **After that the owner chooses.** If the owner takes
+another idea or changes something: new end picture with the tools named in that README, new prompt, send both. Nothing of World 3 is in the game. The start of the tunnel (below) is still NOT repaired; it was not touched in this session.
 
 ## PAUSED BY THE OWNER (22 Dec, 20:15 UTC): "Well, you might as well pause everything till I give you the kling video."
 
