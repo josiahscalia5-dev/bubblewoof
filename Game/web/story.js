@@ -140,7 +140,8 @@
  }
  // The camera's way round him is a larger picture, 48 and 104 more on each side.
  // It starts in the frame the films have and ends in the frame the ride has.
- const WIDE=576/1120,OX=48,OY=104;
+ // The films before it are as tall as that, but no wider than they were.
+ const WIDE=576/1120,TALL=480/1120,OX=48,OY=104;
  function frame(app,w,h,v=app.video){
    const c=app.ctx,vw=v.videoWidth||v.naturalWidth,vh=v.videoHeight||v.naturalHeight;
    if(!vw||!vh)return;
@@ -150,6 +151,11 @@
      c.drawImage(v,(x+OX)*k,(y+OY)*k,a*k,b*k,0,0,w,h);
      // It has its own wall and water above and below: the soft edge below the film before it, if there was one, goes at once.
      if(app.before)runOn(c,v,film,y+b-FH,(FH-y)*z,w,z,false,1-smooth(0,.21,t));
+     return;
+   }
+   if(abs(vw/vh-TALL)<.004){
+     const k=vw/FW,[x,y,a,b]=from;
+     c.drawImage(v,x*k,(y+OY)*k,a*k,b*k,0,0,w,h);
      return;
    }
    const [x,y,a,b]=from,z=w/a,H=FW*vh/vw,top=(FH-H)/2-y;

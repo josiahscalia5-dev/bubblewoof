@@ -4,13 +4,12 @@ from calm import *
 cv2.setNumThreads(1);NS=288
 def sprite(k='B',f=36):
     """one clean button from the video: colour, how solid it is, and its little light rays (added as light)"""
-    x,y=tracks()[k][f] if not os.path.exists('btnfit.npy') else [r[2:4] for r in np.load('btnfit.npy') if r[0]==ord(k)-65 and r[1]==f][0];r=(y-HZ)*.29;im=cv2.imread(f'{SRC}/{f:03d}.png').astype(np.float32)/255;v,u=np.mgrid[0:NS,0:NS].astype(np.float32);u=(u+.5)/NS*3-1.5;v=(v+.5)/NS*3-1.5
+    x,y=tracks()[k][f] if not os.path.exists('btnfit.npy') else [r[2:4] for r in np.load('btnfit.npy') if r[0]==ord(k)-65 and r[1]==f][0];r=(y-HZ)*.29;q=f'ext_g/{f:03d}.png';im=cv2.imread(q if os.path.exists(q) else f'{EXT}/{f:03d}.png').astype(np.float32)/255;v,u=np.mgrid[0:NS,0:NS].astype(np.float32);u=(u+.5)/NS*3-1.5;v=(v+.5)/NS*3-1.5
     a=samp(im,x+u*r,y+v*r,K,-MX,-MT);g=a[...,2]-a[...,0];m=((g>.22)&(np.hypot(u/1.12,(v-.02)/.86)<1)).astype(np.uint8);m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,E(8));m=cv2.morphologyEx(m,cv2.MORPH_OPEN,E(int(NS*.035)));_,l,s,_=cv2.connectedComponentsWithStats(m);m=(l==1+s[1:,4].argmax()).astype(np.uint8)
     c=max(cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0],key=len);m=cv2.drawContours(m*0,[cv2.convexHull(c)],-1,1,-1);m=cv2.GaussianBlur(cv2.erode(m,E(1)).astype(np.float32),(0,0),1.3)
     out=1-cv2.dilate((m>.02).astype(np.float32),E(2));w=(out*(g<.12)).astype(np.float32);bg=np.dstack([cv2.GaussianBlur(a[...,i]*w,(0,0),14)/(cv2.GaussianBlur(w,(0,0),14)+1e-3) for i in range(3)])
     ray=(a-bg).clip(0,1);ray=ray*(ray[...,2:3]>.05);ray[v>-.25]=0;ray=ray*((np.hypot(u/1.1,v)<.95)&(u<.87))[...,None];ray=cv2.GaussianBlur(ray,(0,0),.6)*(1-m)[...,None]
     fill=cv2.dilate(a*(m>.97)[...,None],E(4));a=np.where((m>.97)[...,None],a,np.where(fill>0,fill,a));return a,m,ray
-SRC='ext_g' if os.path.isdir('ext_g') else EXT
 def lay(a,m,x,y,r,X,Y):
     u=(((X-x)/r+1.5)/3*NS-.5).astype(np.float32);v=(((Y-y)/r+1.5)/3*NS-.5).astype(np.float32);i=cv2.INTER_LINEAR;b=.5*NS/3/max(r,1)
     if b>1: a,m=cv2.GaussianBlur(a,(0,0),b*.5),cv2.GaussianBlur(m,(0,0),b*.5)
