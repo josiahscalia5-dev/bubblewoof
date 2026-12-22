@@ -117,9 +117,15 @@ Then **`Game/web/room.js` must use the ways**: constructor line 108 `this.button
 ## 8. The camera's way round him (`cam/`)
 
 The owner's whirlpool video goes on after 6.375 s with a camera move past the knitted wall; only its scenery is used, never him. `mat*.py` cut him out, `fill.py`, `border.py`, `wall.py`,
-`topmove.py` make the scenery without him, `tall.py a|b` the tall pictures `ext/154..206`, `plan.py 8` → `figplan.json`, `way.npy` (where he sits and how far he is turned),
+`topmove.py` make the scenery without him, `tall.py a|b` the tall pictures `ext/154..206`, `topwall.py` the clean wall above the video in them (see below), `plan.py 8` → `figplan.json`, `way.npy` (where he sits and how far he is turned),
 `node fig.cjs figplan.json fig part 2` → `fig/` (he, sitting, drawn from his own textures), `comp.py part parts [pictures]` → `out/154..217.png`, `cmpend.py` compares the end with Room 1,
 `sound.py turn.wav` (whirlpool sound going over into Room 1's), `pack.sh` → `Game/web/art/turn.mp4`, `cut/turn.webm`, `cut/mv/turn/*.jpg`.
+
+**The wall above the video** (`topwall.py`, 22 Dec, 05:00 UTC): the owner's own pictures 114 to 117 show the wall 130 px higher up than the start of the turn. `reg.py` fits them onto
+picture 154 (`reg.npz`, needs `up16/` = pictures 114-117 sharpened with `../r1/sr.py general up16 1080 3 folder 114 115 116 117`). `topwall.py pieces 154|168|180|190` makes four wide pieces of
+wall (`wall/`): 154 real, the others = what other pictures of the turn show, and above that the same knitting goes on in its own rhythm (one stitch = 36.7 px, lamps of the arch every 96 px),
+without stars, comet and windows. `topwall.py all part parts` puts them above the pictures `ext/` (as they were: `ext_t/`). Then `comp.py`, `still.py` (`art/sits.webp`, `art/wall.webp`), `pack.sh`.
+`art/wall.webp` is the same wall for the time he sits in the water: the camera stands still there, `story.js wall()` draws it above the film from picture 118 on.
 
 ## 9. The game's code since the old rooms are out (22 Dec)
 

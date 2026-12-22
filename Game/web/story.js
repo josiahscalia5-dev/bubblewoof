@@ -105,6 +105,18 @@
    c.fillStyle=gradient(c,0,0,0,up?-T*z:T*z,['#1a0b2600','#1a0b2652']);c.fillRect(0,up?-T*z:0,w,T*z);
    c.restore();
  }
+ // When he has landed in the water the camera stands still, and the wall above
+ // the film is known: the film itself showed it a moment before, when the camera
+ // came down. The picture holds the places -6 to 486 and -150 to 6 of the film.
+ const DOWN=118/24;
+ function wall(c,picture,t,x,top,w,z){
+   const a=smooth(-.09,.03,t);
+   if(top<=.5||a<=.003)return;
+   const late=34.5*Math.exp(-11.5*max(0,t));         // the last bit of the camera's way down
+   c.save();c.beginPath();c.rect(0,0,w,(top+max(0,6-late))*z);c.clip();c.globalAlpha=a;c.imageSmoothingQuality='high';
+   c.drawImage(picture,(-3.4-x)*z,(top-150+late)*z,492*z,156*z);
+   c.restore();
+ }
  // The camera's way round him is a larger picture, 48 and 104 more on each side.
  // It starts in the frame the films have and ends in the frame the ride has.
  const WIDE=576/1120,OX=48,OY=104;
@@ -115,15 +127,14 @@
    if(abs(vw/vh-WIDE)<.004){
      const k=vw/576,t=v.currentTime||0,p=smooth(.06,.94,t/((v.duration||1)-LEAD)),[x,y,a,b]=from.map((q,i)=>mix(q,to[i],p)),z=w/a,film=[OX*k,OY*k,FW*k,FH*k];
      c.drawImage(v,(x+OX)*k,(y+OY)*k,a*k,b*k,0,0,w,h);
-     // It has its own wall and water above and below: the soft edges of the film before it go at once.
-     const last=1-smooth(0,.21,t);
-     runOn(c,v,film,-y,-y*z,w,z,true,last);
-     runOn(c,v,film,y+b-FH,(FH-y)*z,w,z,false,last);
+     // It has its own wall and water above and below: the soft edge below the film before it goes at once.
+     runOn(c,v,film,y+b-FH,(FH-y)*z,w,z,false,1-smooth(0,.21,t));
      return;
    }
    const [x,y,a,b]=from,z=w/a,H=FW*vh/vw,top=(FH-H)/2-y;
    c.drawImage(v,0,0,vw,vh,-x*z,top*z,FW*z,H*z);
    runOn(c,v,[0,0,vw,vh],top,top*z,w,z,true);
+   if(REEL[app.reel]==='whirlpool')wall(c,app.art.wall,v.currentTime-DOWN,x,top,w,z);
    runOn(c,v,[0,0,vw,vh],b-top-H,(top+H)*z,w,z,false);
  }
  function drawStory(app){
