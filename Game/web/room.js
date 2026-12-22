@@ -364,6 +364,12 @@ float tile(vec2 p,vec2 at){
   return clamp((px(at+clamp(q,vec2(.6),vec2(143.4,178.4))).g-.03)*1.06,0.,1.);
 }
 float changed(vec2 p){return tile(p,vec2(1704.,662.))*smoothstep(300.,306.,p.y);}
+float his(vec2 p){                             // how much of what is different there is his wave: less where the mask lacks red (round the big button he hops over)
+  vec2 q=(p-vec2(-48.,300.))*.25;
+  if(q.y<.5)return 0.;
+  vec3 k=px(vec2(1704.,662.)+clamp(q,vec2(.6),vec2(143.4,178.4)));
+  return clamp((k.g-.03)*1.06,0.,1.)*(1.-smoothstep(.12,.5,k.g-k.r))*smoothstep(300.,306.,p.y);
+}
 float slide(vec2 p){return p.y<304.?0.:tile(p,vec2(1704.,849.));}
 float him(vec2 p){
   vec2 q=(p-uBox.xy)/uBox.zw;
@@ -438,19 +444,19 @@ void main(){
       if(s.y>1010.)l=min(l,(1010.-ap.y)/max(s.y-ap.y,1.));
       s=ap+(s-ap)*l;
     }
-    float m=changed(s),on=smoothstep(uWake.x,uWake.y,dot(s-seat,ax))*h.y*(1.-smoothstep(.004,.03,him(s)));
+    float m=his(s),on=smoothstep(uWake.x,uWake.y,dot(s-seat,ax))*h.y*(1.-smoothstep(.004,.03,him(s)));
     on*=1.-uFade*smoothstep(-44.,0.,far);          // where the wave has no line yet that could go on, it runs out softly
     // A button bursts beside him and its light lies over his wave there: his other side, mirrored, has the same foam without it.
     float lit=e.w>0.?e.w*(1.-smoothstep(.72,1.,length(s-e.xy)/e.z)):0.;
     vec2 z=vec2(480.-s.x,s.y);
-    float there=lit>.004?changed(z):0.;
+    float there=lit>.004?his(z):0.;
     if(max(m,there)*on>.004){
       float gild=max(smoothstep(.12,.34,gold(c)),smoothstep(.45,.75,c.r));
       vec4 lay=foam(s,m,gild);
       if(lit>.004){
         float arm=smoothstep(.004,.03,him(z));
         vec4 other=foam(z,there,gild);
-        if(arm>0.){z+=vec2(44.,40.);other=mix(other,foam(z,changed(z),gild)*(1.-smoothstep(.004,.03,him(z))),arm);}     // behind his arm: the foam a little further on
+        if(arm>0.){z+=vec2(44.,40.);other=mix(other,foam(z,his(z),gild)*(1.-smoothstep(.004,.03,him(z))),arm);}     // behind his arm: the foam a little further on
         lay=mix(lay,other,lit);
       }
       if(e.w<0.)lay=mix(lay,vec4(film(s),1.)*m,-e.w);  // a rainbow ring stands behind his wave: the wave covers it
