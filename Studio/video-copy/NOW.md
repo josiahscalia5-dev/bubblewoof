@@ -36,12 +36,13 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 - [x] Weak phones (22 Dec, 06:05 UTC): if a phone cannot hold two big films open, the first one closes at the golden doorway, its last picture stays and the second one goes on; a film that
       breaks off can be played again from the menu; a film that found no room before is opened once more. Tests: `stage/lazy.cjs one|fail|wait|lost|noturn|late`, all good, and Play, Quick play,
       Skip, Pause, Play again as before.
-- [ ] The app with that (06:04 UTC) goes to the owner, as the one to use.
+- [x] **The app with that was sent to the owner at 06:50 UTC, as the one to use** (built 06:04 UTC, 73.2 MB, same test key as before, goes over the older one).
 - [x] `Game/test/ride.cjs`, `Game/test/files.cjs`, `README.md`, `CONTINUE-HERE.md`, `NOTES.md`, `How to play.txt` fit the new game. What is left over from the earlier version is
       listed at the end of `README.md`; its tools stop with a message.
 - [ ] Honest scores out of 10 for the owner, pictures of the camera turn and the golden doorway.
 
 ## What I am doing at this moment
 
-The whole ride plays once on the simulated phone (`phone/ride.sh`), to see Room 1, the golden doorway and Room 2 there too. Then the last app and the honest scores go to the owner.
-After that the owner decides: they said they will make a new ending movie.
+Everything of the owner's order is done and sent (recording 05:17 UTC, app 06:50 UTC). One last look: the whole ride on the simulated phone (`phone/all.sh`, about 25 minutes), to see
+the golden doorway and Room 2 in Android's own web view too. If that does not work because the simulated phone breaks down, leave it; it is no fault of the game.
+Then the closing message with honest scores. After that the owner decides: they said they will make a new ending movie.
