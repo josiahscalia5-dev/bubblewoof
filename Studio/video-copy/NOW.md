@@ -48,6 +48,8 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 
 ## WHERE I AM RIGHT NOW (22 Dec, 15:50 UTC, second account). All tools are in this folder
 
+**NEW ORDER of the owner (15:51 UTC): the enemy SUDS is wanted now** (it is no longer on hold). Word for word: `suds/OWNER.md`, the details: `suds/PROMPT.md`, the picture: `suds/suds.png`. This comes first now; everything else goes on beside it.
+
 The owner has the app from 12:12 UTC. Everything below is **newer than that app** and not sent yet.
 
 **A. The girl's video fills the whole phone (point 5).** The strips above and below her video are painted by the free film painter `vace/` (Wan2.1-VACE-1.3B + Self-Forcing, both Apache-2.0, runs on the processor, 5 to 6 minutes for 41 pictures when nothing else runs).
