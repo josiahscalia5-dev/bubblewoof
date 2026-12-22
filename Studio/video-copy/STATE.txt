@@ -1,5 +1,5 @@
 Finished pictures in the workshop (written by every save)
-r1: sharpened up 301, raw cut-outs matte 52, cut-outs mat 0, tall pictures ext 0, world without him cw 0, packed pics 0
+r1: sharpened up 310, raw cut-outs matte 64, cut-outs mat 0, tall pictures ext 0, world without him cw 0, packed pics 0
 r2: sharpened up 361, raw cut-outs matte 361, cut-outs mat 361, tall pictures ext 361, world without him cw 361, packed pics 361
 camera turn: new pictures 0
 stored in stock/: turn-tex 
