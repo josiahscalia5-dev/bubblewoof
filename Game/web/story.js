@@ -127,8 +127,8 @@
    if(abs(vw/vh-WIDE)<.004){
      const k=vw/576,t=v.currentTime||0,p=smooth(.06,.94,t/((v.duration||1)-LEAD)),[x,y,a,b]=from.map((q,i)=>mix(q,to[i],p)),z=w/a,film=[OX*k,OY*k,FW*k,FH*k];
      c.drawImage(v,(x+OX)*k,(y+OY)*k,a*k,b*k,0,0,w,h);
-     // It has its own wall and water above and below: the soft edge below the film before it goes at once.
-     runOn(c,v,film,y+b-FH,(FH-y)*z,w,z,false,1-smooth(0,.21,t));
+     // It has its own wall and water above and below: the soft edge below the film before it, if there was one, goes at once.
+     if(app.before)runOn(c,v,film,y+b-FH,(FH-y)*z,w,z,false,1-smooth(0,.21,t));
      return;
    }
    const [x,y,a,b]=from,z=w/a,H=FW*vh/vw,top=(FH-H)/2-y;
