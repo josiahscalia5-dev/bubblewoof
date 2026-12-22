@@ -1,6 +1,6 @@
 Finished pictures in the workshop (written by every save)
 r1: sharpened up 331, raw cut-outs matte 332, cut-outs mat 331, tall pictures ext 331, world without him cw 331, packed pics 331
 r2: sharpened up 0, raw cut-outs matte 0, cut-outs mat 0, tall pictures ext 0, world without him cw 0, packed pics 0
-camera turn (cam/): sharpened up 59, cut-outs mat 60, pictures without him fil 53, tall pictures ext 9, finished pictures out 0
+camera turn (cam/): sharpened up 59, cut-outs mat 60, pictures without him fil 53, tall pictures ext 15, finished pictures out 0
 stored in stock/: turn-tex 
 game films: landing.mp4 2366295 bytes 02:11; tube.mp4 27254437 bytes 02:11; tunnel.mp4 25865544 bytes 03:18; turn.mp4 1889921 bytes 02:11; whirlpool.mp4 8290389 bytes 02:11; 
