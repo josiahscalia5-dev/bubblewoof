@@ -153,11 +153,12 @@ without stars, comet and windows. `topwall.py all part parts` puts them above th
   `components/embedder_support/android/util/android_stream_reader_url_loader.cc` and `input_stream_reader.cc`). So `shouldInterceptRequest` answers 206 with
   `Content-Range`, but hands over the file from byte 0; `FirstBytes` only ends it after the part.
 - Videos open at once: start screen 3, girl film 4, whirlpool 3, camera 2, ride 2 (`stage/again.cjs` prints it).
-- **A simulated phone** (free, for checking the app in Android's real web view) is in `phone/`: `get.sh` (loads it, 2.5 GB), `start.sh soft` in the background, `first.sh` once,
-  `look.sh` (a copy of the app that can be looked into, only for there), `ready.sh` after every start, `ride.sh` (plays Quick play, takes pictures), `see.cjs 'BW.app.mode'`, `bytes.cjs`
-  (do all parts of the films arrive right?). The machine here has no KVM, so it is slow: Android needs 5 to 12 minutes to start, the game about 2.
+- **A simulated phone** (free, for checking the app in Android's real web view) is in `phone/`: `get.sh` (loads it, 2.5 GB), `start.sh` in the background, `first.sh` once,
+  `look.sh` (a copy of the app that can be looked into, only for there), `ready.sh` after every start, `node ride.cjs 90 2 one` (plays Quick play, takes pictures through the web view's
+  debugging door), `see.cjs 'BW.app.mode'`, `bytes.cjs` (do all parts of the films arrive right?). No KVM here, so it is slow: Android needs 5 to 12 minutes to start, the game about 2.
+  It is also shaky: its processor makes mistakes, even small commands inside it crash now and then. A crash there says little about the game.
 - What makes it work there (all in the scripts): the watchdog's time limit is raised (else Android restarts itself), services that crash without end are switched off (Bluetooth, media storage …),
   the app comes by `adb push` and `pm install` (a direct `adb install` breaks off). The simulated processor miscalculates a checksum in the web view's own engine (V8
   `Snapshot::VerifyChecksum`), so no web page would open: a copy of the web view that steps over this one test is laid over the original.
-- The emulator's own video part stops the whole emulator (exit 139) when the second big film opens. `start.sh soft` runs without it.
+- The whole emulator stops (exit 139) as soon as the second big film opens beside the first one. `ride.cjs … one` opens it only when the first one has closed, as on a weak phone.
 - With all that the game starts there in about 100 seconds and Quick play shows him in the water, the camera turn and the beginning of Room 1.
