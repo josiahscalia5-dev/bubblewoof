@@ -59,6 +59,6 @@ The owner played the app on their real phone and sent a recording (not in this r
       exactly the last picture of the girl's film and ends with exactly picture 109 of the old whirlpool film, so it takes the place of pictures 1 to 109. `Game/web/art/whirlpool.mp4` is now: the new
       film, then the old film from 110 on (he falls into the water), one file of 170 pictures, 7.08 s, made by `open/join.py`, `open/sound.py`, `open/pack.sh`. The camera glides backward at the end of
       the new film and pushes forward in the old one, so the time runs slower for a moment there (6 pictures more). The repair of the old film (`whirl/`) is not needed any more.
-      [ ] Test app with it: built 12:06 UTC, goes to the owner when the long tests are through.
+      [x] **Test app with it (and without the two stops) sent to the owner at 12:12 UTC, together with a 24 s recording of the new opening: this is the app to use.** All tests good.
 4. [ ] **The opening "more fitting in a game"**, "not changing how the video is", "not the structure". Plan: the three opening films as tall and as sharp as the rooms, so that they fill the whole
       phone (now they are 480x848 and above and below stands a soft mirror image), content untouched. Matters of taste first as pictures.
