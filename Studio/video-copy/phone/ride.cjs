@@ -1,5 +1,6 @@
 // ride.cjs [most pictures] [seconds between] [one] : Quick play in the web view of the simulated phone, with swipes, through the web view's own debugging door (so the phone's own screen does
 // not matter). Prints a line about the game each time and writes ride_01.jpg ... ; stops 4 pictures after the end of the ride.
+// "on" as a fourth word: go on with the ride that is running. When the phone's own windows take the screen the game pauses, as it should; the script then taps Resume.
 // "one": the second room's film only opens when the first one has closed, as on a weak phone; the emulator does not survive two big films at once.
 'use strict';const {execSync}=require('child_process'),fs=require('fs');const A='/opt/android-sdk/platform-tools/adb -s emulator-5554 ',E=__dirname+'/';
 (async()=>{
@@ -12,12 +13,13 @@
   const touch=async(x0,y0,x1,y1)=>{await ask('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x0,y:y0}]});for(let i=1;i<=4;i++){await ask('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x0+(x1-x0)*i/4,y:y0+(y1-y0)*i/4}]})}await ask('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})};
   const state=`(()=>{const a=BW.app,f=a.film,g=a.g;return a.mode+(a.mode==='clip'?a.reel+' at '+a.video.currentTime.toFixed(2):'')+' | room '+(f.at+1)+(f.over<1?' coming':'')+' | '+f.films.map(x=>'ready '+x.v.readyState+' at '+x.v.currentTime.toFixed(2)+(x.held!==null?' held':'')+(x.v.error?' ERROR '+x.v.error.message:'')).join(', ')+' | clock '+g.time.toFixed(2)+' score '+g.score+' x '+g.x.toFixed(0)+' | '+(window.count||0)+' pictures drawn'})()`;
   await run(`window.said=[];addEventListener('error',e=>said.push(e.message));window.count=0;{const d=BW.app.paint.draw;BW.app.paint.draw=function(...a){count++;return d.apply(this,a)}}`);
-  if(process.argv[4]==='one')await run(`{const f=BW.app.film,w=f.wake;f.wake=function(n){if(this.now.held===null){this.woken=true;return}return w.call(this,n)}}`);
+  if(process.argv[4]==='one'&&process.argv[5]!=='on')await run(`{const f=BW.app.film,w=f.wake;f.wake=function(n){if(this.now.held===null){this.woken=true;return}return w.call(this,n)}}`);
   const [x,y,w,h]=JSON.parse(await run(`JSON.stringify((r=>[r.x,r.y,innerWidth,innerHeight])(document.getElementById('quick').getBoundingClientRect()))`));console.log(now(),'page',w,'x',h);
-  await run(`document.getElementById('quick').click()`);let done=0;
+  if(process.argv[5]!=='on')await run(`document.getElementById('quick').click()`);let done=0;
   for(let i=1;i<=most&&done<5;i++){
     const s=await run(state);console.log(now(),s);const p=await ask('Page.captureScreenshot',{format:'jpeg',quality:85});const file=E+'ride_'+String(i).padStart(2,'0');
     if(p.data&&p.data.length>12000)fs.writeFileSync(file+'.jpg',Buffer.from(p.data,'base64'));else try{const q=execSync(A+'exec-out screencap -p',{maxBuffer:3e7,timeout:60000});if(q.length>9000)fs.writeFileSync(file+'.png',q);else console.log('no picture')}catch(e){console.log('no picture:',e.message.slice(0,80))}
+    if(/^pause/.test(s))await run('BW.app.resume()');
     if(/^play/.test(s))await [()=>touch(w*.5,h*.65,w*.78,h*.65),()=>touch(w*.5,h*.65,w*.5,h*.4),()=>touch(w*.5,h*.65,w*.15,h*.65),()=>touch(w*.5,h*.65,w*.75,h*.65)][i%4]();
     if(/^(home|late)/.test(s))done++;await pause(gap);
   }
