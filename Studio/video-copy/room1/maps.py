@@ -39,7 +39,7 @@ def fit(x,y,u,v,w,start,anchor):
             else: break
             if np.abs(d/h).max()<.05: break
     ex,ey,ww,_=cost(p,2.);return p,float(np.median(np.hypot(ex,ey))),float((np.hypot(ex,ey)<3).mean())
-hide=((PX>95)&(PX<385)&(PY>365)&(PY<665))|((PY>330)&(np.abs(PX-240)<.5*(PY-320)+16))|(PX<62)&(PY<58)
+hide=((PX>95)&(PX<385)&(PY>395)&(PY<695))|((PY>330)&(np.abs(PX-240)<.5*(PY-320)+16))|(PX<62)&(PY<58)
 P=[];prev=prior.copy();ga=small(max(a-1,0))
 for t in range(max(a,1),b):
     gb=small(t);R=D.calc(gb,ga,None);F=D.calc(ga,gb,None)       # backwards, forwards

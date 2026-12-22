@@ -6,7 +6,7 @@ D=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
 a,b,out=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3]
 def small(f): return cv2.cvtColor(cv2.resize(cv2.imread(f'n/{f:03d}.png'),(240,424),interpolation=cv2.INTER_AREA),cv2.COLOR_BGR2GRAY)
 Y,X=np.mgrid[0:424,0:240].astype(np.float32);PX,PY=X*2+1,Y*2+1
-hide=((PX>95)&(PX<385)&(PY>365)&(PY<665))|((PY>330)&(np.abs(PX-240)<.5*(PY-320)+16))|(PX<62)&(PY<58)
+hide=((PX>95)&(PX<385)&(PY>395)&(PY<695))|((PY>330)&(np.abs(PX-240)<.5*(PY-320)+16))|(PX<62)&(PY<58)
 ga=small(max(a-1,0));O={}
 for t in range(max(a,1),b):
     gb=small(t);R=D.calc(gb,ga,None);F=D.calc(ga,gb,None)

@@ -8,9 +8,9 @@ def rule(v,x,y):                 # where a point of this picture was one picture
     k=np.maximum((k0+k1*s+k2*c+k3*s*s)*1e-4,-4e-4);g=1/np.maximum(1+k*r,.4)
     return C[0]+(qx-ro*1e-2*qy)*g+sx,C[1]+(qy+ro*1e-2*qx)*g+sy
 if __name__=='__main__':
-    Z={**np.load('s0.npz'),**np.load('s1.npz')};T=np.arange(1,361)
-    pri=np.array([3.2,0,0,0,0,0,0.]);w0=1/np.array([2.,1.,.8,1.2,8.,8.,1.])**2;h=np.array([.05,.05,.05,.05,.1,.1,.02])
-    V=np.tile(pri,(361,1));I=np.zeros(361)
+    Z={**np.load('s0.npz'),**np.load('s1.npz')};T=np.arange(1,331)
+    pri=np.array([2.2,0,0,0,0,0,0.]);w0=1/np.array([2.,1.,.8,1.2,8.,8.,1.])**2;h=np.array([.05,.05,.05,.05,.1,.1,.02])
+    V=np.tile(pri,(331,1));I=np.zeros(331)
     def fit(t,start,anchor,reg,sig):
         x,y,u,v=Z[str(t)];n=len(x);p=start.copy()
         if n<60: return p,0.
@@ -29,7 +29,7 @@ if __name__=='__main__':
         for t in T: N[t],I[t]=fit(t,V[t],V[t],reg,sig)
         # smooth over time, trusting well measured pictures more
         for t in T:
-            j=np.arange(max(1,t-10),min(361,t+11));w=np.exp(-.5*((j-t)/sm)**2)*(I[j]**2+1e-3);V[t]=(N[j]*w[:,None]).sum(0)/w.sum()
+            j=np.arange(max(1,t-10),min(331,t+11));w=np.exp(-.5*((j-t)/sm)**2)*(I[j]**2+1e-3);V[t]=(N[j]*w[:,None]).sum(0)/w.sum()
         print('pass',reg,'share of points within 4 px',round(float(I[1:].mean()),3))
     np.save('maps.npy',np.c_[V,I]);np.set_printoptions(suppress=True,precision=2,linewidth=150)
     print(np.c_[T,V[1:],I[1:]][3::15])
