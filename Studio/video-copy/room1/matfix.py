@@ -29,7 +29,7 @@ if __name__=='__main__':
         P=np.stack([M[min(max(f+i,lo),hi-1)] for i in range(-k,k+1)]);c=P.mean(0)       # how often this place belongs to him
         base=(c>.5).astype(np.uint8);d_out=cv2.distanceTransform(1-base,cv2.DIST_L2,5);d_in=cv2.distanceTransform(base,cv2.DIST_L2,5)
         own=cv2.imread(f'matte/{f:03d}.png',0).astype(np.float32)/255
-        lim=1-ss(5,9,d_out)                                                      # his own hair may stand out a little, no more
+        lim=1-ss(5,9,d_out) if f!=19 else 1-ss(1.5,4,d_out)                                                      # his own hair may stand out a little, no more
         low=yy>np.nonzero(base.any(1))[0].max()-34;lim=np.where(low,1-ss(3.,6.,d_out),lim)
         if f<=GOLD_END:
             g=cv2.dilate(gold(f),E(3)).astype(np.float32);g[yy>(505-HY)*1.6]=0;g[d_in>6]=0;lim=lim*(1-lp(g,1.2))
