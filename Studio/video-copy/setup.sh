@@ -4,9 +4,9 @@
 set -euo pipefail
 O=/tmp/claude-0/s/518830892029/scratchpad; W=${1:-$O}; H=$(cd "$(dirname "$0")" && pwd); R=$(cd "$H/../.." && pwd); t0=$SECONDS
 say(){ echo "[$((SECONDS-t0)) s] $*"; }
-mkdir -p "$W"/{r1/{n,logs,up,matte,matte_r,mat,pnt,ext,cw,pics,stage},r2/{stage,n,logs},turn/tex,cam/{n,up,mat,fil,ext,out,logs},t2/w,home,cover,cut/mv,apk,dl/m_general}
+mkdir -p "$W"/{phone,r1/{n,logs,up,matte,matte_r,mat,pnt,ext,cw,pics,stage},r2/{stage,n,logs},turn/tex,cam/{n,up,mat,fil,ext,out,logs},t2/w,home,cover,cut/mv,apk,dl/m_general}
 put(){ [ -d "$H/$1" ] && cp -rp "$H/$1/." "$W/$2/" || true; }
-put room r2; put room1 r1; put stage r2/stage; put turn turn; put cam cam; put title cover; put cut cut; put start home; put models/general dl/m_general
+put room r2; put room1 r1; put stage r2/stage; put turn turn; put cam cam; put title cover; put cut cut; put start home; put phone phone; put models/general dl/m_general
 cp -p "$H"/{save.sh,stock.sh,get-sdk.sh} "$W"/; say "tools copied to $W"
 if [ "$W" != "$O" ] || [ "$R" != /home/user/bubblewoof ]; then
   grep -rlIE "$O|/home/user/bubblewoof" "$W" --include='*.py' --include='*.sh' --include='*.cjs' --include='*.js' --include='*.json' --include='*.html' 2>/dev/null | grep -v '/pylib/' | xargs -r sed -i "s|$O|$W|g;s|/home/user/bubblewoof|$R|g"

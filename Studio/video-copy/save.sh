@@ -13,6 +13,7 @@ take $S/r2/stage $V/stage '*.cjs' '*.js' 'plan*.json' '*.py' '*.sh'
 take $S/turn $V/turn '*.py' '*.js' '*.cjs' '*.html' '*.sh' '*.json' '*.npy'
 take $S/cover $V/title '*.py'; take $S/cut $V/cut '*.py'
 take $S/r1 $V/room1 '*.py' '*.sh' '*.json' '*.npy'; take $S/home $V/start '*.py' '*.cjs' '*.sh'
+mkdir -p $V/phone; [ -d $S/phone ] && take $S/phone $V/phone '*.sh' '*.cjs'
 mkdir -p $V/cam; take $S/cam $V/cam '*.py' '*.sh' '*.cjs' '*.js' '*.json' '*.npy'
 cp $S/get-sdk.sh $S/save.sh $S/stock.sh $S/setup.sh $V/ 2>/dev/null; cp $S/apk/same.py $V/cut/ 2>/dev/null
 [ "$S" = "$O" ] || grep -rlIF "$S" $V --include='*.py' --include='*.sh' --include='*.cjs' --include='*.js' --include='*.json' --include='*.html' | xargs -r sed -i "s|$S|$O|g"
