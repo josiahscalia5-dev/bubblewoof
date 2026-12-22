@@ -10,7 +10,13 @@ P=dict(
  zoom='3D animated family movie scene. The camera flies close to the front of a mint green washing machine, to its round door with a shiny copper and chrome ring and swirling blue water behind the glass. Warm light, sharp clean details, high quality rendering.',
  drum='3D animated family movie scene. Inside a spinning washing machine drum: shiny steel walls with small round holes, swirling blue and purple soapy water with foam and bubbles, a small pink plush teddy bear toy in the middle. Fast turning motion, sharp clean details, high quality rendering.',
  swirl='3D animated family movie scene. A magical whirlpool tunnel of blue and purple water spinning around, glowing light in the center, splashes, foam and bubbles, a small pink plush teddy bear toy in the middle. Fast turning motion, sharp clean details, high quality rendering.',
+ sea='3D animated family movie scene. View from above onto a wide river of clear turquoise soapy water with soft gentle waves and glittering sparkles of light, small white soap bubbles, a little white foam along the sides. Only water, empty water surface. Sharp clean details, high quality rendering.',
  world='3D animated family movie scene. A magical world of knitted wool: a big arched wall of purple and blue knitting with golden yarn stars and moons, glowing warm lamps, and below a river of blue soapy water with foam and big golden buttons floating. Sharp clean details, high quality rendering.')
+import os
+old=torch.load('words.pt') if os.path.exists('words.pt') else {}
+P={k:v for k,v in P.items() if k not in old or k in os.environ.get('AGAIN','').split(',')}      # only new descriptions are worked out
+print('to do',list(P))
+if not P:raise SystemExit
 tok=AutoTokenizer.from_pretrained('m/tokenizer')
 sd={}
 for f in sorted(glob.glob(D+'/model-*.safetensors')):sd.update(load_file(f))
@@ -25,4 +31,4 @@ with torch.inference_mode(),torch.autocast('cpu',torch.bfloat16):
     for k,p in P.items():
         t=time.time();i=tok(p,return_tensors='pt',add_special_tokens=True,truncation=True,max_length=512)
         out[k]=e(i.input_ids,attention_mask=i.attention_mask).last_hidden_state[0].float().half().clone();print(k,out[k].shape,'%.0fs'%(time.time()-t),float(out[k].abs().mean()),flush=True)
-torch.save(out,'words.pt');print('done')
+torch.save({**old,**out},'words.pt');print('done')
