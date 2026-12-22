@@ -74,4 +74,14 @@ The owner played the app on their real phone and sent a recording (not in this r
 5. [ ] **The girl's video fills the whole phone**: all opening pictures (228 girl + 170 `whirlpool.mp4`) sharpened like the rooms (`open/up.py` -> `open/up/`), and above and below real scenery instead of the
       blurred mirror image. Content untouched. New free tool for painting what no picture shows: Stable Diffusion (`sd/`, model dreamshaper-8-inpainting + LCM, licence CreativeML OpenRAIL-M: results may be used
       in a paid app; `sd/get2.sh`, `sd/fill.py`). First try on picture 1: very good. The camera's way is measured in `open/cam.npz` (`open/cam.py`).
+**Next message of the owner (12:32 UTC), word for word:**
+
+> And also make sure that the entire game, you know, the yellow coins when the pink character tries to go by them or whatever, the yellow coins. Make sure the yellow coins look okay, not blurry, and make sure
+> it looks 100%. No glitches or it doesn't look messy. [...] Like I said, I don't want to ruin the game. I just want to make it where maybe there's like something that tries to stop the pink character, or
+> maybe there's like an enemy or something that, you know, users obviously playing the pink character and throughout the game, maybe they have to be careful and watch very closely through the whole game where
+> the pink character swimming through. [...] something might make it where it might cause the pink character to lose the game and then users have to start over the level.
+
+7. [ ] **Gold buttons ("yellow coins") sharp**, clean and without glitches in the whole ride: when they come near, when he passes or takes them (`room.js` `coin()`, `front()`; the videos' own buttons too).
+8. [ ] **Something he must watch out for** (enemy or obstacle) in both rooms, in the look of the owner's world; steer round it or jump over it; touching it loses the game: friendly panel, start the ride again.
+      Must not ruin the game: nothing else changes. Picture of the enemy to the owner first or together with the app.
 6. [ ] Checked in the recording: golden doorway (Room 1 to Room 2) and the way into the ending look clean on the phone.
