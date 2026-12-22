@@ -31,6 +31,6 @@ A=$R/Game/web/art
 for n in landing whirlpool turn; do mkdir -p "$W"/cut/mv/$n; ( [ -e "$W"/cut/mv/$n/0001.jpg ] || ffmpeg -v error -y -i $A/$n.mp4 -q:v 1 "$W"/cut/mv/$n/%04d.jpg; [ -e "$W"/cut/$n.webm ] || ffmpeg -v error -y -i $A/$n.mp4 -c:v libvpx-vp9 -crf 20 -b:v 0 -row-mt 1 -cpu-used 6 -c:a libopus "$W"/cut/$n.webm ) & done; wait
 room(){ local n=$1 d=$2; [ -e $A/$n.mp4 ] || return 0; mkdir -p "$W"/$d/stage/sn; ( ls "$W"/$d/stage/sn/*.jpg >/dev/null 2>&1 || ffmpeg -v error -y -i $A/$n.mp4 -fps_mode passthrough -vf "scale=in_color_matrix=bt709:out_color_matrix=bt601:in_range=tv:out_range=pc:flags=accurate_rnd+full_chroma_int,format=yuvj444p" -q:v 1 -start_number 0 "$W"/$d/stage/sn/%03d.jpg ) & ( [ -e "$W"/$d/stage/$n.webm ] || ffmpeg -v error -y -i $A/$n.mp4 -c:v libvpx-vp9 -crf 22 -b:v 0 -row-mt 1 -cpu-used 6 -c:a libopus "$W"/$d/stage/$n.webm ) & }
 room tube r2; room tunnel r1
-mkdir -p "$W"/aud; for n in landing whirlpool turn tunnel tube; do [ -e "$W"/aud/$n.wav ] || ffmpeg -v error -y -i $A/$n.mp4 -vn -ac 2 -ar 48000 "$W"/aud/$n.wav & done
+mkdir -p "$W"/r2/stage/aud; for n in landing whirlpool turn tunnel tube; do [ -e "$W"/r2/stage/aud/$n.wav ] || ffmpeg -v error -y -i $A/$n.mp4 -vn -ac 2 -ar 48000 "$W"/r2/stage/aud/$n.wav & done
 wait; ln -sfn sn "$W"/r1/stage/sg; [ -e "$W"/r1/stage/quick.webm ] || ln -sfn tunnel.webm "$W"/r1/stage/quick.webm; say "test copies of the films ready"
 echo "Ready in $W. Read Studio/video-copy/NOW.md and go on there."
