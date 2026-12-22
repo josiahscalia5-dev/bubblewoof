@@ -12,6 +12,9 @@ Newest branch: `claude/determined-bell-0fswon` (since 22 Dec, 19:45 UTC; it carr
 2. **Finish the newest order below (the start of the tunnel). It is NOT done yet: nothing in `Game/` has been changed, the game still has the scenery change at 0:02.** Exact state: "Where the tunnel repair stands".
 3. Then World 3 after World 2 (all words of the owner about it: `CONTINUE-HERE.md`, "Third world?").
 
+During the pause the owner asked for pictures of the whole second world, not the video ("the entire part where he goes, the pink character goes inside the blue part"). Sent: picture 350 of the approved video in full size (he goes into the
+blue) and one sheet with 12 numbered moments (1 to 12 = pictures 338 350 376 410 440 470 500 530 560 590 640 677). If the owner asks for "number 5", that is picture 440. For KLING's start frame it stays number 12, the striped shirt.
+
 ## START HERE: NEWEST ORDER OF THE OWNER (22 Dec, 19:43 UTC), it comes before everything below
 
 The owner sent a new video, `Studio/originals/approved-gameplay-clean-run.mp4` (28.25 s, 1080x1920, 678 pictures). **It is the approved picture of the gameplay now, it replaces the older one.** Word for word:
