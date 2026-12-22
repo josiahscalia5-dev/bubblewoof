@@ -69,7 +69,9 @@ if __name__=='__main__' and sys.argv[1]=='fit':
     from multiprocessing import Pool
     only=[int(v) for v in sys.argv[2:]]
     with Pool(int(os.environ.get('PARTS','3'))) as P:o=P.starmap(fit,[r for r in RINGS if not only or r[0] in only],chunksize=1)
+    PLAIN=dict(ts=203,tc=203,c=[326.4,333.3],rb=251.5,side=203,last=204,at={'201':[191.7/251.5,0.,326.,336.],'202':[217.4/251.5,0.,326.1,335.6],'203':[1.,0.,326.4,333.3],'204':[298.4/251.5,0.,329.,329.5]},err={},n=31,fit=1.)      # the ring without lamps in the bend: measured with circle()
     for R in o:R['last']=R['ts']+2 if R['err'].get(str(R['ts']+2),R['err'].get(R['ts']+2,1))<.0475 else R['ts']+1
+    if not only:o.append(PLAIN)
     old=[r for r in json.load(open(G_+'ringtop.json'))] if only else [];json.dump(sorted(o+[r for r in old if r['ts'] not in only],key=lambda r:r['ts']),open(G_+'ringtop.json','w'))
     for R in o:print(R['ts'],'middle',R['c'],'radius',R['rb'],'rays',R['n'],'off by',R['fit'],'| size',' '.join(f'{t}:{v[0]:.3f}({v[1]*57.3:+.1f} {v[2]:.0f},{v[3]:.0f})e{R["err"].get(t,R["err"].get(int(t),0))}' for t,v in R['at'].items()),'| then',' '.join('%d:%.0f'%(t,R['rb']*place(R,t)[0]) for t in range(R['ts']+2,R['ts']+6)))
 # ---- painting
@@ -88,9 +90,12 @@ def water(f):
         a[r]=a[r]*(1-k)+lp((num/den).astype(np.float32),2.)*k;_w[f]=a.astype(np.float32)
     return _w[f]
 def warp(f,c,k):return cv2.remap(water(f),((c[0]+(X-c[0])*k+48)*1.5-.5).astype(np.float32),((c[1]+(Y-c[1])*k+104)*1.5-.5).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT_101)
-def melted(a):
-    """what is left of the old ring in the strips: gold, brown and red murk, greenish and white lamps. Water, also its light ripples, always has more blue than green"""
-    b=lp(a,2.);return np.maximum(1-ss(-.01,.05,b[...,0]-b[...,1]),ss(-.22,-.02,b[...,2]-b[...,0]))
+INN=((DI<-2)&(DI>-46)).astype(np.float32)
+def melted(a,W=None):
+    """what is left of the old ring in the strips: gold, brown and red murk, greenish and white lamps, dark teal remains. Water, also its light ripples, always has more blue than green; W: the water's own colour near there"""
+    b=lp(a,2.);g=b[...,0]-b[...,1];m=np.maximum(1-ss(-.01,.05,g),ss(-.22,-.02,b[...,2]-b[...,0]))
+    if W is not None:w=np.maximum(W[...,0]-W[...,1],.08);m=np.maximum(m,(1-ss(.42*w,.72*w,g))*(1-ss(.70,.84,b.max(-1))))
+    return m
 EL=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n))
 MX=(np.where(X<0,-X,np.where(X>480,960-X,X))+48)*1.5-.5;MY=(np.abs(Y)+104)*1.5-.5
 def ripples(t):
@@ -106,7 +111,7 @@ def src(R,f):
 def ringpart(R,t):
     """the ring of the owner's video in picture t: colour, how solid. Upper part from picture ts, the sides from ts-3 (there they are still inside the video), the lowest part is the upper one mirrored"""
     s,a,u,v=place(R,t);c_,s_=np.cos(a),np.sin(a);dx,dy=(X-u)/s,(Y-v)/s;x0,y0=c_*dx+s_*dy,-s_*dx+c_*dy;g=np.abs(np.rad2deg(np.arctan2(x0,-y0)));w_=[1-ss(48,56,g),ss(48,56,g)*(1-ss(118,127,g)),ss(118,127,g)];col=0;al=0
-    for f,w,m in ((R['ts'],w_[0],1),(R['ts']-3,w_[1],1),(R['ts']-3,w_[2],-1)):
+    for f,w,m in ((R['ts'],w_[0],1),(R.get('side',R['ts']-3),w_[1],1),(R.get('side',R['ts']-3),w_[2],-1)):
         if w.max()<=0:continue
         P,A=src(R,f);s2,a2,u2,v2=place(R,f);c2,s2_=np.cos(a2),np.sin(a2);yy=y0*m;xs=u2+s2*(c2*x0-s2_*yy);ys=v2+s2*(s2_*x0+c2*yy);mx,my=((xs+48)*1.5-.5).astype(np.float32),((ys+104)*1.5-.5).astype(np.float32);A=cv2.remap(A,mx,my,cv2.INTER_LINEAR);col=col+cv2.remap(P,mx,my,cv2.INTER_LINEAR)*(A*w)[...,None];al=al+A*w
     return col/np.maximum(al,1e-4)[...,None],np.clip(al,0,1)
@@ -134,27 +139,39 @@ def pull(img,w,levels=9):
     for I,A in st[-2::-1]:
         o=cv2.pyrUp(o,dstsize=(I.shape[1],I.shape[0]));o=cv2.GaussianBlur(o,(0,0),1.2);a=np.minimum(A*3.,1.)[...,None];o=o*(1-a)+I/(A[...,None]+1e-4)*a
     return cv2.resize(o,(w0,h0),interpolation=cv2.INTER_CUBIC)
+def near_water(O):
+    """the colour of the water beside the edge, carried outward (seen only inside the owner's video, without gold and lamps)"""
+    return lp(pull(O,(INN*(1-melted(O))).astype(np.float32)),6.)
+def fill(O,m,bad,t):
+    """calm water in the colours beside it, with soft real ripples"""
+    near=np.where(OUT,1.,(DI>-60)*1.);return pull(O,((1-np.clip(bad*1.6,0,1))*near).astype(np.float32))+ripples(t)
 def paint(R,t,tc,h):
-    """the outside of picture t: the water that is there stays, only the melted ring goes out of it (calm water in the colours beside it), and the video's own ring goes in"""
+    """the outside of picture t: the water that is there stays, only the melted ring goes out of it, and the video's own ring goes in. Also gives how much of each place is ring"""
     c=FARP;O=pic(t);s,a,u,v=place(R,t);r=R['rb']*s;d=np.hypot(X-u,Y-v);q=d/r;tp=R['ts']-1;here=r*.8<560
     lag=R['rb']*(place(R,t-2)[0]*.5+place(R,t-3)[0]*.5) if t>R['ts']+2 else R['rb']*place(R,R['ts']-1)[0]*.95              # the old ring in the strips came two to three pictures behind
-    old=np.clip(lp(cv2.dilate(melted(O).astype(np.float32),EL(25)),6.)*1.5,0,1)*ss(lag*.74,lag*.82,d);zone=ss(.80,.87,q)*(1-ss(1.36,1.50,q)) if here else 0*q;m=np.maximum(old,zone)
-    bad=np.maximum(np.where(OUT,m,0),cv2.dilate((melted(O)*(d>r*.78)).astype(np.float32),EL(29)));near=np.where(OUT,1.,(DI>-60)*1.);P=pull(O,((1-np.clip(bad*1.6,0,1))*near).astype(np.float32))+ripples(t)
+    M=melted(O,near_water(O));old=np.clip(lp(cv2.dilate(M.astype(np.float32),EL(25)),6.)*1.5,0,1)*ss(lag*.74,lag*.82,d);zone=ss(.80,.87,q)*(1-ss(1.36,1.50,q)) if here else 0*q;m=np.maximum(old,zone)
+    bad=np.maximum(np.where(OUT,m,0),cv2.dilate((M*(d>r*.78)).astype(np.float32),EL(29)));P=fill(O,m,bad,t)
     if here:k=ss(.98,1.04,q)[...,None];P=P*(1-k)+warp(tp,c,h**(tp-t))*k                                                     # water in front of the ring: from the picture before
-    N=O*(1-m[...,None])+P*m[...,None]
+    N=O*(1-m[...,None])+P*m[...,None];a=np.zeros(X.shape,np.float32)
     if here:col,a=ringpart(R,t);N=N*(1-a[...,None])+col*a[...,None]
-    return N
+    return N,a
+WIPE={37:0,38:0,39:0,267:1,268:2,279:1,280:1,291:1,292:1}                    # the doorway's ring and the rainbow rings stayed in the strips too long (0: gold, 1: rainbow colours, 2: only its light)
+ARC={267:285,268:300,279:285,280:305}                                    # the thin rainbow arc in these pictures: up to here nothing is wiped
+def wipe(t):
+    O=pic(t);W=near_water(O);M=melted(O,W) if WIPE[t]==0 else ss(.07,.16,np.abs(lp(O,2.)-W).max(-1));m=np.clip(lp(cv2.dilate((M*OUT).astype(np.float32),EL(25)),6.)*1.5,0,1)*(1-ss(330,420,Y))*ss(ARC.get(t,0),ARC.get(t,0)+30,np.hypot(X-240,Y-305))*(WIPE[t]<2);bad=np.where(OUT,m,0);P=fill(O,m,bad,t);return O*(1-m[...,None])+P*m[...,None],np.zeros(X.shape,np.float32)
 def seamed(N,t):
-    """at the edge of the owner's video the new strips take on its light (every place from the nearest place of the edge, also round the corners), and go over within two pixels"""
-    O=pic(t);y0,x0,x1=156,72,791;e=O-N
-    L=e[y0:,x0+1:x0+7].mean(1)[::-1];T=e[y0+1:y0+7,x0:x1+1].mean(0);Rr=e[y0:,x1-6:x1].mean(1);n=len(L);w=len(T);b=np.concatenate([L,T,Rr]);b=cv2.GaussianBlur(b[None],(0,0),9)[0].clip(-.14,.14)                       # up the left side, along the top, down the right side
-    yi=np.clip(np.arange(1428)-y0,0,n-1)[:,None];xi=np.clip(np.arange(864)-x0,0,w-1)[None];k=np.where(X<0,np.where(Y<0,n,n-1-yi),np.where(X>480,np.where(Y<0,n+w-1,n+w+yi),n+xi)).astype(int)
-    N=N+b[np.clip(k,0,len(b)-1)]*(np.exp(-np.hypot(np.maximum(np.maximum(-X,X-480),0),np.maximum(-Y,0))/34.)*OUT)[...,None]
+    """at the edge of the owner's video the water in the new strips takes on its light (every place from the nearest place of the edge, also round the corners; the ring keeps its own), and goes over within two pixels"""
+    N,a=N;O=pic(t);y0,x0,x1=156,72,791;ok=((1-np.clip(melted(O)*1.5,0,1))*(1-np.clip(a*2,0,1)))[...,None];e=(O-N)*ok
+    path=lambda v:np.concatenate([v[y0:,x0+1:x0+7].mean(1)[::-1],v[y0+1:y0+7,x0:x1+1].mean(0),v[y0:,x1-6:x1].mean(1)]);G=lambda v:cv2.GaussianBlur(v[None],(0,0),9)[0].reshape(len(v),-1);b=(G(path(e))/(G(path(ok))+.05)).clip(-.14,.14)                       # up the left side, along the top, down the right side
+    n=1428-y0;w=x1+1-x0;yi=np.clip(np.arange(1428)-y0,0,n-1)[:,None];xi=np.clip(np.arange(864)-x0,0,w-1)[None];k=np.where(X<0,np.where(Y<0,n,n-1-yi),np.where(X>480,np.where(Y<0,n+w-1,n+w+yi),n+xi)).astype(int)
+    N=N+b[np.clip(k,0,len(b)-1)]*(np.exp(-np.hypot(np.maximum(np.maximum(-X,X-480),0),np.maximum(-Y,0))/34.)*OUT*(1-a))[...,None]
     k=ss(-1.6,.4,DI)[...,None];low=(1-ss(690,730,Y))[...,None];return N*k*low+O*(1-k*low)
 def todo():
     for R in json.load(open(G_+'ringtop.json')):
         tc=clean_after(R);h=flowk(tc,min(tc+1,360))
         for t in range(R['ts']+1,tc):yield R,t,tc,h
+    for t in WIPE:yield None,t,0,0
+def make(R,t,tc,h):return seamed(wipe(t) if R is None else paint(R,t,tc,h),t)
 if __name__=='__main__' and sys.argv[1]=='look':
     want=[int(v) for v in sys.argv[3:]];L=[]
     for R in json.load(open(G_+'ringtop.json')):
@@ -162,12 +179,12 @@ if __name__=='__main__' and sys.argv[1]=='look':
         tc=clean_after(R);h=flowk(tc,min(tc+1,360));print(R['ts'],'clean',tc,'water',round(h,3),flush=True)
         for t in want:
             if R['ts']<t<R['ts']+10:
-                O=pic(t);N=seamed(paint(R,t,tc,h),t) if t<tc else O;v=np.vstack([cv2.resize(z[:900],None,fx=.36,fy=.36,interpolation=cv2.INTER_AREA) for z in (O,N)]);v=(v.clip(0,1)*255).astype(np.uint8);cv2.putText(v,str(t),(5,20),0,.7,(255,255,255),2);L.append(v)
+                O=pic(t);N=make(R,t,tc,h) if t<tc else O;v=np.vstack([cv2.resize(z[:900],None,fx=.36,fy=.36,interpolation=cv2.INTER_AREA) for z in (O,N)]);v=(v.clip(0,1)*255).astype(np.uint8);cv2.putText(v,str(t),(5,20),0,.7,(255,255,255),2);L.append(v)
     cv2.imwrite(sys.argv[2],np.hstack(L),[1,90])
 if __name__=='__main__' and sys.argv[1]=='prep':
     from multiprocessing import Pool
     def job(q):
-        R,t,tc,h=q;N=seamed(paint(R,t,tc,h),t);u=lambda v:(v.clip(0,1)*255+.5).astype(np.uint8);return t,u(cv2.resize(N[:168],(576,112),interpolation=cv2.INTER_AREA)),u(N[156:156+1272,:78]),u(N[156:156+1272,786:])
+        R,t,tc,h=q;N=make(R,t,tc,h);u=lambda v:(v.clip(0,1)*255+.5).astype(np.uint8);return t,u(cv2.resize(N[:168],(576,112),interpolation=cv2.INTER_AREA)),u(N[156:156+1272,:78]),u(N[156:156+1272,786:])
     Q=list(todo());o={}
     with Pool(int(os.environ.get('PARTS','3'))) as P:
         for t,a,b,c in P.imap(job,Q,chunksize=4):o[f't{t}'],o[f'l{t}'],o[f'r{t}']=a,b,c

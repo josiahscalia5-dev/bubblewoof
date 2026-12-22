@@ -46,7 +46,7 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 - [x] **New app with that built (08:25 UTC, same test key, goes over the older ones) and sent to the owner: this is the one to use.**
 - [ ] Honest scores out of 10 for the owner in the closing message.
 
-## WHERE I AM RIGHT NOW (22 Dec, 15:30 UTC, second account). All tools are in this folder
+## WHERE I AM RIGHT NOW (22 Dec, 15:50 UTC, second account). All tools are in this folder
 
 The owner has the app from 12:12 UTC. Everything below is **newer than that app** and not sent yet.
 
@@ -61,15 +61,17 @@ The owner has the app from 12:12 UTC. Everything below is **newer than that app*
      `open/join.wav`), new test copies (`cut/*.webm`, `cut/mv/*`), check `art/sits.webp`.
 **B. Room 1.** Its finished pictures (`r1/ext`, `r1/cw`, `r1/pics`) were lost with the first machine (they were too big for GitHub). They are made again like this (in `r1/`, all from what is in GitHub):
    1. `un/NNN.png` = the packed pictures of `Game/web/art/tunnel.mp4` (command: first lines of `room1/unpack2.py`), `up/` and `matte/` from the stock r1-up and r1-matte, then `unpack2.py part parts 12 331` -> `ext/`, `cw/`.  [done]
-   2. `badge.py badge.jpg`, `first.py`, `tall2.py 0 12 ext 0 start0.png` (pictures 0..11, needed for the ripples of the hidden water); `btnext.py part parts 14 138` (crisp gold buttons in the picture); `calm.py det 0 210`; `world.py save part parts 12 142` (hidden world with crisp buttons).
-   3. Painter: `edge/edge.py job LR`, later `job S`, `edge.py join LR` (outer edges whole again); then `edge/slide.py`, `edge/burstall.sh`.
+   2. `badge.py badge.jpg`, `first.py`, `tall2.py 0 12 ext 0 start0.png` (pictures 0..11, needed for the ripples of the hidden water); `btnext.py part parts 14 138` (crisp gold buttons in the picture); `calm.py det 0 210`; `world.py save part parts 12 142` (hidden world with crisp buttons).  [done, looked at]
+   3. Painter: `edge/edge.py job LR` [painted, looked at: good], later `job S` [in the painter's queue], `edge.py join LR` (outer edges whole again); then `edge/slide.py part parts` (all), `edge/burstall.sh` (it must call `r1/pics2.py`, not `pics.py`), `r1/pics2.py part parts` for all pictures 12..330.
    - In `Game/web/room.js` (done): his white foam lies on top of the gold instead of turning orange (`under()`, `on_gold`), no thin blue line round a button that hides behind him; a taken button bursts into golden sparkles like in the owner's video (`burst()`, stamps `lit` and `star` from
      `coin/burst.py put`, atlas `art/bits.webp`); white light where a ring meets his wave (`flash`, `solid` numbers from `plan1.py`). All this is seen only with the newly packed film: look at it then (`edge/ringlook.sh`, `edge/burst.sh`).
    - Open: hidden water at the left, pictures 43..47: a golden light stands there that is not there before and after (seen when he steers left): fill it with water (LaMa, `r1/tall.py lama`). The seam at x = 0 in pictures 33..38 (golden cloud) when he steers left.
    - Then pack: `cd r1; ROOM_VIDEO=<repo>/Studio/originals/room1-rainbow-tunnel.mp4 python3 -I pack.py stage/tunnel.mp4 12 331` -> `Game/web/art/tunnel.mp4`; `packq.py stage/quick.webm 12 331`; stills `sg/`.
 **C. Laundry room: the new film IS in the game** (`Game/web/art/tube.mp4`, made by `gold/gold.py make`, 15:24 UTC: crisp gold buttons, warm gold rings; same length, sound and numbers as before; looked at before/after with `gold/ba.py`). `gold.py` always starts from the film as it was
    before (`gold/tube.first.mp4` = `git show 294b188:Game/web/art/tube.mp4`), never from a film it already made.
-   Open: the strip above the video where a ring leaves the picture (36, 51, 66, 81, 114, 129, 159, 168, 174, 195, 207, 231, 243, 254, 303, 315, 330, 357) is murky for 1 or 2 pictures: paint it with the film painter when the girl's strips are done.
+   The rings that leave the picture: in the strips above and beside the video they looked melted and stayed 2 or 3 pictures too long. `gold/ringtop.py` (`fit`, `prep`) puts the video's own ring there, with the exact size and place (measured, in `ringtop.json`), and
+   takes the old remains away; also the doorway's ring (37..39), the ring without lamps (205..212) and rainbow leftovers (267, 279, 280, 291, 292). `gold.py make` uses `ringtop.npz` by itself. [strips done and looked at 15:47 UTC, film being made: `gold/tube.ring.mp4`,
+   then compare (`gold/ba.py`), copy to `Game/web/art/tube.mp4`, new test copies `r2/stage/sn`, `r2/stage/tube.webm`]
 **D. From the other account's branch `claude/happy-dijkstra-gjzo3z`**: the ride stood still for a moment when Room 1 began (the phone prepared the clock and letters just then). `warmHud()` in `app.js` fixes it, tests `stage/jam.cjs`, `stage/turnjam.cjs`. Brought over 15:28 UTC, tests to be run.
 **After that**: whole ride at phone size at x = -80, 0, 80 (`edge/zoomlook.sh`, `r2/stage/look.cjs`: it plays the last second for real, so bursts can be seen), all tests (`Game/test/files.cjs`, `ride.cjs`, `stage/chain|lazy|again|ear|jam|turnjam`), new app (`Game/scripts/build-android.sh`), new
 recording, send both, renew `Studio/for-chatgpt`, `NOTES.md` (still missing there: the loudspeaker rule, `vace/`, `edge/`, `gold/`, `coin/`, `tall/`).

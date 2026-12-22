@@ -150,6 +150,7 @@ STILL=np.load(D+'gold/still.npy')/255*1.1;STILLL=cv2.resize(STILL[135:],(576,100
 def put(o,x,y,a,pad=8):
     h,w=a.shape[:2];x0,y0,x1,y1=max(x-pad,0),max(y-pad,0),min(x+w+pad,PW),min(y+h+pad,PH);b=(a.clip(0,1)*255+.5).astype(np.uint8);o[y0:y1,x0:x1]=cv2.copyMakeBorder(b,y-y0,y1-y-h,x-x0,x1-x-w,cv2.BORDER_REPLICATE)[:y1-y0,:x1-x0]
 PASS=dict(np.load(D+'gold/passby.npz')) if os.path.exists(D+'gold/passby.npz') else {}      # passby.py: the big button while it leaves the picture (130..139), rows y 736.. of the video and the strip below
+RT=dict(np.load(D+'gold/ringtop.npz')) if os.path.exists(D+'gold/ringtop.npz') else {}      # ringtop.py: the gold rings while they leave the picture, in the strips above and beside the video
 LOWA=np.load(D+'gold/lowA.npy') if os.path.exists(D+'gold/lowA.npy') else None      # low.py: the strip below the video, pictures 125..129
 def fix(f,o,low=True):
     s=o.copy();M=cv2.transpose(o[0:864,0:1272]).astype(np.float32)/255;C=o[8:654,1288:1808].astype(np.float32)/255;Tp=o[880:992,600:1176].astype(np.float32)/255;L=o[880:1056,8:584].astype(np.float32)/255
@@ -168,6 +169,7 @@ def fix(f,o,low=True):
     M=lay(M,(1.5,1.5),-48,0,f,him);C=lay(C,(520/576.,646/716.),-48,300,f,0*X2)
     if low and LOWA is not None and 125<=f<125+len(LOWA):L=LOWA[f-125].astype(np.float32)/255
     if low and f'l{f}' in PASS:M[1104:1272]=PASS[f'm{f}'].astype(np.float32)/255;L=PASS[f'l{f}'].astype(np.float32)/255
+    if f't{f}' in RT:Tp=Tp.copy();Tp[:104]=RT[f't{f}'][:104]/255.;M[:1095,:72]=RT[f'l{f}'][:1095,:72]/255.;M[:1095,792:]=RT[f'r{f}'][:1095,6:]/255.
     put(s,600,880,Tp);put(s,8,880,L)
     m=(M.clip(0,1)*255+.5).astype(np.uint8);s[0:864,0:1272]=cv2.transpose(m);s[0:864,1272:1280]=s[0:864,1271:1272];s[864:872,0:1280]=s[863:864,0:1280]
     put(s,1288,8,C);return s
