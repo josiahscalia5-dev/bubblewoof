@@ -18,44 +18,56 @@ It is saved to GitHub every few minutes while a session is working.
 - Order: opening movie (girl with the laundry, washer) → whirlpool (only while he sits, 6.375 s) → camera moves behind him →
   ROOM 1 rainbow tunnel → golden doorway → ROOM 2 laundry tube → ending. The purple bubble cavern and the slow gold tunnel are dropped.
 - Every video stays its own file, so it can be swapped later without rebuilding the game.
-- **WAIT for the owner's OK before building ROOM 1.** Then: build Room 1 the same way, join both, take out the four old rooms, new pictures
-  behind Pause and Time's up.
+- **The owner's OK for ROOM 1 is given (22 Dec, 01:35 UTC).** The message, word for word:
+
+  > I love the laundry room. Keep it. YES, you have my OK to build ROOM 1.
+  >
+  > FIRST, fix 3 small things: 1. In the laundry room, from about 6.5 to 13.5 seconds of the recording, there are no gold buttons. Add small
+  > gold buttons there, left, right and up high for jumps. 2. When the camera turns behind him at the start, the background looks smeared and
+  > mirrored. Make it clean and sharp. 3. In the jump at about 11 to 12 seconds his paw pads disappear and he looks like he is standing. Keep
+  > him sitting, paw pads showing.
+  >
+  > THEN, build ROOM 1, the rainbow tunnel: Use my own video, Studio/originals/room1-rainbow-tunnel.mp4. It is the pink and purple knitted
+  > tunnel with neon stars, gold light arches, a line of gold buttons, rainbow rings and the bright golden doorway at the end. Make it the
+  > same way you made the laundry room. My video is the world, and I can really play it. An exact copy, not a new design. He sits on his butt
+  > the whole time. Swipe left and right to steer, swipe up to jump, lots of gold buttons, a big splash at the rainbow rings.
+  >
+  > THEN, join everything with no gaps or cuts: opening, whirlpool, ROOM 1, golden doorway, ROOM 2 laundry room. Give the clock enough time
+  > for both rooms.
+  >
+  > When it's done, send me one recording of the whole game and the test app for my Android phone with easy steps.
+
+  Also asked before: when both rooms are done, take out the four old rooms and put pictures of the new rooms behind Pause and Time's up.
+  (Seconds of the recording = seconds of the laundry video + 1.65.)
 - Leave the ending as it is. The owner will make a new ending movie with the girl from the opening (same face, hair, pyjamas). Later: he
   drops into her basket and lies still like a normal toy before she comes back; she just picks up the basket, no hug.
 - Free tools and art only, allowed in a paid app. Spend no money. Leave the KlingAI marks in the opening for now.
 - Own branch only, leave `main` alone (Codex works there too). No pull request unless asked. Keys and passwords stay out of git.
 - Talk in simple words, show pictures, give honest scores out of 10, say what still does not match. Save to GitHub every 5 minutes and
   say so. The owner reads on a phone.
-- First screen (asked 22 Dec): "a bit better looking, more fitting, and classier". Done, see below.
+- First screen (22 Dec): exactly the picture the owner sent, `Studio/originals/moonlit-menu.png`, unchanged, with real buttons on the
+  painted ones. Instructions in `Studio/originals/start-screen-instructions.md`.
 
 ## Where it stands
 
 | Part | State |
 | --- | --- |
-| First screen | New: he sits in his own picture from the whirlpool video, name above, Play below. Sent, no answer yet |
+| First screen | Done: the owner's own picture, byte for byte, water and three bubbles move gently (`front.js`) |
 | Opening movie | The owner's own film, all 228 pictures untouched, starts right after Play, full width shown |
 | Whirlpool | The owner's own film, pictures 0–152 untouched (cut without re-saving) |
-| Camera round him | 1.75 s, made here (no video shows his side) |
-| ROOM 2 laundry tube | Playable from start to end, 15.5 s |
+| Camera round him | Being made new: scenery from the owner's whirlpool video (pictures 153 to about 200), he sits in front of it |
+| ROOM 1 rainbow tunnel | OK given. Being prepared like Room 2, pictures 0 to about 311, then Room 2 takes over at the golden doorway |
+| ROOM 2 laundry tube | Loved by the owner. Only the two small fixes (buttons, sitting in the jump) |
 | Ending | Still the old one, on purpose |
-| ROOM 1 rainbow tunnel | Not started. Waits for the owner's OK |
 
-Being worked on right now:
+Order of work: 1. the three fixes. 2. Room 1 with the same tools (`Studio/video-copy/README.md`). 3. Join, clock for both rooms, old rooms out,
+new Pause and Time's up pictures. 4. One recording of the whole game (`stage/record.cjs`, `stage/mix.cjs`) and the test APK with easy steps.
+5. Tests, old notes, `SHA256SUMS`, honest scores out of 10.
 
-1. The background behind him at the drop (pictures 226–251) was a grey smudge when he jumped or steered there. `room/drop.py` rebuilds it
-   from the rings the video shows a moment later. Results go to `dw/`, then into `cw/`, then pack again.
-2. The strip below the video is blocky in pictures 184–188, 207–210, 243–245, 255 (gold ring passing under the water). Same repair for
-   `ext/` and `cw/`.
-3. Then: pack `tube.mp4` again, record someone playing (`stage/record.cjs`, `stage/mix.cjs`), build the test APK, send both with easy steps.
-4. Then tests, old notes and `SHA256SUMS`, and the closing message with scores. Ask for the OK for Room 1 and wait.
-
-Scores to tell the owner (honest): opening and whirlpool 10; ride without steering 9.9 (0.9 % measured difference, colours exact); ride while
-steering and jumping about 9; camera round him 8.5; ending and Room 1 no score yet; not yet seen on a real phone.
-
-Also tell the owner: the small gold buttons (worth 1) are an addition so that steering has a purpose, `plan.json` can switch them off; the
-three giant buttons are the video's own. The strips above and below the video on tall phones are made here. The clock shows 0:18 and about
-0:03 are left at the end, so Time's up practically never happens. One whirlpool upload arrived empty (0 bytes). The girl film in the project
-is 480×848; if a sharper file exists, it simply replaces `Game/web/art/landing.mp4`.
+Also tell the owner: the small gold buttons (worth 1) are an addition, `plan.json` can switch them off; the giant buttons are the video's own.
+The strips above and below the video on tall phones are made here. One whirlpool upload arrived empty (0 bytes). The whirlpool video still has
+the KlingAI mark. The girl film in the project is 480×848; if a sharper file exists, it simply replaces `Game/web/art/landing.mp4`. The
+repository is public. Nothing has been seen on a real phone yet.
 
 ## Files
 
