@@ -322,7 +322,7 @@ void main(){
 }`;
  const WORLD_F=COMMON+LOOK+`
 in vec2 p;flat in vec4 a,b;out vec4 color;
-uniform vec2 uPast[14],uWake;uniform float uRest,uStep,uTilt,uMirror;
+uniform vec2 uPast[14],uWake;uniform float uRest,uStep,uTilt,uMirror,uFade;
 vec2 past(float n){float k=clamp(n/uStep,0.,12.999);int i=int(k);return mix(uPast[i],uPast[i+1],fract(k));}
 float on_(float n,float soft){                  // was he on the water then? with soft, round ends
   return .25*(past(n-soft).y+past(n-soft*.35).y+past(n+soft*.35).y+past(n+soft).y);
@@ -342,6 +342,7 @@ void main(){
     vec2 s=u-side*h.x*(1.+max(d-36.,0.)/LINE);
     float lean=uTilt*(1.-smoothstep(6.,70.,d));                 // it leans with him where it starts
     vec2 v=s-seat;s=seat+vec2(cos(lean)*v.x+sin(lean)*v.y,cos(lean)*v.y-sin(lean)*v.x);
+    float far=max(s.x-524.,-44.-s.x);
     if(uMirror>0.){                                // a wide wave goes on down beyond the edge of the picture
       s.y-=uMirror*(max(s.x-524.,0.)+max(-44.-s.x,0.));
       if(s.x>524.)s.x=1048.-s.x;else if(s.x<-44.)s.x=-88.-s.x;
@@ -353,6 +354,7 @@ void main(){
       s=ap+(s-ap)*l;
     }
     float m=changed(s),on=smoothstep(uWake.x,uWake.y,dot(s-seat,ax))*h.y*(1.-smoothstep(.004,.03,him(s)));
+    on*=1.-uFade*smoothstep(-44.,0.,far);          // where the wave has no line yet that could go on, it runs out softly
     if(m*on>.004){
       vec3 o=film(s),k=mix(o,clean(s),m);
       vec3 q=(o+.02)/(k+.02);
@@ -627,6 +629,7 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      };
      shared(this.world);
      gl.uniform2fv(this.world.u.uPast,room.past);gl.uniform1f(this.world.u.uStep,room.step);gl.uniform1f(this.world.u.uTilt,g.tilt);gl.uniform1f(this.world.u.uMirror,film.info.mirror||0);
+     const fade=film.info.fade;gl.uniform1f(this.world.u.uFade,fade?1-smooth(fade[0],fade[1],(g.t-film.from)*film.info.fps):0);
      gl.bindVertexArray(this.empty);gl.drawArrays(gl.TRIANGLES,0,3);
      this.behind(g,o,cam,sx,sy);this.flush(view);
      shared(this.him);
