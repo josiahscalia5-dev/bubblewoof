@@ -74,6 +74,11 @@
  const there=(e,g)=>g.t>e.t-e.warn&&(e.burst<0||g.real-e.burst<TUNE.gone+.5);
  const active=g=>g.foes.some(e=>there(e,g))||g.real-g.struck<1;
 
+ // How far his nose is from the middle, s seconds after the first bubbles: hidden, then he looks out, then he slides in.
+ function nose(e,edge,s){
+   const hide=e.rim?edge+e.fade[1]+10:edge+60,peek=e.rim?edge-172:edge-30,a=TUNE.bubbling,b=a+TUNE.look;
+   return mix(mix(hide,peek,smooth(a-.25,b-.02,s)),e.tip,smooth(0,1,(s-b)/TUNE.slide));
+ }
  // Everything about him at this moment.
  function now(e,g){
    const [first,w]=e.way,m=6,n=w.length/m,q=(g.t-e.room.from)*e.room.info.fps-.5-first,s=g.t-(e.t-e.warn);
@@ -83,13 +88,13 @@
      const a=w.length-m,k1=w[a+2-m]/1000,k2=w[a+2]/1000,k=1/max(.12,1/k2-(1/k1-1/k2)*(q-n+1)),on=j=>(w[a+j]+(w[a+j]-w[a+j-m])*(k-k2)/(k2-k1))/4;
      Object.assign(o,{x:on(0),y:on(1),k});
    }
-   const hide=e.rim?o.edge+e.fade[1]+10:o.edge+60,peek=e.rim?o.edge-172:o.edge-30,a=TUNE.bubbling,b=a+TUNE.look,out=smooth(a-.25,b-.02,s),go=smooth(0,1,(s-b)/TUNE.slide);
-   o.tip=mix(mix(hide,peek,out),e.tip,go);
+   const a=TUNE.bubbling,b=a+TUNE.look;
+   o.tip=nose(e,o.edge,s);
    o.rise=mix(.35,1,smooth(a-.25,b+.2,s));
    o.rush=smooth(b,b+.12,s)*(1-smooth(b+TUNE.slide*.7,b+TUNE.slide+.25,s));           // how fast he slides, for the splashes
    o.eyes=smooth(a+.10,a+.26,s);o.grin=smooth(a+.30,a+.62,s);
    o.glow=smooth(a-.12,a+.12,s)*mix(1.2,.55,smooth(b,b+.9,s));
-   const blink=(g.real*1.03+e.start)%2.3;if(s>b+.8&&blink<.16)o.eyes*=1-sin(blink/.16*Math.PI);
+   const blink=(s-b-1.05)%1.9;o.blink=blink>0&&blink<.15?sin(blink/.15*Math.PI):0;
    o.pop=e.burst<0?0:clamp((g.real-e.burst)/TUNE.gone);o.since=e.burst<0?-1:g.real-e.burst;
    return o;
  }
@@ -125,6 +130,7 @@ void main(){
   float cover=max(e<8.?uEdge.y*smoothstep(-95.,8.,e+sin(q.x*.14+t*1.3)*7.):uEdge.y-.6*(e-8.),smoothstep(10.,70.,e)*(uEdge.y+72.-.42*(e-68.)+bumps));   // he pours over the rim
   float bank=1.-smoothstep(uFade.x,uFade.y,e+sin(q.y*.10+t*.8)*9.+bumps);
   if(uEdge.y>0.)bank*=mix(1.,smoothstep(-5.,5.,q.y-cover),smoothstep(-100.,-80.,e));
+  if(uEdge.y<=0.)bank*=smoothstep(.42,.72,uMove.x);               // nothing of him shows before he looks out
   if(bank<.003)discard;
   float hang=uEdge.y>0.?0.:.5*max(e+26.,0.)*max(e+26.,0.)/(max(e+26.,0.)+60.),qy=q.y+hang;low=max(-qy,0.);   // no rim: he has climbed over the edge, his tail hangs down behind it
   vec2 u=vec2(q.x/uWide,-qy/(H*uMove.w))+NOSE;
@@ -148,10 +154,10 @@ void main(){
     o+=pow(max(0.,sin(a.x*190.+t*2.)*sin(a.y*150.-t*1.6)),14.)*.30*smoothstep(.72,.9,lum);
     // His face: eyes that open, a smile that grows from its middle.
     vec2 z=(a-vec2(.050645,.455801))/vec2(.182320,.367403);       // his face's place in the picture, 0..1
-    float line=.68,open=uFace.x,ink=0.;
+    float line=.68,open=uFace.x*(1.-.94*uFace.w),ink=0.;
     if(z.x>0.&&z.x<1.&&z.y>0.&&z.y<1.){
       vec4 e=vec4(0.);
-      if(z.y<line&&open>.01){float y=.50+(z.y-.50)/max(open,.08);if(y>0.&&y<line)e=texture(S,vec2(8.+z.x*280.,524.+y*188.)/vec2(1536.,1024.))*smoothstep(.0,.25,open);}
+      if(z.y<line&&uFace.x>.01){float y=.50+(z.y-.50)/max(open,.08);if(y>0.&&y<line)e=texture(S,vec2(8.+z.x*280.,524.+y*188.)/vec2(1536.,1024.))*smoothstep(.0,.25,uFace.x);}
       else if(z.y>=line)e=texture(S,vec2(8.+z.x*280.,524.+z.y*188.)/vec2(1536.,1024.))*(1.-smoothstep(uFace.z*.24-.03,uFace.z*.24+.01,abs(z.x-.488)));
       o=o*(1.-e.a)+e.rgb;ink=e.a*(1.-smoothstep(.25,.75,dot(e.rgb,vec3(.4,.4,.2))/max(e.a,.01)));
     }
@@ -192,7 +198,7 @@ void main(){
     s*=keep;s.rgb+=rim*s.a*.22;s*=1.-smoothstep(.26,.62,uMove.y);
   }
   s*=bank;
-  if(uHoop.w>0.){float l=length(p+vec2(uEdge.z*min(max(p.y-320.,.9*length(p-vec2(240.,320.)))/303.,1.75),0.)-uHoop.xy);s*=1.-smoothstep(uHoop.z-5.,uHoop.z+5.,l)*(1.-smoothstep(uHoop.w-12.,uHoop.w+4.,l));}   // a ring or a big button that is nearer stands in front of him
+  if(uHoop.w>0.){float l=length(p+vec2(uEdge.z*min(max(p.y-320.,.9*length(p-vec2(240.,320.)))/303.,1.75),0.)-uHoop.xy);s*=1.-(uHoop.z>0.?.62:1.)*smoothstep(uHoop.z-5.,uHoop.z+5.,l)*(1.-smoothstep(uHoop.w-12.,uHoop.w+4.,l));}   // what is nearer stands in front of him: a ring of light (he shines through), or a big button
   color=s;
 }`;
 
@@ -230,6 +236,7 @@ void main(){
      const gl=this.paint.gl;gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,this.sheet);this.paint.flush(view,4);
    }
    draw(g,o,view,zoom){
+     this.light(o);this.paint.flush(view);
      this.behind(g,o);this.flush(view);this.foam(g,o,view,zoom);this.before(g,o);this.flush(view);
    }
    foam(g,o,view,zoom){
@@ -242,39 +249,45 @@ void main(){
      gl.uniform1i(u.S,4);gl.uniform4fv(u.uView,view);gl.uniform4f(u.uAt,o.x,o.y,o.k,o.lean);
      gl.uniform4f(u.uBox,-64,e.rim?-84:-84-.5*max(0,end-(o.edge-o.tip)),end,e.wide/3);gl.uniform3f(u.uSide,e.side,o.tip,zoom);
      gl.uniform1f(u.uTime,g.real+e.start*3);gl.uniform1f(u.uWide,e.wide);
-     gl.uniform4f(u.uFace,o.eyes,o.glow,o.grin,0);
+     gl.uniform4f(u.uFace,o.eyes,o.glow*(1-o.blink),o.grin,o.blink);
      gl.uniform4f(u.uMove,o.rise,o.pop,max(o.rush,.16),1+.022*sin(g.real*2.6)+.10*o.rush+.10*sin(min(o.pop*5,1)*Math.PI));
      gl.uniform3f(u.uEdge,o.edge-o.tip,e.rim,o.cam);gl.uniform2fv(u.uFade,e.fade);gl.uniform3fv(u.uAir,light.air);gl.uniform4f(u.uTint,...light.tint,far);
      gl.uniform4f(u.uHoop,h[1],h[2],h[3],h[4]);
      gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
      gl.bindVertexArray(this.paint.empty);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
    }
+   // The foam lights up from inside, pink and violet, before he looks out of it.
+   light(o){
+     const s=o.s,v=smooth(0,.22,s)*(1-smooth(1.0,1.6,s))*(.72+.28*sin(s*11-1));if(o.since>=0||v<.01)return;
+     const a=o.e.rim?min(o.edge+10,max(o.tip+80,o.edge-110)):o.edge+40,c=cos(o.lean),q=sin(o.lean),x=o.e.side*a*o.k,y=-54*o.k,big=Math.pow(min(o.k,1),-.35);
+     for(const [r,l] of [[270,.80],[130,.75]])this.paint.quad('glow',o.x+c*x-q*y,o.y+q*x+c*y,r*big*o.k,r*big*.8*o.k,o.lean,1,.34,.80,v*l,1);
+   }
    // The foam at the edge boils, and bubbles rise: that is the warning.
    behind(g,o){
      const e=o.e,s=o.s;if(o.since>=0)return;
-     const at=o.tip+34,edge=e.rim?o.edge+18:o.edge+66,big=Math.pow(min(o.k,1),-.5),boil=smooth(0,.18,s)*(1-smooth(TUNE.bubbling+TUNE.look,TUNE.bubbling+TUNE.look+.45,s));
+     const edge=e.rim?o.edge+18:o.edge+66,big=Math.pow(min(o.k,1),-.5),boil=smooth(0,.18,s)*(1-smooth(TUNE.bubbling+TUNE.look,TUNE.bubbling+TUNE.look+.45,s));
      if(boil>.01)for(let i=0;i<9;i++){
        const h=B.hash(i*17+3),h2=B.hash(i*5+11),b=.5+.5*sin(s*(9+5*h)+i*2.1),r=(15+16*h2)*mix(.55,1.1,b)*boil*big;
        this.put(o,'puff'+i%4,edge-60+120*h,e.rim*.8+r*.5+16*b,r,i+s*.6,boil*.95);
      }
-     this.rising(g,o,at,edge,big,false);
+     this.rising(g,o,edge,big,false);
    }
    before(g,o){
      if(o.since>=0){this.burst(g,o);return}
-     this.rising(g,o,o.tip+34,o.e.rim?o.edge+18:o.edge+66,Math.pow(min(o.k,1),-.5),true);
+     this.rising(g,o,o.e.rim?o.edge+18:o.edge+66,Math.pow(min(o.k,1),-.5),true);
      if(o.rush>.02)for(let i=0;i<12;i++){              // water and foam he pushes along with his nose
        const h=B.hash(i*23+7),h2=B.hash(i*41+2),c=(g.real*2.1+h*3)%1,r=mix(5,13,h2)*(1-.4*c);
        this.put(o,i%3?'bub'+i%4:'puff'+i%4,o.tip-8-c*mix(20,64,h),6+sin(c*Math.PI)*mix(14,58,h2),r,i,o.rush*smooth(0,.12,c)*(1-smooth(.6,1,c)));
      }
    }
-   rising(g,o,at,edge,big,front){
+   rising(g,o,edge,big,front){
      const n=18,quiet=mix(1,.42,smooth(1.1,1.7,o.s));
      for(let i=front?1:0;i<n;i+=2){
-       const h=B.hash(i*31+9),h2=B.hash(i*13+4),h3=B.hash(i*7+21),life=.95+.6*h,born=i*.055,c=(o.s-born)/life;
+       const h=B.hash(i*31+9),h2=B.hash(i*13+4),h3=B.hash(i*7+21),life=.95+.6*h,c=(o.s-i*.05)/life;
        if(c<0)continue;
-       const k=c%1,round=floor(c),a=B.hash(i*3+round*19),from=o.s<1?edge:mix(at+20,at+240,a),r=mix(7,24,h2*h2)*mix(.6,1,smooth(0,.25,k))*big;
-       const b=(o.s<1?o.e.rim+6:30)+k*mix(80,190,h3)*big,v=smooth(0,.10,k)*(1-smooth(.90,.93,k))*(round&&i%3?quiet:1);
-       const x=max(from+(a-.5)*(o.s<1?150:20)+9*sin(k*9+i)*k,front&&o.s>.8?at+190:-999);
+       const k=c%1,round=floor(c),born=i*.05+round*life,a=B.hash(i*3+round*19),early=born<1,face=nose(o.e,o.edge,max(born,.9))+34;
+       const from=early?edge+(a-.5)*150:mix(face+20,face+240,a),r=mix(8,26,h2*h2)*mix(.6,1,smooth(0,.25,k))*big*(early?1.15:1);
+       const x=max(from,front?face+165:-999)+9*sin(k*9+i)*k,b=(early?o.e.rim+6:30)+k*mix(80,190,h3)*big,v=smooth(0,.10,k)*(1-smooth(.90,.93,k))*(round&&i%3?quiet:1);
        this.put(o,'bub'+i%4,x,b,r,.4*sin(k*5+i),v*.95);
        if(k>.90)this.put(o,'pop',x,b,r*mix(1,1.9,(k-.9)*10),i,1-(k-.9)*10);
      }
@@ -306,7 +319,7 @@ void main(){
    // Uses his way of painting once before the game starts (see FilmPaint.warm).
    warm(g,view){
      const e=g.foes?.[0];if(!e)return;
-     this.draw(g,{e,x:240,y:400,k:.3,lean:0,s:1,tip:e.tip,edge:460,rise:1,rush:.5,eyes:1,grin:1,glow:1,pop:.4,since:-1,cam:0},view,1);
+     this.draw(g,{e,x:240,y:400,k:.3,lean:0,s:1,tip:e.tip,edge:460,rise:1,rush:.5,eyes:1,grin:1,glow:1,blink:0,pop:.4,since:-1,cam:0},view,1);
    }
  }
  Object.assign(B,{SudsPaint,sudsPieces:PIECES,suds:{TUNE,foes,pace,meet,shake,active,now,there,foam}});
