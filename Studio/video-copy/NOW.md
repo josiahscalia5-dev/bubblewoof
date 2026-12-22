@@ -2,6 +2,16 @@
 
 Newest branch: `claude/determined-bell-0fswon` (since 22 Dec, 19:45 UTC; it carries on from `claude/eager-mccarthy-gyatqf`). The counts at the bottom of `STATE.txt` are written by every save.
 
+## PAUSED BY THE OWNER (22 Dec, 20:15 UTC): "Well, you might as well pause everything till I give you the kling video."
+
+**The pause ends when the owner sends the KLING video for World 3, or writes "continue".** Until then do nothing. Then, in this order:
+
+1. Save the new video in `Studio/originals/` and look at it (does it start exactly on `Studio/for-kling/world-3-start-picture.png`? is he upright, in the middle, always the same size?). It is most likely piece 1 of World 3 (5 seconds,
+   prompt in `Studio/for-kling/world-3-part-1-prompt-5-seconds.txt`). Take its last picture as start picture for piece 2 (gentle curve, rainbow ring, heart of gold buttons, calm end toward a warm golden light), without the letterings
+   (`far/see_start3.py` shows how), write the prompt, send both to the owner. 15 seconds at once are too many credits for the owner.
+2. **Finish the newest order below (the start of the tunnel). It is NOT done yet: nothing in `Game/` has been changed, the game still has the scenery change at 0:02.** Exact state: "Where the tunnel repair stands".
+3. Then World 3 after World 2 (all words of the owner about it: `CONTINUE-HERE.md`, "Third world?").
+
 ## START HERE: NEWEST ORDER OF THE OWNER (22 Dec, 19:43 UTC), it comes before everything below
 
 The owner sent a new video, `Studio/originals/approved-gameplay-clean-run.mp4` (28.25 s, 1080x1920, 678 pictures). **It is the approved picture of the gameplay now, it replaces the older one.** Word for word:
@@ -24,6 +34,19 @@ The owner sent a new video, `Studio/originals/approved-gameplay-clean-run.mp4` (
 - **Cause 1, in the film itself:** through the second golden arch the old film shows a straight tunnel of small arches (pictures 0..41); in pictures 42..53 (1.75 to 2.2 s) this melts into another place (yellow star, pink shooting star, curve to
   the right). From 54 on it is right. The new video has the right place from picture 0 on. The game has the mistake in `tunnel.mp4` (its pictures 0..41) AND in the camera turn before it (`turn.mp4`, pictures ~36..72).
 - **Cause 2, in the files:** a keyframe every 48 pictures: the whole picture jumps a little in sharpness at 2.0 s and 4.0 s (in the new video too).
+
+- **Cause 3, small:** when the first gold button bursts at the left (pictures 44..48, video x 0..126, y 485..654) there is a short white-yellow flash; the new video has it dimmer.
+- **Passage to the blue world:** the new video's own passage (Room 1 pictures ~302..316, Room 2 pictures 0..36: the blue portal stands at the end of the tunnel from the start and grows steadily, turquoise light on the water, he stays pink)
+  is better than the old films' (a grey disc fades in, he turns orange). It is not in the game yet. From Room 2 picture 38 on both are the same.
+
+**Where the tunnel repair stands (tools: `far/`, start them with `far/run.sh tool.py`, first `far/ref.sh` for the pictures of the new video):**
+- The new video lies exactly on `r1/ext` (shift 0.03 pixels, colours the same within 1 or 2 steps: `shift.py`, `color.py`). The two differ ONLY inside the second golden arch above the river's far edge (`dmap.py`), pictures 0..56.
+- `geo.py` -> `geo.npz`: centre and radius of the second arch in pictures 0..71, smooth. `edge.py` -> `edge.npy`: its inner edge for every direction (0.83 to 0.95 ring radii, very steady; gaps where the old small arches touch it: fill smoothly).
+- **Plan:** take the clean picture 58 of the film (`r1/ext/058.png`) as the one place behind the arch and carry it back in time, so nothing can change any more. For a point p (in ring radii from the ring centre, picture 58):
+  p(t) = h + (p-h)(1+d*u58)/(1+d*u(t)), u = ring radius / ring radius at 60, d = 0.55, h = -0.9 across (measured from the good pictures 54..76). This gives real depth (the far scenery grows slower than the arch) and lands within
+  about 8 pixels of the new video's layout. Up and down: lock the river's golden far edge onto the one in the new video. Mask: inside the arch's inner edge, behind the pink lamp / first arch, above the river edge; the few pixels of water just
+  below the river edge come from the new video. From picture 58 on the film itself, so no change can be seen there. The new video's own small flaws (melted wool upper left, a smear at the right edge) then do not come into the game.
+- Then the same distance in the camera turn (`turn.mp4` pictures ~36..72 show Room 1 pictures 0..21), soften the burst, pack without the keyframe jump, passage to the blue world, tests, recording.
 
 **Steps:** [ ] right distance into `r1/ext`, `cw`, wide picture of the turn (`bridge/wide15.png`) → [ ] pack `tunnel.mp4`, `turn.mp4` without the keyframe jump → [ ] change-over to Room 2 as in the new video → [ ] tests, steered left/right/jump →
 [ ] recording of the real game + new app to the owner. Nothing else in the game changes: opening, menus, controls, music stay byte for byte.
