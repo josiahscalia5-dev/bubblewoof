@@ -31,12 +31,17 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
       clock and buttons, all looks right. Then the emulator program itself crashed (not the game). How it is done: `NOTES.md` section 11.
 - [x] Found there and fixed: on a very slow phone the game gave up after 20 seconds ("The room video did not open") and stayed stuck. Now it waits 90 seconds, and a tap tries again
       (`Film.open` in `room.js`, end of `app.js`; test `stage/lazy.cjs none|stuck|slow`).
-- [ ] The app with that fix (05:34 UTC) goes to the owner. It can be installed over the one from 05:17 (same test key).
+- [x] The app with that fix was sent to the owner at 05:51 UTC. It can be installed over the one from 05:17 (same test key).
+- [x] In the real web view all parts of the films arrive right, also from the middle (`phone/bytes.cjs`).
+- [x] Weak phones (22 Dec, 06:05 UTC): if a phone cannot hold two big films open, the first one closes at the golden doorway, its last picture stays and the second one goes on; a film that
+      breaks off can be played again from the menu; a film that found no room before is opened once more. Tests: `stage/lazy.cjs one|fail|wait|lost|noturn|late`, all good, and Play, Quick play,
+      Skip, Pause, Play again as before.
+- [ ] The app with that (06:04 UTC) goes to the owner, as the one to use.
 - [x] `Game/test/ride.cjs`, `Game/test/files.cjs`, `README.md`, `CONTINUE-HERE.md`, `NOTES.md`, `How to play.txt` fit the new game. What is left over from the earlier version is
       listed at the end of `README.md`; its tools stop with a message.
 - [ ] Honest scores out of 10 for the owner, pictures of the camera turn and the golden doorway.
 
 ## What I am doing at this moment
 
-Last check on the simulated phone: does the web view get the right bytes from the middle of a film (`fetch` with `Range`)? Then sending the app with the fix, and the honest scores out of 10.
+The whole ride plays once on the simulated phone (`phone/ride.sh`), to see Room 1, the golden doorway and Room 2 there too. Then the last app and the honest scores go to the owner.
 After that the owner decides: they said they will make a new ending movie.

@@ -143,6 +143,8 @@ without stars, comet and windows. `topwall.py all part parts` puts them above th
 - `mix.cjs folder 2620 out.wav` needs `aud/NAME.wav` (sound of the five films: `ffmpeg -i NAME.mp4 -vn -ac 2 -ar 48000 aud/NAME.wav`).
 - `ending.cjs out.png` = ending and start screen at fixed moments, for comparing two versions (`WEB=` other game folder). `panels.cjs`, `door.cjs`, `hitch.cjs warm`, `chain.cjs play|quick|skip|pause|rooms`.
 - `again.cjs`: open videos through the ride's end, Play again, Pause → menu → Play, Time's up → Play again.
+- `lazy.cjs none|stuck|slow|one|fail|wait|lost|noturn|late`: difficult phones in real time (what each word means stands at its top). A weak phone that cannot hold two big films open: at the golden
+  doorway the first film closes after at most a second, its last picture stays, the second one opens and goes on (`Journey.step`, `Film.held` in `room.js`).
 - `node Game/test/ride.cjs` (rules, 63 of 63 buttons can be reached at 24 to 120 Hz), `node Game/test/files.cjs`, `Game/test/FirstBytesTest.java` (command in `README.md`).
 
 ## 11. On the phone
@@ -151,12 +153,11 @@ without stars, comet and windows. `topwall.py all part parts` puts them above th
   `components/embedder_support/android/util/android_stream_reader_url_loader.cc` and `input_stream_reader.cc`). So `shouldInterceptRequest` answers 206 with
   `Content-Range`, but hands over the file from byte 0; `FirstBytes` only ends it after the part.
 - Videos open at once: start screen 3, girl film 4, whirlpool 3, camera 2, ride 2 (`stage/again.cjs` prints it).
-- Phone emulator without KVM: `sdk/emulator/emulator -avd test -no-window -accel off -gpu swiftshader_indirect`, with `ANDROID_I_WANT_MY_TCG=yes`, image
-  `system-images;android-34;default;x86_64`. One processor core only, Android needs some minutes to start.
-  What it needs there: `adb root`, `settings put global system_server_watchdog_timeout_ms 900000` (else Android restarts itself), `settings put global hide_error_dialogs 1`,
-  `settings put global verifier_verify_adb_installs 0`, the app by `adb push` and `pm install -r -g /data/local/tmp/x.apk` (a direct `adb install` breaks off), and all services that are not
-  needed switched off (`pm disable-user --user 0 com.android.bluetooth` and so on): Bluetooth and the media storage crash and start again without end and eat the time.
-- The simulated processor miscalculates a checksum in the web view's own engine (V8 `Snapshot::VerifyChecksum`), so no web page opens there. Way round it: copy
-  `/product/app/webview/webview.apk` to `/data/local/tmp`, overwrite the 6 bytes of the jump at (offset of `libwebviewchromium.so` 0x6f1b000 + 0x19133e9) with 0x90, give the copy the label
-  `u:object_r:system_file:s0`, `mount -o bind` it over the original, `cmd webviewupdate disable-multiprocess`, `kill $(pidof webview_zygote)`. (Android 14 `default` image, web view 113.)
+- **A simulated phone** (free, for checking the app in Android's real web view) is in `phone/`: `get.sh` (loads it, 2.5 GB), `start.sh soft` in the background, `first.sh` once,
+  `look.sh` (a copy of the app that can be looked into, only for there), `ready.sh` after every start, `ride.sh` (plays Quick play, takes pictures), `see.cjs 'BW.app.mode'`, `bytes.cjs`
+  (do all parts of the films arrive right?). The machine here has no KVM, so it is slow: Android needs 5 to 12 minutes to start, the game about 2.
+- What makes it work there (all in the scripts): the watchdog's time limit is raised (else Android restarts itself), services that crash without end are switched off (Bluetooth, media storage …),
+  the app comes by `adb push` and `pm install` (a direct `adb install` breaks off). The simulated processor miscalculates a checksum in the web view's own engine (V8
+  `Snapshot::VerifyChecksum`), so no web page would open: a copy of the web view that steps over this one test is laid over the original.
+- The emulator's own video part stops the whole emulator (exit 139) when the second big film opens. `start.sh soft` runs without it.
 - With all that the game starts there in about 100 seconds and Quick play shows him in the water, the camera turn and the beginning of Room 1.
