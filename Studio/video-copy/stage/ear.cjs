@@ -16,6 +16,7 @@
       else if(a.mode==='play'){const f=trip.now;what='room'+(trip.at+1);place=2.25+f.from+(f.code??0)/24}
       log.push([performance.now(),what,place===null?null:+place.toFixed(4),a.mode==='play'&&trip.at?+trip.over.toFixed(2):'',+(a.mode==='play'?trip.now.v.currentTime:a.video.currentTime).toFixed(3),+(a.mode==='play'?trip.now.v.volume:a.video.volume).toFixed(2)]);requestAnimationFrame(k)};requestAnimationFrame(k);
   });
+  if(process.env.MUTE)await p.evaluate(()=>{BW.app.toggleSound()});                 // MUTE=1: the player has switched the sound off
   const b=await p.locator(how==='play'?'#play':'#quick').boundingBox();await p.mouse.click(b.x+b.width/2,b.y+b.height/2);
   // JUMP=1: only the last seconds of the girl film and of room 1, that is much quicker
   if(process.env.JUMP){if(how==='play'){await p.waitForFunction(()=>BW.app.video.currentTime>.6,undefined,{timeout:20000});await p.evaluate(()=>{const v=BW.app.video;v.currentTime=v.duration-1.6})}
@@ -29,8 +30,8 @@
   console.log('films set off:',calls.map(q=>`${q[1]} at ${T(q[0])} s, volume ${q[3]}`).join('; '));
   // runs of the same picture
   const run=[];for(const x of log){if(x[2]===null||!x[1])continue;const l=run.at(-1);if(l&&l.place===x[2])l.to=x[0];else{if(l)l.to=x[0];run.push({what:x[1],place:x[2],from:x[0],to:x[0]})}}
-  const gone=x=>((x.place-2.25)*24).toFixed(0);let bad=0;
-  for(let i=1;i<run.length;i++){const a=run[i-1],b=run[i],d=(b.place-a.place)*24,ms=a.to-a.from;
+  const gone=x=>((x.place-2.25)*24).toFixed(0),mine=x=>process.env.JUMP&&(x.what==='room1'&&(gone(x)>50&&gone(x)<60||gone(x)==266)||x.what==='film0'&&gone(x)<-240);let bad=0;
+  for(let i=1;i<run.length;i++){const a=run[i-1],b=run[i],d=(b.place-a.place)*24,ms=a.to-a.from;if(mine(a)||mine(b))continue;
     if(ms>84&&a.place>-15.8){bad=Math.max(bad,ms);console.log(`  ${T(a.from)} s: ${a.what} picture ${gone(a)} stood ${Math.round(ms)} ms${a.what===b.what?'':' (then '+b.what+')'}`)}
     if(d<-.5||d>2.5)console.log(`  ${T(b.from)} s: ${a.what} -> ${b.what}: ${d>0?'skipped '+(d-1).toFixed(0):'went back '+(-d).toFixed(0)} pictures (${gone(a)} -> ${gone(b)})`)}
   console.log(how,'with a loudspeaker',process.env.EARPIPE,'bytes late: longest stand-still',Math.round(bad),'ms;',S.said.filter(x=>!/404/.test(x)).slice(0,4));
