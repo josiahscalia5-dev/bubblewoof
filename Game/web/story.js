@@ -142,6 +142,7 @@
  // It starts in the frame the films have and ends in the frame the ride has.
  // The films before it are as tall as that, but no wider than they were.
  const WIDE=576/1120,TALL=480/1120,OX=48,OY=104;
+ function tall(v){return abs((v.videoWidth||v.naturalWidth)/(v.videoHeight||v.naturalHeight)-TALL)<.004}
  function frame(app,w,h,v=app.video){
    const c=app.ctx,vw=v.videoWidth||v.naturalWidth,vh=v.videoHeight||v.naturalHeight;
    if(!vw||!vh)return;
@@ -150,10 +151,10 @@
      const k=vw/576,t=v.currentTime||0,p=smooth(.06,.94,t/((v.duration||1)-LEAD)),[x,y,a,b]=from.map((q,i)=>mix(q,to[i],p)),z=w/a,film=[OX*k,OY*k,FW*k,FH*k];
      c.drawImage(v,(x+OX)*k,(y+OY)*k,a*k,b*k,0,0,w,h);
      // It has its own wall and water above and below: the soft edge below the film before it, if there was one, goes at once.
-     if(app.before)runOn(c,v,film,y+b-FH,(FH-y)*z,w,z,false,1-smooth(0,.21,t));
+     if(app.before&&!tall(app.before))runOn(c,v,film,y+b-FH,(FH-y)*z,w,z,false,1-smooth(0,.21,t));
      return;
    }
-   if(abs(vw/vh-TALL)<.004){
+   if(tall(v)){
      const k=vw/FW,[x,y,a,b]=from;
      c.drawImage(v,x*k,(y+OY)*k,a*k,b*k,0,0,w,h);
      return;
