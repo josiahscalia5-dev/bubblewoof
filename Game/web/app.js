@@ -54,12 +54,22 @@
      this.mode='title';this.buttons=[];this.keys=new Set();
      this.best=Number(local('best'))||0;
      this.elapsed=0;this.now=0;this.last=0;this.motion=0;
-     B.loadStory(this,0);B.loadStory(this,B.SITS);this.resize();this.paint.warm(this.g,this.W/this.H);this.bind();el('await').style.display='none';
+     B.loadStory(this,0);B.loadStory(this,B.SITS);this.resize();this.paint.warm(this.g,this.W/this.H);this.warmHud();this.bind();el('await').style.display='none';
      this.paint.draw(this.g,0,this.W/this.H);this.draw();
      this.loop=this.loop.bind(this);
      requestAnimationFrame(this.loop);
    }
    brush(){return new B.FilmPaint(el('water'),film,art)}
+   // The clock, the buttons and both hints once on a sheet nobody sees. Without it the
+   // phone prepares their shadows and letters when Room 1 begins, and the ride stands still.
+   warmHud(){
+     const page=document.createElement('canvas');page.width=this.canvas.width;page.height=this.canvas.height;
+     const ctx=page.getContext('2d',{alpha:true}),g=this.g,high=g.buttons.find(b=>b.high);
+     for(const t of [.25,.8,high?high.t-.4:3])
+       B.filmHud({...this,ctx,blend:0,hudKey:'',g:Object.assign(Object.create(g),{t,lastButton:t-.1})});
+     ctx.getImageData(0,0,1,1);            // so that it is really drawn now
+     page.width=page.height=0;
+   }
    resize(){
      let box=this.root.getBoundingClientRect(),aspect=box.width/box.height;
      if(!box.width||!box.height)return;

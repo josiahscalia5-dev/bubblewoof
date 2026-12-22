@@ -105,7 +105,7 @@ def plain(a,x,y,f,free=1.):
         S=(V-a.min(-1))/np.maximum(V,.05);foam=ss(.44,.56,L)*(1-ss(.16,.30,S));w=zone*ss(-.24,-.05,q)*ss(-.16,-.03,g)*(1-ss(.66,.80,L))*(1-foam)*free*float(ss(166 if n==0 else 179,172 if n==0 else 186,f));w=cv2.GaussianBlur(w.astype(np.float32),(0,0),.9*kx)
         L=cv2.GaussianBlur(L,(0,0),(1.0+.004*ro)*kx);D_=L-cv2.GaussianBlur(L,(0,0),5*kx);t=np.clip((L-.20)/.36+.6*D_,0,1);r=np.stack([np.interp(t,RAMP[:,0],RAMP[:,k]) for k in (3,2,1)],-1).astype(np.float32);a=a*(1-.92*w[...,None])+r*(.92*w[...,None])
     return a
-TP=np.load(D+'gold/thinp.npz');TF={int(f):i for i,f in enumerate(TP['f'])}
+TP=dict(np.load(D+'gold/thinp.npz'));TF={int(f):i for i,f in enumerate(TP['f'])}
 def thin(a,x,y,f,free=1.):
     """the one thin grey ring in the bend: a thin ring of gold like the others, exactly on its own line (thinp.py)"""
     if f not in TF:return a

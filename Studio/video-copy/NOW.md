@@ -46,31 +46,33 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 - [x] **New app with that built (08:25 UTC, same test key, goes over the older ones) and sent to the owner: this is the one to use.**
 - [ ] Honest scores out of 10 for the owner in the closing message.
 
-## WHERE I AM RIGHT NOW (22 Dec, 14:40 UTC). Three things are open at the same time. All tools are in this folder
+## WHERE I AM RIGHT NOW (22 Dec, 15:30 UTC, second account). All tools are in this folder
 
 The owner has the app from 12:12 UTC. Everything below is **newer than that app** and not sent yet.
 
-**A. The girl's video fills the whole phone (point 5).** The strips above and below her video are painted by the free film painter `vace/` (Wan2.1-VACE-1.3B + Self-Forcing, both Apache-2.0, runs on the processor, 5 to 6 minutes for 41 pictures).
+**A. The girl's video fills the whole phone (point 5).** The strips above and below her video are painted by the free film painter `vace/` (Wan2.1-VACE-1.3B + Self-Forcing, both Apache-2.0, runs on the processor, 5 to 6 minutes for 41 pictures when nothing else runs).
    - Why: the opening films are 480x848, the owner's phone is taller; above and below was a blurred mirror image. New: `landing.mp4` and `whirlpool.mp4` become 720x1680 pictures (film x 0..480, y -104..1016). `story.js frame()` can already show such
      tall films (`TALL`), not tested yet.
    - Painted strips so far are stored in `stock/` (`strip-top`, `strip-low`, setup.sh brings them back to `vace/strip/top|low/NNNN.png`, 480x104 and 480x168; pictures 1..228 = girl, 229..398 = whirlpool.mp4 1..170). Go on: start the painter
-     (`cd vace; bash install.sh; nohup ../sd/env/bin/python -I serve.py 4 > serve.log 2>&1 &`), then `nohup python3 -I chain.py top &` and `nohup python3 -I chain.py low &`: they go on after the last strip that is there. Look at every sheet `strip/<side><first>.jpg`:
-     the painter sometimes invents things (a second basket, a shoe): then delete that piece and paint it again with another seed. install.sh still lacks the download of `lora/self_forcing_dmd.pt` (`gdhe17/Self-Forcing/checkpoints/` on Hugging Face, 5.7 GB).
+     (`cd vace; bash install.sh` (3 minutes, brings everything it needs); `nohup ../sd/env/bin/python -I serve.py 4 > serve.log 2>&1 &`), then `nohup python3 -I chain.py top &` and `nohup python3 -I chain.py low &`: they go on after the last strip that is there. Look at every sheet
+     `strip/<side><first>.jpg`: the painter sometimes invents things (a second basket, a shoe): then delete that piece and paint it again with another seed (`SEED=5`). Store new strips: `bash stock.sh keep strip-top vace/strip/top png 1`, `... strip-low vace/strip/low png 1`.
    - Pictures 1..45 are one painted still (`still.py`, `rug.py`) that glides along with the camera (`creep.py`, `glide.py`): finished, looked at.
    - Then `tall/tall.py`: `strips part parts [a b]` sharpens the strips, `make part parts [a b]` joins them with `open/up/NNNN.png` to `tall/film/NNNN.png` (720x1680). Pack like `open/pack.sh` (landing = 1..228 with the sound of landing.mp4, whirlpool = 229..398 with
      `open/join.wav`), new test copies (`cut/*.webm`, `cut/mv/*`), check `art/sits.webp`.
-**B. Room 1, nearly ready to pack:**
-   - Outer edges right and left are whole again (`edge/edge.py`), all big gold buttons are sharp (`room1/btnfit.py`), no brown sliver slides along with his wave any more (`edge/slide.py`). Finished pictures: `r1/ext`, `r1/cw`, `r1/pics` (NOT in GitHub until the room is packed; if they
-     are lost: `room1/world.py`, `edge/edge.py join`, `edge/slide.py`, `room1/pics.py`).
-   - In `Game/web/room.js` (done, looked at): his white foam lies on top of the gold instead of turning orange (`under()`, `on_gold`), no thin blue line round a button that hides behind him; a taken button bursts into golden sparkles like in the owner's video. The two stamps for that,
-     `lit` and `star`, are cut out of the owner's picture by `coin/burst.py put` (atlas `art/bits.webp`); drawing them in `front()` (type 'gold') is the step I am at.
+**B. Room 1.** Its finished pictures (`r1/ext`, `r1/cw`, `r1/pics`) were lost with the first machine (they were too big for GitHub). They are made again like this (in `r1/`, all from what is in GitHub):
+   1. `un/NNN.png` = the packed pictures of `Game/web/art/tunnel.mp4` (command: first lines of `room1/unpack2.py`), `up/` and `matte/` from the stock r1-up and r1-matte, then `unpack2.py part parts 12 331` -> `ext/`, `cw/`.  [done]
+   2. `badge.py badge.jpg`, `first.py`, `tall2.py 0 12 ext 0 start0.png` (pictures 0..11, needed for the ripples of the hidden water); `btnext.py part parts 14 138` (crisp gold buttons in the picture); `calm.py det 0 210`; `world.py save part parts 12 142` (hidden world with crisp buttons).
+   3. Painter: `edge/edge.py job LR`, later `job S`, `edge.py join LR` (outer edges whole again); then `edge/slide.py`, `edge/burstall.sh`.
+   - In `Game/web/room.js` (done): his white foam lies on top of the gold instead of turning orange (`under()`, `on_gold`), no thin blue line round a button that hides behind him; a taken button bursts into golden sparkles like in the owner's video (`burst()`, stamps `lit` and `star` from
+     `coin/burst.py put`, atlas `art/bits.webp`); white light where a ring meets his wave (`flash`, `solid` numbers from `plan1.py`). All this is seen only with the newly packed film: look at it then (`edge/ringlook.sh`, `edge/burst.sh`).
    - Open: hidden water at the left, pictures 43..47: a golden light stands there that is not there before and after (seen when he steers left): fill it with water (LaMa, `r1/tall.py lama`). The seam at x = 0 in pictures 33..38 (golden cloud) when he steers left.
    - Then pack: `cd r1; ROOM_VIDEO=<repo>/Studio/originals/room1-rainbow-tunnel.mp4 python3 -I pack.py stage/tunnel.mp4 12 331` -> `Game/web/art/tunnel.mp4`; `packq.py stage/quick.webm 12 331`; stills `sg/`.
-**C. Laundry room (`gold/gold.py`): finished in the tool, not yet in the game file.** It works on the finished film picture by picture and always starts from the film as it was before (`gold/tube.first.mp4` = `git show 294b188:Game/web/art/tube.mp4`), never from a film it already made.
-   Done and looked at: far and near big buttons crisp (`farfit.py`, `giants.npy`), rings strong warm gold, the big button that passes under him in pictures 125..139 (`passby.py`), thin lines, brown glassy shapes. Then `python3 -I gold.py make new.mp4` -> `Game/web/art/tube.mp4`.
+**C. Laundry room: the new film IS in the game** (`Game/web/art/tube.mp4`, made by `gold/gold.py make`, 15:24 UTC: crisp gold buttons, warm gold rings; same length, sound and numbers as before; looked at before/after with `gold/ba.py`). `gold.py` always starts from the film as it was
+   before (`gold/tube.first.mp4` = `git show 294b188:Game/web/art/tube.mp4`), never from a film it already made.
    Open: the strip above the video where a ring leaves the picture (36, 51, 66, 81, 114, 129, 159, 168, 174, 195, 207, 231, 243, 254, 303, 315, 330, 357) is murky for 1 or 2 pictures: paint it with the film painter when the girl's strips are done.
-**After that**: whole ride at phone size at x = -80, 0, 80 (`edge/zoomlook.sh`, `r2/stage/look.cjs`: it plays the last second for real, so bursts can be seen), all tests (`Game/test/files.cjs`, `ride.cjs`, `stage/chain|lazy|again|ear`), new app (`Game/scripts/build-android.sh`), new recording,
-send both, renew `Studio/for-chatgpt`, `NOTES.md` (still missing there: the loudspeaker rule, `vace/`, `edge/`, `gold/`, `coin/`, `tall/`).
+**D. From the other account's branch `claude/happy-dijkstra-gjzo3z`**: the ride stood still for a moment when Room 1 began (the phone prepared the clock and letters just then). `warmHud()` in `app.js` fixes it, tests `stage/jam.cjs`, `stage/turnjam.cjs`. Brought over 15:28 UTC, tests to be run.
+**After that**: whole ride at phone size at x = -80, 0, 80 (`edge/zoomlook.sh`, `r2/stage/look.cjs`: it plays the last second for real, so bursts can be seen), all tests (`Game/test/files.cjs`, `ride.cjs`, `stage/chain|lazy|again|ear|jam|turnjam`), new app (`Game/scripts/build-android.sh`), new
+recording, send both, renew `Studio/for-chatgpt`, `NOTES.md` (still missing there: the loudspeaker rule, `vace/`, `edge/`, `gold/`, `coin/`, `tall/`).
 
 ## The points one by one
 
