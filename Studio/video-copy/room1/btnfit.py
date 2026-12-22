@@ -8,7 +8,7 @@ def sprite(k='B',f=36):
     a=samp(im,x+u*r,y+v*r,K,-MX,-MT);g=a[...,2]-a[...,0];m=((g>.22)&(np.hypot(u/1.12,(v-.02)/.86)<1)).astype(np.uint8);m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,E(8));m=cv2.morphologyEx(m,cv2.MORPH_OPEN,E(int(NS*.035)));_,l,s,_=cv2.connectedComponentsWithStats(m);m=(l==1+s[1:,4].argmax()).astype(np.uint8)
     c=max(cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0],key=len);m=cv2.drawContours(m*0,[cv2.convexHull(c)],-1,1,-1);m=cv2.GaussianBlur(cv2.erode(m,E(1)).astype(np.float32),(0,0),1.3)
     out=1-cv2.dilate((m>.02).astype(np.float32),E(2));w=(out*(g<.12)).astype(np.float32);bg=np.dstack([cv2.GaussianBlur(a[...,i]*w,(0,0),14)/(cv2.GaussianBlur(w,(0,0),14)+1e-3) for i in range(3)])
-    ray=(a-bg).clip(0,1);ray=ray*(ray[...,2:3]>.05);ray[v>-.25]=0;ray=ray*((np.hypot(u/1.1,v)<.95)&(u<.87))[...,None];ray=cv2.GaussianBlur(ray,(0,0),.6)*(1-m)[...,None]
+    ray=(a-bg).clip(0,1);ray=ray*(ray[...,2:3]>.05);ray[v>-.25]=0;ray=ray*((np.hypot(u/1.1,v)<.95)&(u<.87))[...,None];ray=ray*(1-cv2.dilate((m>.02).astype(np.float32),E(2)))[...,None]*(cv2.morphologyEx(ray.max(-1),cv2.MORPH_TOPHAT,cv2.getStructuringElement(cv2.MORPH_RECT,(15,1)))>.05)[...,None];ray=cv2.GaussianBlur(ray,(0,0),.7)*(1-m)[...,None]*1.25
     fill=cv2.dilate(a*(m>.97)[...,None],E(4));a=np.where((m>.97)[...,None],a,np.where(fill>0,fill,a));return a,m,ray
 def lay(a,m,x,y,r,X,Y):
     u=(((X-x)/r+1.5)/3*NS-.5).astype(np.float32);v=(((Y-y)/r+1.5)/3*NS-.5).astype(np.float32);i=cv2.INTER_LINEAR;b=.5*NS/3/max(r,1)
