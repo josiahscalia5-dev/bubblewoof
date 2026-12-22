@@ -1,4 +1,5 @@
-# pack.py out.mp4 [first last [numbers]] : Room 1, all layers of the room side by side in one video file, with its numbers and its own sound inside
+# pack.py out.mp4 first last [numbers] : Room 1, all layers of the room side by side in one video file, with its numbers and its own sound inside
+#   first = the video's picture this file begins with (12: the pictures 0..11 are the end of the camera's way round him, see cam/), last = 331
 import sys,json,subprocess
 sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from rl import *
@@ -30,19 +31,27 @@ def picture(f):
     put(o,'mask',g3(cv2.resize(m[...,0],(144,179),interpolation=cv2.INTER_AREA)));put(o,'slide',g3(cv2.resize(m[...,1],(144,179),interpolation=cv2.INTER_AREA)))
     w,h=R['him'][2:];y,x=np.mgrid[0:h,0:w].astype(np.float32);x=(x+.5)/w*BOX[2]+BOX[0];y=(y+.5)/h*BOX[3]+BOX[1];s=512/320.
     a=cv2.GaussianBlur(hm(f),(0,0),.45);a=cv2.remap(a,((x-HX)*s-.5).astype(np.float32),((y-HY)*s-.5).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT);put(o,'him',g3(a))
+    return number(o,f)
+def number(o,f):
+    """the picture's own number, as black and white squares the game reads"""
     bits=[(f>>i)&1 for i in range(9)];bits.append(sum(bits)&1)
     o[1036:1064,1696:1872]=0
     for i,b in enumerate(bits): o[1040:1056,1704+16*i:1720+16*i]=255*b
     return o
-def info(plan):
+def info(plan,a=0,b=331):
     """the room's numbers. w: how fast the water runs away behind him (the pictures since it passed him, at 200 pixels behind him), in millionths"""
-    s=np.load('seat.npy');l=np.load('lean.npy');I=lambda a,m=1:[int(round(float(v)*m)) for v in a];n=331;rs=s[:,1]-HZ
+    s=np.load('seat.npy');l=np.load('lean.npy');I=lambda a,m=1:[int(round(float(v)*m)) for v in a];rs=s[:,1]-HZ
     past=(rs**(1-POW)-(rs+200)**(1-POW))/((POW-1)*C);w=np.clip((1/303.-1/503.)/past,1.55e-4,6e-4)
-    return dict(v=1,frames=n,fps=24,limit=plan['limit'],next=plan['next'],far=plan['far'],wake=plan['wake'],mirror=plan['mirror'],box=[round(v,2) for v in BOX],
-        pose=dict(x=I(s[:,0],10),y=I(s[:,1],10),lean=I(l,1000),ax=[0]*n,ay=[1000]*n,ex=[240]*n,ey=[283]*n,w=I(w,1e6)),giants=plan['giants'],rings=plan['rings'],buttons=plan['buttons'])
+    n=b-a;s,l,w=s[a:b],l[a:b],w[a:b]                      # everything counts from the file's own first picture
+    giants=[[round(g[0]-a,2)]+list(g[1:]) for g in plan['giants']];rings=[[round(r[0]-a,2)]+list(r[1:]) if isinstance(r,list) else round(r-a,2) for r in plan['rings']]
+    def way(q):                                              # a button's way: [its first picture, five numbers per picture]
+        k=max(a-q[0],0);return [q[0]+k-a,q[1][5*k:]]
+    buttons=[[round(q[0]-a/24,4),q[1],q[2]]+([way(q[3])] if len(q)>3 else []) for q in plan['buttons']]
+    return dict(v=1,frames=n,fps=24,limit=plan['limit'],next=plan['next']-a,far=plan['far'],wake=plan['wake'],mirror=plan['mirror'],box=[round(v,2) for v in BOX],
+        pose=dict(x=I(s[:,0],10),y=I(s[:,1],10),lean=I(l,1000),ax=[0]*n,ay=[1000]*n,ex=[240]*n,ey=[283]*n,w=I(w,1e6)),giants=giants,rings=rings,buttons=buttons)
 if __name__=='__main__':
     out=sys.argv[1];a,b=(int(sys.argv[2]),int(sys.argv[3])) if len(sys.argv)>3 else (0,331)
-    head='BWROOM'+json.dumps(info(json.load(open('plan.json'))),separators=(',',':'))+'BWROOM';open(out+'.meta.txt','w').write(';FFMETADATA1\ncomment='+head.replace('\\','\\\\').replace('=','\\=').replace(';','\\;').replace('#','\\#')+'\n')
+    head='BWROOM'+json.dumps(info(json.load(open('plan.json')),a,b),separators=(',',':'))+'BWROOM';open(out+'.meta.txt','w').write(';FFMETADATA1\ncomment='+head.replace('\\','\\\\').replace('=','\\=').replace(';','\\;').replace('#','\\#')+'\n')
     web=out.endswith('.webm')
     if len(sys.argv)>4 and sys.argv[4]=='numbers':        # only new numbers for a file that is there already
         t=out.replace('.','.old.',1) if '/' not in out else os.path.join(os.path.dirname(out),'old.'+os.path.basename(out))
@@ -51,5 +60,5 @@ if __name__=='__main__':
     p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{PW}x{PH}','-r','24','-i','-','-ss',str(a/24),'-i',os.environ['ROOM_VIDEO'],'-i',out+'.meta.txt','-map','0:v','-map','1:a','-map_metadata','2',
         '-vf','scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-r','24','-t',f'{(b-a)/24:.6f}']+code+[out],stdin=subprocess.PIPE)
     ready=lambda f: cv2.imread(f'pics/{f:03d}.png') if os.path.exists(f'pics/{f:03d}.png') else picture(f)
-    for f in range(a,b): p.stdin.write(ready(f).tobytes())
+    for f in range(a,b): p.stdin.write(number(ready(f),f-a).tobytes())
     p.stdin.close();sys.exit(p.wait())
