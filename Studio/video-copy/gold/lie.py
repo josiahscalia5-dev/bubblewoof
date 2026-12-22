@@ -3,7 +3,11 @@
 #   -> gold/lie.png (the button, BGRA, 3 pixels for each film pixel... of picture 130), gold/lie.json (picture -> middle x, y, width, height). gold.py puts it into the hidden world and into the mask.
 import sys,os,json;D='/tmp/claude-0/s/518830892029/scratchpad/';sys.path.insert(0,D+'bw/pylib');sys.path.insert(0,D+'gold')
 import cv2,numpy as np
-F=np.load(D+'gold/lie/film.npy');N=list(np.load(D+'gold/lie/nums.npy'));BOX=(77,358,283,315)
+BOX=(77,358,283,315)
+if __name__=='__main__':                        # pictures 120..137 of the film, for fit, look and test (the functions for gold.py need only lie.png, lie.json, lie.npz)
+    if not os.path.exists(D+'gold/lie/film.npy'):
+        import subprocess;os.makedirs(D+'gold/lie',exist_ok=True);q=subprocess.run(['ffmpeg','-v','error','-i',os.environ.get('SRC',D+'gold/tube.first.mp4'),'-vf','select=between(n\\,120\\,137),scale=in_color_matrix=bt709:in_range=tv:out_range=pc:flags=accurate_rnd+full_chroma_int+full_chroma_inp','-fps_mode','passthrough','-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE).stdout;np.save(D+'gold/lie/film.npy',np.frombuffer(q,np.uint8).reshape(-1,1088,1920,3));np.save(D+'gold/lie/nums.npy',np.arange(120,138))
+    F=np.load(D+'gold/lie/film.npy');N=list(np.load(D+'gold/lie/nums.npy'))
 ss=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))
 def tall(f):                                     # the video and the strip below it as one picture, 1.5 pixels for a film pixel, x from -48, y from 0 to 1016
     o=F[N.index(f)];M=cv2.transpose(o[0:864,0:1272]);L=cv2.resize(o[880:1056,8:584],(864,264),interpolation=cv2.INTER_CUBIC);T=np.vstack([M[:1264],L[4:]]).astype(np.float32)      # y 840 + 4/1.5 ..

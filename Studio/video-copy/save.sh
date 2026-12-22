@@ -19,7 +19,7 @@ mkdir -p $V/open; [ -d $S/open ] && take $S/open $V/open '*.py' '*.sh'
 mkdir -p $V/whirl; [ -d $S/whirl ] && take $S/whirl $V/whirl '*.py' '*.sh' '*.npz'
 mkdir -p $V/bridge; [ -d $S/bridge ] && take $S/bridge $V/bridge '*.py' '*.sh' '*.npz' '*.npy' '*.json'
 mkdir -p $V/vace; for d in $S/vace $S/../vace; do [ -d $d ] && { take $d $V/vace '*.py' '*.sh' 'creep.npy'; mkdir -p $V/vace/strip; cp -p $d/strip/still_low*.png $V/vace/strip/ 2>/dev/null; [ -f $d/words.pt ] && cp -p $d/words.pt $V/vace/; break; }; done
-for n in coin gold edge tall suds swirl; do mkdir -p $V/$n; for d in $S/$n $S/../$n; do [ -d $d ] && { take $d $V/$n '*.py' '*.sh' '*.npy' '*.json'; for q in new.png thinp.npz lowA.npy passby.npz still.npy flow.npz plane.npz; do [ -f $d/$q ] && cp -p $d/$q $V/$n/; done; break; }; done; done
+for n in coin gold edge tall suds swirl; do mkdir -p $V/$n; for d in $S/$n $S/../$n; do [ -d $d ] && { take $d $V/$n '*.py' '*.sh' '*.npy' '*.json'; for q in new.png thinp.npz lowA.npy passby.npz still.npy flow.npz plane.npz lie.png lie.npz foot.npz topstep.npy; do [ -f $d/$q ] && cp -p $d/$q $V/$n/; done; break; }; done; done
 mkdir -p $V/sd; for d in $S/sd $S/../sd; do [ -d $d ] && { take $d $V/sd '*.py' '*.sh'; break; }; done
 cp $S/get-sdk.sh $S/save.sh $S/stock.sh $S/setup.sh $V/ 2>/dev/null; cp $S/apk/same.py $V/cut/ 2>/dev/null
 [ "$S" = "$O" ] || grep -rlIF "$S" $V --include='*.py' --include='*.sh' --include='*.cjs' --include='*.js' --include='*.json' --include='*.html' | xargs -r sed -i "s|$S|$O|g"
