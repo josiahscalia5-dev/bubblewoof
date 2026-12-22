@@ -17,6 +17,7 @@ if __name__=='__main__':
     E=np.zeros((512,512,3),np.float32);h=np.full((512,512),255,np.uint8);y0=848-296                       # window y 552..1064
     E[:296,16:496]=v[y0:848];E[296:296+168,16:496]=S.clip(0,255);h[:296+168,16:496]=0;h[:296,:16]=0;h[:296,496:]=0;E[:296,:16]=E[:296,16:17];E[:296,496:]=E[:296,495:496]
     r=lama(E,h);m=cv2.GaussianBlur((h>0).astype(np.float32),(0,0),1.2)[...,None];m=np.maximum(m,(h>0)[...,None]);E=E*(1-m)+r*m;cv2.imwrite('strip/still_low_big.png',E.clip(0,255).astype(np.uint8));cv2.imwrite('strip/still_low.png',S.clip(0,255).astype(np.uint8))
+    if os.path.exists('strip/still_low_rug.png'):E=cv2.imread('strip/still_low_rug.png').astype(np.float32)       # rug.py: with the knitted tip at the left
     lo,hi=par(0),par(1);Tp=cv2.imread(D+'sd/t/top.png')[:104].astype(np.float32);R=[];os.makedirs('strip/low',exist_ok=True)
     for n in range(1,46):
         A=lo(n);B=np.vstack([A,[0,0,1]]);G=np.array([[1,0,16],[0,1,-y0],[0,0,1.]])@B@np.array([[1,0,0],[0,1,848],[0,0,1.]])        # strip point -> picture n -> picture 41 -> window

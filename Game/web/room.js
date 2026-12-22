@@ -415,9 +415,17 @@ void main(){
     float m=changed(s),on=smoothstep(uWake.x,uWake.y,dot(s-seat,ax))*h.y*(1.-smoothstep(.004,.03,him(s)));
     on*=1.-uFade*smoothstep(-44.,0.,far);          // where the wave has no line yet that could go on, it runs out softly
     if(m*on>.004){
-      vec3 o=film(s),k=mix(o,clean(s),m);
+      vec3 o=film(s),k=clean(s);
+      // A gold button hidden behind him is not part of his wave: there the water further down is taken.
+      float hid=smoothstep(.10,.30,k.r-k.b)*(1.-smoothstep(.10,.30,o.r-o.b));
+      if(hid>0.)k=mix(k,clean(s+vec2(0.,120.)),hid);
+      k=mix(o,k,m);
       vec3 q=(o+.02)/(k+.02);
       float t=clamp(1.-min(q.r,min(q.g,q.b)),0.,1.);
+      // On a gold button his foam lies on top. Added to the gold it would turn orange.
+      float gold=smoothstep(.12,.34,c.r-c.b);
+      t=mix(t,clamp((o.r-k.r)/max(.94-k.r,.1),0.,1.),gold);
+      vec3 dif=abs(o-k);on*=mix(1.,smoothstep(.04,.16,max(dif.r,max(dif.g,dif.b))),gold);
       vec3 paint=max(o-k*(1.-t),0.);
       vec2 r=u-seat-side*h.x;
       float close=1.-smoothstep(.9,1.25,length(vec2(dot(r,side)/140.,(dot(r,vec2(-side.y,side.x))+18.)/66.)));

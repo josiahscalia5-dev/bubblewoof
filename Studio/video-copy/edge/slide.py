@@ -15,7 +15,7 @@ def zone(f,E,shape):
     for k,q,x,y,s in B[B[:,1]==f][:,:5]:
         if y<330 or s<12:continue
         c,al=btnfit.lay(a,m,x,y,s,X,Y);d=max(3,int(round(s*.10)));n=cv2.dilate((al>.3).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*d+1,2*d+1))).astype(np.float32);under=1-ss(1.05,1.55,np.hypot((X-x)/(s*1.15),(Y-(y+s*.55))/(s*1.25)))
-        Z=np.maximum(Z,np.maximum(n*(1-foam),under*gold))
+        Z=np.maximum(Z,np.maximum(n*(1-foam),under*gold*(k<2)))                  # the reflection: only of the two buttons that lie beside him (A, B); round the others fly the sparks of the one before
     h=hm(f);sx=512/320.;h=cv2.remap(h,((X-HX)*sx-.5).astype(np.float32),((Y-HY)*sx-.5).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT);h=cv2.dilate((h>8).astype(np.uint8),np.ones((13,13),np.uint8)).astype(np.float32)
     return cv2.GaussianBlur(Z*(1-h),(0,0),1.1)*(1-h)
 def do(f):
