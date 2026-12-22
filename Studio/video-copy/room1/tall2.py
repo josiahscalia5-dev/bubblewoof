@@ -15,11 +15,17 @@ def ring(t):
     a=np.zeros((CH,CW),np.float32);c=np.zeros((CH,CW,3),np.float32)
     for k,p,cx,cy,r in RC[RC[:,1]==t]:
         if r>1500 or r<95: continue
-        u=np.hypot(x-cx,y-cy)/r;b=ss(.63,.73,u)*(1-ss(1.245,1.31,u));low=ss(40,220,y-cy);col=np.stack([np.interp(u,RP[:,0],RP[:,1+i]) for i in range(3)],-1).astype(np.float32)
-        col=col+(1-col)*(low*ss(1.02,1.16,u)*.8)[...,None];b=b*(1-.45*low);b=b.astype(np.float32);c=c*(1-b[...,None])+col*b[...,None];a=np.maximum(a,b)
+        u=np.hypot(x-cx,y-cy)/r;b=ss(.63,.73,u)*(1-ss(1.245,1.31,u));low=ss(120,330,y-cy);col=np.stack([np.interp(u,RP[:,0],RP[:,1+i]) for i in range(3)],-1).astype(np.float32)
+        col=col+(1-col)*(low*ss(1.05,1.18,u)*.75)[...,None];b=b*(1-.12*low);b=b.astype(np.float32);c=c*(1-b[...,None])+col*b[...,None];a=np.maximum(a,b)
     return a,c/np.maximum(a,1e-3)[...,None]
+SEAT=np.load('seat.npy');WB=np.interp(np.arange(331),(60,110,180,315,330),(4.5,14,30,30,4.5))          # how softly the video's lower border goes over into what is carried along: the faster the water, the softer
+def nohim(P,t):
+    """he is not part of what is carried along: the place where he sits takes the foam just below him"""
+    m=cv2.remap(cv2.imread(f'mat/{t:03d}.png',0).astype(np.float32)/255,(x-HX)*1.6-.5,(y-HY)*1.6-.5,cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT)
+    m=lp(cv2.dilate((m>.03).astype(np.float32),E_(11)),3.)*(y<SEAT[t,1]+42);yb=SEAT[t,1]+34;r=samp(P,x,np.where(y<yb,yb+(yb-y)*.85,y),K,-MX,-MT);return P*(1-m[...,None])+r*m[...,None]
 E_=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1))
 def step2(t,prev,E):
+    if any(a<=t<=b for a,b in ((182,196),(214,228),(232,246),(254,268),(270,284),(287,301))): prev=nohim(prev,t-1)
     ra,rc=ring(t);wide=lp(cv2.dilate((ra>.01).astype(np.float32),E_(9)),4.) if ra.max()>.05 else np.zeros((CH,CW),np.float32);free=1-wide
     ww=water(t)
     def src(X,Y):
@@ -35,9 +41,10 @@ def step2(t,prev,E):
     for s in(70,24,9):
         n=lp(N_,s)+1e-5;o=lp(G,s)/n[...,None];k=(n/(n+.02))[...,None];off=o*k if off is None else off+(o-off)*k
     A=A+bg(off).clip(-.2,.2)*np.exp(-DI/70.)[...,None];A=A.clip(0,1)
-    k=(ss(0,4.5,DO)*IN)[...,None];state=(E*k+A*(1-k)) if ra.max()<=.05 else (E*k*free[...,None]+A*(1-k*free[...,None]))
+    k=(ss(0,4.5,DO)*IN*(1-(1-ss(0,WB[t],848-y))*(y>560)))[...,None];state=(E*k+A*(1-k)) if ra.max()<=.05 else (E*k*free[...,None]+A*(1-k*free[...,None]))
     if ra.max()>.05:                                                          # the ring's own light in this picture
-        m=(IN>0)&(ra>.8)&(y<330);g=np.ones(3,np.float32) if m.sum()<400 else (E[m].mean(0)/(rc[m].mean(0)+1e-3)).clip(.8,1.25).astype(np.float32);A=A*(1-ra[...,None])+(rc*g).clip(0,1)*ra[...,None]
+        m=(IN>0)&(ra>.8)&(y<330);g=np.ones(3,np.float32) if m.sum()<400 else (E[m].mean(0)/(rc[m].mean(0)+1e-3)).clip(.8,1.25).astype(np.float32);q=(ss(640,800,y)*ra)[...,None];up=(ra*(1-ss(640,800,y)))[...,None]
+        A=A*(1-up)+(rc*g).clip(0,1)*up;A=1-(1-A)*(1-(rc*g).clip(0,1)*q*.72)          # above the water the ring itself, below only its light on the foam
     return (E*k+A*(1-k)).clip(0,1),state.clip(0,1)
 if __name__=='__main__':
     a,b,out,s,sp=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3],int(sys.argv[4]),sys.argv[5];os.makedirs(out,exist_ok=True);t0=time.time()
