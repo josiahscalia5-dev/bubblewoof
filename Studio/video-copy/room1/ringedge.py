@@ -1,5 +1,5 @@
-# ringedge.py test out.jpg pictures... | run part parts : the narrow strips left and right of the video while a rainbow ring flies past. The ring, the walls,
-# the foam and the water go on there from what the video shows at its edge (LaMa fills them in). Originals in ext_r/.
+# ringedge.py test out.jpg pictures... | run part parts : the narrow strips left and right of the video while a rainbow ring flies past (seen when he steers).
+# The ring goes on there along its own measured circle with the colours the video has at its edge; behind it walls, foam and water go on (LaMa). Originals in ext_r/.
 import sys,shutil
 sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from rl import *
@@ -14,29 +14,55 @@ def lama(img,hole,th=2):
     r=SES.run(None,{i[0]:a[...,::-1].transpose(2,0,1)[None].astype(np.float32),i[1]:m[None,None]})[0][0].transpose(1,2,0)[...,::-1]
     if r.max()>2: r=r/255.
     return cv2.resize(r.copy(),(img.shape[1],img.shape[0]),interpolation=cv2.INTER_CUBIC)
-RUN=((181,192),(215,224),(234,242),(256,263),(273,279),(289,297))
+from tall import canvas0
+from tall2 import unbadge
+RC=[tuple(r) for r in np.load('ringc.npy')]+[(0,189,229.4,396.1,656.),(0,190,229.4,396.1,810.)]
+FILL={**{f:1. for a,b in ((185,190),(218,222),(236,239),(259,262),(275,277),(291,294)) for f in range(a,b+1)},**{f:.5 for f in (191,223,240,263,278,295)}}
 XL,XR=round(MX*K),round((W+MX)*K)                          # 72 and 792: the video's borders in the tall picture
+x,y=grid();EPS=1.5
+def rings(f): return [(cx,cy,r) for k,p,cx,cy,r in RC if p==f and 95<r<1500 and r*1.36>238]
+JOB=sorted({f for k,p,cx,cy,r in RC for f in [int(p)] if 95<r<1500 and r*1.36>238}|set(FILL))
 def src(f):
     b=f'ext_r/{f:03d}.png'
-    return cv2.imread(b if os.path.exists(b) else f'ext/{f:03d}.png').astype(np.float32)/255
-def edge(f,th=2,grow=3):
-    P=src(f);hole=np.zeros((CH,CW),np.float32);hole[:,:XL+grow]=1;hole[:,XR-grow:]=1;O=[]
-    for y0 in (0,CH-CW): O.append(lama(P[y0:y0+CW],hole[y0:y0+CW],th))
-    y=np.arange(CH)[:,None,None];t=ss(CH-CW+8,CW-8,y).astype(np.float32);A=np.zeros_like(P);A[:CW]+=O[0]*(1-t[:CW]);A[CH-CW:]+=O[1]*t[CH-CW:]
-    m=np.zeros((1,CW),np.float32);x=np.arange(CW);m[0]=1-ss(XL-1,XL+4,x)*(1-ss(XR-5,XR,x));m=m[...,None]
-    return P,P*(1-m)+A.clip(0,1)*m
+    P=cv2.imread(b if os.path.exists(b) else f'ext/{f:03d}.png').astype(np.float32)/255
+    V=P.copy();r=np.s_[round(MT*K):round((848+MT)*K)];E=canvas0(f)                       # the video itself right up to its border
+    for q in (np.s_[XL-4:XL+9],np.s_[XR-9:XR+4]): V[r][:,q]=E[r][:,q]
+    return P,V
+def spin(V,cx,cy,side,q):
+    """what the ring would show beside the video (columns q): the same circle, mirrored at the video's border; stars and lamps that shine through it fade out"""
+    dx=(x[:,q]-cx)*side;dy=y[:,q]-cy;d=(W-EPS-cx) if side>0 else cx-EPS;rho=np.maximum(np.hypot(dx,dy),d+.01);t=np.arctan2(dy,dx);t0=np.arccos(np.clip(d/rho,0,1));t=np.clip(t,-t0,t0);o=[]
+    def at(a): return samp(V,cx+side*rho*np.cos(a),cy+rho*np.sin(a),K,-MX,-MT)
+    for way,far in ((-1,.42),(1,.16)):                      # from the upper crossing, from the lower one (there his foam is near)
+        e=t0+t if way<0 else t0-t;b=np.mod(e,2*far);b=np.where(b>far,2*far-b,b)
+        near=at(way*(t0+b));calm=np.median(np.stack([at(way*(t0+(b*.5+far*g))) for g in (.02,.12,.24,.36,.48)]),0).astype(np.float32);k=ss(.02,.13,e)[...,None];o.append(near*(1-k)+calm*k)
+    w=ss(.15,.85,t/np.maximum(t0,1e-3))[...,None];return o[0]*(1-w)+o[1]*w
+def edge(f,th=2):
+    P,V=src(f);U=unbadge(V);A=P.copy()
+    band=np.zeros((CH,CW),np.float32);col=V.copy()
+    for cx,cy,r in rings(f):
+        u=np.hypot(x-cx,y-cy)/r;band=np.maximum(band,ss(.645,.705,u)*(1-ss(1.225,1.285,u)))
+        for side,q in ((-1,np.s_[:XL+4]),(1,np.s_[XR-4:])): col[:,q]=spin(U,cx,cy,side,q)
+    if f in FILL:
+        hole=np.zeros((CH,CW),np.float32);hole[:,:XL]=1;hole[:,XR:]=1;hole=np.maximum(hole,(band>.03)*(np.abs(x-240)>105));O=[]
+        for y0 in (0,CH-CW): O.append(lama(U[y0:y0+CW],hole[y0:y0+CW],th))
+        t=ss(CH-CW+8,CW-8,np.arange(CH)[:,None,None]).astype(np.float32);L=np.zeros_like(P);L[:CW]+=O[0]*(1-t[:CW]);L[CH-CW:]+=O[1]*t[CH-CW:]
+        k=FILL[f];A=A*(1-k)+L.clip(0,1)*k
+    A=A*(1-band[...,None])+col*band[...,None]
+    X=np.arange(CW);m=(1-ss(XL-1,XL+4,X)*(1-ss(XR-5,XR,X)))[None,:,None].astype(np.float32);return P,(V*(1-m)+A*m).clip(0,1)
 if __name__=='__main__':
     if sys.argv[1]=='test':
         import time
         r=[]
         for f in [int(v) for v in sys.argv[3:]]:
             t=time.time();a,b=edge(f,4);print(f,round(time.time()-t,1),flush=True);c=[]
-            for q in (a,b): c+=[q[250:1500,:200],q[250:1500,CW-200:]]
-            c=np.hstack([np.pad(v,((2,2),(2,2),(0,0))) for v in c]);c=(cv2.resize(c,None,fx=.6,fy=.6,interpolation=cv2.INTER_AREA).clip(0,1)*255).astype(np.uint8).copy();cv2.putText(c,str(f),(6,24),0,.8,(255,255,255),2);r.append(c)
-        cv2.imwrite(sys.argv[2],np.hstack(r),[1,88])
+            for q in (a,b): c+=[q[150:1560,:190],q[150:1560,CW-190:]]
+            c=np.hstack([np.pad(v,((2,2),(2,2),(0,0))) for v in c]);c=(cv2.resize(c,None,fx=.55,fy=.55,interpolation=cv2.INTER_AREA).clip(0,1)*255).astype(np.uint8).copy();cv2.putText(c,str(f),(6,24),0,.8,(255,255,255),2);r.append(c)
+        n=5
+        while len(r)%n: r.append(r[-1]*0)
+        cv2.imwrite(sys.argv[2],np.vstack([np.hstack(r[i:i+n]) for i in range(0,len(r),n)]),[1,88])
     else:
         i,n=int(sys.argv[2]),int(sys.argv[3]);os.makedirs('ext_r',exist_ok=True)
-        for f in [f for a,b in RUN for f in range(a,b+1)][i::n]:
+        for f in JOB[i::n]:
             if not os.path.exists(f'ext_r/{f:03d}.png'): shutil.copyfile(f'ext/{f:03d}.png',f'ext_r/{f:03d}.png')
             save(f'ext/{f:03d}.png',edge(f)[1])
         print('part',i,'done',flush=True)
