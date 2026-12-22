@@ -45,7 +45,7 @@ async function open({w=400,h=867,dpr=2,tube=process.env.TUBE,tunnel=process.env.
     const trip=BW.app.film,cards=[];
     for(const film of trip.films){
       const name=film.v.dataset.file,last=film.info.frames-1,end=film.info.frames/film.info.fps,o={t:0,on:false,shown:-1,fresh:true,now:null,name};cards.push(o);
-      Object.defineProperties(film,{time:{get:()=>o.t},ready:{get:()=>!!o.now},stopped:{get:()=>!o.on}});
+      Object.defineProperties(film,{time:{get:()=>o.t},ready:{get:()=>!!o.now},stopped:{get:()=>!o.on},moves:{get:()=>o.on&&o.t>.06}});
       film.v={volume:1,currentTime:0,dataset:{file:name}};
       film.play=()=>{if(!o.on&&o.t===0&&trip.films.indexOf(film)>0)o.wait=.05;o.on=true;return Promise.resolve()};film.pause=()=>{o.on=false};film.open=()=>Promise.resolve(film);
       film.rewind=film.close=()=>{o.on=false;o.t=0;o.fresh=true};film.mute=()=>{};
