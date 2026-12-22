@@ -1,6 +1,6 @@
 # Where the work stands right now
 
-Newest branch: `claude/upbeat-thompson-e5k6br` (since 22 Dec, 15:12 UTC; it carries on from `claude/funny-davinci-kepcxi`). The counts at the bottom of `STATE.txt` are written by every save.
+Newest branch: `claude/eager-mccarthy-gyatqf` (since 22 Dec, 17:35 UTC; it carries on from `claude/upbeat-thompson-e5k6br`). The counts at the bottom of `STATE.txt` are written by every save.
 
 ## The owner's order (22 Dec, OK given)
 

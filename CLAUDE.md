@@ -5,9 +5,9 @@ The owner works on this game from two Claude accounts and switches when one runs
 **When the owner says "continue" (or "go on", "keep going", anything like it): start working at once, exactly where the last session stopped.
 Do not ask what to do, do not start over, do not explain the project back.** Do this:
 
-1. Get the newest work. It is on the branch `claude/upbeat-thompson-e5k6br`, which carries on from `claude/funny-davinci-kepcxi`
+1. Get the newest work. It is on the branch `claude/eager-mccarthy-gyatqf`, which carries on from `claude/upbeat-thompson-e5k6br`
    (if `Studio/video-copy/NOW.md` names a newer one, use that. If unsure, the branch with the newest commit is the right one):
-   `git fetch origin claude/upbeat-thompson-e5k6br && git log -1 --format='%h %cr' FETCH_HEAD`
+   `git fetch origin claude/eager-mccarthy-gyatqf && git log -1 --format='%h %cr' FETCH_HEAD`
    If your session has to use a branch with another name, start it from there: `git checkout -B <your branch> FETCH_HEAD`, and write your
    branch's name into the first lines of `NOW.md` and of this file, so the next session finds it. Never push to `main`.
 2. Read `Studio/video-copy/NOW.md` (exactly where the work stands and the next step), then `CONTINUE-HERE.md` (what the owner wants, word for

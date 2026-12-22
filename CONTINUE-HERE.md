@@ -1,7 +1,7 @@
 # Continue here
 
 For the next Claude session (any account). Everything needed is in this repository on the branch
-`claude/upbeat-thompson-e5k6br` (it carries on from `claude/funny-davinci-kepcxi`). Where the work stands right now and the next
+`claude/eager-mccarthy-gyatqf` (it carries on from `claude/upbeat-thompson-e5k6br`). Where the work stands right now and the next
 step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a session is working.
 
 **The owner only has to say "continue" in the other account.**
