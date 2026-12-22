@@ -156,3 +156,7 @@ without stars, comet and windows. `topwall.py all part parts` puts them above th
   What it needs there: `adb root`, `settings put global system_server_watchdog_timeout_ms 900000` (else Android restarts itself), `settings put global hide_error_dialogs 1`,
   `settings put global verifier_verify_adb_installs 0`, the app by `adb push` and `pm install -r -g /data/local/tmp/x.apk` (a direct `adb install` breaks off), and all services that are not
   needed switched off (`pm disable-user --user 0 com.android.bluetooth` and so on): Bluetooth and the media storage crash and start again without end and eat the time.
+- The simulated processor miscalculates a checksum in the web view's own engine (V8 `Snapshot::VerifyChecksum`), so no web page opens there. Way round it: copy
+  `/product/app/webview/webview.apk` to `/data/local/tmp`, overwrite the 6 bytes of the jump at (offset of `libwebviewchromium.so` 0x6f1b000 + 0x19133e9) with 0x90, give the copy the label
+  `u:object_r:system_file:s0`, `mount -o bind` it over the original, `cmd webviewupdate disable-multiprocess`, `kill $(pidof webview_zygote)`. (Android 14 `default` image, web view 113.)
+- With all that the game starts there in about 100 seconds and Quick play shows him in the water, the camera turn and the beginning of Room 1.

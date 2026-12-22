@@ -27,13 +27,16 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 - [x] **Test app (APK) built and sent to the owner** (05:17 UTC, 73.2 MB) with easy steps; the owner was told that it was not yet seen on a real phone. Built in 15 s with
       `Game/scripts/build-android.sh`, signed with a test key made on this machine. A new machine makes a new test key, so with an app from another session the owner must remove
       the old one from the phone first. Tell them.
-- [ ] Still being tried on Google's phone emulator: no KVM here, so extremely slow (`emulator -accel off` with `ANDROID_I_WANT_MY_TCG=yes`, Android 14 image; `NOTES.md` section 11).
-      Its web engine stops at a checksum of its own (miscalculated by the simulated processor), before it asks for any file: no web page at all can open there, so that says nothing
-      about the game. Trying it with that one check stepped over. Do not spend much longer on it.
+- [x] **It runs on a simulated Android phone** (22 Dec, 05:28 UTC; Android 14, its real web view 113): installed, start screen, Quick play, he sits in the water, the camera turn, Room 1 starts with
+      clock and buttons, all looks right. Then the emulator program itself crashed (not the game). How it is done: `NOTES.md` section 11.
+- [x] Found there and fixed: on a very slow phone the game gave up after 20 seconds ("The room video did not open") and stayed stuck. Now it waits 90 seconds, and a tap tries again
+      (`Film.open` in `room.js`, end of `app.js`; test `stage/lazy.cjs none|stuck|slow`).
+- [ ] The app with that fix (05:34 UTC) goes to the owner. It can be installed over the one from 05:17 (same test key).
 - [x] `Game/test/ride.cjs`, `Game/test/files.cjs`, `README.md`, `CONTINUE-HERE.md`, `NOTES.md`, `How to play.txt` fit the new game. What is left over from the earlier version is
       listed at the end of `README.md`; its tools stop with a message.
 - [ ] Honest scores out of 10 for the owner, pictures of the camera turn and the golden doorway.
 
 ## What I am doing at this moment
 
-Recording and test app are with the owner. A last try on the simulated phone, then the honest scores out of 10. After that the owner decides: they said they will make a new ending movie.
+Last check on the simulated phone: does the web view get the right bytes from the middle of a film (`fetch` with `Range`)? Then sending the app with the fix, and the honest scores out of 10.
+After that the owner decides: they said they will make a new ending movie.
