@@ -96,7 +96,9 @@ def whole(n,tell=None):
     o,e,k,own=world(n)
     if n>=87:o,e=rings(o,e,n)
     return turned(o,e,tell=tell) if e.any() else o
-if __name__=='__main__':
-    p,q,a,b=[int(v) for v in sys.argv[1:5]];D=sys.argv[5] if len(sys.argv)>5 else 'world';os.makedirs(D,exist_ok=True)
+if __name__=='__main__':                # first step: only real water. world/NNNN.png and the empty places world/NNNN_e.png
+    p,q,a,b=[int(v) for v in sys.argv[1:5]];os.makedirs('world',exist_ok=True)
     for n in range(a+p,b,q):
-        t=[];o=whole(n,t);cv2.imwrite(f'{D}/{n:04d}.png',o);print(n,t,flush=True)
+        o,e,k,own=world(n)
+        if n>=87:o,e=rings(o,e,n)
+        cv2.imwrite(f'world/{n:04d}.png',o);cv2.imwrite(f'world/{n:04d}_e.png',e*255);print(n,'empty',int(e.sum()),'of it in the film',int(e[-Y0:-Y0+H].sum()),flush=True)
