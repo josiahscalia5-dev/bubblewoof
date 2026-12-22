@@ -46,7 +46,7 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 - [x] **New app with that built (08:25 UTC, same test key, goes over the older ones) and sent to the owner: this is the one to use.**
 - [ ] Honest scores out of 10 for the owner in the closing message.
 
-## WHERE I AM RIGHT NOW (22 Dec, 15:50 UTC, second account). All tools are in this folder
+## WHERE I AM RIGHT NOW (22 Dec, 17:15 UTC, second account). All tools are in this folder
 
 **SUDS, the foam enemy (order of 15:51 UTC, comes first): BUILT INTO THE RIDE, all his tests pass (16:45 UTC).** The owner's words: `suds/OWNER.md`, the details: `suds/PROMPT.md`, the owner's picture: `suds/suds.png`
    (the "two-panel reference picture" named there did not arrive: all five pictures were the same `suds.png`; tell the owner in one line).
@@ -59,13 +59,15 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
    - Found while reading his code for real phones: `pow(x,2.)` with a negative x is undefined in shaders, many phones make garbage of it. Taken out (`suds.js`, and one older line in `room.js`); pictures here identical (0 difference). Never use it again.
    - [ ] chapter in `NOTES.md`.
 
-The owner has the app from 12:12 UTC. Everything below is **newer than that app** and not sent yet.
+The owner has the app from 16:47 UTC (with Suds, the new Room 1 film and the new laundry film). What is still open below is **not in that app**.
 
 **A. The girl's video fills the whole phone (point 5).** The strips above and below her video are painted by the free film painter `vace/` (Wan2.1-VACE-1.3B + Self-Forcing, both Apache-2.0, runs on the processor, 5 to 6 minutes for 41 pictures when nothing else runs).
    - Why: the opening films are 480x848, the owner's phone is taller; above and below was a blurred mirror image. New: `landing.mp4` and `whirlpool.mp4` become 720x1680 pictures (film x 0..480, y -104..1016). `story.js frame()` can already show such
      tall films (`TALL`), not tested yet.
-   - **16:45 UTC: the painter is stopped.** Strips above: all done to 398 and good, except the whirlpool (257..297: darker than the film). Strips below: good to 256; from 257 on the painter invented a small pink bear, thrown away (`vace/strip/bad`). New way for the whirlpool and the arrival:
-     the camera pulls back all the time (`swirl/flow.py`: 2 to 4 % a picture, turn 8 degrees), so what is missing outside comes into the owner's own film a moment later: it is taken from there (`swirl/`). Only the still end (about 361..394 below) is left for the painter.
+   - **17:15 UTC: the strips are nearly finished.** Above: all 398 there. Below: good to 329. For the whirlpool (257..333) they are not painted but made from the owner's own film: `swirl/extend.py` (top 257..300, low 253..334), with the water
+     that comes into the film a moment later (`swirl/stitch.py`). Looked at enlarged: clean. **Being painted now: below, 330..398, only calm water** (`vace/sea.py`, two pieces, words `sea`; sheets `vace/strip/sea330.jpg`, `sea358.jpg`: look for invented things).
+   - Next steps: (1) put the swirl strips into `vace/strip/top|low` in the small size (480x104, 480x168) and store them (`stock.sh keep`, see below); (2) `rm tall/up/low/0334.png`; `tall/tall.py strips i 4 333 398` (i = 0..3); (3) `tall.py make i 4`, look (`look`, `near`; also 185..256
+     enlarged: a small flesh-coloured spot at the right near 197, a white one near 221); (4) pack, test copies, `story.js` TALL on several phone shapes, `art/sits.webp`.
    - Painted strips so far are stored in `stock/` (`strip-top`, `strip-low`, setup.sh brings them back to `vace/strip/top|low/NNNN.png`, 480x104 and 480x168; pictures 1..228 = girl, 229..398 = whirlpool.mp4 1..170). Go on: start the painter
      (`cd vace; bash install.sh` (3 minutes, brings everything it needs); `nohup ../sd/env/bin/python -I serve.py 4 > serve.log 2>&1 &`), then `nohup python3 -I chain.py top &` and `nohup python3 -I chain.py low &`: they go on after the last strip that is there. Look at every sheet
      `strip/<side><first>.jpg`: the painter sometimes invents things (a second basket, a shoe): then delete that piece and paint it again with another seed (`SEED=5`). Store new strips: `bash stock.sh keep strip-top vace/strip/top png 1`, `... strip-low vace/strip/low png 1`.
@@ -82,9 +84,10 @@ The owner has the app from 12:12 UTC. Everything below is **newer than that app*
    - Then pack: `cd r1; ROOM_VIDEO=<repo>/Studio/originals/room1-rainbow-tunnel.mp4 python3 -I pack.py stage/tunnel.mp4 12 331` -> `Game/web/art/tunnel.mp4`; `packq.py stage/quick.webm 12 331`; stills `sg/`.
 **C. Laundry room: the new film IS in the game** (`Game/web/art/tube.mp4`, made by `gold/gold.py make`, 15:24 UTC: crisp gold buttons, warm gold rings; same length, sound and numbers as before; looked at before/after with `gold/ba.py`). `gold.py` always starts from the film as it was
    before (`gold/tube.first.mp4` = `git show 294b188:Game/web/art/tube.mp4`), never from a film it already made.
-   The rings that leave the picture: in the strips above and beside the video they looked melted and stayed 2 or 3 pictures too long. `gold/ringtop.py` (`fit`, `prep`) puts the video's own ring there, with the exact size and place (measured, in `ringtop.json`), and
-   takes the old remains away; also the doorway's ring (37..39), the ring without lamps (205..212) and rainbow leftovers (267, 279, 280, 291, 292). `gold.py make` uses `ringtop.npz` by itself. [strips done and looked at 15:47 UTC, film being made: `gold/tube.ring.mp4`,
-   then compare (`gold/ba.py`), copy to `Game/web/art/tube.mp4`, new test copies `r2/stage/sn`, `r2/stage/tube.webm`]
+   The rings that leave the picture (`gold/ringtop.py`) are in the game too (16:11 UTC, with Suds' numbers).
+   **Being repaired now (17:15 UTC):** (1) the big gold button he hops over (pictures 123..131) was torn when he steers aside: `gold/lie.py` puts the whole button there and takes the grey patch above it away; so that its outline does not travel along with him the mask has no red there and
+   `room.js his()` reads it (needs the new film; with the old film nothing changes). Looked at in the running game: good. (2) the hard upright edge between the owner's video and the strips beside it (seen only when he steers): `gold/sidefix.py soften()`; how hard it is in every picture: `gold/sidestep.py`.
+   Then: both into `gold.py fix()`, `PARTS=4 python3 -I gold.py make gold/tube.side.mp4`, copy to `Game/web/art/tube.mp4`, `bash suds/numbers.sh`, new test copies (`r2/stage/unpack.sh`), tests.
 **D. From the other account's branch `claude/happy-dijkstra-gjzo3z`**: the ride stood still for a moment when Room 1 began (the phone prepared the clock and letters just then). `warmHud()` in `app.js` fixes it, tests `stage/jam.cjs`, `stage/turnjam.cjs`. Brought over 15:28 UTC, tests to be run.
 **After that**: whole ride at phone size at x = -80, 0, 80 (`edge/zoomlook.sh`, `r2/stage/look.cjs`: it plays the last second for real, so bursts can be seen), all tests (`Game/test/files.cjs`, `ride.cjs`, `stage/chain|lazy|again|ear|jam|turnjam`), new app (`Game/scripts/build-android.sh`), new
 recording, send both, renew `Studio/for-chatgpt`, `NOTES.md` (still missing there: the loudspeaker rule, `vace/`, `edge/`, `gold/`, `coin/`, `tall/`).

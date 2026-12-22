@@ -2,9 +2,11 @@
 #   1. the three big gold buttons as crisp, warm gold ones (the same button as everywhere), in the same place and size as in the owner's video (giants.npy)
 #   2. all gold rings in the same strong, warm gold (the ones without lamps were brownish)
 #   3. the brown glassy shapes beside him gone (blobs.py, painted by the film painter)
+#   4. the big button he hops over is a whole one, also behind him (lie.py); no hard edge between the video and the strips beside it (sidefix.py)
 # It works on the finished file (Game/web/art/tube.mp4), so nothing else of the room changes: he, his trail, the water, the numbers and the sound stay.
 import sys,os,subprocess,json;D='/tmp/claude-0/s/518830892029/scratchpad/';sys.path.insert(0,D+'bw/pylib');sys.path.insert(0,D+'gold');sys.path.insert(0,D+'vace')
 import cv2,numpy as np
+import sidefix,lie
 cv2.setNumThreads(1);SRC=os.environ.get('SRC',D+'gold/tube.first.mp4');PW,PH=1920,1088;BOX=(77,358,283,315)
 ss=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))
 def smooth_giants():
@@ -85,11 +87,19 @@ def far(a,x,y,f,free=None):
         if free is not None:w=w*free
         w=cv2.GaussianBlur(w.astype(np.float32),(0,0),.7)[...,None];v=np.clip((cv2.GaussianBlur(q,(0,0),.5)-.40)/.55,0,1);P=np.array([[.03,.38,.74],[.05,.54,.90],[.08,.68,.98],[.42,.88,1.]],np.float32);k=np.array([0,.35,.7,1.]);t2=np.stack([np.interp(v,k,P[:,c]) for c in range(3)],-1).astype(np.float32);a=a*(1-w)+t2*w
     return a
-def warm(a,keep=None):
+def bow(M):
+    """0..1: how much of the whole picture is rainbow (143..149, 268..290): then every pastel yellow in it belongs to the rainbow, also at the edges and in the strips"""
+    a=cv2.resize(M[:900].astype(np.float32),(144,150),interpolation=cv2.INTER_AREA);h=cv2.cvtColor(a.clip(0,1),cv2.COLOR_BGR2HSV);H,S,V=h[...,0],h[...,1],h[...,2];ok=(S>.17)&(V>.62);return float(ss(.030,.075,min((ok&(H>72)&(H<175)).mean(),(ok&(H>280)&(H<345)).mean())))
+def iris(H,S,V,all_=0.):
+    """where a real rainbow is (green and pink close together: the rainbow rings, his trail): its yellow and orange are no gold"""
+    n=max(1,H.shape[1]//144);q=lambda m:cv2.resize(m.astype(np.float32),(H.shape[1]//n,H.shape[0]//n),interpolation=cv2.INTER_AREA);ok=ss(.10,.20,S)*ss(.55,.70,V)
+    g=cv2.GaussianBlur(q(ok*((H>72)&(H<175))),(0,0),6.5);p=cv2.GaussianBlur(q(ok*((H>280)&(H<352))),(0,0),6.5);z=np.maximum(ss(.012,.05,np.minimum(g,p)),all_).astype(np.float32);return cv2.resize(z,(H.shape[1],H.shape[0]),interpolation=cv2.INTER_LINEAR)
+def warm(a,keep=None,rb=0.):
     """gold as strong as in the first room: brownish and olive gold becomes warm gold; blue water, pink, purple and white stay. The metal keeps its own light and shade"""
     h=cv2.cvtColor(a.astype(np.float32),cv2.COLOR_BGR2HSV);H,S,V=h[...,0],h[...,1],h[...,2]                    # H 0..360
     w=ss(14,24,H)*(1-ss(56,70,H))*ss(.22,.42,S)*ss(.10,.24,V)
     if keep is not None:w=w*(1-keep)
+    w=w*(1-iris(H,S,V,rb)*np.maximum((1-ss(.50,.66,S))*ss(.80,.90,V),ss(47,53,H)))
     w=cv2.GaussianBlur(w,(0,0),.8);shade=V-cv2.GaussianBlur(V,(0,0),5)
     S2=np.clip(S*(1+.15*w)+.03*w,0,1);V2=np.clip(V*(1+.20*w*(1-ss(.70,.98,V)))+.45*w*shade*(1-ss(.85,1,V)),0,1);H2=H-w*np.clip(H-39,0,30)*.70+w*np.clip(38-H,0,12)*.55
     return cv2.cvtColor(np.dstack([H2,S2,V2]).astype(np.float32),cv2.COLOR_HSV2BGR)
@@ -156,7 +166,7 @@ def fix(f,o,low=True):
     s=o.copy();M=cv2.transpose(o[0:864,0:1272]).astype(np.float32)/255;C=o[8:654,1288:1808].astype(np.float32)/255;Tp=o[880:992,600:1176].astype(np.float32)/255;L=o[880:1056,8:584].astype(np.float32)/255
     him=himat(o,X1,Y1);M=blob(f,M,X1,Y1,him);C=blob(f,C,X2,Y2,0*X2)
     pale=wings(f,X1,Y1);pal2=wings(f,X2,Y2)
-    M=warm(M,np.maximum(him,pale));C=warm(C,pal2);Tp=lamps(warm(Tp));L=warm(L);L,M=foot(f,L,M)
+    rb=bow(M);M=warm(M,np.maximum(him,pale),rb);C=warm(C,pal2,rb);Tp=warm(Tp,None,rb);Tp=Tp if rb>.5 else lamps(Tp);L=warm(L,None,rb);L,M=foot(f,L,M)
     m=1-ss(2,9,np.abs(np.clip(f,24,40)-f)) if not 24<=f<=40 else 1.;M[1125:]-=STILL[:147]*(1-m);L[:100]-=STILLL[:100]*(1-m)      # faint flat lines that stood still in the flowing water (still.py)
     M=thin(M,X1,Y1,f,1-him);C=thin(C,X2,Y2,f);Tp=thin(Tp,XT,YT,f)
     M=far(M,X1,Y1,f,1-him);C=far(C,X2,Y2,f)
@@ -170,6 +180,9 @@ def fix(f,o,low=True):
     if low and LOWA is not None and 125<=f<125+len(LOWA):L=LOWA[f-125].astype(np.float32)/255
     if low and f'l{f}' in PASS:M[1104:1272]=PASS[f'm{f}'].astype(np.float32)/255;L=PASS[f'l{f}'].astype(np.float32)/255
     if f't{f}' in RT:Tp=Tp.copy();Tp[:104]=RT[f't{f}'][:104]/255.;M[:1095,:72]=RT[f'l{f}'][:1095,:72]/255.;M[:1095,792:]=RT[f'r{f}'][:1095,6:]/255.
+    M,Tp,L=sidefix.soften(M,Tp=Tp,L=L)                         # no hard edge between the video and the strips beside it (sidefix.py)
+    if 123<=f<=133:                                         # the big button he hops over: whole, also behind him (lie.py)
+        C,K3=lie.lie(f,M,L,C,o[662:841,1704:1848,1].astype(np.float32)/255);s[662:841,1704:1848]=(K3.clip(0,1)*255+.5).astype(np.uint8)
     put(s,600,880,Tp);put(s,8,880,L)
     m=(M.clip(0,1)*255+.5).astype(np.uint8);s[0:864,0:1272]=cv2.transpose(m);s[0:864,1272:1280]=s[0:864,1271:1272];s[864:872,0:1280]=s[863:864,0:1280]
     put(s,1288,8,C);return s

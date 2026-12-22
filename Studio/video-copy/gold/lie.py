@@ -77,7 +77,7 @@ def slope(f,M,C,x,y):
     k=(f-125.4)/4.6;N=ra[:,None]*(1-k)+B*k;tex=B-cv2.GaussianBlur(B,(0,0),7);N=N+tex*(.55*(1-k))
     m=cv2.remap(cv2.GaussianBlur(M,(0,0),1.2),((x+48)*1.5-.5).astype(np.float32),(y*1.5-.5).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE);side=((np.abs(x-240)>half-20)&(np.abs(x-240)<half-7)&(m[...,2]-m[...,0]<.10)&(m[...,2]-m[...,1]<.05)).astype(np.float32)      # his video beside him: water only, no pink, no gold
     n=side.sum(1);d=((m-N)*side[...,None]).sum(1);q=lambda v:cv2.GaussianBlur(v.astype(np.float32).reshape(h,1,-1),(1,1),0) if False else cv2.blur(v.astype(np.float32).reshape(h,1,-1),(1,61)).reshape(h,-1);d=q(d)/np.maximum(q(n),.05);d=np.where(q(n)>.6,d,0);d=q(d);N=N+d[:,None]*.85
-    r=(1-ss(half-12,half-3,np.abs(x-240)))*ss(424,452,y);return C*(1-r[...,None])+N.clip(0,1)*r[...,None]
+    r=(1-ss(half-12,half-3,np.abs(x-240)))*ss(424,452,y);cy,hh=json.load(open(D+'gold/lie.json'))[str(f)][1::2];r=r*(1-ss(cy-.30*hh,cy+.02*hh,y));return C*(1-r[...,None])+N.clip(0,1)*r[...,None]
 def lie(f,M,L,C,K_):
     """M: video (1.5), L: strip below (1), C: hidden world (520x646), K_: where it is shown (179x144, 0..1) -> C, K_ with the whole button"""
     K_=np.dstack([K_]*3) if K_.ndim==2 else K_
