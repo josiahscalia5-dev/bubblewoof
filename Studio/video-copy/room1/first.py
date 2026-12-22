@@ -24,4 +24,12 @@ for x0 in range(0,B.shape[1]-511+300,200): run(oy-g[0]//2-256,x0)          # abo
 for x0 in range(0,B.shape[1]-511+300,200): run(oy+h+g[1]//2-256,x0)        # below
 for y0 in range(0,B.shape[0]-511+300,200): run(y0,ox-g[2]//2-256);run(y0,ox+w+g[3]//2-256)
 C_=B[p:-p,p:-p];C_=cv2.resize(C_,(CW,round(C_.shape[0]*CW/C_.shape[1])),interpolation=cv2.INTER_CUBIC);O=np.zeros((CH,CW,3),np.float32);n=min(CH,C_.shape[0]);O[:n]=C_[:n];O[n:]=C_[n-1:n]
-E=canvas0(0);q=(ss(0,3.,DO)*IN)[...,None];save('start0.png',E*q+O*(1-q));print('left open',int((M[p:-p,p:-p]>0).sum()))
+E=canvas0(0);q=(ss(0,3.,DO)*IN)[...,None];P0=(E*q+O*(1-q)).astype(np.float32)
+# below: his wake runs on along its own rays (they all start at one point under him), first mirrored at the border, then the same wake once more, larger
+ay=565.;d=np.maximum(y-848,0);f1=(848-d*.85-ay)/np.maximum(y-ay,1);z=.63;w=1-ss(14,64,d)
+A1=samp(P0,240+(x-240)*f1,ay+(y-ay)*f1,K,-MX,-MT);A2=samp(P0,240+(x-240)*z,ay+(y-ay)*z,K,-MX,-MT)
+lo=lambda a:np.dstack([lp(a[...,i],40) for i in range(3)]);A2=A2+(lo(A1)-lo(A2))*.5
+R=A1*w[...,None]+A2*(1-w)[...,None];s=ss(844,849,y)[...,None];save('start0.png',P0*(1-s)+R*s);print('left open',int((M[p:-p,p:-p]>0).sum()))
+# second look: wool instead of the leftovers above the gold star
+Z=cv2.imread('start0.png').astype(np.float32)/255;x0,y0,n=10,-104,384;r=np.s_[round((y0+MT)*K):round((y0+MT+n)*K),round((x0+MX)*K):round((x0+MX+n)*K)]
+hx,hy=x[r],y[r];h=((hx>128)&(hx<292)&(hy<-5)).astype(np.float32);L=lama(Z[r],cv2.dilate(h,np.ones((5,5))));b=lp(h,3.)[...,None];b=np.maximum(b,h[...,None]*.0);Z[r]=Z[r]*(1-b)+L*b;save('start0.png',Z)
