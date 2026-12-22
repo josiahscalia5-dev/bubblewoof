@@ -30,5 +30,8 @@ node Game/test/ride.cjs && node Game/test/files.cjs                        # the
 
 A new computer makes a new test key. The phone then has to remove the old test app before it takes the new one.
 
-The branch `main` and the folders `Videos`, `Clips`, `Previews`, `Screens`, `Downloads` and `Studio/tests` still belong to an earlier version with
-four other rooms. That version is not worked on any more.
+## Left over from an earlier version
+
+An earlier version had four other rooms (Wash, Rinse, Spin, Done). It is on the branch `main` and is not worked on any more. On this branch these
+still belong to it: `Start.html`, `SCREENS.html`, `Game/Play.html`, `Game/native`, the folders `Videos`, `Clips`, `Previews`, `Screens`, `Downloads`,
+`Studio/tests`, the Python tools directly in `Studio`, and `SHA256SUMS`.

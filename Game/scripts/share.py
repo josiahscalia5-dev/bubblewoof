@@ -1,4 +1,5 @@
 """Zip the exported single-file browser game with a short control sheet."""
+raise SystemExit("This tool belongs to the earlier version with four other rooms (branch main). The game as it is now: see README.md and Studio/video-copy/NOW.md.")
 from pathlib import Path
 import sys
 from zipfile import ZipFile, ZIP_DEFLATED

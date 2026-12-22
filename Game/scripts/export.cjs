@@ -1,4 +1,5 @@
 'use strict';
+console.error('This tool belongs to the earlier version with four other rooms (branch main). The game as it is now: see README.md and Studio/video-copy/NOW.md.');process.exit(1);
 // Offline desktop edition. Requires only Node.js 18+.
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../web');

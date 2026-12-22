@@ -137,3 +137,12 @@ The owner's whirlpool video goes on after 6.375 s with a camera move past the kn
 - `mix.cjs folder 2620 out.wav` needs `aud/NAME.wav` (sound of the five films: `ffmpeg -i NAME.mp4 -vn -ac 2 -ar 48000 aud/NAME.wav`).
 - `ending.cjs out.png` = ending and start screen at fixed moments, for comparing two versions (`WEB=` other game folder). `panels.cjs`, `door.cjs`, `hitch.cjs warm`, `chain.cjs play|quick|skip|pause|rooms`.
 - `node Game/test/ride.cjs` (rules, 63 of 63 buttons can be reached at 24 to 120 Hz) and `node Game/test/files.cjs`.
+
+## 11. On the phone
+
+- The web view takes the file's size from `stream.available()`, **skips to the beginning of the asked range itself** and reads until the stream ends (Chromium,
+  `components/embedder_support/android/util/android_stream_reader_url_loader.cc` and `input_stream_reader.cc`). So `shouldInterceptRequest` answers 206 with
+  `Content-Range`, but hands over the file from byte 0; `FirstBytes` only ends it after the part.
+- Videos open at once: start screen 3, girl film 4, whirlpool 3, camera 2, ride 2 (`stage/again.cjs` prints it).
+- Phone emulator without KVM: `sdk/emulator/emulator -avd test -no-window -accel off -gpu swiftshader_indirect`, with `ANDROID_I_WANT_MY_TCG=yes`, image
+  `system-images;android-34;default;x86_64`. One processor core only, Android needs some minutes to start.

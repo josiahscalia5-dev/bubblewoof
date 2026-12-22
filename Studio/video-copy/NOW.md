@@ -16,17 +16,18 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 - [x] Clock for both rooms: 0:32 (14 + 18 s), the ride takes 27.8 s.
 - [x] **Old four rooms are out** (22 Dec, 04:15 UTC). The game is now `base, swipe, gl, sound, ui, room, arrival, story, front, app` (.js). The ending looks
       exactly as before (0 difference). Behind Pause and Time's up stands the place in the new rooms where he was.
-- [x] First full recording made, looked at from start to end and sent to the owner (04:25 UTC).
-- [ ] **Edges of the rainbow rings – IN PROGRESS** (seen only when he steers): `room1/ringedge.py run`, then `clean` made new strips left and right of the video at all six
-      rings. Then `pics.py`, `pack.py`, `packq.py` → `tunnel.mp4`. After that check steered at the rings, record pictures 1326 to 1568 again, mix, encode, send.
-- [x] A film that is over is closed, so the phone never has more than four videos open and only the rooms during the ride (`story.js closeStory`).
-- [ ] Test app (APK) with easy steps: `get-sdk.sh`, then `Game/scripts/build-android.sh`. A new machine makes a new test key, so the owner must
-      remove the old test app from the phone first. Tell them.
-- [x] `Game/test/ride.cjs`, `Game/test/files.cjs`, `README.md`, `CONTINUE-HERE.md`, `NOTES.md` fit the new game. The old documents and `Studio/tests` say at the top that they
-      belong to the earlier version.
-- [ ] `Studio/checkpoint.py`, `package.py`, `portable.py`, `gallery.py`, `Game/Play.html`, `Game/scripts/{export,materials}.cjs, share.py`, `Game/native`, `SHA256SUMS` still know the old rooms.
+- [x] Edges of the rainbow rings (seen only when he steers) are clean: `room1/ringedge.py run`, `stay`, `clean`, then packed again. Checked steered to both sides at all six.
+- [x] **Final recording made, looked at from start to end and sent to the owner** (22 Dec, 04:41 UTC, 54.6 s, 43.7 MB).
+- [x] A film that is over is closed: never more than four videos open, only two during the ride (`story.js closeStory`, test `stage/again.cjs`).
+- [x] Bug found by reading Chromium's source and fixed: the phone's web view skips to the asked part of a video by itself, the app must not skip too (`FirstBytes.java`,
+      test `Game/test/FirstBytesTest.java`).
+- [ ] **Test app (APK)**: builds in 15 s (`Game/scripts/build-android.sh`). Being tried on Google's phone emulator (no KVM here, so very slow: `emulator -accel off` with
+      `ANDROID_I_WANT_MY_TCG=yes`, Android 14 image). Then send it with easy steps. A new machine makes a new test key, so the owner must remove the old test app
+      from the phone first. Tell them.
+- [x] `Game/test/ride.cjs`, `Game/test/files.cjs`, `README.md`, `CONTINUE-HERE.md`, `NOTES.md`, `How to play.txt` fit the new game. What is left over from the earlier version is
+      listed at the end of `README.md`; its tools stop with a message.
 - [ ] Honest scores out of 10 for the owner, pictures of the camera turn and the golden doorway.
 
 ## What I am doing at this moment
 
-Packing ROOM 1 with the clean ring edges, then the check, the final recording and the test app.
+Trying the test app on a simulated Android phone, then sending it with easy steps, pictures and honest scores out of 10.

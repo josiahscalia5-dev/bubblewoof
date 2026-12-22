@@ -1,3 +1,6 @@
+> **This is for the earlier version** with four other rooms (branch `main`): it draws the old 3D rooms without a web view. The game as it is now is made of
+> videos and is built with `Game/scripts/build-android.sh`.
+
 # Android OpenGL ES edition
 
 This build uses the artwork, models, shaders, scoring, gestures, music and story scripts from the game. It runs them inside the APK using QuickJS. No WebView, hosted assets or internet permission are required. Canvas graphics and MediaPlayer draw on top of a GLSurfaceView. The in-game music and sound effects use a stereo AudioTrack synthesizer.

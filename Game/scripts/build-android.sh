@@ -17,6 +17,7 @@ extra=()
 sources=("$main"/java/com/bubblewashkingdom/ride/*.java)
 renderer="${BW_RENDERER:-webview}"
 if [[ "$renderer" = native ]];then
+  echo "The native edition belongs to the earlier version with four other rooms (branch main)."; exit 1
   bash "$root/native/build.sh" "$root" "$work" "$sdk"
   extra=(--java "$work/javagen" -A "$work/mobile")
   sources=("$root"/native/*.java "$work/javagen/com/bubblewashkingdom/ride/R.java")

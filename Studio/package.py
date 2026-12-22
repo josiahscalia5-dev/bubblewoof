@@ -1,4 +1,5 @@
 """Package a complete checkout or only its editable source with Python 3.9+."""
+raise SystemExit("This tool belongs to the earlier version with four other rooms (branch main). The game as it is now: see README.md and Studio/video-copy/NOW.md.")
 import subprocess
 import sys
 import zipfile

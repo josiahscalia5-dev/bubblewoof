@@ -1,4 +1,5 @@
 'use strict';
+console.error('This tool belongs to the earlier version with four other rooms (branch main). The game as it is now: see README.md and Studio/video-copy/NOW.md.');process.exit(1);
 // Deterministic, dependency-free textile and caustic texture baker.
 // Rebuild with "node scripts/materials.cjs" (Node 22 or newer).
 const fs=require('node:fs'),zlib=require('node:zlib'),path=require('node:path');

@@ -44,6 +44,13 @@ video{pointer-events:none;display:none}
 <div id="safe"></div>
 <div id="await">Filling the washer…</div>
 </main>
+<script>
+// Written so that even a very old web view understands it: say what helps if the game cannot start at all.
+setTimeout(function(){
+  var started=typeof BW!=='undefined'&&BW.app,box=document.getElementById('await');
+  if(!started&&/^Filling/.test(box.textContent))box.textContent='The game needs a newer web view. Please update “Android System WebView” and “Chrome” in the Play Store, then open the game again.';
+},30000);
+</script>
 <script src="base.js"></script><script src="swipe.js"></script><script src="gl.js"></script>
 <script src="sound.js"></script><script src="ui.js"></script><script src="room.js"></script>
 <script src="arrival.js"></script><script src="story.js"></script><script src="front.js"></script><script src="app.js"></script>

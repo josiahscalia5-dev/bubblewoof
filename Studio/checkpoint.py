@@ -1,4 +1,5 @@
 """Write one portable Bubble Wash game checkpoint from the current source and event logs."""
+raise SystemExit("This tool belongs to the earlier version with four other rooms (branch main). The game as it is now: see README.md and Studio/video-copy/NOW.md.")
 from pathlib import Path
 from datetime import datetime,timezone
 from zipfile import ZipFile,ZIP_DEFLATED

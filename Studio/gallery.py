@@ -1,4 +1,5 @@
 """Build a local screen gallery and an optional standalone review ZIP."""
+raise SystemExit("This tool belongs to the earlier version with four other rooms (branch main). The game as it is now: see README.md and Studio/video-copy/NOW.md.")
 from argparse import ArgumentParser
 from hashlib import sha256
 from html import escape
