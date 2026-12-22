@@ -74,7 +74,7 @@ The owner played the app on their real phone and sent a recording (not in this r
 5. [ ] **The girl's video fills the whole phone**: all opening pictures (228 girl + 170 `whirlpool.mp4`) sharpened like the rooms (`open/up.py` -> `open/up/`), and above and below real scenery instead of the
       blurred mirror image. Content untouched. New free tool for painting what no picture shows: Stable Diffusion (`sd/`, model dreamshaper-8-inpainting + LCM, licence CreativeML OpenRAIL-M: results may be used
       in a paid app; `sd/get2.sh`, `sd/fill.py`). First try on picture 1: very good. The camera's way is measured in `open/cam.npz` (`open/cam.py`).
-**Next message of the owner (12:32 UTC), word for word:**
+**Next message of the owner (12:26 UTC), word for word:**
 
 > And also make sure that the entire game, you know, the yellow coins when the pink character tries to go by them or whatever, the yellow coins. Make sure the yellow coins look okay, not blurry, and make sure
 > it looks 100%. No glitches or it doesn't look messy. [...] Like I said, I don't want to ruin the game. I just want to make it where maybe there's like something that tries to stop the pink character, or
@@ -84,4 +84,12 @@ The owner played the app on their real phone and sent a recording (not in this r
 7. [ ] **Gold buttons ("yellow coins") sharp**, clean and without glitches in the whole ride: when they come near, when he passes or takes them (`room.js` `coin()`, `front()`; the videos' own buttons too).
 8. [ ] **Something he must watch out for** (enemy or obstacle) in both rooms, in the look of the owner's world; steer round it or jump over it; touching it loses the game: friendly panel, start the ride again.
       Must not ruin the game: nothing else changes. Picture of the enemy to the owner first or together with the app.
+**Third message (12:31 UTC), word for word, about pictures of the end of the laundry room (last 2 s of the ride):**
+
+> make sure that that gold reins [= rings], you know, like where he's swimming through, make sure that the gold reins look, the color looks good. It looks like my approved video, and also just looks good in general.
+> Make sure that it looks like a good color. Make sure it doesn't look like faded, the color, and just make sure everything looks, the entire game looks good. Where the main character swims, through. Make sure
+> every little detail is very, very important to me. So make sure every little even small thing that doesn't look right to you, please fix it, so it doesn't look messy for my game.
+
+9. [ ] **Gold rings of the laundry room** (and the lamp arches of Room 1): colour strong and warm as in the owner's approved video, not faded or brown when they come near and pass, also above and below the video.
+10. [ ] **Go through the whole ride picture by picture at phone size** and repair every small thing that is not clean.
 6. [ ] Checked in the recording: golden doorway (Room 1 to Room 2) and the way into the ending look clean on the phone.

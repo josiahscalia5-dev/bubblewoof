@@ -43,10 +43,12 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
   screen. It looks like some of it's cut off" and "at 0.20 where it changes into the real game [...] make it where he lands into the new world from the video, but then when he starts swimming through the real
   world, the real game, somehow make it where the real game and the video doesn't look like it's cut off, you know what I'm saying? And make it connected where it looks clean. And same for the rest of the game,
   if there's any issues that I just mentioned right now."
-- **And (22 Dec, 12:32 UTC), word for word:** "make sure that the entire game [...] the yellow coins look okay, not blurry, and make sure it looks 100% [...] no glitches or it doesn't look messy" and "I don't
+- **And (22 Dec, 12:26 UTC), word for word:** "make sure that the entire game [...] the yellow coins look okay, not blurry, and make sure it looks 100% [...] no glitches or it doesn't look messy" and "I don't
   want to ruin the game. I just want to make it where maybe there's like something that tries to stop the pink character, or maybe there's like an enemy [...] throughout the game, maybe they have to be careful
   and watch very closely through the whole game where the pink character swimming through [...] something might make it where it might cause the pink character to lose the game and then users have to start
   over the level."
+- **And (22 Dec, 12:31 UTC), word for word:** "make sure that the gold [rings], you know, like where he's swimming through, [...] the color looks good. It looks like my approved video [...] Make sure it doesn't
+  look like faded [...] every little detail is very, very important to me. So make sure every little even small thing that doesn't look right to you, please fix it, so it doesn't look messy for my game."
 - Leave the ending as it is. The owner will make a new ending movie with the girl from the opening (same face, hair, pyjamas). Later: he
   drops into her basket and lies still like a normal toy before she comes back; she just picks up the basket, no hug.
 - Free tools and art only, allowed in a paid app. Spend no money. Leave the KlingAI marks in the opening for now.
