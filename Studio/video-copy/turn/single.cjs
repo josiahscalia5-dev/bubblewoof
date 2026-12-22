@@ -1,0 +1,5 @@
+// single.cjs scale "json options" name t name t ... : single test pictures as png
+const {serve}=require('../r2/stage/stage.cjs'),{chromium}=require('playwright'),fs=require('fs');
+(async()=>{const [sc,opt,...a]=process.argv.slice(2),o=JSON.parse(opt),k=+sc;const s=await serve({'turn.html':__dirname+'/turn.html','turn.js':__dirname+'/turn.js','path.js':__dirname+'/path.js','tex/':__dirname+'/tex/'}),b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage();
+ p.on('pageerror',e=>console.log('ERROR',e.message));await p.goto(`http://127.0.0.1:${s.address().port}/turn.html`);if(fs.existsSync(__dirname+'/path.js'))await p.addScriptTag({url:'path.js'});await p.evaluate(([w,h])=>setup(w,h),[Math.round(576*k),Math.round(1120*k)]);
+ for(let i=0;i<a.length;i+=2){const d=await p.evaluate(([t,o])=>shot(t,o),[+a[i+1],o]);fs.writeFileSync(a[i]+'.png',Buffer.from(d,'base64'))}await b.close();s.close()})().catch(e=>{console.error(e);process.exit(1)});

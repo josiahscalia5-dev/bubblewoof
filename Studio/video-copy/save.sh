@@ -3,10 +3,12 @@
 S=/tmp/claude-0/s/518830892029/scratchpad; R=/home/user/bubblewoof; V=$R/Studio/video-copy; B=claude/exciting-einstein-2vx787
 exec 9>$S/save.lock; flock 9
 mkdir -p $V/room $V/stage $V/turn $V/title $V/cut
-rsync -a --delete --max-size=300k --include='*.py' --include='*.sh' --include='*.json' --include='*.npy' --exclude='*' $S/r2/ $V/room/
-rsync -a --delete --max-size=300k --include='*.cjs' --include='*.js' --include='plan*.json' --include='*.py' --include='*.sh' --exclude='*' $S/r2/stage/ $V/stage/
-rsync -a --delete --max-size=300k --include='*.py' --include='*.js' --include='*.cjs' --include='*.html' --include='*.sh' --include='*.json' --include='*.npy' --exclude='*' $S/turn/ $V/turn/
-rsync -a --delete --max-size=300k --include='*.py' --exclude='*' $S/cover/ $V/title/; rsync -a --include='*.py' --exclude='*' $S/cut/ $V/cut/
+# take from to pattern... : small files only; what is gone here goes there too
+take(){ local a=$1 b=$2; shift 2; find $b -maxdepth 1 -type f -delete; for g in "$@"; do find $a -maxdepth 1 -type f -name "$g" -size -300k -exec cp -p {} $b/ \;; done; }
+take $S/r2 $V/room '*.py' '*.sh' '*.json' '*.npy'
+take $S/r2/stage $V/stage '*.cjs' '*.js' 'plan*.json' '*.py' '*.sh'
+take $S/turn $V/turn '*.py' '*.js' '*.cjs' '*.html' '*.sh' '*.json' '*.npy'
+take $S/cover $V/title '*.py'; take $S/cut $V/cut '*.py'
 cp $S/get-sdk.sh $S/save.sh $V/ 2>/dev/null; cp $S/apk/same.py $V/cut/ 2>/dev/null
 cd $R || exit 1
 note=""; for f in Game/web/*.js; do node --check $f >/dev/null 2>&1 || note="$note $(basename $f) is half-written;"; done

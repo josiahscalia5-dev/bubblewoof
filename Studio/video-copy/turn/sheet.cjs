@@ -1,0 +1,8 @@
+// sheet.cjs out.jpg scale "json options" t t t ... : test pictures side by side
+const {serve}=require('../r2/stage/stage.cjs'),{chromium}=require('playwright'),fs=require('fs'),path=require('path'),{spawnSync}=require('child_process');
+(async()=>{const [out,sc,opt,...ts]=process.argv.slice(2),o=JSON.parse(opt),k=+sc,w=Math.round(576*k),h=Math.round(1120*k);process.env.WEB=__dirname;
+ const s=await serve({'turn.html':__dirname+'/turn.html','turn.js':__dirname+'/turn.js','path.js':__dirname+'/path.js','tex/':__dirname+'/tex/'}),b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage();
+ p.on('pageerror',e=>console.log('ERROR',e.message));p.on('console',m=>{if(m.type()==='error')console.log(m.text())});
+ await p.goto(`http://127.0.0.1:${s.address().port}/turn.html`);if(fs.existsSync(__dirname+'/path.js'))await p.addScriptTag({url:'path.js'});console.log('ready',await p.evaluate(([w,h])=>setup(w,h),[w,h]));if(o.view)await p.evaluate(v=>view(v),o.view);
+ const tmp=fs.mkdtempSync(__dirname+'/sh-');let i=0;for(const t of ts){const q=Date.now(),d=await p.evaluate(([t,o])=>shot(t,o),[+t,o]);fs.writeFileSync(`${tmp}/${String(i++).padStart(3,'0')}.png`,Buffer.from(d,'base64'));if(i<2)console.log('ms',Date.now()-q)}
+ const c=o.cols||Math.min(ts.length,5),r=Math.ceil(ts.length/c);spawnSync('ffmpeg',['-y','-v','error','-i',tmp+'/%03d.png','-vf',`tile=${c}x${r}:padding=4`,'-frames:v','1','-q:v','3',out],{stdio:'inherit'});fs.rmSync(tmp,{recursive:true});await b.close();s.close()})().catch(e=>{console.error(e);process.exit(1)});
