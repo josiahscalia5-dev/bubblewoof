@@ -55,13 +55,17 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
    - Four attacks a ride (5.1, 10.6, 16.6, 26.6 s): right, left, right, left on the first ride; later from either side by chance, never three times in a row from one side, a little sooner and further each ride. Bumping into him: the ride goes at 0.6 speed for half a second (costs 0.27 s of the clock), once.
    - Tests: `node Game/test/suds.cjs` (fairness, both sides, pause, restart, next ride, no sound), `r2/stage/foe.cjs` (the same in the running game with real videos), `r2/stage/cost.cjs` (what he costs: 3 to 7 of 47 ms, no hang at his first picture), `r2/stage/cues.cjs` + `cues.py` (loudness of the sounds
      beside the films), `r2/stage/suds.cjs out.jpg attack x seconds...` (look at him). Looked at: all four attacks, both sides, bumps, burst, three phone shapes.
-   - [ ] first app with him, short recording and pictures for the owner; [ ] chapter in `NOTES.md`.
+   - [x] **First app with him (16:47 UTC, 72.3 MB, version 1.2, NEW test key: the owner has to remove the older app first), a 31 s recording and a picture sent to the owner at 16:48 UTC. This is the app to use.** Not yet on a real phone (told the owner).
+   - Found while reading his code for real phones: `pow(x,2.)` with a negative x is undefined in shaders, many phones make garbage of it. Taken out (`suds.js`, and one older line in `room.js`); pictures here identical (0 difference). Never use it again.
+   - [ ] chapter in `NOTES.md`.
 
 The owner has the app from 12:12 UTC. Everything below is **newer than that app** and not sent yet.
 
 **A. The girl's video fills the whole phone (point 5).** The strips above and below her video are painted by the free film painter `vace/` (Wan2.1-VACE-1.3B + Self-Forcing, both Apache-2.0, runs on the processor, 5 to 6 minutes for 41 pictures when nothing else runs).
    - Why: the opening films are 480x848, the owner's phone is taller; above and below was a blurred mirror image. New: `landing.mp4` and `whirlpool.mp4` become 720x1680 pictures (film x 0..480, y -104..1016). `story.js frame()` can already show such
      tall films (`TALL`), not tested yet.
+   - **16:45 UTC: the painter is stopped.** Strips above: all done to 398 and good, except the whirlpool (257..297: darker than the film). Strips below: good to 256; from 257 on the painter invented a small pink bear, thrown away (`vace/strip/bad`). New way for the whirlpool and the arrival:
+     the camera pulls back all the time (`swirl/flow.py`: 2 to 4 % a picture, turn 8 degrees), so what is missing outside comes into the owner's own film a moment later: it is taken from there (`swirl/`). Only the still end (about 361..394 below) is left for the painter.
    - Painted strips so far are stored in `stock/` (`strip-top`, `strip-low`, setup.sh brings them back to `vace/strip/top|low/NNNN.png`, 480x104 and 480x168; pictures 1..228 = girl, 229..398 = whirlpool.mp4 1..170). Go on: start the painter
      (`cd vace; bash install.sh` (3 minutes, brings everything it needs); `nohup ../sd/env/bin/python -I serve.py 4 > serve.log 2>&1 &`), then `nohup python3 -I chain.py top &` and `nohup python3 -I chain.py low &`: they go on after the last strip that is there. Look at every sheet
      `strip/<side><first>.jpg`: the painter sometimes invents things (a second basket, a shoe): then delete that piece and paint it again with another seed (`SEED=5`). Store new strips: `bash stock.sh keep strip-top vace/strip/top png 1`, `... strip-low vace/strip/low png 1`.

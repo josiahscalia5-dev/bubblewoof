@@ -117,6 +117,7 @@ in vec2 q,p;out vec4 color;
 uniform sampler2D S;uniform float uTime,uWide;uniform vec4 uFace,uMove,uHoop;uniform vec3 uEdge,uAir;uniform vec4 uTint;uniform vec2 uFade;     // uEdge: where the bank begins, how high its rim is, and how far the camera has gone along
 const vec2 NOSE=vec2(${NOSE.toFixed(5)},${FOOT.toFixed(3)});
 vec4 body(vec2 u){return u.y<0.||u.y>.97?vec4(0.):texture(S,vec2(u.x,u.y*.5));}
+float sq(float x){return x*x;}                                   // never pow(x,2.): many phones cannot do that with a negative x
 float hash(vec2 v){vec3 a=fract(vec3(v.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
 vec2 roll(vec2 u,float t){                       // waves that run through the foam towards his nose
   float up=clamp((NOSE.y-u.y)*1.5,0.,1.);
@@ -140,7 +141,7 @@ void main(){
         vec2 b=c+vec2(d+ivec2(i,j));float h1=hash(b),h2=hash(b+71.7),h3=hash(b+13.1);
         float r=smoothstep(0.,.34,uMove.y-.50*h3-.12*clamp(q.x/420.,0.,1.))*(n==0?1.05:.8);
         float l=length(g-b-.5-.42*(vec2(h1,h2)-.5));
-        keep*=smoothstep(r-.05,r+.02,l+.001);if(r>0.&&r<.99)rim=max(rim,exp(-pow((l-r)/.07,2.)));
+        keep*=smoothstep(r-.05,r+.02,l+.001);if(r>0.&&r<.99)rim=max(rim,exp(-sq((l-r)/.07)));
       }
     }
     keep*=1.-smoothstep(.26,.62,uMove.y);
@@ -160,7 +161,7 @@ void main(){
     vec2 go=vec2(-.016*(up-.30),.011*sin(a.x*25.+1.)*up)*(1.-face);
     vec4 c1=body(a+go*(2.*f1-1.)),c2=body(a+go*(2.*f2-1.));
     vec4 c=c1*(1.-k)+c2*k;vec3 o=c.rgb/max(c.a,.02);
-    o=mix(o,s.rgb/max(s.a,.02),smoothstep(.75,.35,c.a));
+    o=mix(o,s.rgb/max(s.a,.02),1.-smoothstep(.35,.75,c.a));
     // Rainbow light that wanders over the pearls.
     float lum=dot(o,vec3(.3,.59,.11));
     vec3 bow=.5+.5*cos(6.2832*(vec3(0.,.33,.67)+a.x*2.6-a.y*1.7+lum*.9-t*.21));
@@ -193,10 +194,10 @@ void main(){
     float x=max(-q.x-4.,0.)+max(q.x-uWide*.9,0.),l=length(vec2(x,low*2.6));
     float ring=smoothstep(.35,1.,sin(l*.155-t*7.5+.8*sin(q.x*.045)))*exp(-l/(30.+40.*uMove.z))*(.10+.45*uMove.z)*(.6+.4*sin(q.x*.13+t*2.));
     water=water*(1.-ring*.8)+vec4(.86,.96,1.,1.)*ring*.8;
-    float lace=exp(-pow((low-3.)/5.5,2.))*(.55+.45*sin(q.x*.19+t*3.)*sin(q.x*.071-t*2.))*smoothstep(-14.,4.,q.x);
+    float lace=exp(-sq((low-3.)/5.5))*(.55+.45*sin(q.x*.19+t*3.)*sin(q.x*.071-t*2.))*smoothstep(-14.,4.,q.x);
     water=water*(1.-lace*.45)+vec4(.95,.96,1.,1.)*lace*.45;
     if(uEdge.y<=0.)water*=1.-smoothstep(-30.,20.,e);             // no water beyond the edge
-    s+=water*(1.-s.a)*smoothstep(2.,-1.,qy);
+    s+=water*(1.-s.a)*(1.-smoothstep(-1.,2.,qy));
   }
   s.rgb+=rim*s.a*.22;s*=keep;
   s*=bank;

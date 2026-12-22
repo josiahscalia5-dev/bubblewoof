@@ -422,7 +422,8 @@ void main(){
   if(d>uWake.x-34.){                               // a.w: how fast the water runs away behind him
     float n=(1./LINE-1./(LINE+max(d,0.)))/a.w;
     vec2 h=past(n);
-    h.y=on_(n+.42*pow(dot(u-seat,side)-h.x,2.)/9000.,max(.34,26./((LINE+max(d,0.))*(LINE+max(d,0.))*a.w)));
+    float off=dot(u-seat,side)-h.x;                // never pow(x,2.): many phones cannot do that with a negative x
+    h.y=on_(n+.42*off*off/9000.,max(.34,26./((LINE+max(d,0.))*(LINE+max(d,0.))*a.w)));
     vec2 s=u-side*h.x*(1.+max(d-36.,0.)/LINE);
     float lean=uTilt*(1.-smoothstep(6.,70.,d));                 // it leans with him where it starts
     vec2 v=s-seat;s=seat+vec2(cos(lean)*v.x+sin(lean)*v.y,cos(lean)*v.y-sin(lean)*v.x);
