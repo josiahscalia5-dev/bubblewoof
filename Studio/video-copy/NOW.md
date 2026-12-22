@@ -12,6 +12,12 @@ A little later the owner wrote (dictated, not quite clear): "Let's do the next w
 `Studio/world-3-ideas/README.md` (pictures, why, how it goes on, tools). For idea 1 the whole KLING set is ready and was sent: `Studio/for-kling/world-3-start-picture.png`, `Studio/for-kling/world-3-kingdom-end-picture.png`,
 `Studio/for-kling/world-3-kingdom-part-1-prompt-5-seconds.txt` (5 seconds, start AND end picture, smallest setting: 480p / Draft).
 
+**THE OWNER'S ANSWER (22 Dec, about 23:35 UTC), word for word:** "I want something that the three worlds connect together beautifully and goes with the laundry machine when the pink character gets thrown in laundry machine in the very begginging of  my game"
+
+So this is the measure for World 3 now. IN PROGRESS: one idea made of the kingdom AND the machine: **World 3 is the inside of the washing machine at night.** The holes in the drum are the stars, the round door is the moon, the foam is the clouds. World 1 = wash,
+World 2 = rinse, World 3 = the last spin, then the round door opens and he comes home through the same door he went in. The golden ring with light bulbs (World 1, World 2) is the door. Being painted now; then: a story strip of the whole journey, a new end picture
+and a new prompt for KLING, all sent to the owner.
+
 What happens next:
 - **The owner says "1" or sends the KLING video of the kingdom:** go on with step 1 of "PAUSED BY THE OWNER" below (save the video in `Studio/originals/`, look at it, then piece 2: through the golden gate into the great hall).
 - **The owner takes 2, 3, a mix, or changes something:** make a new end picture (tools and commands in that README) and a new prompt, send both.
