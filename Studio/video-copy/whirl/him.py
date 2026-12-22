@@ -25,9 +25,9 @@ def keys(t,*kv):
 def way(t):
     r=keys(t,(64,68),(65,78),(66,84),(67,91),(68,99),(70,104),(72,99),(75,86),(78,70),(81,54),(84,38),(87,21),(90,7),(92,0),(100,0))
     f=keys(t,(64,95),(65,123),(66,152),(67,180),(68,205),(69,229),(70,253),(72,301),(75,373),(78,446),(81,520),(84,595),(87,668),(90,735),(93,790),(100,900))
-    size=keys(t,(64,1.),(65,.99),(66,.97),(67,.95),(68,.92),(70,.85),(72,.775),(75,.67),(78,.58),(81,.505),(84,.45),(87,.415),(89,.405),(91,.45),(92,.51),(93,.576),(94,.626),(95,.648),(96,.673),(97,.695),(98,.72),(100,.73))
+    size=keys(t,(64,1.),(65,.99),(66,.97),(67,.95),(68,.92),(70,.85),(72,.775),(75,.67),(78,.58),(81,.505),(84,.45),(87,.415),(89,.41),(91,.465),(92,.54),(93,.635),(94,.688),(95,.695),(96,.697),(97,.702),(98,.72),(100,.73))
     spin=keys(t,(64,193),(65,208),(66,228),(67,251),(68,276),(69,303),(70,331),(72,388),(75,473),(78,555),(81,632),(84,703),(87,765),(89,795),(91,810),(100,810))
-    cx=keys(t,(64,242),(84,242),(91,236),(98,237),(100,237));cy=keys(t,(64,345),(82,346),(86,353),(91,366),(92,365),(93,358),(94,350.),(95,347.),(96,344.),(97,340.5),(98,337),(100,336));a=np.radians(f);return cx+np.cos(a)*r,cy-np.sin(a)*r,size,spin
+    cx=keys(t,(64,242),(84,242),(91,236),(98,237),(100,237));cy=keys(t,(64,345),(82,346),(86,353),(90,366),(91,366),(92,358),(93,347),(94,341.6),(95,340.6),(96,339.6),(97,338.2),(98,337),(100,336));a=np.radians(f);return cx+np.cos(a)*r,cy-np.sin(a)*r,size,spin
 A=None
 def setup(k):
     global A,B,K;K=k
@@ -40,7 +40,18 @@ def put(S,x,y,size,turn,W_,H_):
     if size*K<.62:                       # much smaller: soften first, or his wool sparkles
         g=.42/(size*K);im=cv2.GaussianBlur(im,(0,0),g);a=cv2.GaussianBlur(a,(0,0),g)
     return cv2.warpAffine(im*a[...,None],M,(W_,H_),flags=how,borderValue=0),cv2.warpAffine(a,M,(W_,H_),flags=how,borderValue=0)
+def shine(out,n):
+    # where the light opens he is nearly lost in it for a moment
+    H_,W_=out.shape[:2];yy,xx=np.mgrid[0:H_,0:W_].astype(np.float32);f=float(ss(88.6,91.7,n)*(1-ss(92.,95.4,n)))
+    if f>0:
+        g=np.exp(-(((xx-236*K)**2+(yy-(366-Y0)*K)**2)/(2*(62*K)**2))**1.4)*f*.9;out=out+(np.array([216,246,255],np.float32)-out)*g[...,None]
+    return np.clip(out+.5,0,255).astype(np.uint8)
+def own(n,bg):
+    # pictures 94-97: the film's own, only without the ball (late.py)
+    o=bg.astype(np.float32);l=cv2.imread(f'late/{n:04d}.png').astype(np.float32);m=mask(n,16).astype(np.float32);m=np.clip(cv2.GaussianBlur(m,(0,0),5)*1.6-.2,0,1);m[:10]=0;m[-10:]=0
+    o[-Y0:-Y0+H]=o[-Y0:-Y0+H]*(1-m[...,None])+l*m[...,None];return shine(o,n)
 def frame(n,bg):
+    if 94<=n<=97 and K==1:return own(n,bg)
     H_,W_=bg.shape[:2];out=bg.astype(np.float32);t0=float(n);N=6;P=np.zeros((H_,W_,3),np.float32);Q=np.zeros((H_,W_),np.float32)
     # half a picture's time of movement, like a real camera
     mixB=float(ss(91.35,92.45,t0))
@@ -62,11 +73,7 @@ def frame(n,bg):
     glow=np.clip(cv2.GaussianBlur(Q,(0,0),(7*z+3)*K)-Q*.0,0,1)*(1-Q)*(.16+.22*near)*(1-ss(92,95,t0))
     out=out+(np.array([250,205,255],np.float32)-out)*glow[...,None]
     out=out*(1-Q[...,None])+fur*Q[...,None]
-    # where the light opens he is nearly lost in it for a moment
-    f=float(ss(88.6,91.7,t0)*(1-ss(92.,95.4,t0)))
-    if f>0:
-        g=np.exp(-(((xx-236*K)**2+(yy-(366-Y0)*K)**2)/(2*(62*K)**2))**1.4)*f*.9;out=out+(np.array([216,246,255],np.float32)-out)*g[...,None]
-    return np.clip(out+.5,0,255).astype(np.uint8)
+    return shine(out,n)
 if __name__=='__main__':
     p,q=int(sys.argv[1]),int(sys.argv[2]);a,b=(int(sys.argv[3]),int(sys.argv[4])) if len(sys.argv)>4 else (66,98);setup(1.);os.makedirs('out',exist_ok=True);SRC=os.environ.get('SRC','sheet')
     for n in range(a+p,b,q):cv2.imwrite(f'out/{n:04d}.png',frame(n,cv2.imread(f'{SRC}/{n:04d}.png')))
