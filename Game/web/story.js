@@ -31,11 +31,15 @@
    else if(v?.error)v.load();                        // there was no room for it before: once more
    return v;
  }
+ // A film that nobody asked for anything for 15 seconds falls asleep, and then it
+ // starts late. Winding it a little keeps it awake until its turn comes.
+ function awake(v){if(v.readyState&&v.paused)v.currentTime=v.currentTime?0:.001}
  function closeStory(app,until=REEL.length){
    for(const v of app.movies.slice(0,until))if(v.src){v.pause();v.removeAttribute('src');v.load()}
  }
  // Back to the beginning, and open again what the player can ask for next.
  function rewindStory(app,menu){
+   app.ahead=false;
    for(const v of app.movies){v.pause();if(v.src&&(v.currentTime>0||v.ended))v.currentTime=0}
    load(app,SITS);if(menu)load(app,0);
  }
@@ -46,19 +50,21 @@
    app.leaving=front;                                 // the start screen fades into the film
  }
  function show(app,i){
-   const last=app.video;last?.pause();app.leaving=null;
-   app.before=i&&last?.ended?last:null;              // its last picture stays until the next file has one
-   app.reel=i;app.video=load(app,i);app.rolling=false;
+   const last=app.video,ahead=app.ahead;last?.pause();app.leaving=null;
+   app.before=i&&(last?.ended||ahead)?last:null;     // its last picture stays until the next file has one
+   app.reel=i;app.video=load(app,i);app.rolling=app.ahead=false;
    if(i<SITS)load(app,i+1);
-   app.video.muted=!app.soundOn;
    app.set('clip');
-   playMovie(app);
+   awake(i<SITS?app.movies[i+1]:app.film.now.v);
+   if(ahead&&!app.video.paused){app.stall=0;app.position=-1}      // it runs already
+   else playMovie(app);
  }
  function playMovie(app){
    const v=app.video;
-   app.stall=0;app.position=-1;v.volume=1;
-   if(app.rolling)app.film.play(app.soundOn);
-   v.play().catch(()=>{
+   app.stall=0;app.position=-1;
+   if(app.rolling)app.film.play(app.soundOn);else v.volume=1;
+   if(app.ahead)B.setOff(app.movies[app.reel+1],app.soundOn).catch(()=>{});
+   B.setOff(v,app.soundOn).catch(()=>{
      if(app.mode!=='clip'||app.video!==v)return;
      v.muted=true;
      v.play().catch(()=>{if(app.mode==='clip'&&app.video===v)follow(app,false)});
@@ -69,18 +75,31 @@
    if(app.reel<SITS)show(app,app.reel+1);
    else app.ride(played?1:0);
  }
+ // From the camera's film to the ride: the sound goes over as soon as the ride's film
+ // is set off, because a phone's loudspeaker is as late as the film's first picture.
+ function fadeStory(app,dt){
+   const k=app.fade=min(1,app.fade+dt/.16);
+   app.film.now.v.volume=max(B.HUSH,k);app.video.volume=max(B.HUSH,1-k);
+ }
  function advanceStory(app,dt){
-   const v=app.video;
+   const v=app.video,left=v.duration-v.currentTime,early=B.early(app.soundOn);
    // Buffering and background pauses do not consume riding time.
    app.stall=v.currentTime===app.position?app.stall+dt:0;
    app.position=v.currentTime;
    if(app.position>.25)closeStory(app,app.reel);
    if(app.reel===SITS){
-     // The room needs a moment to start. Set it off when the camera
+     // The room needs a moment to start. Set it off that much before the camera
      // arrives, and change over as soon as it moves: both show the same.
-     if(!app.rolling&&v.duration-v.currentTime<LEAD+.01){app.rolling=true;app.film.now.v.volume=0;app.film.play(app.soundOn)}
-     if(app.rolling&&app.film.time>.02){app.ride(1);return}
+     if(app.rolling&&app.fade<1)fadeStory(app,dt);
+     if(!app.rolling&&left<LEAD+early){app.rolling=true;app.fade=0;app.film.now.v.volume=B.HUSH;app.film.play(app.soundOn)}
+     if(app.rolling&&app.film.now.moves){app.ride(1);return}
+   }else{
+     // So does the next file: its first picture stands until this one is over.
+     const next=app.movies[app.reel+1];
+     if(!app.ahead&&left<early&&next.readyState>=2&&!next.error){app.ahead=true;next.volume=1;B.setOff(next,app.soundOn).catch(()=>{})}
+     if(app.ahead&&B.moves(next)){follow(app,true);return}
    }
+   if(v.start?.new)B.moves(v);                       // see how long it took
    if(v.ended)follow(app,true);
    else if(v.error||app.stall>(app.reel?4:12))follow(app,false);
  }
@@ -140,6 +159,8 @@
  }
  function drawStory(app){
    const {art,ctx:c,W:w,H:h,video:v,elapsed:t,safe:a}=app;
+   if(app.rolling)app.paint.ask(app.film.now);       // the film that waits must be asked for its pictures
+   if(app.ahead)c.drawImage(app.movies[app.reel+1],0,0,1,1);
    if(v.readyState>=2&&!v.seeking)frame(app,w,h);
    else if(app.before?.readyState>=2)frame(app,w,h,app.before);
    else if(app.reel)frame(app,w,h,art.sits);         // he sits there while the file opens
@@ -176,5 +197,5 @@
    app.buttons.push({x,y:y2,w:151,h:28,fn:()=>app.set('title')});
    c.restore();
  }
- Object.assign(B,{resultsAt,playMovie,rewindStory,closeStory,loadStory:load,storyFrame:frame,SITS,launchStory,advanceStory,drawStory,home});
+ Object.assign(B,{resultsAt,playMovie,fadeStory,rewindStory,closeStory,loadStory:load,storyFrame:frame,SITS,launchStory,advanceStory,drawStory,home});
 })(BW);

@@ -29,6 +29,7 @@
    try{if(value===undefined)return localStorage.getItem('bubble_wash.'+k);
        localStorage.setItem('bubble_wash.'+k,value)}catch(e){}
  }
+ B.keep=local;
  // The ride is the owner's own videos, one file for each room.
  let film=null;
  function loadRooms(){
@@ -38,7 +39,9 @@
  class Application {
    constructor(){
      this.root=el('game');this.canvas=el('menu');
-     this.movies=[...document.querySelectorAll('.movie')];this.video=this.movies[0];this.reel=0;this.rolling=false;
+     this.movies=[...document.querySelectorAll('.movie')];this.video=this.movies[0];this.reel=0;this.rolling=this.ahead=false;this.fade=1;
+     this.movies.forEach(v=>B.watch(v));
+     try{Object.assign(B.waits,JSON.parse(local('waits')||'{}'))}catch(e){}
      this.art=art;this.url=media;this.sound=new B.Sound();this.soundOn=local('sound')!=='off';
      this.ctx=this.canvas.getContext('2d',{alpha:true});
      const tell=(name,value)=>this.signal(name,value);
@@ -155,12 +158,12 @@
      this.leaving=null;
      this.sound.reset();this.g.reset();this.motion=0;this.blend=blend;
      if(!this.rolling){film.rewind();film.play(this.soundOn)}
-     film.now.v.volume=blend?0:1;
+     if(!blend){film.now.v.volume=1;this.fade=1}
      this.rolling=false;this.set('play');this.last=0;this.signal('ride')}
    pause(){
      if(['play','clip'].includes(this.mode)){
        this.previous={mode:this.mode,time:this.elapsed};
-       this.video.pause();film.pause();this.sound.sleep();this.set('pause');this.keys.clear();this.draw();
+       for(const v of this.movies)v.pause();film.pause();this.sound.sleep();this.set('pause');this.keys.clear();this.draw();
      }
    }
    resume(){
@@ -185,8 +188,9 @@
        if(turn)g.steer(turn*5.41*dt);
        film.step(dt);g.step(dt);this.motion+=dt;
        this.paint.pace(dt*1000);
-       if(this.blend>0&&film.time>.02){      // picture and sound of the camera's way go, those of the ride come
-         this.blend=max(0,this.blend-dt/.16);this.video.volume=this.blend;film.now.v.volume=1-this.blend;
+       if(this.fade<1)B.fadeStory(this,dt);
+       if(this.blend>0&&film.time>.02){      // the camera's way goes, the ride comes
+         this.blend=max(0,this.blend-dt/.16);
          if(!this.blend)this.video.pause();
        }
        if(g.t>1)B.closeStory(this);

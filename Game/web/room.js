@@ -19,6 +19,37 @@
  const SMALL=1,GIANT=10;             // what a gold button is worth
  const lift=t=>t<=0||t>=LEAP?0:HIGH*4*(t/LEAP)*(1-t/LEAP);
 
+ // ---- setting a film off in time ----------------------------------------
+ // A phone's loudspeaker is late, often 0.2 s and more, and a film with sound
+ // waits for it: its first picture stands until its sound is heard. So the next
+ // film is set off that much earlier, and takes over when its picture moves.
+ // It must never begin silent and get its sound later: then it waits on the way.
+ const HUSH=.001;                    // as good as silent, but the loudspeaker is on
+ const waits={on:[.22],off:[.04]};   // how long the last three films took on this phone, with and without sound
+ const early=sound=>{const a=waits[sound?'on':'off'];return a.slice().sort((x,y)=>x-y)[a.length-1>>1]||.2};
+ function setOff(v,sound){
+   v.muted=!sound;v.seen=-1;v.start={at:performance.now(),from:v.currentTime,new:true};
+   return v.play();
+ }
+ // It moves when its third picture is there: the second one may come long before the sound.
+ function moves(v){
+   const s=v.start,on=v.seen>s?.from+.07;
+   if(!s||!on&&v.currentTime<s.from+(v.requestVideoFrameCallback?.16:.07))return false;
+   if(s.new&&s.from<.05){            // remember how long it took, for the next time
+     const a=waits[v.muted?'off':'on'],t=on?(v.due-s.at)/1000-(v.seen-s.from):(performance.now()-s.at)/1000-(v.currentTime-s.from);
+     a.push(clamp(t,0,.6));if(a.length>3)a.shift();
+     B.keep?.('waits',JSON.stringify(waits));
+   }
+   s.new=false;
+   return true;
+ }
+ // Which picture stands there now, and since when. Not every phone tells.
+ function watch(v,tell=()=>{}){
+   if(!v.requestVideoFrameCallback)return;
+   const next=(now,m)=>{v.seen=m.mediaTime;v.due=m.expectedDisplayTime||now;tell();v.requestVideoFrameCallback(next)};
+   v.requestVideoFrameCallback(next);
+ }
+
  // ---- the file ----------------------------------------------------------
  async function numbers(url){
    const r=await fetch(url,{headers:{Range:'bytes=0-524287'}});
@@ -47,10 +78,7 @@
      this.from=0;                      // when this room begins, in seconds of the whole ride
      video.playsInline=true;video.loop=false;video.preload='auto';
      video.addEventListener('seeked',()=>{this.winding=0;this.fresh=true});
-     if(video.requestVideoFrameCallback){
-       const next=()=>{this.fresh=true;this.heard=performance.now();video.requestVideoFrameCallback(next)};
-       video.requestVideoFrameCallback(next);
-     }
+     watch(video,()=>{this.fresh=true;this.heard=performance.now()});
    }
    async read(){this.info=await numbers(this.url)}
    async open(){
@@ -84,10 +112,11 @@
      else if(v.currentTime>0||v.ended){this.winding=performance.now();v.currentTime=0}
      this.fresh=true;
    }
+   get moves(){return moves(this.v)}
    play(sound){
-     const v=this.v;v.muted=!sound;
+     const v=this.v;
      // Only a phone that forbids sound gets it without sound. One that was stopped meanwhile stays stopped.
-     return v.play().catch(e=>{if(e.name!=='NotAllowedError')return;v.muted=true;return v.play().catch(()=>{})});
+     return setOff(v,sound).catch(e=>{if(e.name!=='NotAllowedError')return;v.muted=true;return v.play().catch(()=>{})});
    }
    pause(){this.v.pause()}
    mute(off){this.v.muted=off}
@@ -105,10 +134,10 @@
 
  // ---- one room after the other ------------------------------------------
  // The end of a room's video and the start of the next one show the same
- // place. The next video is set off just before that place is reached; as
- // soon as it moves, its picture is laid over within a few pictures.
+ // place. The next video is set off before that place is reached, as early as
+ // this phone needs; as soon as it moves, it is laid over within a few pictures.
  const OVER=5/24;                    // seconds until only the new room is seen
- const PAST=.05;                     // so far a film runs on past the door if the next one does not move yet
+ const PAST=.11;                     // so far a film runs on past the door if the next one does not move yet
  class Journey{
    constructor(films){this.films=films;this.reset()}
    async load(){
@@ -117,7 +146,7 @@
      this.length=t;this.limit=this.films.reduce((n,f)=>n+f.info.limit,0);
      return this;
    }
-   reset(){this.at=0;this.over=1;this.late=0;this.called=this.woken=this.failed=false}
+   reset(){this.at=0;this.over=this.fade=1;this.late=0;this.called=this.woken=this.failed=false}
    get now(){return this.films[this.at]}
    get past(){return this.over<1?this.films[this.at-1]:null}
    get time(){                       // the clock waits at the door until the next room moves
@@ -140,8 +169,8 @@
    pause(){for(const f of this.films)f.pause()}
    mute(off){this.sound=!off;for(const f of this.films)f.mute(off)}
    wake(next){
-     this.woken=true;this.failed=false;
-     next.open().then(()=>{next.v.volume=0},()=>{next.close();this.failed=true});
+     this.woken=true;this.failed=false;next.v.volume=HUSH;
+     next.open().catch(()=>{next.close();this.failed=true});
    }
    // One room goes and the next one comes: in step with the new film, however busy the phone
    // is. The last pictures of the old file are not finished, so it stops four after the door.
@@ -149,8 +178,13 @@
      const f=this.now,old=this.films[this.at-1];
      this.over=clamp(max(this.over+dt/OVER,(f.time-.06)/OVER));
      old.still=old.still||old.time>(old.frames+4)/old.info.fps;
-     f.v.volume=smooth(0,1,this.over);old.v.volume=1-smooth(0,1,this.over);
+     if(this.fade<1)this.swap(dt,old,f);
      if(this.over>=1)old.pause();
+   }
+   // The sound changes over as soon as the next film is set off: it is heard as late as the picture comes.
+   swap(dt,old,f){
+     this.fade=min(1,this.fade+dt/OVER);
+     const k=smooth(0,1,this.fade);f.v.volume=max(HUSH,k);old.v.volume=max(HUSH,1-k);
    }
    step(dt){
      if(this.over<1)this.cross(dt);
@@ -165,8 +199,9 @@
        if(f.held===null)f.close(f.time);
        next.close();this.wake(next);
      }
-     if(!this.called&&left<.092&&next.ready){this.called=true;next.play(this.sound)}
-     if(this.called&&next.time>.02){this.at++;this.over=0;this.called=this.woken=false;this.cross(0);return}
+     if(this.called&&this.fade<1)this.swap(dt,f,next);
+     if(!this.called&&left<early(this.sound)&&next.ready){this.called=true;this.fade=0;next.v.volume=HUSH;next.play(this.sound)}
+     if(this.called&&next.moves){this.at++;this.over=0;this.called=this.woken=false;this.cross(0);return}
      if(this.called&&next.stopped&&left<-.25)next.play(this.sound);
      f.still=left<-PAST;               // it does not move yet: the picture at the door stays
    }
@@ -586,9 +621,16 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      for(let i=3;i>0;i--)this.quad('rim',x-e*i/3*lx,y-e*i/3*ly,r*w,r,lean,k*.80,k*.80,k*.80,a);
      this.quad('coin',x+e*.05*lx,y+e*.05*ly,r*w,r,lean,k,k,k,a);
    }
+   // A film nobody sees yet only goes on to its next picture when it is asked for it.
+   ask(film){
+     const gl=this.gl,r=this.rooms.find(r=>r.film===film);
+     if(!film.ready)return;
+     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,r.video);film.upload(gl);r.got=true;
+   }
    draw(g,motion,aspect){
      const gl=this.gl,trip=this.film,now=this.rooms[trip.at],old=trip.past?this.rooms[trip.at-1]:null;
      let fresh=false;
+     if(trip.called)this.ask(trip.films[trip.at+1]);
      for(const r of old?[old,now]:[now])if(r.film.changed()){
        gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,r.video);
        r.film.upload(gl);r.got=fresh=true;
@@ -801,5 +843,5 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      c.save();c.globalAlpha=smooth(0,1,app.blend);B.storyFrame(app,w,h);c.restore();
    }
  }
- Object.assign(B,{Film,Journey,FilmRide,FilmPaint,filmHud,LEAP,filmLift:lift});
+ Object.assign(B,{HUSH,waits,early,setOff,moves,watch,Film,Journey,FilmRide,FilmPaint,filmHud,LEAP,filmLift:lift});
 })(typeof BW==='undefined'?require('./track.js'):BW);
