@@ -165,9 +165,9 @@ def seamed(N,t):
     N,a=N;O=pic(t);y0,x0,x1=156,72,791;M=melted(O);n=1428-y0;w=x1+1-x0
     path=lambda v:np.concatenate([v[y0:,x0+1:x0+7].mean(1)[::-1],v[y0+1:y0+7,x0:x1+1].mean(0),v[y0:,x1-6:x1].mean(1)]);G=lambda v:cv2.GaussianBlur(v[None],(0,0),9)[0].reshape(len(v),-1)                       # up the left side, along the top, down the right side
     yi=np.clip(np.arange(1428)-y0,0,n-1)[:,None];xi=np.clip(np.arange(864)-x0,0,w-1)[None];k=np.clip(np.where(X<0,np.where(Y<0,n,n-1-yi),np.where(X>480,np.where(Y<0,n+w-1,n+w+yi),n+xi)).astype(int),0,2*n+w-1);D=np.zeros_like(N)
-    for ok,where,most in (((1-np.clip(M*1.5,0,1))*(1-np.clip(a*2,0,1)),1-a,.14),(np.clip(M*1.3-.3,0,1)*np.clip(a*1.5-.5,0,1),a,.45)):
-        e=(O-N)*ok[...,None];D+=(G(path(e))/(G(path(ok[...,None]))+.05)).clip(-most,most)[k]*(SIDE*where)[...,None]
-    N=N+D;ox=np.where(X<0,1.2,np.where(X>480,-1.2,0));oy=np.where(Y<0,1.2,0);mir=cv2.remap(O,(MX+ox).astype(np.float32),(MY+oy).astype(np.float32),cv2.INTER_LINEAR);q=((1-ss(1.,13.,DI))*OUT)[...,None];N=N*(1-q)+mir*q
+    for ok,where,most,few in (((1-np.clip(M*1.5,0,1))*(1-np.clip(a*2,0,1)),1-a,.14,.05),(np.clip(M*1.3-.3,0,1)*np.clip(a*1.5-.5,0,1),a,.36,.14)):
+        e=(O-N)*ok[...,None];D+=(G(path(e))/(G(path(ok[...,None]))+few)).clip(-most,most)[k]*(SIDE*where)[...,None]
+    N=N+D;ox=np.where(X<0,1.2,np.where(X>480,-1.2,0));oy=np.where(Y<0,1.2,0);mir=cv2.remap(O,(MX+ox).astype(np.float32),(MY+oy).astype(np.float32),cv2.INTER_LINEAR);q=((1-ss(.3,4.5,DI))*OUT)[...,None];N=N*(1-q)+mir*q
     low=((1-ss(690,730,Y))*OUT)[...,None];return N*low+O*(1-low)                    # the video itself stays untouched up to its last pixel
 def todo():
     for R in json.load(open(G_+'ringtop.json')):
