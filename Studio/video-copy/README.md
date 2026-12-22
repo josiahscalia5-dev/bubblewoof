@@ -8,8 +8,8 @@ At rest the game shows the video as it is; only when he is steered or jumps do t
 | File in `Game/web/art/` | What it is | How to swap |
 | --- | --- | --- |
 | `landing.mp4` | girl with the laundry, washer | put in any H.264 video, any length. Nothing else to do |
-| `whirlpool.mp4` | whirlpool, only while he sits | same; if the last picture changes, make `turn.mp4` and `sits.webp` new too |
-| `turn.mp4` | the camera moves round him (2.7 s) | made by `cam/` from the owner's whirlpool video; ends on the first pictures of ROOM 1 |
+| `whirlpool.mp4` | whirlpool, only while he sits | same; if the last picture changes, make `turn.mp4`, `sits.webp` and `wall.webp` new too |
+| `turn.mp4` | the camera moves round him (2.7 s) | made by `cam/` from the owner's whirlpool video; ends on the first pictures of ROOM 1; `cam/still.py` makes the pictures that belong to it: `sits.webp` (its first picture) and `wall.webp` (the wall above the film while he sits in the water) |
 | `tunnel.mp4` | ROOM 1, the rainbow tunnel | a new room video has to be prepared once (below); the game itself stays the same |
 | `tube.mp4` | ROOM 2, the laundry tube | same as ROOM 1 |
 

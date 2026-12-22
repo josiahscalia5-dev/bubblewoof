@@ -153,3 +153,6 @@ without stars, comet and windows. `topwall.py all part parts` puts them above th
 - Videos open at once: start screen 3, girl film 4, whirlpool 3, camera 2, ride 2 (`stage/again.cjs` prints it).
 - Phone emulator without KVM: `sdk/emulator/emulator -avd test -no-window -accel off -gpu swiftshader_indirect`, with `ANDROID_I_WANT_MY_TCG=yes`, image
   `system-images;android-34;default;x86_64`. One processor core only, Android needs some minutes to start.
+  What it needs there: `adb root`, `settings put global system_server_watchdog_timeout_ms 900000` (else Android restarts itself), `settings put global hide_error_dialogs 1`,
+  `settings put global verifier_verify_adb_installs 0`, the app by `adb push` and `pm install -r -g /data/local/tmp/x.apk` (a direct `adb install` breaks off), and all services that are not
+  needed switched off (`pm disable-user --user 0 com.android.bluetooth` and so on): Bluetooth and the media storage crash and start again without end and eat the time.

@@ -17,18 +17,21 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 - [x] **Old four rooms are out** (22 Dec, 04:15 UTC). The game is now `base, swipe, gl, sound, ui, room, arrival, story, front, app` (.js). The ending looks
       exactly as before (0 difference). Behind Pause and Time's up stands the place in the new rooms where he was.
 - [x] Edges of the rainbow rings (seen only when he steers) are clean: `room1/ringedge.py run`, `stay`, `clean`, then packed again. Checked steered to both sides at all six.
-- [x] **Final recording made, looked at from start to end and sent to the owner** (22 Dec, 04:41 UTC, 54.6 s, 43.7 MB). After that the camera turn got cleaner once more (in the
-      water the change-over lies along his wave, `cam/comp.py back()`), and the recording was made again with it: it goes to the owner together with the test app.
+- [x] **Final recording made, looked at from start to end and sent to the owner** (22 Dec, 04:41 UTC, 54.6 s, 43.7 MB). After that the camera turn got cleaner once more:
+      in the water the change-over lies along his wave (`cam/comp.py back()`), above the video stands the owner's real knitted wall instead of stripes (`cam/topwall.py`), also while he
+      sits in the water before the turn (`art/wall.webp`, `story.js wall()`), and the still picture `art/sits.webp` fits again (`cam/still.py`). Recorded again with all that (05:09 UTC):
+      this better recording goes to the owner together with the test app.
 - [x] A film that is over is closed: never more than four videos open, only two during the ride (`story.js closeStory`, test `stage/again.cjs`).
 - [x] Bug found by reading Chromium's source and fixed: the phone's web view skips to the asked part of a video by itself, the app must not skip too (`FirstBytes.java`,
       test `Game/test/FirstBytesTest.java`).
-- [ ] **Test app (APK)**: builds in 15 s (`Game/scripts/build-android.sh`). Being tried on Google's phone emulator (no KVM here, so very slow: `emulator -accel off` with
-      `ANDROID_I_WANT_MY_TCG=yes`, Android 14 image). Then send it with easy steps. A new machine makes a new test key, so the owner must remove the old test app
-      from the phone first. Tell them.
+- [ ] **Test app (APK)**: built (05:10 UTC, 73.2 MB; 15 s with `Game/scripts/build-android.sh`), everything new is inside, signed with a test key made on this machine. A new machine makes a
+      new test key, so the owner must remove the old test app from the phone first. Tell them. Being tried on Google's phone emulator: no KVM here, so extremely slow (`emulator -accel off`
+      with `ANDROID_I_WANT_MY_TCG=yes`, Android 14 image; `NOTES.md` section 11 says what it needs). Installed and started there; its web view stopped once before it had asked for any
+      file of the game, so that says nothing about the game yet. Do not spend much longer on it: send the app and say honestly that it was not seen on a real phone.
 - [x] `Game/test/ride.cjs`, `Game/test/files.cjs`, `README.md`, `CONTINUE-HERE.md`, `NOTES.md`, `How to play.txt` fit the new game. What is left over from the earlier version is
       listed at the end of `README.md`; its tools stop with a message.
 - [ ] Honest scores out of 10 for the owner, pictures of the camera turn and the golden doorway.
 
 ## What I am doing at this moment
 
-Trying the test app on a simulated Android phone, then sending it with easy steps, pictures and honest scores out of 10.
+Sending the better recording and the test app with easy steps, then the honest scores out of 10. A last try on the simulated phone runs beside it.
