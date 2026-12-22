@@ -1,0 +1,34 @@
+[
+ {
+  "keep": "/tmp/claude-0/s/248242175845/scratchpad/paint/refs/keep_exact.png",
+  "w": 432,
+  "h": 768,
+  "start": [
+   0.62,
+   0.42,
+   0.2
+  ],
+  "refs": [],
+  "self": 1,
+  "name": "spin_b1",
+  "words": "spin",
+  "seed": 41,
+  "layout": "/tmp/claude-0/s/248242175845/scratchpad/paint/refs/lay_spin.png"
+ },
+ {
+  "keep": "/tmp/claude-0/s/248242175845/scratchpad/paint/refs/keep_exact.png",
+  "w": 432,
+  "h": 768,
+  "start": [
+   0.62,
+   0.42,
+   0.2
+  ],
+  "refs": [],
+  "self": 1,
+  "name": "door_b1",
+  "words": "door",
+  "seed": 41,
+  "layout": "/tmp/claude-0/s/248242175845/scratchpad/paint/refs/lay_door.png"
+ }
+]

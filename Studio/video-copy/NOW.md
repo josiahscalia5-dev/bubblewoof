@@ -22,6 +22,10 @@ and a new prompt for KLING, all sent to the owner.
 A page with both was sent at 23:51 UTC (`Studio/world-3-ideas/you-already-made-this.jpg`) with the request to look for them on the phone. **If the owner sends them:** save them in `Studio/originals/`, look at every second, and work out World 3 from them
 (passage from the last picture of World 2, the golden ring with the striped shirt, into the drum; the last seconds of the door film as the end). Show pictures and ask for the yes before building.
 
+**THE OWNER'S WISH AFTER THAT PAGE (about 23:54 UTC), word for word:** "Can I have the prompt for kling to make this". "This" = the drum with the star lights and the rainbow rings, and the golden door that opens. **So World 3 is the DRUM (the spin of the machine), not the castle.**
+IN PROGRESS: two KLING videos of 5 seconds (480p). Video 1: World 2's last picture -> through the golden ring -> the drum with the rainbow ring. Video 2: the drum -> the round golden door opens. Prompts: `Studio/for-kling/world-3-drum-video-1-prompt.txt` and `...-video-2-prompt.txt`.
+The two pictures (end of video 1 = start of video 2, end of video 2) are being painted from the owner's own older films (`Studio/world-3-ideas/tools/layspin.py`, `lock.py`); the toy is in exactly the same place in all three.
+
 What happens next:
 - **The owner says "1" or sends the KLING video of the kingdom:** go on with step 1 of "PAUSED BY THE OWNER" below (save the video in `Studio/originals/`, look at it, then piece 2: through the golden gate into the great hall).
 - **The owner takes 2, 3, a mix, or changes something:** make a new end picture (tools and commands in that README) and a new prompt, send both.
