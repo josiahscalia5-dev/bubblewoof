@@ -160,7 +160,10 @@ STILL=np.load(D+'gold/still.npy')/255*1.1;STILLL=cv2.resize(STILL[135:],(576,100
 def put(o,x,y,a,pad=8):
     h,w=a.shape[:2];x0,y0,x1,y1=max(x-pad,0),max(y-pad,0),min(x+w+pad,PW),min(y+h+pad,PH);b=(a.clip(0,1)*255+.5).astype(np.uint8);o[y0:y1,x0:x1]=cv2.copyMakeBorder(b,y-y0,y1-y-h,x-x0,x1-x-w,cv2.BORDER_REPLICATE)[:y1-y0,:x1-x0]
 PASS=dict(np.load(D+'gold/passby.npz')) if os.path.exists(D+'gold/passby.npz') else {}      # passby.py: the big button while it leaves the picture (130..139), rows y 736.. of the video and the strip below
-RT=dict(np.load(D+'gold/ringtop.npz')) if os.path.exists(D+'gold/ringtop.npz') else {}      # ringtop.py: the gold rings while they leave the picture, in the strips above and beside the video
+RT=dict(np.load(D+'gold/ringtop.npz')) if os.path.exists(D+'gold/ringtop.npz') else {}
+for _f in range(142,150):
+    for _k in 'tlr':RT.pop(f'{_k}{_f}',None)      # here the big rainbow fills the ring: the strips as they were go on much better there
+# ringtop.npz: ringtop.py, the gold rings while they leave the picture, in the strips above and beside the video
 LOWA=np.load(D+'gold/lowA.npy') if os.path.exists(D+'gold/lowA.npy') else None      # low.py: the strip below the video, pictures 125..129
 def fix(f,o,low=True):
     s=o.copy();M=cv2.transpose(o[0:864,0:1272]).astype(np.float32)/255;C=o[8:654,1288:1808].astype(np.float32)/255;Tp=o[880:992,600:1176].astype(np.float32)/255;L=o[880:1056,8:584].astype(np.float32)/255
