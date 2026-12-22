@@ -3,4 +3,4 @@ r1: sharpened up 331, raw cut-outs matte 332, cut-outs mat 331, tall pictures ex
 r2: sharpened up 0, raw cut-outs matte 0, cut-outs mat 0, tall pictures ext 0, world without him cw 0, packed pics 0
 camera turn (cam/): sharpened up 0, cut-outs mat 0, pictures without him fil 0, tall pictures ext 53, finished pictures out 0
 stored in stock/: cam-ext cam-fig enemy-3d open-up r1-mat strip-back strip-low strip-top tall-low tall-top turn-tex 
-game films: landing.mp4 2366295 bytes 17:36; tube.mp4 29088048 bytes 17:36; tunnel.mp4 25590820 bytes 17:36; turn.mp4 5339000 bytes 17:36; whirlpool.mp4 5545846 bytes 17:36; 
+game films: landing.mp4 2366295 bytes 19:43; tube.mp4 29088048 bytes 19:43; tunnel.mp4 25590820 bytes 19:43; turn.mp4 5339000 bytes 19:43; whirlpool.mp4 5545846 bytes 19:43; 

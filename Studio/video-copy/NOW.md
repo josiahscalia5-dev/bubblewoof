@@ -1,6 +1,33 @@
 # Where the work stands right now
 
-Newest branch: `claude/eager-mccarthy-gyatqf` (since 22 Dec, 17:35 UTC; it carries on from `claude/upbeat-thompson-e5k6br`). The counts at the bottom of `STATE.txt` are written by every save.
+Newest branch: `claude/determined-bell-0fswon` (since 22 Dec, 19:45 UTC; it carries on from `claude/eager-mccarthy-gyatqf`). The counts at the bottom of `STATE.txt` are written by every save.
+
+## START HERE: NEWEST ORDER OF THE OWNER (22 Dec, 19:43 UTC), it comes before everything below
+
+The owner sent a new video, `Studio/originals/approved-gameplay-clean-run.mp4` (28.25 s, 1080x1920, 678 pictures). **It is the approved picture of the gameplay now, it replaces the older one.** Word for word:
+
+> Please carefully review my newly updated approved gameplay video for Bubble Wash Kingdom. I specifically need you to fix the very beginning of the gameplay, particularly between 0:00 and 0:04. In the previous version, around 0:02,
+> when Pinky starts swimming forward, the scenery in the distance suddenly changes and flashes, making it look like a different background is loading. I want the following improvements:
+> - From the very first frame, the entire tunnel should feel like one continuous, beautifully connected world.
+> - The golden arches, knitted walls, glowing stars, bubbles and water should remain consistent as Pinky travels forward.
+> - The scenery ahead should naturally become closer as Pinky approaches it.
+> - Absolutely no sudden scenery changes, background replacements, flashing, popping, visual glitches or camera jumps.
+> - Make the curves and turns in the tunnel feel natural, smooth and immersive.
+> - Preserve the beautiful seamless transition into the second blue laundry world around 0:14.
+> - Keep both worlds completely enemy-free.
+> Use my newly attached video as the approved visual reference, replacing the previous gameplay reference. Do not change Pinky's appearance, the opening movie with the little girl, the game menus, controls, music or any other
+> approved features. Please inspect the actual cause of the scenery problem and correct it within the game itself. I want everything to feel like one continuous magical adventure from the moment Pinky starts swimming. Once finished,
+> show me a gameplay recording so I can approve it.
+
+**Found (all measured, 20:00 UTC):**
+- Picture n of the new video = picture n of `room1-rainbow-tunnel.mp4` (0..~302); picture n = Room 2's picture n-317 (from ~353 on); between them one long soft blend.
+- **Cause 1, in the film itself:** through the second golden arch the old film shows a straight tunnel of small arches (pictures 0..41); in pictures 42..53 (1.75 to 2.2 s) this melts into another place (yellow star, pink shooting star, curve to
+  the right). From 54 on it is right. The new video has the right place from picture 0 on. The game has the mistake in `tunnel.mp4` (its pictures 0..41) AND in the camera turn before it (`turn.mp4`, pictures ~36..72).
+- **Cause 2, in the files:** a keyframe every 48 pictures: the whole picture jumps a little in sharpness at 2.0 s and 4.0 s (in the new video too).
+
+**Steps:** [ ] right distance into `r1/ext`, `cw`, wide picture of the turn (`bridge/wide15.png`) → [ ] pack `tunnel.mp4`, `turn.mp4` without the keyframe jump → [ ] change-over to Room 2 as in the new video → [ ] tests, steered left/right/jump →
+[ ] recording of the real game + new app to the owner. Nothing else in the game changes: opening, menus, controls, music stay byte for byte.
+The older list below ("Do this now, in this order") waits until the owner has approved this.
 
 ## The owner's order (22 Dec, OK given)
 
@@ -46,7 +73,7 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 - [x] **New app with that built (08:25 UTC, same test key, goes over the older ones) and sent to the owner: this is the one to use.**
 - [ ] Honest scores out of 10 for the owner in the closing message.
 
-## WHERE I AM RIGHT NOW (22 Dec, 19:45 UTC): saved for the owner's other account, START HERE
+## Before the newest order (22 Dec, 19:35 UTC): this list waits
 
 The owner said at 18:34 UTC "Pause everything for now." and at 19:31 UTC "Make sure you save everything ... when I say continue ... it will continue on exactly where we left off". So the pause ends with the word **"continue"**: then
 start at once with the steps below. (The first account stays paused; nothing runs there.)

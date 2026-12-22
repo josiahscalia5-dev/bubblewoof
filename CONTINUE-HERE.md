@@ -1,13 +1,15 @@
 # Continue here
 
 For the next Claude session (any account). Everything needed is in this repository on the branch
-`claude/eager-mccarthy-gyatqf` (it carries on from `claude/upbeat-thompson-e5k6br`). Where the work stands right now and the next
+`claude/determined-bell-0fswon` (it carries on from `claude/eager-mccarthy-gyatqf`). Where the work stands right now and the next
 step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a session is working.
 
 **The owner only has to say "continue" in the other account.**
 
 ## Rules from the owner (these beat everything else)
 
+- **Newest (22 Dec, 19:43 UTC): the approved picture of the gameplay is `Studio/originals/approved-gameplay-clean-run.mp4`.** Order word for word at the top of `Studio/video-copy/NOW.md`: one connected world from the first picture, nothing
+  changes, flashes or pops in 0:00 to 0:04; the change into the blue world at 0:14 stays as in that video; no enemies; Pinky, opening, menus, controls and music unchanged.
 - The owner's own videos ARE the game. Exact copy, "not inspired by, not similar to". No own ideas, no redesign, nothing rebuilt that
   is already a video. Same toy, size, place, camera, speed, colours, light, water, trail, rings, bulbs, laundry, bubbles, order, timing.
 - It is still a real game: swipe left and right to steer, swipe up to jump, collect gold buttons that pop into sparkles, big splash at the
