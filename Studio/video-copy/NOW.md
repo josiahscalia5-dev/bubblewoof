@@ -46,13 +46,42 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 - [x] **New app with that built (08:25 UTC, same test key, goes over the older ones) and sent to the owner: this is the one to use.**
 - [ ] Honest scores out of 10 for the owner in the closing message.
 
-## WHERE I AM RIGHT NOW (22 Dec, 18:29 UTC, first account again). All tools are in this folder
+## WHERE I AM RIGHT NOW (22 Dec, 19:45 UTC): saved for the owner's other account, START HERE
 
-**Newest from the owner (17:56 UTC): show pictures of the enemy ideas "Cycle Dial" and "Lint Trap".** DONE: three pictures sent (18:17 to 18:27 UTC), kept with the owner's words in `Studio/enemy-dial/`. The owner now decides. NOTHING of it is
-in the game, and nothing goes in before the owner says yes. Tools: `enemy/` (Blender, free; see the README there).
-**Meanwhile: part A below (the opening fills the whole phone).** The strip above the girl is painted again backwards (`vace/back.py 48`, `12`, `1`), then new water below (`water.py A`, `B`), then the lump (`blob.py`). After each: look at the sheet
-(`vace/strip/back048_1.jpg` ...), good strips into `vace/strip/top` (`water/`, `blob_1_*` into `strip/low`), sharpen (`tall/tall.py strips`, first delete the old `tall/up/...` of these pictures), `tall.py make`, `tall/pack.sh`.
-`Game/web/story.js` already knows tall films (`tall()`), not yet tested in the running game.
+The owner said at 18:34 UTC "Pause everything for now." and at 19:31 UTC "Make sure you save everything ... when I say continue ... it will continue on exactly where we left off". So the pause ends with the word **"continue"**: then
+start at once with the steps below. (The first account stays paused; nothing runs there.)
+
+**The app to use is still 1.3 without enemy (17:23 UTC).** Nothing newer was sent. `Game/web/art/tube.mp4` and `story.js` in the repository are already newer than that app.
+
+**Enemy: waiting for the owner's answer.** Three pictures were sent (18:17 to 18:27 UTC): Cycle Dial, SPIN, Lint Trap. They are in `Studio/enemy-dial/` with the owner's words and what I told them. The owner has NOT said yes or no yet.
+NOTHING of it is in the game and nothing goes in before a yes. If the owner answers, that comes first (after a yes: a short moving test clip first). Begun and stopped, not needed unless asked: two more pictures (how the dial comes in; the wall
+completely shut, `enemy/lint.py` with 1.15: this part was never rendered to the end). 3D parts come back by themselves into `bl/`; Blender itself: `bash enemy/install.sh blender`.
+
+**The owner's phone recording (58 s, app 1.3) is not in the repository on purpose (private things).** It is not needed: everything seen in it is in the list below.
+
+### Do this now, in this order (in the workshop)
+
+1. `nohup bash vace/go.sh > vace/go.log 2>&1 &` : installs the free film painter and paints the five open pieces of the opening one after the other (about 8 minutes each, finished ones are skipped). Do 5. meanwhile.
+2. Look at every sheet: `vace/strip/back012_1.jpg`, `back001_1.jpg`, `vace/water/A_1.jpg`, `B_1.jpg`, `vace/strip/blob_1.jpg`. Not good: other seed as last number. (`back048_1`, pictures 48..88, is finished and looked at: very good, in `strip/back`.)
+3. Good ones: `strip/back/0001..0080.png` over `strip/top`; `water/w*` (w0375..w0398 = strip pictures 0375..0398) and `strip/blob_1_*` over `strip/low`. Delete `tall/up/top|low/NNNN.png` of these pictures, take the tiny still white
+   specks out of low 340..398, then `bash tall/finish.sh`, look, `bash tall/pack.sh` (writes `landing.mp4` and `whirlpool.mp4`), store: `bash stock.sh keep strip-top vace/strip/top png 1` (same for strip-low, tall-top, tall-low).
+   Look also at top 354..359 (stars cut or bent at the seam). Leave alone: low 256..316, top 364..398, rug tip 1..60.
+4. Camera turn: `water/e0154..e0201` into `cam/ext` (rows y >= 848; now every bubble is there twice, 0..33), darker box round the KlingAI sign in pictures 0..2, then `cam/comp.py`, `bridge/wide.py`, `bridge/swing.py`, `cam/pack.sh`, new `art/sits.webp`
+   (first picture of the turn). Needs Room 1's pictures (5.).
+5. `bash r1/again.sh` brings Room 1's working pictures back, then part B below from its step 2 on.
+6. Part C below, then "After that".
+
+Repaired by hand and stored (18:31 UTC, `vace/small.py`): white fleck low 219..225, ring light top 297..300, pink star top 339..355; sharpened again.
+**The tall opening is tested in the running game** (`story.js tall()`): `tall/movie.py` (after finish.sh), then `node tall/phones.cjs out.jpg 360x640 360x800 ...`: 360x640, 360x800, 360x840, 412x1005, 600x960 all filled from top to bottom, no jump from film to film.
+
+### Found in the owner's recording (compared with the owner's videos, `gold/cmpr.py`)
+
+- Room 1: at the first ring the golden star that leaves at the top (owner's pictures 183..188) is smeared upward in the strip above: paint again. Magenta patches on the water: not compared yet.
+- Laundry room: flat lines just below the video (y about 866) at picture 330: repair like `foot()`/`NEAR` in `gold.py`. Hard-edged colour block at the rainbow splash, pictures 289..291, seen only when steered aside: look at x -80, -24, 80.
+  Orange outline at the golden burst and mottled water at the golden doorway: look again.
+- Hard edges at the top of the laundry video, worst first (`gold/seams.py`): 81, 173, 6, 242, 20, 50, 127, 158, 278, 194, 128, 328, 301, 204, 183, 65; at the bottom only 133.
+- The pale band where gold rings go under water IS in the owner's video: leave it.
+- The laundry film with the true rainbow colours, the whole big button and the soft side edges is ALREADY in the game (`tube.mp4`, 29,088,048 bytes).
 
 ## Before that (17:25 UTC, second account)
 

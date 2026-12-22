@@ -62,12 +62,17 @@ def peg(p,rot,sc=1.):
     for k in(-1,1):V=[(x,y,z) for z in(-.035,.035) for x,y in((k*.004,-.17),(k*.050,-.15),(k*.056,.0),(k*.040,.17),(k*.012,.17),(k*.004,.02))];n_=6;mesh('p',V,[tuple(range(6))[::k],tuple(range(6,12))[::-k]]+[(i,(i+1)%6,6+(i+1)%6,6+i) for i in range(6)],W,False,e)
     a=np.linspace(0,2*np.pi*3,60);tube('sp',np.stack([.050*np.cos(a),.015+.030*np.sin(a),np.linspace(-.05,.05,60)],1),.008,St,8,False,e);e.scale=(sc,)*3;e.location=p;e.rotation_euler=(0,0,rot)
 def on(x,y,d=0.):return (edge+x,y,float(surf(np.array([edge+x]),np.array([y]))[0])+d)
-sock(on(-.42,.44,.15),math.radians(28),(.93,.22,.36),(1.,.95,.90),.92);sock(on(-.74,-.30,.15),math.radians(-38),(.10,.66,.70),(1.,.80,.22),.95);sock(on(-.27,-.50,.15),math.radians(74),(.50,.20,.78),(1.,.62,.80),.86)
-if cov>.5:sock(on(-.93,.62,.14),math.radians(-12),(1.,.60,.15),(.98,.96,.90),.9)
-button(on(-.22,.06,.13),.105,(.25,.30,0));button(on(-.70,.16,.12),.085,(-.2,-.25,0));button(on(-.66,-.70,.11),.090,(.3,-.1,0));peg(on(-1.02,.14,.15),math.radians(-52),1.15)
+if cov<=1:
+    sock(on(-.42,.44,.15),math.radians(28),(.93,.22,.36),(1.,.95,.90),.92);sock(on(-.74,-.30,.15),math.radians(-38),(.10,.66,.70),(1.,.80,.22),.95);sock(on(-.27,-.50,.15),math.radians(74),(.50,.20,.78),(1.,.62,.80),.86)
+    if cov>.5:sock(on(-.93,.62,.14),math.radians(-12),(1.,.60,.15),(.98,.96,.90),.9)
+    button(on(-.22,.06,.13),.105,(.25,.30,0));button(on(-.70,.16,.12),.085,(-.2,-.25,0));button(on(-.66,-.70,.11),.090,(.3,-.1,0));peg(on(-1.02,.14,.15),math.radians(-52),1.15)
+else:                      # shut: everything has its place on the whole round wall
+    at=lambda x,y,d:(x,y,float(surf(np.array([x]),np.array([y]))[0])+d)
+    sock(at(.30,.52,.15),math.radians(35),(.93,.22,.36),(1.,.95,.90),.92);sock(at(-.58,.02,.15),math.radians(-28),(.10,.66,.70),(1.,.80,.22),.95);sock(at(.62,-.12,.15),math.radians(150),(.50,.20,.78),(1.,.62,.80),.86);sock(at(-.42,.62,.14),math.radians(-14),(1.,.60,.15),(.98,.96,.90),.9)
+    button(at(.02,.24,.13),.105,(.25,.30,0));button(at(.72,.34,.12),.085,(-.2,-.25,0));button(at(-.74,-.42,.11),.090,(.3,-.1,0));peg(at(-.12,.78,.14),math.radians(-62),1.1)
 # little fluffs that fly off
 FL=fur('fl',(.86,.76,.92))
-for i in range(int(9)):
+for i in range(9 if cov<=1 else 0):
     x,y=edge+.10+rng.gamma(2.,.09),rng.uniform(-.8,.8);r=rng.uniform(.016,.038);N=260;d=rng.normal(size=(N,3));d/=np.linalg.norm(d,axis=1,keepdims=True);c=np.array([x,y,.25+rng.uniform(0,.3)]);t=np.linspace(0,1,5)[None,:,None];hairs(f'fl{i}',c+d[:,None]*t*r*rng.uniform(.6,1.4,(N,1,1))+rng.normal(size=(N,1,3))*.25*r*t**2,.0016,.0007,FL)
 # ---- light: gold from behind the door, soft pink and white from the tunnel, turquoise from the water
 light('AREA',(1.7,.25,-.7),(-.1,0,.25),260,(1.,.62,.22),1.3,1.9);light('AREA',(.75,1.15,-.6),(0,.1,.3),90,(1.,.74,.40),.9);light('AREA',(-1.7,2.5,2.2),(0,0,0),230,(1.,.94,.97),1.6);light('AREA',(2.4,.6,2.6),(0,0,.2),42,(1.,.62,.60),1.8);light('AREA',(0,-2.6,1.8),(0,-.2,.2),34,(.35,.85,1.),2.2);world(None,1.,(.20,.10,.15))

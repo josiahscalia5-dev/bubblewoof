@@ -58,6 +58,8 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
   a laundry machine, "creative, luxurious, fun and goofy, but also very intelligent and unique, including how it comes into the game", it does not have to be a monster. "First, show me images of the Cycle Dial and the Lint Trap."
   → Three pictures were sent at 18:17, 18:26 and 18:27 UTC (`Studio/enemy-dial/`): the dial ticking, the dial on SPIN, the Lint Trap closing. My pick: both together. **Wait for the owner's yes, no or changes; build nothing of it
   into the game before that.** Rejected: Count Sockula (a sock villain), Suds. "The kind of thing I mean": The Drain, if it is connected to the laundry machine.
+- **19:31 UTC, word for word:** "Make sure you save everything from your other Claude account. In my other Claude account and when I say continue it will. it will continue on Exactly where we left off on here on my other Claude account that has credits."
+  (Before that, 18:34 UTC: "Pause everything for now.") So "continue" in the other account means: start at once with the list at the top of `Studio/video-copy/NOW.md`. The enemy pictures wait for the owner's yes or no.
 - **And (22 Dec, 12:31 UTC), word for word:** "make sure that the gold [rings], you know, like where he's swimming through, [...] the color looks good. It looks like my approved video [...] Make sure it doesn't
   look like faded [...] every little detail is very, very important to me. So make sure every little even small thing that doesn't look right to you, please fix it, so it doesn't look messy for my game."
 - Leave the ending as it is. The owner will make a new ending movie with the girl from the opening (same face, hair, pyjamas). Later: he

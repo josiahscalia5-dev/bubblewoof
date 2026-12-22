@@ -6,7 +6,7 @@ O=/tmp/claude-0/s/518830892029/scratchpad; W=${1:-$O}; H=$(cd "$(dirname "$0")" 
 say(){ echo "[$((SECONDS-t0)) s] $*"; }
 mkdir -p "$W"/{whirl/mat,open/new,open/up,bridge,phone,r1/{n,logs,up,matte,matte_r,mat,pnt,ext,cw,pics,stage},r2/{stage,n,logs},turn/tex,cam/{n,up,mat,fil,ext,out,logs},t2/w,home,cover,cut/mv,apk,dl/m_general}
 put(){ [ -d "$H/$1" ] && cp -rp "$H/$1/." "$W/$2/" || true; }
-put room r2; put room1 r1; put stage r2/stage; put turn turn; put cam cam; put title cover; put cut cut; put start home; put phone phone; put whirl whirl; put open open; put bridge bridge; put sd sd; put vace vace; put coin coin; put gold gold; put edge edge; put tall tall; put suds suds; put swirl swirl; put models/general dl/m_general; ln -sfn . "$W"/bw      # some tools look for the workshop next to themselves
+put room r2; put room1 r1; put stage r2/stage; put turn turn; put cam cam; put title cover; put cut cut; put start home; put phone phone; put whirl whirl; put open open; put bridge bridge; put sd sd; put vace vace; put coin coin; put gold gold; put edge edge; put tall tall; put suds suds; put swirl swirl; put enemy enemy; put models/general dl/m_general; ln -sfn . "$W"/bw      # some tools look for the workshop next to themselves
 cp -p "$H"/{save.sh,stock.sh,get-sdk.sh} "$W"/; say "tools copied to $W"
 if [ "$W" != "$O" ] || [ "$R" != /home/user/bubblewoof ]; then
   grep -rlIE "$O|/home/user/bubblewoof" "$W" --include='*.py' --include='*.sh' --include='*.cjs' --include='*.js' --include='*.json' --include='*.html' 2>/dev/null | grep -v '/pylib/' | xargs -r sed -i "s|$O|$W|g;s|/home/user/bubblewoof|$R|g"
@@ -27,7 +27,7 @@ model m_lama Carve/LaMa-ONNX/resolve/main/lama_fp32.onnx 1faef5301d78db7dda502fe
 wait; say "models and pictures ready"
 for g in $(seq 150 241); do [ -e "$W"/cam/n/$g.png ] || cp "$W"/t2/w/0$g.png "$W"/cam/n/$g.png; done      # the whirlpool's own camera move, for cam/
 # what the last session had finished already
-REPO=$R bash "$W"/stock.sh back; say "finished steps are back"
+REPO=$R bash "$W"/stock.sh back; bash "$W"/enemy/install.sh; say "finished steps are back"
 # copies of the game's films that the test browser can play, and stills for the picture-by-picture player
 A=$R/Game/web/art
 for n in landing whirlpool turn; do mkdir -p "$W"/cut/mv/$n; ( [ -e "$W"/cut/mv/$n/0001.jpg ] || ffmpeg -v error -y -i $A/$n.mp4 -q:v 1 "$W"/cut/mv/$n/%04d.jpg; [ -e "$W"/cut/$n.webm ] || ffmpeg -v error -y -i $A/$n.mp4 -c:v libvpx-vp9 -crf 20 -b:v 0 -row-mt 1 -cpu-used 6 -c:a libopus "$W"/cut/$n.webm ) & done; wait
