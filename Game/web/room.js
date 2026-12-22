@@ -304,7 +304,7 @@
      }
      for(const b of this.buttons){
        if(b.taken||b.gone||t<b.t-.035)continue;
-       if(abs(this.x-b.x)<62&&(b.high?this.jump>40:this.jump<78)){
+       if(abs(this.x-b.x)<TOUCH&&(b.high?this.jump>40:this.jump<78)){
          b.taken=true;this.score+=SMALL;this.lastButton=this.t;
          const p=b.way?along(b,(b.t-b.room.from)*b.room.info.fps):null;
          this.fx.push({type:'gold',at:this.real,x:b.x,high:b.high,at_:p&&[p.x,p.y],seed:this.score});
@@ -715,24 +715,24 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      gl.bindVertexArray(null);
    }
    live(g){
-     return g.fx.length>0||g.buttons.some(b=>!b.taken&&!b.gone&&b.t-g.t<b.far+.05&&b.t-g.t>-.2);
+     return g.fx.length>0||g.buttons.some(b=>!b.taken&&!b.gone&&b.t-g.t<b.far+.05&&b.t-g.t>-AWAY);
    }
    place(b,t,cam){                   // a gold button on its way: from the far point, straight at him
      if(b.way){                      // or along the bends of the slide, as the file says
        const p=along(b,(t-b.room.from)*b.room.info.fps);
-       if(p)p.x-=cam*min(p.k,1.75);
+       if(p){p.x-=cam*min(p.k,1.75);if(b.high)p.y-=ABOVE*max(0,p.k-1)}
        return p;
      }
-     const n=(b.t-t)*24,d=1/max(1/LINE_+n*5.6e-4,1/900),k=d/LINE_;
-     const y=b.high?FAR_Y+(LINE_-b.high)*k:FAR_Y+(LINE_-34)*k;
+     const n=(b.t-t)*24,d=1/max(1/LINE_+n*5.6e-4,1/2400),k=d/LINE_;
+     const y=b.high?FAR_Y+(LINE_-b.high)*k-ABOVE*max(0,k-1):FAR_Y+(LINE_-34)*k;
      return {x:FAR_X-2*k+b.x*k-cam*min(k,1.75),y,r:31*k,k,n};
    }
    each(g,cam,front,fn){
      for(let i=g.buttons.length-1;i>=0;i--){
        const b=g.buttons[i];
-       if(b.taken||b.t-g.t>b.far||b.t-g.t<-.16)continue;
+       if(b.taken||b.t-g.t>b.far||b.t-g.t<-AWAY)continue;
        const q=this.place(b,g.t,cam);
-       if(!q||(q.k>1.02)!==front)continue;
+       if(!q||(q.k>1.02)!==front||q.y-q.r>1020||q.y+q.r<-110||q.x+q.r<-52||q.x-q.r>532)continue;
        fn(q,b,i);
      }
    }
@@ -774,7 +774,7 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
    }
    front(g,o,cam,sx,sy){
      this.each(g,cam,true,(q,b,i)=>{
-       this.coin(q.x,q.y,q.r,.62*sin((g.t-b.t)*5.2+i*1.1),1.05,1-smooth(1.03,1.45,q.k),q.lean);
+       this.coin(q.x,q.y,q.r,.62*sin((g.t-b.t)*5.2+i*1.1),1.05,1,q.lean);      // solid until it has left the picture
      });
      const now=g.real;
      for(const e of g.fx){
@@ -801,12 +801,17 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
  // jump, landing, rainbow ring: how big and how long the water flies
  const SPLASH={launch:{power:.55,size:.50,life:.22,low:26,drops:14,force:.7},land:{power:1,size:.80,life:.40,low:22,drops:40,force:1},ring:{power:1,size:1.04,life:.46,low:8,drops:64,force:1.35}};
  // STEP: pictures between two of his last places. RUN: how fast the water runs, if the file does not say it.
- const STEP=.32,RUN=6.0e-4,LINE_=303,FAR_X=240,FAR_Y=320,floor_=Math.floor;
+ // ABOVE: how a button in the air rises over the camera when he has passed under it. TOUCH: so near he takes it (then a button never slides through him untaken). AWAY: seconds until a missed button has surely left the picture.
+ const ABOVE=430,AWAY=.9,TOUCH=84,STEP=.32,RUN=6.0e-4,LINE_=303,FAR_X=240,FAR_Y=320,floor_=Math.floor;
  // Where the slide bends, a button's way stands in the file: its first
  // picture, then x*4, y*4, nearness*1000, lean*1000, radius*10 per picture.
  function along(b,f){
    const [first,w]=b.way,n=w.length/5,q=f-.5-first;
-   if(q<0||q>n-1.001)return null;
+   if(q<0)return null;
+   if(q>n-1.001){                  // past the last picture in the file: straight on, past the camera
+     const e=n*5-5,k1=w[e-3]/1000,k2=w[e+2]/1000,k=1/max(.12,1/k2-(1/k1-1/k2)*(q-n+1)),on=(j,m)=>(w[e+j]+(w[e+j]-w[e+j-5])*(k-k2)/(k2-k1))/m;
+     return {x:on(0,4),y:on(1,4),k,lean:w[e+3]/1000,r:on(4,10),a:1};
+   }
    const i=(q|0)*5,k=q%1,at=(j,m)=>mix(w[i+j],w[i+j+5],k)/m;
    return {x:at(0,4),y:at(1,4),k:at(2,1000),lean:at(3,1000),r:at(4,10),a:smooth(0,4,q)};
  }
