@@ -46,17 +46,19 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 - [x] **New app with that built (08:25 UTC, same test key, goes over the older ones) and sent to the owner: this is the one to use.**
 - [ ] Honest scores out of 10 for the owner in the closing message.
 
-## What I am doing at this moment (22 Dec, 11:40 UTC)
+## What I am doing at this moment (22 Dec, 12:15 UTC)
 
-The owner played the app on their real phone and sent a recording (not in this repository: it shows private things of their phone). It runs evenly there. Then three new wishes came. In this order:
+The owner played the app on their real phone and sent a recording (not in this repository: it shows private things of their phone). It runs evenly there. Then new wishes came. In this order:
 
 1. [x] **A file for ChatGPT** (asked 11:29 UTC): made and sent at 11:37 UTC, PDF and one picture with all screens, in `Studio/for-chatgpt/` (its README says how to renew it).
+      [ ] Renew it when the opening is finished (its sections 4 to 6 still show the old blue part).
 2. [x] **Two short stops of 0.2 s** seen in the recording, where the ride begins and at the golden doorway: a film that starts silently and gets loud a moment later stands still until the
-      phone's loudspeaker is ready. Fixed in `Game/web` (`room.js`, `story.js`, `app.js`), all tests good. [ ] Not in a test app yet: build it when 3 and 4 are in, or before.
-3. [ ] **The blue whirlpool, "where he twirls around and is about to get sucked into the new world … it doesn't look right to me".** Found: in pictures 69 to 97 of `whirlpool.mp4` the AI video turns
-      him into a long pink and purple rope with a pointed hat. To do: take the rope out of the whirlpool, let him go on circling as himself (cut out of the good pictures 57 to 66), smaller and
-      smaller into the light, and come out in the new world like in the video (good again from picture 99).
-4. [ ] **The opening with the girl should be "more fitting in a game"**, "not changing how the video is", "not the structure". The film itself stays untouched. Show the owner what is meant before
-      deciding matters of taste.
-
-Later: another recording by the owner with the new app, without Skip (the change from the girl to the whirlpool has not been seen on a real phone); the owner's new ending movie.
+      phone's loudspeaker is ready. Fixed in `Game/web` (`room.js`, `story.js`, `app.js`), all tests good.
+3. [x] **The blue whirlpool** ("there's something about it where it doesn't look right to me"): in pictures 69 to 97 the old AI video turned him into a long rope with a pointed hat. While I was
+      repairing it, **the owner made a new film with Kling** (sent 11:58 UTC: "Here is what Kling built for the very beginning"), 121 pictures: `Studio/originals/washer-to-new-world.mp4`. It begins with
+      exactly the last picture of the girl's film and ends with exactly picture 109 of the old whirlpool film, so it takes the place of pictures 1 to 109. `Game/web/art/whirlpool.mp4` is now: the new
+      film, then the old film from 110 on (he falls into the water), one file of 170 pictures, 7.08 s, made by `open/join.py`, `open/sound.py`, `open/pack.sh`. The camera glides backward at the end of
+      the new film and pushes forward in the old one, so the time runs slower for a moment there (6 pictures more). The repair of the old film (`whirl/`) is not needed any more.
+      [ ] Test app with it: built 12:06 UTC, goes to the owner when the long tests are through.
+4. [ ] **The opening "more fitting in a game"**, "not changing how the video is", "not the structure". Plan: the three opening films as tall and as sharp as the rooms, so that they fill the whole
+      phone (now they are 480x848 and above and below stands a soft mirror image), content untouched. Matters of taste first as pictures.
