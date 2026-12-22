@@ -46,7 +46,15 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 - [x] **New app with that built (08:25 UTC, same test key, goes over the older ones) and sent to the owner: this is the one to use.**
 - [ ] Honest scores out of 10 for the owner in the closing message.
 
-## WHERE I AM RIGHT NOW (22 Dec, 17:25 UTC, second account). All tools are in this folder
+## WHERE I AM RIGHT NOW (22 Dec, 18:29 UTC, first account again). All tools are in this folder
+
+**Newest from the owner (17:56 UTC): show pictures of the enemy ideas "Cycle Dial" and "Lint Trap".** DONE: three pictures sent (18:17 to 18:27 UTC), kept with the owner's words in `Studio/enemy-dial/`. The owner now decides. NOTHING of it is
+in the game, and nothing goes in before the owner says yes. Tools: `enemy/` (Blender, free; see the README there).
+**Meanwhile: part A below (the opening fills the whole phone).** The strip above the girl is painted again backwards (`vace/back.py 48`, `12`, `1`), then new water below (`water.py A`, `B`), then the lump (`blob.py`). After each: look at the sheet
+(`vace/strip/back048_1.jpg` ...), good strips into `vace/strip/top` (`water/`, `blob_1_*` into `strip/low`), sharpen (`tall/tall.py strips`, first delete the old `tall/up/...` of these pictures), `tall.py make`, `tall/pack.sh`.
+`Game/web/story.js` already knows tall films (`tall()`), not yet tested in the running game.
+
+## Before that (17:25 UTC, second account)
 
 **NEWEST ORDER of the owner (17:21 UTC), word for word: "Make sure you get rid of the enemy for now in my screens. I don't want them in my screens for now. So can you somehow bring back my screens without the enemy in them?"**
    → **NO ENEMY IN THE GAME.** He is taken out completely (17:22 UTC): no code, no picture, no sound, no test of him in `Game/`, the golden buttons are again exactly those from before him (31 in Room 1, 32 in the laundry room).

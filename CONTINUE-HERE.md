@@ -54,6 +54,10 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
   He is built into the ride (see `NOW.md`). "Keep my existing pink character, purple hat, tunnel, lighting, camera, controls, and gameplay." "Always leave a reachable opening for the player to escape."
   **Then the owner decided (22 Dec, 17:21 UTC), word for word: "Make sure you get rid of the enemy for now in my screens. I don't want them in my screens for now. So can you somehow bring back my screens without the enemy in them?"**
   → There is NO enemy in the game. Do not build one and do not bring Suds back unless the owner asks for it. His finished parts are kept in `Studio/enemy-suds/`.
+- **NEWEST WISH (22 Dec, 17:56 UTC): a new enemy, first only as pictures.** The whole message word for word: `Studio/enemy-dial/README.md`. In short: something that tries to stop him or ends the level, that makes sense inside
+  a laundry machine, "creative, luxurious, fun and goofy, but also very intelligent and unique, including how it comes into the game", it does not have to be a monster. "First, show me images of the Cycle Dial and the Lint Trap."
+  → Three pictures were sent at 18:17, 18:26 and 18:27 UTC (`Studio/enemy-dial/`): the dial ticking, the dial on SPIN, the Lint Trap closing. My pick: both together. **Wait for the owner's yes, no or changes; build nothing of it
+  into the game before that.** Rejected: Count Sockula (a sock villain), Suds. "The kind of thing I mean": The Drain, if it is connected to the laundry machine.
 - **And (22 Dec, 12:31 UTC), word for word:** "make sure that the gold [rings], you know, like where he's swimming through, [...] the color looks good. It looks like my approved video [...] Make sure it doesn't
   look like faded [...] every little detail is very, very important to me. So make sure every little even small thing that doesn't look right to you, please fix it, so it doesn't look messy for my game."
 - Leave the ending as it is. The owner will make a new ending movie with the girl from the opening (same face, hair, pyjamas). Later: he
