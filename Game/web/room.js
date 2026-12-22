@@ -219,8 +219,9 @@
      this.lastLaunch=this.lastLand=this.lastButton=-10;this.squash=0;
      this.score=this.combo=0;this.perfect=0;this.orbit=0;this.steered=this.leapt=0;
      this.past=[{t:0,x:0,on:1}];this.fx=[];this.spray=0;
-     // giants: the video's own big buttons, [picture, worth, x, y]. With a place they are a line on the water.
-     this.giants=f.list('giants',(g,r)=>{const [n,worth,x,y]=[g].flat();return {t:r.from+n/r.info.fps,worth:worth||GIANT,at:y?[x,y]:null,taken:false}});
+     // giants: the video's own big buttons, [picture, worth, x, y, half width]. With a place they are a line on the water.
+     // Half width 0: the video shows its burst by itself, also when he steers.
+     this.giants=f.list('giants',(g,r)=>{const [n,worth,x,y,half]=[g].flat();return {t:r.from+n/r.info.fps,worth:worth||GIANT,at:y?[x,y,half===undefined?84:half]:null,taken:false}});
      this.rings=f.list('rings',(q,r)=>{const [n,power]=[q].flat();return {t:r.from+n/r.info.fps,power:power||0,taken:false}});
      this.buttons=f.list('buttons',([t,x,high,way],r)=>({t:r.from+t,x,high:high||0,room:r,way:way||null,far:r.info.far||1.65,taken:false,gone:false}));
      this.end=f.length;
@@ -293,7 +294,7 @@
      for(const g of this.giants)if(!g.taken&&t>=g.t){
        g.taken=true;this.score+=g.worth;this.lastButton=this.t;this.perfect++;
        if(g.at){                         // the video lets it burst where he sits; beside it or above it the game does
-         if(this.air>=0||abs(this.x)>16)this.fx.push({type:'gold',at:this.real,x:0,high:0,at_:g.at,big:1.7,seed:this.score});
+         if(g.at[2])this.fx.push({type:'gold',at:this.real,x:0,high:0,at_:g.at,big:true,show:this.air>=0?1:0,seed:this.score});
          this.emit('button',this.combo++);
        }else this.emit('clear');
      }
@@ -499,7 +500,7 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
 
  // Small pictures cut from the same video: gold button, foam, sparks.
  const BIT={ // x,y,w,h in art/bits.webp
-   coin:[0,0,256,256],rim:[256,0,256,256],glow:[512,0,128,128],shade:[768,0,256,128],spark:[640,0,128,64],drop:[640,64,64,64]};
+   coin:[0,0,256,256],rim:[256,0,256,256],glow:[512,0,128,128],shade:[768,0,256,128],drop:[640,64,64,64],lit:[1024,0,256,192],star:[1280,0,128,128]};
  for(let i=0;i<6;i++)BIT['crown'+i]=[2+444*(i%3),258+376*(i/3|0),440,370];   // water he throws up, six pictures
  const BW_=1536,BH_=1024;
 
@@ -773,6 +774,7 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      // Water from the video, thrown up all round him: he sits in the middle of it.
      for(const e of g.fx){
        const t=g.real-e.at,kind=SPLASH[e.type];
+       if(e.type==='gold')this.burst(g,e,t,cam,false);
        if(!kind)continue;
        const power=kind.power*(e.type==='ring'?e.power:1),p=t/kind.life;
        if(power<=.01||p>=1)continue;
@@ -808,28 +810,43 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
        else if(e.type==='drop'){
          const h=e.seed,h2=B.hash(floor_(e.seed*9973)),h3=B.hash(floor_(e.seed*7919)+3);
          this.drop(x0+e.side*(62+30*h3),y0-4-22*h2,e.side*(90+210*h),-(60+190*h2),t,1.3+2.6*h3*h3,(1-smooth(.16,.40+.2*h,t))*.75);
-       }else if(e.type==='gold'&&t<BURST){
-         // The button lights up and bursts into soft golden sparkles, like the big ones in the video. The stream carries them along.
-         const [bx,by]=e.at_?[e.at_[0]-cam,e.at_[1]]:[FAR_X-2+e.x-cam,FAR_Y+LINE_-(e.high||34)],big=e.big||1,n=big>1?46:26;
-         const lit=1-smooth(.03,.24,t),r=(58+210*t)*big;
-         this.quad('glow',bx,by,r*1.25,r,0,1,.72,.20,.95*lit);this.quad('glow',bx,by,r*.80,r*.62,0,1,.94,.62,1-smooth(.02,.17,t));
-         for(let i=0;i<n;i++){
-           const h=B.hash(i*13+e.seed*37),h2=B.hash(i*57+e.seed*11+5),h3=B.hash(i*29+e.seed*7+1),an=TAU*(i+h*.9)/n*3,v=(26+92*h2)*(big>1?1.35:1);
-           const f=1-exp(-t*6.5),x=bx+cos(an)*v*f*1.2,y=by+sin(an)*v*f*.86+8*t,go=1+(.75+.9*h3)*t;   // outwards, then past the camera
-           const a=smooth(0,.05,t)*(1-smooth(.18+.20*h3,.42+.33*h3,t));
-           if(a<=.01)continue;
-           const px=FAR_X+(x-FAR_X)*go,py=FAR_Y+(y-FAR_Y)*go,l=(2.4+5.2*h*h)*(big>1?1.35:1)*go*(.82+.18*sin(t*31+i*2.4));
-           this.quad('glow',px,py,l*3.1,l*3.1,0,1,.60,.12,.62*a);this.quad('glow',px,py,l*1.55,l*1.55,0,1,.90,.46,a);
-           if(i%4===0){this.quad('spark',px,py,l*2.6,l*.62,0,1,.95,.66,a);this.quad('spark',px,py,l*2.6,l*.62,TAU/4,1,.95,.66,a)}   // some twinkle like little stars
-         }
+       }else if(e.type==='gold')this.burst(g,e,t,cam,true);
+     }
+   }
+   // A taken button lights up and bursts into golden sparkles. Both are cut from the video, the light in the button and the sparkle,
+   // and as in the video it happens behind him; only a few sparkles fly in front of him.
+   burst(g,e,t,cam,front){
+     if(t>=BURST)return;
+     if(e.big)e.show=max(e.show,smooth(4,16,abs(g.x)));               // where he sits the video itself shows it
+     const v=e.big?e.show:1;
+     if(v<.01)return;
+     const [bx,by]=e.at_?[e.at_[0]-cam,e.at_[1]]:[FAR_X-2+e.x-cam,FAR_Y+LINE_-(e.high||34)],r=e.big?e.at_[2]:31,flat=e.big?.74:1,n=e.big?72:26,k=1+1.6*t;
+     if(!front){
+       const haze=smooth(0,.04,t)*(1-smooth(.09,.34,t)),lit=1-smooth(.045,.13,t),white=smooth(.015,.05,t)*(1-smooth(.075,.18,t));
+       this.quad('glow',bx,by,r*2.3*k,r*2.3*flat*k,0,1,.80,.36,.85*haze*v);
+       if(e.big)this.quad('lit',bx,by,r*1.4*k,r*1.05*k,0,1,1,1,lit*v);
+       else{this.quad('coin',bx,by,r*k,r*k,0,1.25,1.25,1.25,lit);this.quad('glow',bx,by,r*1.7*k,r*1.7*k,0,1,.96,.66,lit)}
+       if(white*v>.01)for(let i=0;i<9;i++){                            // a cloud of light for a moment
+         const an=TAU*i/8,d=i<8?r*(.55+.22*B.hash(i+e.seed*19)):0,l=r*(i<8?.80:1.25)*k;
+         this.quad('glow',bx+cos(an)*d*k,by+sin(an)*d*flat*k,l,l,0,1,.95,.60,white*v);
        }
+     }
+     for(let i=0;i<n;i++){
+       if((i%(e.big?6:4)===0)!==front)continue;
+       const h=B.hash(i*13+e.seed*37),h2=B.hash(i*57+e.seed*11+5),h3=B.hash(i*29+e.seed*7+1),h4=B.hash(i*83+e.seed*3+2),an=TAU*h;
+       const a=smooth(.01,.06,t)*(1-smooth(.15+.20*h3,.28+.44*h3,t))*v;
+       if(a<=.01)continue;
+       const d=r*Math.sqrt(h2)*(1+(e.big?1.0:1.7)*(1-exp(-t*7))*(.5+h4)),go=1/max(.3,1-1.1*t*(.45+.8*h4));     // outwards, then past the camera with the stream
+       const px=FAR_X+(bx+cos(an)*d-FAR_X)*go,py=FAR_Y+(by+sin(an)*d*flat-FAR_Y)*go;
+       const l=mix(r*(e.big?.30:.5),(e.big?7.5:6.5)+(e.big?10:7)*h3*h3,smooth(.03,.16,t))*go*(.88+.20*sin(t*38+i*2.1));
+       this.quad('star',px,py,l,l,(h4-.5)*.7,1,1,1,a);
      }
    }
  }
  // jump, landing, rainbow ring: how big and how long the water flies
  const SPLASH={launch:{power:.55,size:.50,life:.22,low:26,drops:14,force:.7},land:{power:1,size:.80,life:.40,low:22,drops:40,force:1},ring:{power:1,size:1.04,life:.46,low:8,drops:64,force:1.35}};
  // STEP: pictures between two of his last places. RUN: how fast the water runs, if the file does not say it.
- // ABOVE: how a button in the air rises over the camera when he has passed under it. TOUCH: so near he takes it (then a button never slides through him untaken). AWAY: seconds until a missed button has surely left the picture. BURST: how long the golden sparkles of a taken one can be seen.
+ // ABOVE: how a button in the air rises over the camera when he has passed under it. TOUCH: so near he takes it (then a button never slides through him untaken). AWAY: seconds until a missed button has surely left the picture. BURST: how long the sparkles of a taken one can be seen.
  const ABOVE=430,AWAY=.9,TOUCH=84,BURST=.76,STEP=.32,RUN=6.0e-4,LINE_=303,FAR_X=240,FAR_Y=320,floor_=Math.floor;
  // Where the slide bends, a button's way stands in the file: its first
  // picture, then x*4, y*4, nearness*1000, lean*1000, radius*10 per picture.

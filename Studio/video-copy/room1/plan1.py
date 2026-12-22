@@ -1,5 +1,5 @@
 # plan1.py : everything that happens in Room 1 -> plan.json
-#  giants: the video's own line of floating gold buttons: [picture, worth, x, y]; the video lets each of them burst there.
+#  giants: the video's own line of floating gold buttons: [picture, worth, x, y, half width]; the video lets each of them burst there.
 #  rings:  the six rainbow rings: picture, or [picture, how big the game's own splash is] where the video itself has only a small one.
 #  buttons: small spinning gold buttons: [seconds, x at him, height, [first picture, [x*4, y*4, nearness*1000, lean*1000, radius*10, ...]]].
 #           They ride on the river exactly like the video's own ones (flow.py), appear behind the crest of the water and come towards him.
@@ -20,10 +20,11 @@ def way(n,x,high):
         o.append((f,[round(X*4),round((Y-h*k)*4),round(k*1000),0,round(32*sz*k*10)]))
     o.sort();return [o[0][0],sum((v for _,v in o),[])]
 if __name__=='__main__':
-    T=tracks();G=[]
+    G=[];FIT=np.load('btnfit.npy')
     for k,t in ARR.items():
         if k=='A': continue
-        i=int(t);a=T[k][i];b=T[k].get(i+1,a);u=t-i;G.append([t,5,round(a[0]*(1-u)+b[0]*u),round(a[1]*(1-u)+b[1]*u)])
+        q=FIT[FIT[:,0]==ord(k)-65];u,v=q[-2],q[-1];t=44 if k=='B' else t;e=lambda i:float(v[i]+(v[i]-u[i])*(t-v[1]))                      # exactly where the button lies and how big it is when it bursts (btnfit.py)
+        G.append([t,5,round(e(2),1),round(e(3),1),0 if k=='B' else round(e(4),1)])                                                        # B bursts beside him in the video itself, also when he steers: the game adds nothing (size 0)
     B=[]
     for x,ns in ROW:
         for n in ns: hi=x=='H';w=way(n,0 if hi else x,hi);B.append([round(int(n)/24+1/48,4),0 if hi else x,250 if hi else 0,w])

@@ -33,7 +33,7 @@ if __name__=='__main__':
             if f==44:                                                     # below the line the drawn one takes over the light of the real half
                 P,al=glow(W);d,X,Y=line(e2);G=(F-(W*(1-al[...,None])+P))*(al>.5)[...,None];G=cv2.GaussianBlur(G,(0,0),2.);G=cv2.remap(G.astype(np.float32),X,Y,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE);P=P+G*(al*np.exp(-np.maximum(d,0)/30))[...,None]
             else:
-                P,al=burst(f,F,W,e2,A);k=float(np.interp(f,(49,53),(1,0)));P=P*k;al=al*k
+                P,al=burst(f,F,W,e2,A);k=float(np.interp(f,(48,51),(1,0)));P=P*k;al=al*k
             C=W*(1-al[...,None])+P
         keep=(1-ss(0.,.9 if 44<=f<=52 else .02,m))[...,None];C=C*(1-keep)+F*keep
         M[...,0]=(m*255+.5).astype(np.uint8);cv2.imwrite(D+f'{f:03d}.png',(C.clip(0,1)*255+.5).astype(np.uint8));cv2.imwrite(D+f'{f:03d}_m.png',M)
