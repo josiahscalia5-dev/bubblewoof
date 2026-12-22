@@ -50,7 +50,7 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 
 The owner played the app on their real phone and sent a recording (not in this repository: it shows private things of their phone). It runs evenly there. Then three new wishes came. In this order:
 
-1. [ ] **A file for ChatGPT** (asked 11:29 UTC): one PDF for the phone with everything built, all screens as pictures, the rules and what is being worked on. Made in `Studio/for-chatgpt/`.
+1. [x] **A file for ChatGPT** (asked 11:29 UTC): made and sent at 11:37 UTC, PDF and one picture with all screens, in `Studio/for-chatgpt/` (its README says how to renew it).
 2. [x] **Two short stops of 0.2 s** seen in the recording, where the ride begins and at the golden doorway: a film that starts silently and gets loud a moment later stands still until the
       phone's loudspeaker is ready. Fixed in `Game/web` (`room.js`, `story.js`, `app.js`), all tests good. [ ] Not in a test app yet: build it when 3 and 4 are in, or before.
 3. [ ] **The blue whirlpool, "where he twirls around and is about to get sucked into the new world … it doesn't look right to me".** Found: in pictures 69 to 97 of `whirlpool.mp4` the AI video turns
