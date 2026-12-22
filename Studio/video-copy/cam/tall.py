@@ -32,9 +32,9 @@ def window(s,T,k,x0):
     i=round((x0+MX+EX)*K);q=np.s_[:,i:i+768];m=(cv2.resize(k[q],(512,512),interpolation=cv2.INTER_AREA)>.02).astype(np.float32);r=lama(s,cv2.resize(T[q],(512,512),interpolation=cv2.INTER_AREA),m)
     r=r+(r-lp(r,1.3))*.6;r=cv2.resize(r,(768,768),interpolation=cv2.INTER_CUBIC);w=np.maximum(lp(k[q],2.5),k[q])[...,None];o=T.copy();o[q]=o[q]*(1-w)+r*w;return o.clip(0,1)
 def below(P):
-    """the water below the video: the same water 1.4 times closer"""
-    y0,ya,z=796.,684.,1.4;r=np.s_[round((y0+MT)*K):];X,Y=240+(xx[r]-240)/z,ya+(yy[r]-y0)/z;p=at(P,X,Y,-MX,-MT);w=ss(y0+2,846,yy[r]);n=round((846-y0)*K)
-    d=(P[r][:n]-p[:n]).mean(0,keepdims=True);d=cv2.GaussianBlur(d,(0,0),sigmaX=60,sigmaY=.1);d=(.6*d.mean(-1,keepdims=True)+.4*d).clip(-.07,.07);p=p+d*(1-.8*ss(846,1000,yy[r]))[...,None];o=P.copy();o[r]=P[r]*(1-w[...,None])+p*w[...,None];return o.clip(0,1)
+    """the water below the video: the same water once more, larger, drawn out from the point under him where the lines of his wake begin"""
+    z,ay=.622,560.;r=np.s_[round((796+MT)*K):];X,Y=xx[r],yy[r];p=at(P,240+(X-240)*z,ay+(Y-ay)*z,-MX,-MT);w=ss(799,846,Y);n=round(50*K)
+    d=(P[r][:n]-p[:n]).mean(0,keepdims=True);d=cv2.GaussianBlur(d,(0,0),sigmaX=60,sigmaY=.1);d=(.6*d.mean(-1,keepdims=True)+.4*d).clip(-.07,.07);p=p+d*(1-.8*ss(846,1000,Y))[...,None];o=P.copy();o[r]=P[r]*(1-w[...,None])+p*w[...,None];return o.clip(0,1)
 def go(s,g,nb,way):
     T=wide(g);t=np.s_[:162];k=np.zeros((TH,TW),np.float32);k[:158]=1
     if nb is None: T=window(s,T,k,-180);k[:,:round((250+MX+EX)*K)]=0;T=window(s,T,k,148)
@@ -44,7 +44,8 @@ def go(s,g,nb,way):
     I=np.zeros((CH,CW,3),np.float32);I[156:1428,72:792]=inn(g);a=round(EX*K);r=np.s_[:TH];sd=np.s_[156:1428]
     W0=T[:,a:a+CW];Q=inn(g);o_=np.maximum(xx-480,-xx);cop=at(Q,np.where(xx>240,xx-62,xx+62)[sd],yy[sd]);w=ss(-16,-1,o_[sd])[...,None];I[sd]=I[sd]*(1-w)+cop*w          # the water beside: the same water 62 px further in
     m=1-ss(385,406,yy[r]);I[r]=I[r]*(1-m[...,None])+W0*m[...,None]
-    d=cv2.GaussianBlur((I[159:183].mean(0)-I[129:153].mean(0))[None],(0,0),sigmaX=30,sigmaY=.1)[0].clip(-.13,.13);t=np.s_[:156];I[t]=(I[t]+d[None]*np.exp(yy[t]/75)[...,None]).clip(0,1)          # the strip takes on the light of the wall just below it
+    u,l=I[129:153].min(-1).mean(0),I[159:183].min(-1).mean(0);d=cv2.GaussianBlur((l-u).clip(-.08,.08)[None].astype(np.float32),(0,0),sigmaX=45,sigmaY=.1)[0].clip(-.05,.05);t=np.s_[:156]
+    I[t]=(I[t]+d[None,:,None]*np.exp(yy[t]/75)[...,None]).clip(0,1)          # the strip takes on the brightness of the wall just below it (lamps and stars do not count)
     return below(I),(k[:,a:a+CW]).mean()*TH/CH
 def write(g,P):
     t=f'ext/{g}.{os.getpid()}.png';cv2.imwrite(t,(P*255+.5).astype(np.uint8),[cv2.IMWRITE_PNG_COMPRESSION,2]);os.replace(t,f'ext/{g}.png')

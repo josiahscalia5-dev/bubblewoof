@@ -1,0 +1,55 @@
+# comp.py part parts [pictures...] : the finished camera turn out/NNN.png (864x1680), NNN = 154..207 (whirlpool numbers); 154 follows on the whirlpool's last picture (153), after 207 comes room 1's file (its picture 12)
+import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/cam")
+from cl import *
+CH,CW,MX,MT=1680,864,48,104;yy,xx=np.mgrid[0:CH,0:CW].astype(np.float32);xx=(xx+.5)/K-MX;yy=(yy+.5)/K-MT;R1=S+'/r1/'
+WG,WT=np.load('way.npy');M=np.load('wallmove.npz');DX=np.array([(M[f'back_{g}']@np.array([240,330,1.]))[0]-240 for g in range(154,207)]);CU=lambda g:DX[:max(int(g)-153,0)].sum()
+rd=lambda p:cv2.imread(p).astype(np.float32)/255
+def at(P,X,Y,x0=-MX,y0=-MT,k=K,b=cv2.BORDER_REPLICATE,m=cv2.INTER_CUBIC): return cv2.remap(P,((X-x0)*k-.5).astype(np.float32),((Y-y0)*k-.5).astype(np.float32),m,borderMode=b)
+# ---- room 1's first pictures behind him, coming in with the camera
+SH={199:45,200:33,201:22.5,202:14,203:7.5,204:3,205:.8,206:0,207:0}
+def shift(g): return SH[g] if g>=199 else 58+(CU(198)-CU(g))*1.08
+XB={186:620,187:560,188:500,189:440,190:380,191:315,192:255,193:200,194:155,195:120,196:90,197:66,198:45,199:20,200:-15,201:-60,202:-110}
+def room(p,clean=True):
+    E=rd(R1+f'ext/{p:03d}.png')
+    if not clean: return E
+    a=cv2.imread(R1+f'mat/{p:03d}.png',0).astype(np.float32)/255;a=cv2.dilate(a,np.ones((11,11)));a=lp(a,3.);m=at(a,xx,yy,80,380,1.6,cv2.BORDER_CONSTANT,cv2.INTER_LINEAR)[...,None];c=at(rd(R1+f'cw/{p:03d}.png'),xx,yy,-48,300,1.);return E*(1-m)+c*m
+def stat(P,m): w=m/m.sum();u=(P*w[...,None]).sum((0,1));return u,np.sqrt((((P-u)**2)*w[...,None]).sum((0,1)))
+WALL=((yy<330)&(yy>-90)).astype(np.float32);WATER=((yy>520)&(yy<1000)).astype(np.float32);_r=room(0);RW,RT=stat(_r,WALL),stat(_r,WATER*(np.abs(xx-240)>150))
+def grade(P,g):
+    """the whirlpool's light goes over into room 1's"""
+    k=ss(176,196,g)*.75
+    if k<=0: return P
+    o=[]
+    for m,(u1,s1) in ((WALL,RW),(WATER*(np.abs(xx-240)>150),RT)): u,s=stat(P,m);o.append((P-u)*(1+((s1/s).clip(.8,1.25)-1)*k)+u+(u1-u)*k)
+    w=ss(400,520,yy)[...,None];return (o[0]*(1-w)+o[1]*w).clip(0,1)
+def back(g):
+    if g<=201: A=grade(rd(f'ext/{min(g,206)}.png'),g)
+    if g<187: return A
+    s=shift(g);p=max(0,g-196);X=xx-s*np.maximum(0,1-np.maximum(yy-283,0)/401.);R=at(room(p),X,yy) if s>.05 else room(p)
+    if g>=202: return R.clip(0,1)
+    w=ss(XB[g]-45,XB[g]+45,xx)[...,None];return (A*(1-w)+R*w).clip(0,1)
+# ---- him
+def figure(g):
+    f=cv2.imread(f'fig/{g}.png',-1).astype(np.float32)/255;a=f[...,3:];return np.dstack([f[...,:3]*a,a])            # premultiplied, 720x720 for x 0..480, y 250..730
+SP=cv2.imread(S+'/turn/tex/spriteA.png',-1).astype(np.float32)/255;SP[...,:3]*=SP[...,3:]
+def him_on(g):
+    F=at(figure(g),xx,yy,0,250,K,cv2.BORDER_CONSTANT);k={154:1.,155:.75,156:.42,157:.14}.get(g,0)
+    if k: F=F*(1-k)+at(SP,xx,yy,36,262,922/410.,cv2.BORDER_CONSTANT,cv2.INTER_AREA if False else cv2.INTER_CUBIC)*k
+    return F.clip(0,1)
+def base(g): q=ss(165,199,g);return 612+(684-612)*q
+def ground(P,F,g):
+    """his mirror image and the shade where he touches the water"""
+    b=base(g)+4;t=np.maximum(yy-b,0);wob=2.2*np.sin(yy*.55+g*.9)*ss(0,30,t)+1.4*np.sin(yy*.23-g*.6);m=at(F,xx+wob,b-t*1.05);k=.34*np.exp(-t/42)*(yy>b-1)*(1-ss(186,196,g));m=cv2.GaussianBlur(m,(0,0),1.6)
+    P=P*(1-m[...,3:]*k[...,None])+m[...,:3]*k[...,None];w=.5*F[...,3].max(0)
+    e=np.exp(-(((xx-240)/112)**2+((yy-b+2)/17)**2)**1.2);return P*(1-(.38*e*(1-.6*ss(190,200,g)))[...,None])
+def shot(g):
+    P=back(g);F=him_on(g);P=ground(P,F,g);O=P*(1-F[...,3:])+F[...,:3];e=ss(200.5,205.5,g)
+    if e>0: O=O*(1-e)+room(g-196,False)*e
+    k={154:.8,155:.55,156:.3,157:.12}.get(g,0)
+    if k:                                                        # the two small signs go out softly
+        n=cv2.resize(nat(g),(720,1272),interpolation=cv2.INTER_CUBIC);c=np.zeros((848,480),np.float32);c[804:842,312:468]=1;c[12:58,2:64]=1;c=cv2.resize(lp(c,1.5),(720,1272))[...,None]*k;O[156:1428,72:792]=O[156:1428,72:792]*(1-c)+n*c
+    return O.clip(0,1)
+if __name__=='__main__':
+    os.makedirs('out',exist_ok=True);a,n=int(sys.argv[1]),int(sys.argv[2])
+    for g in [int(v) for v in sys.argv[3:]] or range(154,208):
+        if g%n==a: cv2.imwrite(f'out/{g}.png',(shot(g)*255+.5).astype(np.uint8),[cv2.IMWRITE_PNG_COMPRESSION,2]);print(g,flush=True)
