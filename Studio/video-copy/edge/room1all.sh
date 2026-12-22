@@ -1,0 +1,3 @@
+# room1all.sh : Room 1's outer edges and golden bursts, all steps in the right order (join, slide, seam0, burstline, slide again near the first burst)
+T=/tmp/claude-0/s/518830892029/scratchpad; cd $T/edge; set -e; n=${WORK:-2}; par(){ local s=$1; shift; for k in $(seq 0 $((n-1))); do nice -n 6 python3 -I $s $k $n "$@" > log_${s%.py}_$k.txt 2>&1 & done; wait; }
+nice -n 6 python3 -I edge.py join LR | tail -2; date -u +%H:%M:%S; par slide.py; date -u +%H:%M:%S; nice -n 6 python3 -I seam0.py | tail -1; par burstline.py; par slide.py 43 66; date -u +%H:%M:%S; tail -n 1 log_*.txt; echo room1all done
