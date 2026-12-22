@@ -29,6 +29,7 @@ def back2(n):
     if p>0:                                                                                           # Room 1 begins to live
         X=xx-sh*law(yy);R=at(live(p),X,yy);k=ss(-44,-26,X)[...,None];P=P*(1-k)+R*k
     q=old(n);o=grade(rd(f'ext/{min(n,206)}.png'),q);nn=ss(184,197,n)                                    # the film's own living water near him goes over into Room 1's calm water in time, not with an edge
+    nn=np.maximum(nn,ss(184.5,188.5,n)*ss(290,350,xx)*ss(585,640,yy))[...,None]                         # the foam clouds beside him dissolve a little earlier (their lower edge is cut off straight in the film)
     if n<=N0:seam=1-ss(CUT-60,CUT-20,u);near=np.maximum(ss(505,600,yy),seam);O=P*(1-near[...,None])+o*near[...,None]
     elif p==0:near=(ss(490,590,yy)*(1-ss(204,205,n)))[...,None];O=P*(1-near)+(o*(1-nn)+C0*nn)*near
     else:O=P*(1-ss(600,684,yy)[...,None])+C0*ss(600,684,yy)[...,None]

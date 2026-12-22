@@ -1,29 +1,31 @@
-# wall2.py : the invented part of the wall above the video in the camera turn (pieces 168 and 180 of cam/topwall.py), painted anew with the free painter (sd/) in windows of 512x512, so that the knitting goes on without a visible row
-#  -> cam/wall/180.npz, 168.npz (old ones: cam/wall_old). Then: cam/topwall.py all ... , cam/comp.py, bridge/wide.py, bridge/swing.py
-import sys,os;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/bridge');os.chdir('/tmp/claude-0/s/518830892029/scratchpad/cam');A0=sys.argv[:];sys.argv=['x','no']
-sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/cam');sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/sd')
-exec(open('topwall.py').read().split("if __name__=='__main__' and sys.argv[1]=='pieces'")[0].replace('Y0,Y1=-200,700,-160,240','Y0,Y1=-200,700,-104,408'))
-from ask import ask
-from wide import sharp
+# wall2.py : the knitted wall above the video in the camera turn (pieces 154, 168, 180, 190 of cam/topwall.py): the row where the invented knitting meets the film's own is healed (LaMa closes a narrow strip along it),
+#  so that no line is seen at y = 0 -> cam/wall/*.npz (the old ones stay in cam/wall_old). Then: cam/topwall.py all, cam/comp.py, bridge/wide.py, bridge/swing.py
+import sys,os;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/open');os.chdir('/tmp/claude-0/s/518830892029/scratchpad/cam');A0=sys.argv[:];sys.argv=['x','no']
+from plate import *
+sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/cam')
+exec(open('topwall.py').read().split("if __name__=='__main__' and sys.argv[1]=='pieces'")[0])
 B='/tmp/claude-0/s/518830892029/scratchpad/bridge/'
-def load(k,d='wall_old'):
-    """a piece of the old kind (y -160..240) on the taller canvas (y -104..408)"""
-    z=np.load(f'{S}/cam/{d}/{k}.npz');o=z['o'].astype(np.float32)/65535;w=z['w'].astype(np.float32)/255;j=round(56*K);O=np.zeros((HH,WW,3),np.float32);V=np.zeros((HH,WW),np.float32);n=600-j;O[:n]=o[j:];V[:n]=w[j:];return O,V
-PR='cozy tunnel wall of thick chunky knitted wool with vertical braids in purple and pink, golden arch with glowing round light bulbs, 3d animated movie, highly detailed, soft depth of field'
-def paint(o,m,seed,name,starts=(144,0,388)):
-    """o (K=1.5), m where to paint (1): three windows of 512x512 at K=1, one after the other; then as sharp as the rest"""
-    q=cv2.resize(o,(900,512),interpolation=cv2.INTER_AREA);k=(cv2.resize(m,(900,512),interpolation=cv2.INTER_AREA)>.02).astype(np.uint8);q=(q*255+.5).clip(0,255).astype(np.uint8)
-    for i,x in enumerate(starts):
-        c=k[:,x:x+512];
-        if not c.any():continue
-        r=ask(cv2,f'{name}_s{seed}_w{i}',q[:,x:x+512],c*255,PR,seed=seed+i,cfg=1.5,steps=8);a=lp(cv2.erode(c,np.ones((5,5))).astype(np.float32),1.2)[...,None];a=np.maximum(a,cv2.erode(c,np.ones((9,9)))[...,None]);q[:,x:x+512]=(q[:,x:x+512]*(1-a)+r*a+.5).astype(np.uint8);k[:,x:x+512]=0
-    r=cv2.resize(sharp(q),(WW,HH),interpolation=cv2.INTER_AREA);kk=cv2.erode(m,np.ones((7,7)));a=lp(kk,2.);ring=((cv2.dilate(m,np.ones((41,41)))>0)&(m==0)).astype(np.float32);d=masked(o-r,ring,14.);d=d*ss(.004,.05,lp(ring,14.))[...,None]
-    return o*(1-a[...,None])+(r+d).clip(0,1)*a[...,None]
-def store(k,N):
-    z=np.load(f'{S}/cam/wall_old/{k}.npz');o=z['o'].copy();w=z['w'].copy();j=round(56*K);n=600-j;o[j:]=(N[:n].clip(0,1)*65535+.5).astype(np.uint16);w[j:]=255;o[:j]=o[j:j+1];np.savez_compressed(f'{S}/cam/wall/{k}.npz',o=o,w=w)
+def load(k):z=np.load(f'{S}/cam/wall_old/{k}.npz');return z['o'].astype(np.float32)/65535,z['w'].astype(np.float32)/255
+def heal(se,o,m):
+    """closes the places m (narrow) of o in windows of 512x512 with a good overlap"""
+    q=(o*255+.5).clip(0,255).astype(np.uint8);out=o.copy();done=np.zeros(m.shape,np.float32)
+    for x in range(0,WW-511,WW-512>>2 or 1):
+        a=np.s_[:512,x:x+512];k=(m[a]>.02).astype(np.uint8)
+        if not k.any():continue
+        p=q[a].copy();p[k>0]=0;r=lama(se,p,k).astype(np.float32)/255;c=(np.minimum(np.arange(512)+1,512-np.arange(512))/256.).clip(0,1)[None]
+        if x==0:c[:,:256]=1
+        if x+512>=WW-1:c[:,256:]=1
+        w=c*k;t=done[a]+w;out[a]=np.where((k>0)[...,None],(out[a]*done[a][...,None]*(k>0)[...,None]+r*w[...,None])/np.maximum(t,1e-6)[...,None],out[a]);done[a]=t
+    e=lp((m>.02).astype(np.float32),1.2)[...,None]*0+(m>.02)[...,None];s=lp(cv2.erode((m>.02).astype(np.float32),np.ones((3,3))),1.)[...,None];return o*(1-s)+out*s
 if __name__=='__main__':
-    seed=int(A0[1]) if len(A0)>1 else 1;up=cy<3;R=[]
-    o,w=load(180);r,v=real(180);t=(cy>150)[...,None];o=np.where(t,r,o);m=up.astype(np.float32);N8=paint(o,m,seed,'w180');store(180,N8);R.append(N8);print(180,flush=True)
-    o,w=load(168);r,v=real(168);o=np.where((cy>150)[...,None],r,o);o4,w4=load(154);X,Y=put(move(168,154),cx,cy);a4=(lin(w4,(X-X0)*K-.5,(Y-Y0)*K-.5)>.98)&(X>-40)&(X<532)&up;o[a4]=tex(o4,X,Y,X0,Y0)[a4]
-    X,Y=put(move(168,180),cx,cy);a8=(X>-150)&up;o[a8]=tex(N8,X,Y,X0,Y0)[a8];m=(up&~a8&~(cv2.erode((a4|~up).astype(np.uint8),np.ones((9,9)))>0)).astype(np.float32);N=paint(o,m,seed,'w168',(300,0,388));store(168,N);R.append(N);print(168)
-    cv2.imwrite(B+'w12.jpg',(np.vstack([x[:420] for x in R])*255).astype(np.uint8),[1,90])
+    se=sess(4);R=[]
+    for k in ([int(v) for v in A0[1:]] or (154,168,180,190)):
+        o,w=load(k);n=np.sin(cx*.31)*2+np.sin(cx*.083+1)*3;band=(cy>-15+n)&(cy<4+n*.4);col=o.max(-1)-o.min(-1)
+        hot=cv2.dilate(((o.max(-1)>.86)).astype(np.uint8),np.ones((9,9)))>0                                # lamps, stars, comets keep their place
+        if k>154:                                                                                          # the edge itself: where pictures of the film show the wall and where they do not
+            _,wr=real(k);v=(wr>.5).astype(np.uint8);r_=np.ones((21,9));g_=(cv2.dilate(v,r_)>0)&(cv2.dilate(1-v,r_)>0)&(cy>-150)&(cy<30);band|=g_
+        m=band&~hot
+        line=(k==180)&(cy<12)&(np.abs(cx-(EDGE(cy)+79))<5)&~(cv2.morphologyEx((o.max(-1)>.93).astype(np.uint8),cv2.MORPH_OPEN,np.ones((13,13)))>0)      # a thin gap in the old piece, beside the arch
+        if k==154:m&=(cx>40)&(cx<540)
+        m=((m&(w>.3))|line).astype(np.float32);N=heal(se,o,m);z=np.load(f'{S}/cam/wall_old/{k}.npz');W2=z['w'].copy();W2[(cy<12)&(np.abs(cx-(EDGE(cy)+79))<5)&(k==180)]=255;np.savez_compressed(f'{S}/cam/wall/{k}.npz',o=(N.clip(0,1)*65535+.5).astype(np.uint16),w=W2);v=np.vstack([o[80:400],N[80:400]]);R.append(v);print(k,flush=True)
+        cv2.imwrite(B+f'w{k}.jpg',(v*255).astype(np.uint8),[1,92])
