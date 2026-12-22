@@ -46,8 +46,17 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 - [x] **New app with that built (08:25 UTC, same test key, goes over the older ones) and sent to the owner: this is the one to use.**
 - [ ] Honest scores out of 10 for the owner in the closing message.
 
-## What I am doing at this moment
+## What I am doing at this moment (22 Dec, 11:40 UTC)
 
-Everything of the owner's order is done and sent: the recording (05:17 UTC) and the test app (newest one built 08:25 UTC). There is no open step.
-The next step comes from the owner: they try the app on their real phone (never seen on a real phone yet: ask how smooth it is, whether the sound is right and whether Pause looks right), and they said
-they will make a new ending movie with the same girl. When it comes: put it into `Studio/originals/`, it becomes a film file of its own like the others; until then the old ending stays as it is.
+The owner played the app on their real phone and sent a recording (not in this repository: it shows private things of their phone). It runs evenly there. Then three new wishes came. In this order:
+
+1. [ ] **A file for ChatGPT** (asked 11:29 UTC): one PDF for the phone with everything built, all screens as pictures, the rules and what is being worked on. Made in `Studio/for-chatgpt/`.
+2. [x] **Two short stops of 0.2 s** seen in the recording, where the ride begins and at the golden doorway: a film that starts silently and gets loud a moment later stands still until the
+      phone's loudspeaker is ready. Fixed in `Game/web` (`room.js`, `story.js`, `app.js`), all tests good. [ ] Not in a test app yet: build it when 3 and 4 are in, or before.
+3. [ ] **The blue whirlpool, "where he twirls around and is about to get sucked into the new world … it doesn't look right to me".** Found: in pictures 69 to 97 of `whirlpool.mp4` the AI video turns
+      him into a long pink and purple rope with a pointed hat. To do: take the rope out of the whirlpool, let him go on circling as himself (cut out of the good pictures 57 to 66), smaller and
+      smaller into the light, and come out in the new world like in the video (good again from picture 99).
+4. [ ] **The opening with the girl should be "more fitting in a game"**, "not changing how the video is", "not the structure". The film itself stays untouched. Show the owner what is meant before
+      deciding matters of taste.
+
+Later: another recording by the owner with the new app, without Skip (the change from the girl to the whirlpool has not been seen on a real phone); the owner's new ending movie.

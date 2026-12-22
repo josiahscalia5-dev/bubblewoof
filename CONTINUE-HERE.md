@@ -68,7 +68,7 @@ What comes next stands in `Studio/video-copy/NOW.md`.
 Also tell the owner: the small gold buttons (worth 1) are an addition, `plan.json` can switch them off; the giant buttons are the video's own.
 The strips above and below the video on tall phones are made here. One whirlpool upload arrived empty (0 bytes). The whirlpool video still has
 the KlingAI mark. The girl film in the project is 480×848; if a sharper file exists, it simply replaces `Game/web/art/landing.mp4`. The
-repository is public. Nothing has been seen on a real phone yet.
+repository is public. Seen on the owner's real phone on 22 Dec, 10:55 UTC: it runs evenly there.
 
 ## Files
 

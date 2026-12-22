@@ -68,11 +68,13 @@ async function testGestures(){
 // Someone who steers to every button, at the display speeds phones have, with a video that needs time to start.
 async function ride(hz,{play=true,delay=.05,hang=0}={}){
   const trip=await journey(delay),marks=[],g=new FilmRide((name,n)=>marks.push([name,n]),trip),dt=1/hz;
+  BW.waits.on=[.22];                                         // a new phone: the game does not know it yet
   trip.play(true);let old=0,step=0,changes=0,was=0,both=0,n=0;const jumps=new Set();
   while(g.status==='riding'&&n++<hz*60){
     now+=dt*1000;await null;                                // let the players answer
     const stuck=hang&&g.t>5&&g.t<5.02&&hang-->0;            // the phone is busy: nothing moves
     if(!stuck)for(const f of trip.films)f.v.run(dt);
+    if(trip.at===0&&trip.now.v.start.new)trip.now.moves;     // like the opening: it looks how long this phone takes to start a film
     trip.step(dt);g.step(dt);
     assert(g.t>=old,'The clock never runs back');if(!stuck)step=Math.max(step,g.t-old);old=g.t;
     if(trip.at!==was){changes++;was=trip.at}
