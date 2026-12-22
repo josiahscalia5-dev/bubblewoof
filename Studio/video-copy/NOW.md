@@ -18,6 +18,10 @@ So this is the measure for World 3 now. IN PROGRESS: one idea made of the kingdo
 World 2 = rinse, World 3 = the last spin, then the round door opens and he comes home through the same door he went in. The golden ring with light bulbs (World 1, World 2) is the door. Being painted now; then: a story strip of the whole journey, a new end picture
 and a new prompt for KLING, all sent to the owner.
 
+**FOUND (23:50 UTC): the owner's own film inside the drum.** `20261221_125043973(1).mp4` (small pictures: `Studio/guides/spin.jpg`) and the golden round door that opens, `IMG_31609.mp4` (`Studio/guides/done.jpg`). Not in the project, only the small pictures.
+A page with both was sent at 23:51 UTC (`Studio/world-3-ideas/you-already-made-this.jpg`) with the request to look for them on the phone. **If the owner sends them:** save them in `Studio/originals/`, look at every second, and work out World 3 from them
+(passage from the last picture of World 2, the golden ring with the striped shirt, into the drum; the last seconds of the door film as the end). Show pictures and ask for the yes before building.
+
 What happens next:
 - **The owner says "1" or sends the KLING video of the kingdom:** go on with step 1 of "PAUSED BY THE OWNER" below (save the video in `Studio/originals/`, look at it, then piece 2: through the golden gate into the great hall).
 - **The owner takes 2, 3, a mix, or changes something:** make a new end picture (tools and commands in that README) and a new prompt, send both.
