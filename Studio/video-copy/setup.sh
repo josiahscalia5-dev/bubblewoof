@@ -4,9 +4,9 @@
 set -euo pipefail
 O=/tmp/claude-0/s/518830892029/scratchpad; W=${1:-$O}; H=$(cd "$(dirname "$0")" && pwd); R=$(cd "$H/../.." && pwd); t0=$SECONDS
 say(){ echo "[$((SECONDS-t0)) s] $*"; }
-mkdir -p "$W"/{whirl/mat,open/new,phone,r1/{n,logs,up,matte,matte_r,mat,pnt,ext,cw,pics,stage},r2/{stage,n,logs},turn/tex,cam/{n,up,mat,fil,ext,out,logs},t2/w,home,cover,cut/mv,apk,dl/m_general}
+mkdir -p "$W"/{whirl/mat,open/new,open/up,bridge,phone,r1/{n,logs,up,matte,matte_r,mat,pnt,ext,cw,pics,stage},r2/{stage,n,logs},turn/tex,cam/{n,up,mat,fil,ext,out,logs},t2/w,home,cover,cut/mv,apk,dl/m_general}
 put(){ [ -d "$H/$1" ] && cp -rp "$H/$1/." "$W/$2/" || true; }
-put room r2; put room1 r1; put stage r2/stage; put turn turn; put cam cam; put title cover; put cut cut; put start home; put phone phone; put whirl whirl; put open open; put models/general dl/m_general
+put room r2; put room1 r1; put stage r2/stage; put turn turn; put cam cam; put title cover; put cut cut; put start home; put phone phone; put whirl whirl; put open open; put bridge bridge; put sd sd; put models/general dl/m_general
 cp -p "$H"/{save.sh,stock.sh,get-sdk.sh} "$W"/; say "tools copied to $W"
 if [ "$W" != "$O" ] || [ "$R" != /home/user/bubblewoof ]; then
   grep -rlIE "$O|/home/user/bubblewoof" "$W" --include='*.py' --include='*.sh' --include='*.cjs' --include='*.js' --include='*.json' --include='*.html' 2>/dev/null | grep -v '/pylib/' | xargs -r sed -i "s|$O|$W|g;s|/home/user/bubblewoof|$R|g"
@@ -34,4 +34,5 @@ room(){ local n=$1 d=$2; [ -e $A/$n.mp4 ] || return 0; mkdir -p "$W"/$d/stage/sn
 room tube r2; room tunnel r1
 mkdir -p "$W"/r2/stage/aud; for n in landing whirlpool turn tunnel tube; do [ -e "$W"/r2/stage/aud/$n.wav ] || ffmpeg -v error -y -i $A/$n.mp4 -vn -ac 2 -ar 48000 "$W"/r2/stage/aud/$n.wav & done
 wait; ln -sfn sn "$W"/r1/stage/sg; [ -e "$W"/r1/stage/quick.webm ] || ln -sfn tunnel.webm "$W"/r1/stage/quick.webm; say "test copies of the films ready"
+say "for the free painter (only when something must be painted anew): cd $W/sd && bash install.sh && nohup ./env/bin/python -I serve.py 4 > serve.log 2>&1 &"
 echo "Ready in $W. Read Studio/video-copy/NOW.md and go on there."
