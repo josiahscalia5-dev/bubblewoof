@@ -1,0 +1,1 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']}),p=await b.newPage({viewport:{width:1080,height:800},deviceScaleFactor:1.35});await p.goto('file://'+__dirname+'/sheet.html');await p.waitForTimeout(500);await p.screenshot({path:'enemy-idea.jpg',type:'jpeg',quality:90,fullPage:true});await b.close()})();

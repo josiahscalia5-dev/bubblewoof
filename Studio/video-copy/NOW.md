@@ -85,7 +85,8 @@ The owner played the app on their real phone and sent a recording (not in this r
 7. [ ] **Gold buttons ("yellow coins") sharp**, clean and without glitches in the whole ride: when they come near, when he passes or takes them (`room.js` `coin()`, `front()`; the videos' own buttons too).
 8. [ ] **Something he must watch out for** (enemy or obstacle) in both rooms, in the look of the owner's world; steer round it or jump over it; touching it loses the game: friendly panel, start the ride again.
       **WAIT FOR THE OWNER'S YES before building it.** Owner, 22 Dec, 13:08 UTC, word for word: "Well, first tell me what enemy or whatever that tries to stop the main character succeeding in the level.
-      First tell me what you think it should be before doing it." "That main character, the pink character." My idea and the picture I sent: see the end of this list. Until the yes: go on with the other points.
+      First tell me what you think it should be before doing it." "That main character, the pink character." My idea (the grumpy lint monster) and the picture I sent at 13:12 UTC: `Studio/enemy-idea/README.md`.
+      Until the yes: go on with the other points.
       Must not ruin the game: nothing else changes.
 **Third message (12:31 UTC), word for word, about pictures of the end of the laundry room (last 2 s of the ride):**
 
