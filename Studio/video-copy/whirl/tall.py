@@ -33,14 +33,14 @@ def spread(D,k,q=4):
     return cv2.resize(out/np.maximum(got,1e-6)[...,None],(w,h),interpolation=cv2.INTER_CUBIC)
 def soft(m,g):                          # an edge that goes from 0 to 1 inside m
     d=cv2.distanceTransform(cv2.copyMakeBorder((m>0).astype(np.uint8),1,1,1,1,cv2.BORDER_REPLICATE),cv2.DIST_L2,5)[1:-1,1:-1];return np.clip(d/g,0,1).astype(np.float32)
-def world(n,far=14,first=1,last=111):
+def world(n,far=(27,14),first=1,last=111):
     I=np.zeros((TH_,TW,3),np.float32);inside=np.zeros((TH_,TW),np.uint8);I[-Y0:-Y0+H]=im(n);inside[-Y0:-Y0+H]=1
     M=np.zeros((TH_,TW),np.uint8);M[-Y0:-Y0+H]=mask(n,8);own=(inside>0)&(M==0)
     near=(cv2.dilate((~own).astype(np.uint8),np.ones((49,49),np.uint8))>0)&own;near[-Y0+12:-Y0+68,8:64]=0;near[-Y0+796:-Y0+846,304:]=0
     L=[]
     for step in (back,shift):
         x,y=GX,GY;m=n
-        for k in range(1,far+1):
+        for k in range(1,far[step is shift]+1):
             nx=m-1 if step is back else m+1
             if not first<=nx<=last or min(m,nx) not in CO:break
             x,y=(back(m,x,y) if step is back else shift(CO[m],x,y));m=nx;u,v=up(x),up(y)
@@ -56,7 +56,47 @@ def world(n,far=14,first=1,last=111):
         out=out*(1-a[...,None])+F*a[...,None];got=np.maximum(got,(ok>0).astype(np.float32));age[a>.5]=k
     a=soft(own,7.);a=np.where(got<=0,own.astype(np.float32),a);out=out*(1-a[...,None])+I*a[...,None]
     empty=((got<=0)&~own).astype(np.uint8);return np.clip(out+.5,0,255).astype(np.uint8),empty,age,own
+# ---- what is still empty ---------------------------------------------------------------------------------------------
+yT,xT=np.mgrid[Y0:Y1,X0:X1].astype(np.float32)
+def light(n):                           # the middle of the gold light, from picture 86 on: the circle the bright rings have in common
+    t=np.clip((n-86)/9.,0,1);return np.array([242-7*t,345+33*t])
+def rings(o,e,n):
+    # the gold light is the same all around its middle: every distance from it gets the light that is seen at that distance elsewhere
+    c=light(n);r=np.hypot(xT-c[0],yT-c[1]);lim=min(230,int(48*1.19**(n-86)));k=(e==0)&(r<lim+4);q=np.clip(r.astype(int),0,lim+3)
+    w=np.bincount(q[k],minlength=lim+4).astype(np.float32);prof=np.stack([np.bincount(q[k],o[...,i][k].astype(np.float32),minlength=lim+4) for i in range(3)],1)
+    have=w>6;
+    if have.sum()<8:return o,e
+    prof=np.stack([np.interp(np.arange(lim+4),np.flatnonzero(have),prof[have,i]/w[have]) for i in range(3)],1);prof[0:3]=prof[3]
+    f=np.stack([np.interp(r,np.arange(lim+4),prof[:,i]) for i in range(3)],-1).astype(np.float32);m=(e>0)&(r<lim)
+    known=(e==0)&(cv2.dilate(m.astype(np.uint8),np.ones((41,41),np.uint8))>0)&(r<lim)
+    if known.sum()>200:f+=np.clip(spread(np.where(known[...,None],o.astype(np.float32)-f,0),known),-40,40)
+    o=o.astype(np.float32);a=cv2.GaussianBlur(cv2.dilate(m.astype(np.uint8),np.ones((7,7),np.uint8)).astype(np.float32),(0,0),3.)*(r<lim);a=np.maximum(a,m)[...,None]
+    return np.clip(o*(1-a)+f*a+.5,0,255).astype(np.uint8),np.where(m,0,e).astype(np.uint8)
+def turned(o,e,s=1.3,tell=None):
+    # outside: a whirlpool looks the same a size larger and turned a little. The turn that fits best is looked for.
+    c=C;dx,dy=xT-c[0],yT-c[1];r=np.hypot(dx,dy);th=np.arctan2(dy,dx);O=o.astype(np.float32);sm=cv2.GaussianBlur(O,(0,0),2.5);sm-=cv2.GaussianBlur(O,(0,0),30)
+    def at(b,img,how=cv2.INTER_LINEAR):
+        return cv2.remap(img,(c[0]+np.cos(th+b)*r/s-X0).astype(np.float32),(c[1]+np.sin(th+b)*r/s-Y0).astype(np.float32),how,borderMode=cv2.BORDER_CONSTANT,borderValue=[0]*4)
+    ee=e.astype(np.float32);zone=(e==0)&(r>300);best=(-9,0)
+    for b in np.radians(np.arange(-70,71,2.)):
+        k=zone&(at(b,1-ee)>.99);x,y=sm[k][::7],at(b,sm)[k][::7]
+        if len(x)<3000:continue
+        v=float((x*y).sum()/np.sqrt((x*x).sum()*(y*y).sum()));best=max(best,(v,b))
+    if tell is not None:tell.append((round(best[0],2),round(float(np.degrees(best[1])))))
+    F=O.copy();E=e.copy()
+    for _ in range(3):
+        if not E.any():break
+        k=at(best[1],1-E.astype(np.float32))>.98;f=at(best[1],F,cv2.INTER_CUBIC);ring=(E==0)&k&(cv2.dilate(E,np.ones((49,49),np.uint8))>0)
+        if ring.sum()>300:f=f+np.clip(spread(np.where(ring[...,None],F-f,0),ring),-60,60)
+        m=(E>0)&k;a=np.where(E>0,0,1-soft((E==0).astype(np.uint8),16.))*k;a=np.maximum(a,m)[...,None];F=F*(1-a)+f*a;E=np.where(m,0,E).astype(np.uint8)
+    F=np.clip(F+.5,0,255).astype(np.uint8)
+    if E.any():F=cv2.inpaint(F,E,4,cv2.INPAINT_TELEA)
+    return F
+def whole(n,tell=None):
+    o,e,k,own=world(n)
+    if n>=87:o,e=rings(o,e,n)
+    return turned(o,e,tell=tell) if e.any() else o
 if __name__=='__main__':
     p,q,a,b=[int(v) for v in sys.argv[1:5]];D=sys.argv[5] if len(sys.argv)>5 else 'world';os.makedirs(D,exist_ok=True)
     for n in range(a+p,b,q):
-        o,e,k,own=world(n);cv2.imwrite(f'{D}/{n:04d}.png',o);cv2.imwrite(f'{D}/{n:04d}_e.png',e*255);z=k[~own&(k<99)];print(n,'middle',np.median(z),'most',z.max(),'empty',int(e.sum()),'of it in the film',int(e[-Y0:-Y0+H].sum()),flush=True)
+        t=[];o=whole(n,t);cv2.imwrite(f'{D}/{n:04d}.png',o);print(n,t,flush=True)
