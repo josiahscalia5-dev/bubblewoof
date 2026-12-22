@@ -46,26 +46,31 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 - [x] **New app with that built (08:25 UTC, same test key, goes over the older ones) and sent to the owner: this is the one to use.**
 - [ ] Honest scores out of 10 for the owner in the closing message.
 
-## WHERE I AM RIGHT NOW (22 Dec, 14:10 UTC): four things are open at the same time. The tools are all in this folder
+## WHERE I AM RIGHT NOW (22 Dec, 14:40 UTC). Three things are open at the same time. All tools are in this folder
 
-**A. Strips above and below the girl's video (point 5 below), painted by the free film painter `vace/`** (Wan2.1-VACE-1.3B + Self-Forcing, both Apache-2.0; runs on the processor, about 6 minutes for 41 pictures).
-   - Why: the opening films are 480x848, the owner's phone is taller; the parts above and below were a blurred mirror image. New: `landing.mp4` and `whirlpool.mp4` become 720x1680 pictures (film x 0..480, y -104..1016).
-     `Game/web/story.js frame()` can already show such tall films (`TALL`), not tested yet.
-   - Start the painter: `cd vace; bash install.sh; nohup ../sd/env/bin/python -I serve.py 4 > serve.log 2>&1 &`, then `python3 -I chain.py top` and `python3 -I chain.py low` (they go on where they stopped, write
-     `strip/top/NNNN.png` 480x104, `strip/low/NNNN.png` 480x168 and check sheets `strip/<side><first>.jpg`; pictures 1..228 = girl, 229..398 = whirlpool.mp4 1..170). install.sh still lacks the download of
-     `lora/self_forcing_dmd.pt` (from `gdhe17/Self-Forcing/checkpoints/` on Hugging Face, 5.7 GB).
-   - Afterwards: pictures 1..40 get the still strips of `sd/` (`t/top.png`, `bot.png`), sharpen the strips (`bridge/wide.py sharp()`), join with `open/up/NNNN.png` (720x1272) with a soft seam, pack like `open/pack.sh`.
-**B. Room 1's gold buttons and outer edges**: all buttons that fly in the hidden background are whole and sharp again (`room1/btnfit.py`, `world.py`, `pics.py`, done for pictures 12..141). The outer edges (seen when he steers far to one side)
-   are repaired with the film painter by `edge/edge.py` (`job L|R`, `look`, `join`, `see`): left edge pictures 33..53 (glass tube, golden cloud) DONE and joined into `r1/ext` and `r1/cw`; right edge pictures 81..128 (big lamp arch that melted) is being painted.
-   The painter works in groups of four pictures (first picture alone, then a+1..a+4 ...): known and unknown pictures must not meet inside a group, or the group comes out washed. Then: `cd r1; python3 -I pics.py 0 1 33 34 .. 128` (part parts pictures) and
-   `ROOM_VIDEO=<repo>/Studio/originals/room1-rainbow-tunnel.mp4 python3 -I pack.py stage/tunnel.mp4 12 331`, copy to `Game/web/art/tunnel.mp4`; `packq.py stage/quick.webm 12 331`.
-**C. The small gold buttons of the ride**: new crisp round button in `Game/web/art/bits.webp` (tools `coin/`), and `room.js` lets them fly past solid and all the way out of the picture (`along`, `place`, `each`, `live`, `front`, `TOUCH`). Done, looked at, `Game/test/ride.cjs` and `files.cjs` pass (score 143).
-**D. Laundry room** (`gold/gold.py`): works on the finished film picture by picture. IMPORTANT: it starts from the film as it was before (`gold/tube.first.mp4` = `git show 294b188:Game/web/art/tube.mp4`), never from a film it already made.
-   DONE and looked at: crisp gold on the three big buttons (`giants.npy`), all rings strong warm gold (`warm`, `plain` + `plain.npy`, thin ring `thinp.npz`), faint standing lines out of the water (`still.py` makes `still.npy`),
-   brown glassy shapes beside him replaced by calm water (`blob()` + `blobs.py`, `lamp.npy`). Open: the bottom of the picture just after he swam over the big button (pictures 125..139, `low.py`, painted by the film painter),
-   single pictures with a hard sandy patch at the bottom (100, 160, 196, 331, 345), the strip above the video where a ring leaves the picture (36, 51, 114, 129, 159, 168, 174, 207, 243, 315, 357: small, short).
-   Look: `phone.py` (as on the phone), `foot.py` (bottom), `head.py` (top), `big.py` (before/after); make: `python3 -I gold.py make new.mp4`, copy to `Game/web/art/tube.mp4`.
-**After that**: all tests (`Game/test/files.cjs`, `ride.cjs`, `stage/chain|lazy|again|ear`), new app (`Game/scripts/build-android.sh`), new recording, send both, renew `Studio/for-chatgpt`, `NOTES.md`.
+The owner has the app from 12:12 UTC. Everything below is **newer than that app** and not sent yet.
+
+**A. The girl's video fills the whole phone (point 5).** The strips above and below her video are painted by the free film painter `vace/` (Wan2.1-VACE-1.3B + Self-Forcing, both Apache-2.0, runs on the processor, 5 to 6 minutes for 41 pictures).
+   - Why: the opening films are 480x848, the owner's phone is taller; above and below was a blurred mirror image. New: `landing.mp4` and `whirlpool.mp4` become 720x1680 pictures (film x 0..480, y -104..1016). `story.js frame()` can already show such
+     tall films (`TALL`), not tested yet.
+   - Painted strips so far are stored in `stock/` (`strip-top`, `strip-low`, setup.sh brings them back to `vace/strip/top|low/NNNN.png`, 480x104 and 480x168; pictures 1..228 = girl, 229..398 = whirlpool.mp4 1..170). Go on: start the painter
+     (`cd vace; bash install.sh; nohup ../sd/env/bin/python -I serve.py 4 > serve.log 2>&1 &`), then `nohup python3 -I chain.py top &` and `nohup python3 -I chain.py low &`: they go on after the last strip that is there. Look at every sheet `strip/<side><first>.jpg`:
+     the painter sometimes invents things (a second basket, a shoe): then delete that piece and paint it again with another seed. install.sh still lacks the download of `lora/self_forcing_dmd.pt` (`gdhe17/Self-Forcing/checkpoints/` on Hugging Face, 5.7 GB).
+   - Pictures 1..45 are one painted still (`still.py`, `rug.py`) that glides along with the camera (`creep.py`, `glide.py`): finished, looked at.
+   - Then `tall/tall.py`: `strips part parts [a b]` sharpens the strips, `make part parts [a b]` joins them with `open/up/NNNN.png` to `tall/film/NNNN.png` (720x1680). Pack like `open/pack.sh` (landing = 1..228 with the sound of landing.mp4, whirlpool = 229..398 with
+     `open/join.wav`), new test copies (`cut/*.webm`, `cut/mv/*`), check `art/sits.webp`.
+**B. Room 1, nearly ready to pack:**
+   - Outer edges right and left are whole again (`edge/edge.py`), all big gold buttons are sharp (`room1/btnfit.py`), no brown sliver slides along with his wave any more (`edge/slide.py`). Finished pictures: `r1/ext`, `r1/cw`, `r1/pics` (NOT in GitHub until the room is packed; if they
+     are lost: `room1/world.py`, `edge/edge.py join`, `edge/slide.py`, `room1/pics.py`).
+   - In `Game/web/room.js` (done, looked at): his white foam lies on top of the gold instead of turning orange (`under()`, `on_gold`), no thin blue line round a button that hides behind him; a taken button bursts into golden sparkles like in the owner's video. The two stamps for that,
+     `lit` and `star`, are cut out of the owner's picture by `coin/burst.py put` (atlas `art/bits.webp`); drawing them in `front()` (type 'gold') is the step I am at.
+   - Open: hidden water at the left, pictures 43..47: a golden light stands there that is not there before and after (seen when he steers left): fill it with water (LaMa, `r1/tall.py lama`). The seam at x = 0 in pictures 33..38 (golden cloud) when he steers left.
+   - Then pack: `cd r1; ROOM_VIDEO=<repo>/Studio/originals/room1-rainbow-tunnel.mp4 python3 -I pack.py stage/tunnel.mp4 12 331` -> `Game/web/art/tunnel.mp4`; `packq.py stage/quick.webm 12 331`; stills `sg/`.
+**C. Laundry room (`gold/gold.py`): finished in the tool, not yet in the game file.** It works on the finished film picture by picture and always starts from the film as it was before (`gold/tube.first.mp4` = `git show 294b188:Game/web/art/tube.mp4`), never from a film it already made.
+   Done and looked at: far and near big buttons crisp (`farfit.py`, `giants.npy`), rings strong warm gold, the big button that passes under him in pictures 125..139 (`passby.py`), thin lines, brown glassy shapes. Then `python3 -I gold.py make new.mp4` -> `Game/web/art/tube.mp4`.
+   Open: the strip above the video where a ring leaves the picture (36, 51, 66, 81, 114, 129, 159, 168, 174, 195, 207, 231, 243, 254, 303, 315, 330, 357) is murky for 1 or 2 pictures: paint it with the film painter when the girl's strips are done.
+**After that**: whole ride at phone size at x = -80, 0, 80 (`edge/zoomlook.sh`, `r2/stage/look.cjs`: it plays the last second for real, so bursts can be seen), all tests (`Game/test/files.cjs`, `ride.cjs`, `stage/chain|lazy|again|ear`), new app (`Game/scripts/build-android.sh`), new recording,
+send both, renew `Studio/for-chatgpt`, `NOTES.md` (still missing there: the loudspeaker rule, `vace/`, `edge/`, `gold/`, `coin/`, `tall/`).
 
 ## The points one by one
 
@@ -120,5 +125,7 @@ The owner played the app on their real phone and sent a recording (not in this r
 10. [ ] **Go through the whole ride picture by picture at phone size** and repair every small thing that is not clean.
 **Fourth message (12:44 UTC), word for word:** "Make sure you're saving everything every 5 minutes to my GitHub repository and for my other Claude account that has credits, just in case I run out of credits on
 here. And when I say continue on my other Claude account [...] just automatically, from the word continue, automatically continue on where we exactly left off on here when I run out of credits."
+
+**Fifth message (22 Dec, 14:38 UTC), word for word:** "Make sure you're saving everything too, to my GitHub and from my other Claude account too. Every 5 minutes."
 
 6. [ ] Checked in the recording: golden doorway (Room 1 to Room 2) and the way into the ending look clean on the phone.
