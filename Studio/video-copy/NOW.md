@@ -10,17 +10,20 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 ## Steps
 
 - [x] Fix 1 (small gold buttons), Fix 2 (camera turn, clean and sharp, `turn.mp4`, 64 pictures) and Fix 3 (he stays sitting in the jump).
-- [x] **ROOM 1**: finished, `Game/web/art/tunnel.mp4` (pictures 12 to 330 of the owner's video, made by `room1/pack.py`). Looked at in the game at rest,
-      steered left and right, in the air, at the rainbow rings.
-- [x] **Join**: `index.html` lists `tunnel` before `tube`; the camera turn goes over into Room 1, Room 1 goes over into Room 2 at the golden doorway
-      (he stays one single figure there, `grow` and `flow` in the file's numbers). Room 2 looks exactly as before (0 difference in 45 pictures).
+- [x] **ROOM 1**: finished, `Game/web/art/tunnel.mp4` (pictures 12 to 330 of the owner's video, made by `room1/pack.py`).
+- [x] **Join**: everything runs without a gap, tested in real time: Play, Skip, Quick play, Pause in every film and in the change-over, Room 1 → Room 2.
+      Room 2 looks exactly as before (66 pictures compared, 0 difference).
 - [x] Clock for both rooms: 0:32 (14 + 18 s), the ride takes 27.8 s.
-- [ ] **Old four rooms out – IN PROGRESS** (scripts `shading, channel, render, park, objects, toy, effects`, the old parts of `track, play, ui, story, app, sound`,
-      pictures `basket, smile, door, ripples`; the ending in `arrival.js` stays). Behind Pause and Time's up stand pictures of the new rooms.
-- [ ] Test programs `record`, `after`, `old`, `go`, `begin`, `mix` must press the real buttons `#play` and `#quick` and know both rooms; new finger plan
-      `plan-play.json` for the ride of 27.8 s (`chain`, `real`, `hitch`, `door`, `panels` are ready).
-- [ ] One recording of the whole game, test app (APK) with easy steps, tests in `Game/test`, old notes, `SHA256SUMS`, honest scores out of 10.
+- [x] **Old four rooms are out** (22 Dec, 04:15 UTC). The game is now `base, swipe, gl, sound, ui, room, arrival, story, front, app` (.js). The ending looks
+      exactly as before (0 difference). Behind Pause and Time's up stands the place in the new rooms where he was.
+- [ ] **Recording – IN PROGRESS**: `stage/plan.py` makes the finger plan, `stage/record.cjs` the pictures (48 a second, 720×1560, 2620 pictures in four parts),
+      `stage/mix.cjs` the sound, then ffmpeg puts them together. Look at every part before sending it.
+- [ ] Test app (APK) with easy steps: `get-sdk.sh`, then `Game/scripts/build-android.sh`. A new machine makes a new test key, so the owner must
+      remove the old test app from the phone first. Tell them.
+- [ ] Tests in `Game/test` and `Studio/tests`, `Studio/package.py`, `Studio/gallery.py`, `Game/Play.html`, old notes (`HANDOFF.md, START-HERE.md, Status.md, …`) and
+      `SHA256SUMS` still know the old rooms: adapt or take out.
+- [ ] Honest scores out of 10 for the owner, pictures of the camera turn and the golden doorway.
 
 ## What I am doing at this moment
 
-Taking the four old rooms out of the game.
+Recording the whole game with a finger that plays it; then building the test app.

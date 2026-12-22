@@ -1,13 +1,10 @@
 'use strict';
 ((B)=>{
- const {clamp,mix,smooth,TAU,PI,ink,cream,white,coin,shadow,clearShadow,gradient,rect,circle,felt,text,hud,clockText}=B;
- const {min,max,round,sin,cos,exp}=Math;
+ const {clamp,ink,cream,white,coin,shadow,clearShadow,gradient,rect,felt,text,clockText}=B;
+ const {min,max,round}=Math;
  const media=name=>('art/'+name);
  const el=s=>document.getElementById(s);
  const art={};
- // The ride is the owner's video, one file for each room. The four earlier
- // rooms stay reachable with index.html?old until both new rooms are done.
- const old=/[?&]old\b/.test(location.search);
  let cutout={top:0,left:0,right:0,bottom:0};
  window.safeFrame=(top,right,bottom,left)=>{
    cutout={top,right,bottom,left};
@@ -22,10 +19,9 @@
    return true;
  };
  async function loadArt(){
-   const names=['moonlit','around','sits','return','nest','plush','yarn'];
-   if(old)names.push('basket','smile','door','ripples');
-   await Promise.all(names.map(async key=>{
-     let image=art[key]=new Image();image.src=media(key+(key==='moonlit'?'.png':'.webp'));await image.decode()
+   const names=['moonlit.png','around.webp','sits.webp','return.webp','nest.webp','yarn.webp','bits.webp'];
+   await Promise.all(names.map(name=>{
+     const image=art[name.split('.')[0]]=new Image();image.src=media(name);return image.decode();
    }));
    try{await document.fonts.load('900 17px Pillow')}catch(e){}
  }
@@ -33,12 +29,11 @@
    try{if(value===undefined)return localStorage.getItem('bubble_wash.'+k);
        localStorage.setItem('bubble_wash.'+k,value)}catch(e){}
  }
+ // The ride is the owner's own videos, one file for each room.
  let film=null;
- async function loadRoom(){
-   if(old)return;
-   const image=art.bits=new Image();image.src=media('bits.webp');
+ function loadRooms(){
    film=new B.Journey([...document.querySelectorAll('.room')].map(v=>new B.Film(v,media(v.dataset.file+'.mp4'))));
-   await Promise.all([film.load(),image.decode()]);
+   return film.load();
  }
  class Application {
    constructor(){
@@ -49,19 +44,19 @@
      const tell=(name,value)=>this.signal(name,value);
      this.film=film;this.blend=0;this.hudKey='';
      this.paint=this.brush();
-     if(film)B.drawLanding(this);          // get the ending ready now, so it does not stutter later
-     this.g=film?new B.FilmRide(tell,film):new B.Ride(tell);
+     B.drawLanding(this);                  // get the ending ready now, so it does not stutter later
+     this.g=new B.FilmRide(tell,film);
      this.drag=new B.Drag(this.g);
      this.front=new B.Front(this);
      this.mode='title';this.buttons=[];this.keys=new Set();
      this.best=Number(local('best'))||0;
      this.elapsed=0;this.now=0;this.last=0;this.motion=0;
-     B.loadStory(this,0);if(film)B.loadStory(this,B.SITS);this.resize();if(film)this.paint.warm(this.g,this.W/this.H);this.bind();el('await').style.display='none';
+     B.loadStory(this,0);B.loadStory(this,B.SITS);this.resize();this.paint.warm(this.g,this.W/this.H);this.bind();el('await').style.display='none';
      this.paint.draw(this.g,0,this.W/this.H);this.draw();
      this.loop=this.loop.bind(this);
      requestAnimationFrame(this.loop);
    }
-   brush(){return film?new B.FilmPaint(el('water'),film,art):new B.Paint(el('water'),art)}
+   brush(){return new B.FilmPaint(el('water'),film,art)}
    resize(){
      let box=this.root.getBoundingClientRect(),aspect=box.width/box.height;
      if(!box.width||!box.height)return;
@@ -91,7 +86,7 @@
        for(const b of this.buttons)if(Math.abs(x-b.x)<b.w/2&&Math.abs(y-b.y)<b.h/2){
          this.pressed={id:ev.pointerId,b};return;
        }
-       if(film&&this.mode==='play'&&film.stopped&&this.g.t<this.g.end-.05)film.play(this.soundOn);
+       if(this.mode==='play'&&film.stopped&&this.g.t<this.g.end-.05)film.play(this.soundOn);
        if(this.mode==='play')drag.down(ev.pointerId,ev.clientX,ev.clientY,box.width,box.height,ev.timeStamp);
      });
      field.addEventListener('pointermove',ev=>{if(this.mode==='play')drag.move(ev.pointerId,ev.clientX,ev.clientY,ev.timeStamp)});
@@ -117,19 +112,19 @@
        }else if(key==='Enter'||key==='Space'||key==='Escape'){
          if(this.mode==='pause')this.resume();
          else if(this.mode==='title')B.launchStory(this);
-         else if(film&&this.mode==='clip'&&this.reel===B.SITS){if(key==='Escape')this.pause()}
+         else if(this.mode==='clip'&&this.reel===B.SITS){if(key==='Escape')this.pause()}
          else if(this.mode!=='home'||this.elapsed>=B.resultsAt)this.start();
        }
      });
      window.addEventListener('keyup',ev=>this.keys.delete(ev.code));
      el('water').addEventListener('webglcontextlost',e=>{e.preventDefault();this.pause();});
-     el('water').addEventListener('webglcontextrestored',()=>{this.paint=this.brush();this.resize();if(film)this.paint.warm(this.g,this.W/this.H)});
+     el('water').addEventListener('webglcontextrestored',()=>{this.paint=this.brush();this.resize();this.paint.warm(this.g,this.W/this.H)});
    }
    toggleSound(){
      this.soundOn=!this.soundOn;
      local('sound',this.soundOn?'on':'off');
      for(const v of this.movies)v.muted=!this.soundOn;
-     film?.mute(!this.soundOn);
+     film.mute(!this.soundOn);
      if(!this.soundOn){this.sound.sleep();this.sound.reset()}
      else if(this.mode!=='pause'){this.sound.unlock();this.sound.event('button',0)}
    }
@@ -150,21 +145,22 @@
    set(mode){if(mode==='title'){this.sound.reset();this.keys.clear()}
      // Wind everything back early, so the next ride starts at once.
      if(['title','home','late'].includes(mode))B.rewindStory(this);
-     if(film&&['title','home','late','clip'].includes(mode)&&!this.rolling)film.rewind();
+     if(mode==='late')film.pause();           // the place where the time ran out stays behind the panel
+     else if(['title','home','clip'].includes(mode)&&!this.rolling)film.rewind();
      this.drag.cancel();this.pressed=null;this.elapsed=0;this.mode=mode;this.buttons=[];this.hudKey='';this.paint.painted='';this.front.show(mode==='title')}
    // Every ride begins with him sitting there, and the camera going round behind him.
-   start(){if(film)B.launchStory(this,B.SITS);else this.ride()}
+   start(){B.launchStory(this,B.SITS)}
    ride(blend=0){
      if(!blend)this.video.pause();         // else it runs on while the ride appears
      this.leaving=null;
      this.sound.reset();this.g.reset();this.motion=0;this.blend=blend;
-     if(film&&!this.rolling){film.rewind();film.play(this.soundOn)}
-     if(film)film.now.v.volume=blend?0:1;
+     if(!this.rolling){film.rewind();film.play(this.soundOn)}
+     film.now.v.volume=blend?0:1;
      this.rolling=false;this.set('play');this.last=0;this.signal('ride')}
    pause(){
-     if(['play','clip','orbit'].includes(this.mode)){
+     if(['play','clip'].includes(this.mode)){
        this.previous={mode:this.mode,time:this.elapsed};
-       this.video.pause();film?.pause();this.sound.sleep();this.set('pause');this.keys.clear();this.draw();
+       this.video.pause();film.pause();this.sound.sleep();this.set('pause');this.keys.clear();this.draw();
      }
    }
    resume(){
@@ -172,11 +168,11 @@
      if(this.soundOn)this.sound.unlock();
      this.set(this.previous.mode);this.elapsed=this.previous.time;this.last=0;
      if(this.mode==='clip')B.playMovie(this);
-     else if(film&&this.mode==='play'&&this.g.t<this.g.end-.05)film.play(this.soundOn);
+     else if(this.mode==='play'&&this.g.t<this.g.end-.05)film.play(this.soundOn);
    }
    advance(dt){
      this.elapsed+=dt;this.now+=dt;
-     if(['clip','orbit'].includes(this.mode)){B.advanceStory(this,dt);return;}
+     if(this.mode==='clip'){B.advanceStory(this,dt);return}
      if(this.mode==='home'){
        for(const [at,cue] of [[B.TOUCH,'freeze'],[B.LIFT,'carry']]){
          if(this.elapsed-dt<at&&this.elapsed>=at)this.signal(cue);
@@ -187,14 +183,12 @@
        const k=this.keys,g=this.g;
        let turn=Number(k.has('ArrowRight')||k.has('KeyD'))-Number(k.has('ArrowLeft')||k.has('KeyA'));
        if(turn)g.steer(turn*5.41*dt);
-       film?.step(dt);g.step(dt);this.motion+=dt;
-       if(film){
-         this.paint.pace(dt*1000);
-         if(this.blend>0&&film.time>.02){    // picture and sound of the camera's way go, those of the ride come
-           this.blend=max(0,this.blend-dt/.16);this.video.volume=this.blend;film.now.v.volume=1-this.blend;
-           if(!this.blend)this.video.pause();
-         }
-       }else if(this.soundOn&&g.status==='riding')this.sound.run(g);
+       film.step(dt);g.step(dt);this.motion+=dt;
+       this.paint.pace(dt*1000);
+       if(this.blend>0&&film.time>.02){      // picture and sound of the camera's way go, those of the ride come
+         this.blend=max(0,this.blend-dt/.16);this.video.volume=this.blend;film.now.v.volume=1-this.blend;
+         if(!this.blend)this.video.pause();
+       }
        if(g.status!=='riding'){
          this.best=Math.max(this.best,g.score);local('best',this.best);
          this.set(g.status);
@@ -224,7 +218,7 @@
    draw(){
      let c=this.ctx,w=this.W,h=this.H,g=this.g,a=this.safe;
      this.buttons=[];
-     if(film&&this.mode==='play'){
+     if(this.mode==='play'){
        this.paint.draw(g,this.motion,w/h);B.filmHud(this);
        this.buttons.push({x:w-38-a.right,y:a.top+30,w:58,h:61,fn:()=>this.pause()});
        return;
@@ -234,21 +228,17 @@
        this.front.draw(c);
        return;
      }
-     if(['clip','orbit'].includes(this.mode)){B.drawStory(this);return}
+     if(this.mode==='clip'){B.drawStory(this);return}
      if(this.mode==='home'){B.home(this);return}
-     if(this.mode==='pause'&&['clip','orbit'].includes(this.previous.mode)){
-       B.drawStory({...this,mode:this.previous.mode,elapsed:this.previous.time,buttons:[]});
+     // Behind the panel: the film he was in, or the room he was riding through.
+     if(this.mode==='pause'&&this.previous.mode==='clip'){
+       B.drawStory({...this,elapsed:this.previous.time,buttons:[]});
      }else this.paint.draw(g,this.motion,w/h);
-     if(this.mode==='play'){
-       hud(c,g,w,h,a);
-       this.buttons.push({x:w-38-a.right,y:a.top+30,w:58,h:61,fn:()=>this.pause()});
-       return;
-     }
-     const pause=this.mode==='pause',home=this.mode==='home';
+     const pause=this.mode==='pause';
      c.fillStyle='#1d0d39a1';c.fillRect(0,0,w,h);
      const cy=h*.5;
      felt(c,w/2,cy,304,308,46);
-     text(c,w/2,cy-101,pause?'Wash paused':home?'Home safe!':'Time’s up!',31,cream);
+     text(c,w/2,cy-101,pause?'Wash paused':'Time’s up!',31,cream);
      coin(c,w/2-41,cy-39,14);
      text(c,w/2+13,cy-38,String(g.score),25,white);
      text(c,w/2,cy+2,pause?clockText(g.time)+' left':'Best  '+this.best,17,cream);
@@ -257,7 +247,7 @@
      this.soundButton(w/2+108,cy+110);
    }
  }
- Promise.all([loadArt(),loadRoom()]).then(()=>{B.app=new Application()}).catch(e=>{
+ Promise.all([loadArt(),loadRooms()]).then(()=>{B.app=new Application()}).catch(e=>{
    console.error(e);el('await').innerText=e.message||'The washer could not start. Please reopen the game.';
  });
 })(BW);

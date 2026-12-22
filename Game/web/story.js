@@ -1,39 +1,24 @@
 'use strict';
 ((B)=>{
- const {smooth,clamp,mix,TAU,PI,hash,circle,shadow,clearShadow,gradient,rect,text,felt,coin,clockText,white,cream}=B;
- const {max,min,exp,sin,cos,pow,abs}=Math;
+ const {smooth,clamp,mix,TAU,PI,hash,gradient,rect,text,felt,coin,clockText,white,cream}=B;
+ const {max,min,sin,cos,abs}=Math;
  // The opening is a row of video files, played one straight after the other:
  // the girl and the washer; the whirlpool, which stops while he still sits;
  // and the camera's way round him, until it is behind him where the ride begins.
  const REEL=['landing','whirlpool','turn'],SITS=2;
  const LEAD=10/24;                     // so much of the ride's beginning the camera's file shows at its end
  const resultsAt=3.22;
- function plate(c,image,w,h,panel=0,cols=1,fy=.50){
-   const sw=(image.videoWidth||image.naturalWidth)/cols,sh=image.videoHeight||image.naturalHeight;
-   if(!sw||!sh)return;
-   const scale=max(w/(sw-2),h/(sh-2)),aw=w/scale,ah=h/scale;
-   c.drawImage(image,sw*panel+(sw-aw)/2,1+fy*(sh-ah-2),aw,ah,0,0,w,h);
- }
- function flash(c,x,y,r,alpha,tint='#fffbe9'){
-   if(alpha<=0)return;
-   c.save();c.globalAlpha*=clamp(alpha);c.globalCompositeOperation='lighter';
-   let g=c.createRadialGradient(x,y,0,x,y,r);
-   g.addColorStop(0,tint);g.addColorStop(.35,tint+'70');g.addColorStop(1,tint+'00');
-   c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.restore();
- }
- function glints(c,w,h,t,whirl=0,amount=28,tone='#fff5b9'){
+ // Small lights that rise and twinkle at the beginning of the ending.
+ function glints(c,w,h,t,amount){
    c.save();c.globalCompositeOperation='lighter';
    for(let j=0;j<amount;j++){
      const q=hash(5006+j*381),b=hash(j*5+9),p=(q+t*(.102+b*.192))%1;
-     let x=hash(831+j*13)*w+sin(t*2+j)*13,y=(1-p)*h,r=(.051+b*.70)*w;
-     let a=t*(whirl*1.096+.7)+q*TAU;
-     x=mix(x,w*.5+cos(a)*r,whirl);y=mix(y,h*.38+sin(a)*r,whirl);
-     let f=sin(PI*p)*(.46+.47*sin(t*5.26+17*j));
+     const x=hash(831+j*13)*w+sin(t*2+j)*13,y=(1-p)*h,a=t*.7+q*TAU,f=sin(PI*p)*(.46+.47*sin(t*5.26+17*j));
      c.globalAlpha=.78*f;
      c.save();c.translate(x,y);c.rotate(.35*sin(a*.8));
-     let l=(1.12+hash(j*15+5)**4*6.7)*(.8+f*.68);
+     const l=(1.12+hash(j*15+5)**4*6.7)*(.8+f*.68);
      c.beginPath();c.moveTo(0,l);c.quadraticCurveTo(.13,.08,l*.72,0);c.quadraticCurveTo(.13,-.08,0,-l);
-     c.quadraticCurveTo(-.13,-.08,-l*.72,0);c.quadraticCurveTo(-.13,.08,0,l);c.fillStyle=tone;c.fill();
+     c.quadraticCurveTo(-.13,-.08,-l*.72,0);c.quadraticCurveTo(-.13,.08,0,l);c.fillStyle='#fff5b9';c.fill();
      c.restore();
    }
    c.restore();
@@ -74,35 +59,22 @@
  }
  // What comes after the file that has just ended.
  function follow(app,played){
-   if(app.reel<(app.film?SITS:SITS-1))show(app,app.reel+1);
-   else if(app.film)app.ride(played?1:0);
-   else orbit(app,played);
- }
- function orbit(app,withClip){        // only for the four earlier rooms
-   app.video.pause();app.g.reset();app.g.orbit=1;
-   app.blendSmile=withClip;app.last=0;app.motion=0;
-   app.set('orbit');
+   if(app.reel<SITS)show(app,app.reel+1);
+   else app.ride(played?1:0);
  }
  function advanceStory(app,dt){
-   const t=app.elapsed,v=app.video;
-   if(app.mode==='clip'){
-     // Buffering and background pauses do not consume riding time.
-     app.stall=v.currentTime===app.position?app.stall+dt:0;
-     app.position=v.currentTime;
-     if(app.reel===SITS&&app.film){
-       // The room needs a moment to start. Set it off when the camera
-       // arrives, and change over as soon as it moves: both show the same.
-       if(!app.rolling&&v.duration-v.currentTime<LEAD+.01){app.rolling=true;app.film.now.v.volume=0;app.film.play(app.soundOn)}
-       if(app.rolling&&app.film.time>.02){app.ride(1);return}
-     }
-     if(v.ended)follow(app,true);
-     else if(v.error||app.stall>(app.reel?4:12))follow(app,false);
-   }else if(app.mode==='orbit'){
-     const delay=app.blendSmile?.32:0;
-     app.motion+=dt;
-     app.g.orbit=1-clamp((t-delay)/1.54);
-     if(app.g.orbit<=0){app.g.orbit=0;app.set('play');app.last=0;app.signal('ride')}
+   const v=app.video;
+   // Buffering and background pauses do not consume riding time.
+   app.stall=v.currentTime===app.position?app.stall+dt:0;
+   app.position=v.currentTime;
+   if(app.reel===SITS){
+     // The room needs a moment to start. Set it off when the camera
+     // arrives, and change over as soon as it moves: both show the same.
+     if(!app.rolling&&v.duration-v.currentTime<LEAD+.01){app.rolling=true;app.film.now.v.volume=0;app.film.play(app.soundOn)}
+     if(app.rolling&&app.film.time>.02){app.ride(1);return}
    }
+   if(v.ended)follow(app,true);
+   else if(v.error||app.stall>(app.reel?4:12))follow(app,false);
  }
  // The films are 480 by 848, and a phone is taller than that. Nothing of them
  // is cut off: a film keeps its whole width and stands where the ride's picture
@@ -132,7 +104,6 @@
  function frame(app,w,h,v=app.video){
    const c=app.ctx,vw=v.videoWidth||v.naturalWidth,vh=v.videoHeight||v.naturalHeight;
    if(!vw||!vh)return;
-   if(!app.film){plate(c,v,w,h);return}
    const to=app.paint.view(w/h),s=min(1,FW/to[2]),from=[max(0,to[0]),to[1]+to[3]*(1-s)*.55,to[2]*s,to[3]*s];
    if(abs(vw/vh-WIDE)<.004){
      const k=vw/576,t=v.currentTime||0,p=smooth(.06,.94,t/((v.duration||1)-LEAD)),[x,y,a,b]=from.map((q,i)=>mix(q,to[i],p)),z=w/a,film=[OX*k,OY*k,FW*k,FH*k];
@@ -149,26 +120,15 @@
    runOn(c,v,[0,0,vw,vh],b-top-H,(top+H)*z,w,z,false);
  }
  function drawStory(app){
-   const {art,ctx:c,W:w,H:h,video:v,mode,elapsed:t,safe:a}=app;
-   if(mode==='clip'){
-     if(v.readyState>=2&&!v.seeking)frame(app,w,h);
-     else if(app.before?.readyState>=2)frame(app,w,h,app.before);
-     else if(app.reel)frame(app,w,h,art.sits);         // he sits there while the file opens
-     else {c.fillStyle='#270e38';c.fillRect(0,0,w,h)}
-     if(app.leaving&&t<.50){
-       c.save();c.globalAlpha=1-smooth(.02,.50,t);c.drawImage(app.leaving,0,0,w,h);c.restore();
-     }else app.leaving=null;
-   }else if(mode==='orbit'){
-     app.paint.draw(app.g,app.motion,w/h);
-     if(app.blendSmile&&t<.40){
-       c.save();c.globalAlpha=1-smooth(.03,.39,t);
-       if(v.readyState>=2&&v.currentTime>1)plate(c,v,w,h);else plate(c,art.sits,w,h);
-       c.restore();
-       flash(c,w*.5,h*.58,h*.82,.19*sin(t/.40*PI),'#ffe0ae');
-     }
-     if(t<.77)glints(c,w,h,t,0,21);
-   }
-   if(mode==='clip'&&app.reel<SITS){
+   const {art,ctx:c,W:w,H:h,video:v,elapsed:t,safe:a}=app;
+   if(v.readyState>=2&&!v.seeking)frame(app,w,h);
+   else if(app.before?.readyState>=2)frame(app,w,h,app.before);
+   else if(app.reel)frame(app,w,h,art.sits);         // he sits there while the file opens
+   else {c.fillStyle='#270e38';c.fillRect(0,0,w,h)}
+   if(app.leaving&&t<.50){
+     c.save();c.globalAlpha=1-smooth(.02,.50,t);c.drawImage(app.leaving,0,0,w,h);c.restore();
+   }else app.leaving=null;
+   if(app.reel<SITS){
      const x=w-a.right-45,y=a.top+26;
      c.save();c.globalAlpha=.86;felt(c,x,y,61,29);text(c,x,y+1,'Skip',13.55);c.restore();
      app.buttons.push({x,y,w:83,h:54,fn:()=>app.start()});
@@ -178,8 +138,7 @@
    const {ctx:c,g,H:h,W:w,safe:a,elapsed:t}=app;
    B.drawLanding(app,t);
    if(t<B.TOUCH){
-     glints(c,w,h,t+.86,0,55);
-     // Carry the advancing rays across the final physics substep.
+     glints(c,w,h,t+.86,55);
      B.sunburst(c,w,h,t+1/80,1-smooth(.01,.29,t));
    }
    if(t<resultsAt)return;
@@ -198,5 +157,5 @@
    app.buttons.push({x,y:y2,w:151,h:28,fn:()=>app.set('title')});
    c.restore();
  }
- Object.assign(B,{resultsAt,playMovie,rewindStory,loadStory:load,storyFrame:frame,SITS,plate,flash,glints,launchStory,orbit,advanceStory,drawStory,home});
+ Object.assign(B,{resultsAt,playMovie,rewindStory,loadStory:load,storyFrame:frame,SITS,launchStory,advanceStory,drawStory,home});
 })(BW);

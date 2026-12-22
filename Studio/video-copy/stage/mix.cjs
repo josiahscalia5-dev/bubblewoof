@@ -1,4 +1,4 @@
-// mix.cjs folder pictures out.wav : the sound that belongs to a recording: the four films' own sound where they ran, and the game's cues where they happened
+// mix.cjs folder pictures out.wav : the sound that belongs to a recording: the films' own sound where they ran and as loud as the game had them, and the game's cues where they happened
 'use strict';const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 (async()=>{
   const [dir,count,out]=process.argv.slice(2),FPS=48,total=+count/FPS,seen=new Set(),log=[];
@@ -6,18 +6,21 @@
     for(const e of JSON.parse(fs.readFileSync(path.join(dir,f)))[0]){const k=e.join();if(!seen.has(k)){seen.add(k);log.push(e)}}
   log.sort((a,b)=>a[0]-b[0]);
   const b=await chromium.launch(),p=await b.newPage();await p.goto('about:blank');
-  await p.evaluate(()=>{window.BW={rng:s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},hash:v=>{const s=Math.sin(v*12.9898)*43758.5453;return s-Math.floor(s)}}});
-  for(const f of ['track.js','sound.js'])await p.addScriptTag({path:'/home/user/bubblewoof/Game/web/'+f}).catch(e=>console.log(f,e.message));
-  const wav={};for(const n of ['landing','whirlpool','turn','tube'])wav[n]=fs.readFileSync(path.join(__dirname,'aud',n+'.wav')).toString('base64');
+  for(const f of ['base.js','sound.js'])await p.addScriptTag({path:'/home/user/bubblewoof/Game/web/'+f});
+  const wav={};for(const n of ['landing','whirlpool','turn','tunnel','tube'])wav[n]=fs.readFileSync(path.join(__dirname,'aud',n+'.wav')).toString('base64');
   const r=await p.evaluate(async([log,wav,total,FPS])=>{
     const C=new OfflineAudioContext(2,Math.ceil(total*48000),48000),mix=new BW.Mix(C),used=[];
     for(const [n,name,v] of log){
       const t=n/FPS;
+      if(name[0]==='%'||name.startsWith('@stop'))continue;
       if(name[0]!=='@'){mix.cue(t+.01,name,v??undefined);used.push([+t.toFixed(2),name]);continue}
-      if(name.startsWith('@stop'))continue;
       const what=name.slice(1),d=await C.decodeAudioData(Uint8Array.from(atob(wav[what]),c=>c.charCodeAt(0)).buffer),s=C.createBufferSource(),g=C.createGain();
-      const stop=log.find(e=>e[1]==='@stop '+what&&e[0]>n);s.buffer=d;s.connect(g);g.connect(C.destination);s.start(t,v||0);if(stop){g.gain.setValueAtTime(1,Math.max(t,stop[0]/FPS-.03));g.gain.linearRampToValueAtTime(0,stop[0]/FPS);s.stop(stop[0]/FPS)}
-      used.push([+t.toFixed(2),name,+d.duration.toFixed(2),stop?+(stop[0]/FPS).toFixed(2):null]);
+      const stop=log.find(e=>e[1]==='@stop '+what&&e[0]>n),end=stop?stop[0]/FPS:1e9,before=log.filter(e=>e[1]==='%'+what&&e[0]<=n).pop();
+      s.buffer=d;s.connect(g);g.connect(C.destination);s.start(t,v||0);
+      g.gain.setValueAtTime(before?before[2]:1,0);let now=before?before[2]:1;      // the volume the game gave it, step by step
+      for(const e of log)if(e[1]==='%'+what&&e[0]>n&&e[0]/FPS<end){const q=e[0]/FPS;g.gain.setValueAtTime(now,Math.max(t,q-1/FPS));g.gain.linearRampToValueAtTime(now=e[2],q)}
+      if(stop){g.gain.setValueAtTime(now,Math.max(t,end-.03));g.gain.linearRampToValueAtTime(0,end);s.stop(end)}
+      used.push([+t.toFixed(2),name,+d.duration.toFixed(2),stop?+end.toFixed(2):null]);
     }
     const a=await C.startRendering(),L=a.getChannelData(0),R=a.getChannelData(1),o=new Int16Array(L.length*2);let top=0;
     for(let i=0;i<L.length;i++){top=Math.max(top,Math.abs(L[i]),Math.abs(R[i]))}
