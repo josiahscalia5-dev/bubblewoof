@@ -249,6 +249,9 @@
    }
  }
  Promise.all([loadArt(),loadRooms()]).then(()=>{B.app=new Application()}).catch(e=>{
-   console.error(e);el('await').innerText=e.message||'The washer could not start. Please reopen the game.';
+   console.error(e);
+   const box=el('await');box.textContent=(e.message||'The washer could not start.')+'\nTap to try again.';
+   box.style.pointerEvents='auto';box.onclick=()=>location.reload();
  });
+ B.begun=true;                             // all programs are here: this web view is new enough
 })(BW);

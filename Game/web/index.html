@@ -16,7 +16,7 @@ main{position:relative;overflow:hidden;width:min(100%,76vh);height:100%;isolatio
 canvas,video,#await{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 video{pointer-events:none;display:none}
 .room{display:block}
-#await{pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:8%;background:#191f63;font-size:1.2rem;color:#0000;animation:slow .4s 1.4s forwards}
+#await{pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;white-space:pre-line;padding:8%;background:#191f63;font-size:1.2rem;color:#0000;animation:slow .4s 1.4s forwards}
 #await::before{content:'';width:44px;height:44px;border-radius:50%;border:4px solid #ffdd9f;border-bottom-color:#a83b7a;box-shadow:0 0 20px #db599966;opacity:0;animation:spin 1.3s infinite linear,show .4s 1.4s forwards}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes slow{to{color:#fff5e0}}
@@ -47,7 +47,7 @@ video{pointer-events:none;display:none}
 <script>
 // Written so that even a very old web view understands it: say what helps if the game cannot start at all.
 setTimeout(function(){
-  var started=typeof BW!=='undefined'&&BW.app,box=document.getElementById('await');
+  var started=typeof BW!=='undefined'&&BW.begun,box=document.getElementById('await');
   if(!started&&/^Filling/.test(box.textContent))box.textContent='The game needs a newer web view. Please update “Android System WebView” and “Chrome” in the Play Store, then open the game again.';
 },30000);
 </script>

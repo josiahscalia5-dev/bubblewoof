@@ -55,7 +55,8 @@
      const v=this.v;
      if(!v.src)v.src=this.url;
      if(v.readyState<2)await new Promise((ok,no)=>{
-       const late=setTimeout(()=>no(new Error('The room video did not open.')),20000);
+       // A slow phone may need a while for the first picture.
+       const late=setTimeout(()=>no(new Error('The room video did not open.')),90000);
        const done=()=>{if(v.readyState>=2){clearTimeout(late);ok()}};
        v.addEventListener('loadeddata',done);v.addEventListener('canplay',done);
        v.addEventListener('error',()=>{clearTimeout(late);no(new Error('This phone could not open the room video.'))});
