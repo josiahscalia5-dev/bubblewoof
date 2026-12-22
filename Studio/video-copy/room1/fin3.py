@@ -31,7 +31,12 @@ def bottom(P,f):
         if not ta<f<tb: continue
         a,b=src(ta),src(tb);u=(f-ta)/(tb-ta);N=a*(1-u)+b*u;q=np.s_[R1-120:];L=lp(N[q],30.)-lp(P[q],30.);o=P.copy();o[q]=(P[q]+L*ss(-6,84,y[q]-848)[...,None]).clip(0,1);return o
     return P
+def seam(P):
+    """the few rows where the strips meet the video: straight from the last good row above to the first good row below, no thin line"""
+    for r0,r1 in ((R0-6,R0+5),(R1-8,R1+4)):
+        u,d=P[r0-1:r0+1].mean(0),P[r1:r1+2].mean(0);t=((np.arange(r0+1,r1)-r0)/(r1-r0))[:,None,None].astype(np.float32);P[r0+1:r1]=u*(1-t)+d*t
+    return P
 if __name__=='__main__':
     F=[int(v) for v in sys.argv[1:]] or sorted({f for a,b in TOP for f in range(a,b+1)}|{f for a,b in CL.values() for f in range(a,b+1)})
     for f in F:
-        P=src(f);P=star(P,f);P=top(P,f);P=bottom(P,f);save(f'ext/{f:03d}.png',P)
+        P=src(f);P=star(P,f);P=top(P,f);P=bottom(P,f);P=seam(P);save(f'ext/{f:03d}.png',P)

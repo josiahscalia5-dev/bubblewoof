@@ -25,7 +25,7 @@ def draw_buttons(P,f):
     """the line of gold buttons goes on behind him until it reaches him"""
     a,m=sprite()
     for k,t in tracks().items():
-        if f not in t or f>=ARR.get(k,999): continue
+        if f not in t or f>=(44 if k=='B' else ARR.get(k,999)): continue                 # B is already glowing in picture 44
         x,y=t[f]
         if y<372: continue
         r=float(y-HZ)*.29;u=(((xx-x)/r+1.5)/3*192-.5).astype(np.float32);v=(((yy-y)/r+1.5)/3*192-.5).astype(np.float32);q=cv2.remap(m,u,v,cv2.INTER_AREA if r<40 else cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT)[...,None]*float(ss(372,392,y))
