@@ -1,6 +1,6 @@
 # gridv.py out scale y0 y1 frames...  : frames with a ruler grid in video pixels
 import sys
-S='/tmp/claude-0/s/518830892029/scratchpad'
+S='/tmp/claude-0/s/058206007938/scratchpad/bw/bw'
 sys.path.insert(0,S+'/pylib')
 import cv2,numpy as np
 out,sc,y0,y1=sys.argv[1],float(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4])

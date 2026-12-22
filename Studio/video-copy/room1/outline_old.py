@@ -43,7 +43,7 @@ def mask(f,xx,yy,soft=5.):
     return a.astype(np.float32)
 if __name__=='__main__':
     import sys
-    sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+    sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
     from rl import *
     r=[]
     for f in [int(v) for v in sys.argv[2:]]:

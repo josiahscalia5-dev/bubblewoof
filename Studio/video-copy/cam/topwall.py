@@ -1,7 +1,7 @@
 # topwall.py : the knitted wall above the owner's video in the camera turn (tall phones show 104 px more). Four wide pieces of wall, each made once, then moved along exactly with the wall:
 #  154 = the real wall: the owner's own pictures 114..117 show it higher up (reg.npz), 168, 180, 190 = what other pictures of the turn show of it, and above that the same knitting goes on in
 #  its own rhythm (one or more stitches further down along the stripe), without stars, comets and windows.
-import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/cam")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/cam")
 from cl import *
 A=np.load(S+'/cam/topmove.npz');X0,X1,Y0,Y1=-200,700,-160,240;WW,HH=round((X1-X0)*K),round((Y1-Y0)*K);cy,cx=np.mgrid[0:HH,0:WW].astype(np.float32);cx=(cx+.5)/K+X0;cy=(cy+.5)/K+Y0
 _inn={}
@@ -124,4 +124,4 @@ if __name__=='__main__' and sys.argv[1]=='look':
         for x in range(-180,700,60): cv2.putText(V,str(x),(int((x-X0)*K),HH-8),0,.5,(0,255,255),1);cv2.line(V,(int((x-X0)*K),HH-25),(int((x-X0)*K),HH),(0,255,255),1)
         for y in range(-150,240,30): cv2.putText(V,str(y),(2,int((y-Y0)*K)+5),0,.5,(0,255,255),1)
         r.append(tag(V,k,.9))
-    sheet('/tmp/claude-0/s/518830892029/scratchpad/walls.jpg',r,1)
+    sheet('/tmp/claude-0/s/058206007938/scratchpad/bw/bw/walls.jpg',r,1)

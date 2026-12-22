@@ -1,7 +1,7 @@
 # model.py : him as a real shape, once as he sits in the whirlpool (A, seen from the front) and once as in the ride (B, seen from behind)
 # units: 1 = one video pixel of the whirlpool picture at his middle. y up from the water, +z the way he looks, +x his left hand side
 import sys,os
-S='/tmp/claude-0/s/518830892029/scratchpad'
+S='/tmp/claude-0/s/058206007938/scratchpad/bw/bw'
 sys.path.insert(0,S+'/pylib')
 import cv2,numpy as np
 F=700.

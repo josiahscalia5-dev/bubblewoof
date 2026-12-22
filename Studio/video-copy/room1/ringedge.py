@@ -1,7 +1,7 @@
 # ringedge.py test out.jpg pictures... | run part parts : the narrow strips left and right of the video while a rainbow ring flies past (seen when he steers).
 # The ring goes on there along its own measured circle with the colours the video has at its edge; behind it walls, foam and water go on (LaMa). Originals in ext_r/.
 import sys,shutil
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
 from rl import *
 import onnxruntime as ort
 SES=None

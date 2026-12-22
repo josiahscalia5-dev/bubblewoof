@@ -1,7 +1,7 @@
 # Continue here
 
 For the next Claude session (any account). Everything needed is in this repository on the branch
-`claude/funny-davinci-kepcxi` (it carries on from `claude/exciting-einstein-2vx787`). Where the work stands right now and the next
+`claude/happy-dijkstra-gjzo3z` (it carries on from `claude/funny-davinci-kepcxi`). Where the work stands right now and the next
 step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a session is working.
 
 **The owner only has to say "continue" in the other account.**

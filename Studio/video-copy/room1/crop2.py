@@ -1,5 +1,5 @@
 # crop2.py out x0 x1 y0 y1 W C dir:frame ...
-import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
 from rl import *
 out=sys.argv[1];x0,x1,y0,y1,W,C=map(int,sys.argv[2:8]);r=[]
 for q in sys.argv[8:]:

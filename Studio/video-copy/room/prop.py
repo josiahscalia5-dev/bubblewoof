@@ -2,7 +2,7 @@
 # Good pictures keep their own cut-out. In the others his outline is carried over from the neighbours on both sides
 # (he hardly changes from one picture to the next) and only used where the picture's own cut-out ran out into the world.
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
+sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r2")
 from rl import *
 N=512;E=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1))
 yy,xx=np.mgrid[0:N,0:N].astype(np.float32)

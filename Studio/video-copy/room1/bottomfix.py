@@ -3,7 +3,7 @@
 #     the water of the other side of his wake, seven pictures earlier, fitted so that the wake's line goes on (bottomfit.npy, made by "fit").
 #  2. the first pictures have no past: below the video his wake runs on along its own rays, larger, never mirrored.
 import sys,shutil
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
 import flow
 from rl import *
 x,y=grid();R=np.s_[round((790+MT)*K):];X,Y=x[R].astype(np.float64),y[R].astype(np.float64);LX,LY=(310,480),(806,848);LAGS=(7,-22)          # normally 7 pictures earlier; where the golden burst on the left (pictures 45-66) would show, 22 later

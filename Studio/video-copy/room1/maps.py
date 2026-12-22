@@ -1,7 +1,7 @@
 # maps.py a b out : for each picture t, a smooth rule that says where every point was one picture earlier.
 #  p' = c + rot(rho)*(p-c)/(1+k(dir)*r) + s ,  k(dir)=k0+k1*sin+k2*cos+k3*sin^2   (sin>0 = down)
 import sys
-S='/tmp/claude-0/s/518830892029/scratchpad'
+S='/tmp/claude-0/s/058206007938/scratchpad/bw/bw'
 sys.path.insert(0,S+'/pylib')
 import cv2,numpy as np
 cv2.setNumThreads(1)

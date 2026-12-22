@@ -1,4 +1,4 @@
-import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r2")
 from rl import *
 a=cv2.imread('menu.png');f=a.astype(np.float32);G=1280/1774
 def span(m,name):

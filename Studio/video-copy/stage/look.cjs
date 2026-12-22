@@ -11,7 +11,7 @@
       for(const b of g.buttons)if(b.t<g.t)b.gone=true;
       a.draw();
     },[f,+x,+jump,process.env.ROOM||'']);
-    const n=`/tmp/claude-0/s/518830892029/scratchpad/r2/stage/t_${f}_${process.pid}.jpg`;await S.grab(n,[+(process.env.OW||400),Math.round((process.env.OW||400)*867/400)]);files.push(n);
+    const n=`/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r2/stage/t_${f}_${process.pid}.jpg`;await S.grab(n,[+(process.env.OW||400),Math.round((process.env.OW||400)*867/400)]);files.push(n);
   }
   const e=await S.page.evaluate(()=>BW.app.paint.gl.getError());if(e||S.said.length)console.log('gl',e,S.said.slice(0,5));
   await S.close();cp.execFileSync('montage',[...files,'-tile',(process.env.COLS||6)+'x','-geometry','+3+3','-background','black','-quality','88',out]);files.forEach(f=>fs.unlinkSync(f));

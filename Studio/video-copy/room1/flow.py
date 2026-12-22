@@ -2,7 +2,7 @@
 #  water: r = y-HZ (distance below the horizon). It grows by c[t]*r^PW per picture (measured on the video's own floating buttons and on the foam).
 #  sideways: towards/away from the middle like r, plus the bend of the river. walls: maps.npy (maps3.py)
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
 from rl import *
 HZ,PW,N=283.,1.42,331
 def gs(a,s):

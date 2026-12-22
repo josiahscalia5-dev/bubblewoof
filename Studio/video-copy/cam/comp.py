@@ -1,5 +1,5 @@
 # comp.py part parts [pictures...] : the finished camera turn out/NNN.png (864x1680), NNN = 154..207 (whirlpool numbers); 154 follows on the whirlpool's last picture (153), after 207 comes room 1's file (its picture 12)
-import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/cam")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/cam")
 from cl import *
 CH,CW,MX,MT=1680,864,48,104;yy,xx=np.mgrid[0:CH,0:CW].astype(np.float32);xx=(xx+.5)/K-MX;yy=(yy+.5)/K-MT;R1=S+'/r1/'
 WG,WT=np.load('way.npy');M=np.load('wallmove.npz');DX=np.array([(M[f'back_{g}']@np.array([240,330,1.]))[0]-240 for g in range(154,207)]);CU=lambda g:DX[:max(int(g)-153,0)].sum()

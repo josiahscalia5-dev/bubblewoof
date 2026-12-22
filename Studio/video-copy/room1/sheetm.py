@@ -1,6 +1,6 @@
 # sheetm.py folder out.jpg first last step cols size : his cut-outs on plain green, to find the pictures that need care
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
 from rl import *
 d,o,a,b,st,co,sz=sys.argv[1],sys.argv[2],*[int(v) for v in sys.argv[3:8]];r=[]
 for f in range(a,b,st):

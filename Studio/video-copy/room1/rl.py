@@ -1,6 +1,6 @@
 # shared tools for one room. All positions are in video pixels (480 x 848).
 import sys,os
-S='/tmp/claude-0/s/518830892029/scratchpad'
+S='/tmp/claude-0/s/058206007938/scratchpad/bw/bw'
 sys.path.insert(0,S+'/pylib')
 import cv2,numpy as np
 cv2.setNumThreads(1)

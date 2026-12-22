@@ -2,7 +2,7 @@
 #  above the video the ring takes on exactly the colours it has at the video's upper border; its neon stars go on through the ring;
 #  below the video only the light of the ring goes on for a little, not a second ring.
 import sys,shutil
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
 import flow
 from rl import *
 RC=np.load('ringc.npy');x,y=grid();R0=round(MT*K);R1=round((848+MT)*K)

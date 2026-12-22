@@ -1,6 +1,6 @@
 # gold2.py : follows each of the video's own gold buttons from picture to picture (Room 1) -> gold2.npy (button, picture, x, y, half width, half height)
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
 from rl import *
 SEED={ # button: seeds (picture, x, y) read off the sheets
 'A':[(0,88,470),(12,75,483),(18,58,506),(24,31,547)],'B':[(0,147,397),(12,147,404),(24,143,429),(30,134,451),(36,115,485),(42,76,536)],

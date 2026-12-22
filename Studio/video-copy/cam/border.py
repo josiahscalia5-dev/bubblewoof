@@ -1,6 +1,6 @@
 # border.py : how the whirlpool's camera-move pictures move at their four borders, from one picture to the next and back -> border.npz
 #  each border: a smooth line of (dx,dy) along it. fwd[f] = where a place of picture f is in picture f+1; back[f] = where a place of picture f was in picture f-1
-import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/cam")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/cam")
 from cl import *
 D=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM);D.setFinestScale(0)
 G0,G1=153,212

@@ -1,7 +1,7 @@
 #!/bin/bash
 cd "$(dirname "$0")"; (timeout 110 node single.cjs 1.5 '{"n":6}' h1 .12 h2 .24 & timeout 110 node single.cjs 1.5 '{"n":6}' h3 .48 h4 .56 & timeout 110 node single.cjs 1.5 '{"n":6}' h5 .66 h6 .78 & wait)
 python3 -I - <<'PY'
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/pylib')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/058206007938/scratchpad/bw/bw/pylib')
 import cv2,numpy as np
 r=[]
 for i in range(1,7):

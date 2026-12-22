@@ -1,6 +1,6 @@
 # fin.py out frames... : clean / steered left / steered right from the finished layers in cw/
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
 from clean import *
 import clean as C_
 def parts(f):

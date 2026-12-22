@@ -1,6 +1,6 @@
 # Where the work stands right now
 
-Newest branch: `claude/funny-davinci-kepcxi` (since 22 Dec, 02:10 UTC; it carries on from `claude/exciting-einstein-2vx787`). The counts at the bottom of `STATE.txt` are written by every save.
+Newest branch: `claude/happy-dijkstra-gjzo3z` (since 22 Dec, 11:15 UTC; it carries on from `claude/funny-davinci-kepcxi`). `claude/exciting-einstein-2vx787` holds an older, unfinished Room 1: do not go on there. The counts at the bottom of `STATE.txt` are written by every save.
 
 ## The owner's order (22 Dec, OK given)
 
@@ -44,10 +44,16 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
       Now the picture and the clock wait at the door (`Journey` in `room.js`, `NOTES.md` section 10). Normal ride: identical to before, point for point, so the recording is still true.
       Tests again: `lazy.cjs none|busy|one|fail|wait|lost|noturn|late|stuck`, `chain.cjs`, `again.cjs`, `Game/test`: all good.
 - [x] **New app with that built (08:25 UTC, same test key, goes over the older ones) and sent to the owner: this is the one to use.**
+- [x] **Freeze at the start of Room 1 found and fixed** (22 Dec, 11:25 UTC): on the first ride the picture stood still for 0.7 s, three pictures into Room 1, because the clock, buttons and hints were
+      drawn for the first time there. Now they are drawn once on a hidden sheet while the game loads (`app.js warmHud`). Seen only with a visible browser window: `stage/jam.cjs`
+      (run it with `xvfb-run -a node jam.cjs`), before 0.7 s every time, after: gone. Loading takes up to 0.7 s longer on this computer.
+- [x] Joins with a late loudspeaker, like a phone's (`stage/ear.sh`, `ear.cjs`): Room 1 -> Room 2 is clean at 200 ms. Whirlpool -> camera turn is slow for about 0.6 s on this computer every time
+      (`stage/turnjam.cjs`), it draws without a graphics chip; ask the owner whether it is seen on the phone.
+- [x] New app built 11:23 UTC with a NEW test key (new machine): the older app must be removed from the phone first.
 - [ ] Honest scores out of 10 for the owner in the closing message.
 
 ## What I am doing at this moment
 
-Everything of the owner's order is done and sent: the recording (05:17 UTC) and the test app (newest one built 08:25 UTC). There is no open step.
+Everything of the owner's order is done and sent: the recording (05:17 UTC) and the test app (newest one built 11:23 UTC, with the freeze fixed; the recording is from before that and does not show the freeze). There is no open step.
 The next step comes from the owner: they try the app on their real phone (never seen on a real phone yet: ask how smooth it is, whether the sound is right and whether Pause looks right), and they said
 they will make a new ending movie with the same girl. When it comes: put it into `Studio/originals/`, it becomes a film file of its own like the others; until then the old ending stays as it is.

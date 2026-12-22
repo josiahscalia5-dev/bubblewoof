@@ -1,5 +1,5 @@
 # reg.py : where a place of picture 154 is in the earlier picture 116 (and 115, 114), which shows the wall 130 px higher up: homography from picture details, then checked by eye
-import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/cam")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/cam")
 from cl import *
 rd=lambda g:cv2.imread(f'{S}/t2/w/{g:04d}.png')
 def pts(a,b,ma,mb):
@@ -20,4 +20,4 @@ yy,xx=np.mgrid[0:660,0:864].astype(np.float32);X=(xx+.5)/K-48;Y=(yy+.5)/K-104;r=
 for g in (117,116,115):
     P=cv2.perspectiveTransform(np.dstack([X,Y]).reshape(1,-1,2),o[str(g)])[0].reshape(660,864,2);C=cv2.remap(rd(g),P[...,0],P[...,1],cv2.INTER_CUBIC,borderMode=cv2.BORDER_CONSTANT)
     V=C.copy();V[156:,72:792]=cv2.resize(A,(720,1272),interpolation=cv2.INTER_CUBIC)[:504];r+=[tag(C,g),tag(V,f'{g}+154')]
-sheet('/tmp/claude-0/s/518830892029/scratchpad/reg.jpg',r,2)
+sheet('/tmp/claude-0/s/058206007938/scratchpad/bw/bw/reg.jpg',r,2)

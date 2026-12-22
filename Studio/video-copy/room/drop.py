@@ -1,5 +1,5 @@
 # drop.py out_dir first last : what is behind him at the drop, built from the rings the video itself shows there (seen above his hat a moment later)
-import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r2")
 from rl import *
 X0,Y0=-48,300;_c={}
 def ext(f):

@@ -1,5 +1,5 @@
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
+sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r2")
 from rl import *
 r=[];src=sys.argv[2]
 for f in [int(v) for v in sys.argv[3:]]:

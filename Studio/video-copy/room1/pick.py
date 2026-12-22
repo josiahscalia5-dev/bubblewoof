@@ -1,5 +1,5 @@
 # pick.py out y0 y1 W C dir:frame ... : chosen strips, large
-import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r1")
 from rl import *
 out,y0,y1,W,C=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),int(sys.argv[5]);r=[]
 for q in sys.argv[6:]:

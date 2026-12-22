@@ -1,6 +1,6 @@
 # crown.py : the white crown of water he throws up at a rainbow ring, six pictures (290-295) cut out of the owner's video -> foam.npy
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
+sys.path.insert(0,"/tmp/claude-0/s/058206007938/scratchpad/bw/bw/r2")
 from clean import *
 SW,SH,LX,LY=440,370,220,240                                  # size of one piece, and where his seat is in it
 FR=list(range(290,296));out=[]

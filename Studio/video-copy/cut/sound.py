@@ -1,6 +1,6 @@
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/pylib')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/058206007938/scratchpad/bw/bw/pylib')
 import numpy as np,wave
-R=44100;T='/tmp/claude-0/s/518830892029/scratchpad/turn/'
+R=44100;T='/tmp/claude-0/s/058206007938/scratchpad/bw/bw/turn/'
 rd=lambda n:np.fromfile(T+n+'.f32',np.float32).reshape(-1,2)
 whirl,tube=rd('whirl'),rd('tube');ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def out(n,a):

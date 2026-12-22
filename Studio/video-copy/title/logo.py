@@ -1,6 +1,6 @@
 # logo.py : the knitted name, cut out of the title picture, twice as sharp (free tools: BiRefNet, Real-ESRGAN)
 import sys,time
-S='/tmp/claude-0/s/518830892029/scratchpad'
+S='/tmp/claude-0/s/058206007938/scratchpad/bw/bw'
 sys.path.insert(0,S+'/pylib')
 import cv2,numpy as np,onnxruntime as ort
 t=time.time();o=ort.SessionOptions();o.intra_op_num_threads=4;o.log_severity_level=3;o.enable_cpu_mem_arena=False

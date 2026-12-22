@@ -1,6 +1,6 @@
 # mat.py threads first last step : him (lying) cut out of the whirlpool's camera-move pictures, square 480x480 from y=230
 import sys,time
-S='/tmp/claude-0/s/518830892029/scratchpad'
+S='/tmp/claude-0/s/058206007938/scratchpad/bw/bw'
 sys.path.insert(0,S+'/pylib')
 import cv2,numpy as np,onnxruntime as ort
 th,a,b,st=[int(v) for v in sys.argv[1:5]]
