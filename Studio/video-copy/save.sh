@@ -13,13 +13,14 @@ take $S/r2/stage $V/stage '*.cjs' '*.js' 'plan*.json' '*.py' '*.sh'
 take $S/turn $V/turn '*.py' '*.js' '*.cjs' '*.html' '*.sh' '*.json' '*.npy'
 take $S/cover $V/title '*.py'; take $S/cut $V/cut '*.py'
 take $S/r1 $V/room1 '*.py' '*.sh' '*.json' '*.npy'; take $S/home $V/start '*.py' '*.cjs' '*.sh'
+mkdir -p $V/cam; take $S/cam $V/cam '*.py' '*.sh' '*.cjs' '*.js' '*.json' '*.npy'
 cp $S/get-sdk.sh $S/save.sh $S/stock.sh $S/setup.sh $V/ 2>/dev/null; cp $S/apk/same.py $V/cut/ 2>/dev/null
 [ "$S" = "$O" ] || grep -rlIF "$S" $V --include='*.py' --include='*.sh' --include='*.cjs' --include='*.js' --include='*.json' --include='*.html' | xargs -r sed -i "s|$S|$O|g"
 cd $R || exit 1
 # what is finished in the workshop, for the next session
 n(){ ls $S/$1 2>/dev/null | grep -cE '^[0-9]+\.(png|jpg)$'; }
 { echo "Finished pictures in the workshop (written by every save)"; for r in r1 r2; do echo "$r: sharpened up $(n $r/up), raw cut-outs matte $(n $r/matte), cut-outs mat $(n $r/mat), tall pictures ext $(n $r/ext), world without him cw $(ls $S/$r/cw 2>/dev/null | grep -cE '^[0-9]+\.png$'), packed pics $(n $r/pics)"; done
-  echo "camera turn: new pictures $(n t2/new)"; echo "stored in stock/: $(ls $V/stock 2>/dev/null | sed 's/\..*//' | sort -u | tr '\n' ' ')"; echo "game films: $(cd Game/web/art; ls -la --time-style=+%H:%M *.mp4 | awk '{print $7" "$5" bytes "$6";"}' | tr '\n' ' ')"; } > $V/STATE.txt
+  echo "camera turn (cam/): sharpened up $(n cam/up), cut-outs mat $(n cam/mat), pictures without him fil $(n cam/fil), tall pictures ext $(n cam/ext), finished pictures out $(n cam/out)"; echo "stored in stock/: $(ls $V/stock 2>/dev/null | sed 's/\..*//' | sort -u | tr '\n' ' ')"; echo "game films: $(cd Game/web/art; ls -la --time-style=+%H:%M *.mp4 | awk '{print $7" "$5" bytes "$6";"}' | tr '\n' ' ')"; } > $V/STATE.txt
 note=""; for f in Game/web/*.js; do node --check $f >/dev/null 2>&1 || note="$note $(basename $f) is half-written;"; done
 git add -A Game Studio *.md 2>/dev/null
 if git diff --cached --quiet; then git fetch -q origin $B 2>/dev/null; [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/$B 2>/dev/null)" ] && { echo "$(TZ=UTC date +%H:%M) UTC: nothing new since the last save, all is on GitHub ($(git log -1 --format=%h))"; exit 0; }
