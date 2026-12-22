@@ -11,7 +11,7 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 - [x] Fix 1: small gold buttons between 6.5 and 13.5 s of the recording. 16 new ones, their ways through the bends are in `room/plan.json`
       (made by `room/ways.py`), drawn by `room.js`. Seen in the game at rest, steering left and right: good.
 - [x] Fix 3: he stays sitting with both paw pads in the jump (`room/sit.py`, pictures 229-253). Seen while steering and jumping: good.
-- [ ] Put the new Room 2 file into the game: `r2/stage/tube.v3.mp4` → `Game/web/art/tube.mp4` (made, not yet copied and checked).
+- [x] New Room 2 file is in the game (`Game/web/art/tube.mp4`): 0.74 % mean difference to the video at rest.
 - [ ] Fix 2: camera turn with a clean, sharp background. Designed in `NOTES.md` ("Fix 2"). Needs Room 1's first tall picture `r1/ext/000.png`.
 - [ ] ROOM 1, steps: sharpen `up/` → cut out `matte/`, `mat/` → tall pictures `ext/` → world without him `cw/` → `plan.json` → `pics.py` →
       `pack.py` → `Game/web/art/tunnel.mp4`.
