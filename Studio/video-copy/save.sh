@@ -17,6 +17,7 @@ mkdir -p $V/phone; [ -d $S/phone ] && take $S/phone $V/phone '*.sh' '*.cjs'
 mkdir -p $V/cam; take $S/cam $V/cam '*.py' '*.sh' '*.cjs' '*.js' '*.json' '*.npy'
 cp $S/get-sdk.sh $S/save.sh $S/stock.sh $S/setup.sh $V/ 2>/dev/null; cp $S/apk/same.py $V/cut/ 2>/dev/null
 [ "$S" = "$O" ] || grep -rlIF "$S" $V --include='*.py' --include='*.sh' --include='*.cjs' --include='*.js' --include='*.json' --include='*.html' | xargs -r sed -i "s|$S|$O|g"
+case "$S" in */scratchpad/*) U=${S%/*}; grep -rlIF "$U/" $V --include='*.py' --include='*.sh' --include='*.cjs' | xargs -r sed -i "s|$U/|$O/|g";; esac      # look-at-it pictures next to the workshop
 cd $R || exit 1
 # what is finished in the workshop, for the next session
 n(){ ls $S/$1 2>/dev/null | grep -cE '^[0-9]+\.(png|jpg)$'; }

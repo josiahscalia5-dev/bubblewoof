@@ -26,4 +26,4 @@ if __name__=='__main__':
         a=cv2.imread(f'n/{f:03d}.png')
         for q in P[P[:,0]==f]: cv2.ellipse(a,(int(q[1]),int(q[2])),(int(q[3])+3,int(q[4])+3),0,0,360,(0,255,0),1);cv2.putText(a,'%d'%q[2],(int(q[1])+int(q[3])+4,int(q[2])+4),0,.36,(255,255,255),1)
         a=a[260:640].copy();cv2.putText(a,str(f),(6,24),0,.8,(255,255,255),2);r.append(cv2.resize(a,None,fx=.68,fy=.68,interpolation=cv2.INTER_AREA))
-    cv2.imwrite('/tmp/claude-0/s/383958245476/scratchpad/gold.jpg',np.vstack([np.hstack(r[i:i+6]) for i in range(0,24,6)]),[1,88])
+    cv2.imwrite('/tmp/claude-0/s/518830892029/scratchpad/gold.jpg',np.vstack([np.hstack(r[i:i+6]) for i in range(0,24,6)]),[1,88])

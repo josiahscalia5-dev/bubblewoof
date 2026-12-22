@@ -2,7 +2,7 @@
 import sys,shutil
 sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from rl import *
-x,y=grid();R=np.s_[round((770+MT)*K):,round((300+MX)*K):];X,Y=x[R].astype(np.float32),y[R].astype(np.float32);T='/tmp/claude-0/s/383958245476/scratchpad/'
+x,y=grid();R=np.s_[round((770+MT)*K):,round((300+MX)*K):];X,Y=x[R].astype(np.float32),y[R].astype(np.float32);T='/tmp/claude-0/s/518830892029/scratchpad/'
 def crest(f):
     """where his wave's outer line leaves the video on the right (its height at x 440 and how steep it is there), from the video itself"""
     return np.interp(f,(12,18,24,30,38,48),(742,748,760,772,778,790)),1.0

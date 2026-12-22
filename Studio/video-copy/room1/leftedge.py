@@ -3,7 +3,7 @@ import sys
 sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 import tall
 from tall import *
-T='/tmp/claude-0/s/383958245476/scratchpad/';test=len(sys.argv)>1;r=[]
+T='/tmp/claude-0/s/518830892029/scratchpad/';test=len(sys.argv)>1;r=[]
 for t in range(20,48):
     n=f'ext/{t:03d}.png';b=f'ext_l/{t:03d}.png'
     if not test:

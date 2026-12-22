@@ -124,4 +124,4 @@ if __name__=='__main__' and sys.argv[1]=='look':
         for x in range(-180,700,60): cv2.putText(V,str(x),(int((x-X0)*K),HH-8),0,.5,(0,255,255),1);cv2.line(V,(int((x-X0)*K),HH-25),(int((x-X0)*K),HH),(0,255,255),1)
         for y in range(-150,240,30): cv2.putText(V,str(y),(2,int((y-Y0)*K)+5),0,.5,(0,255,255),1)
         r.append(tag(V,k,.9))
-    sheet('/tmp/claude-0/s/383958245476/scratchpad/walls.jpg',r,1)
+    sheet('/tmp/claude-0/s/518830892029/scratchpad/walls.jpg',r,1)
