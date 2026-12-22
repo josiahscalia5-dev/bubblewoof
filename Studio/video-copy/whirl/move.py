@@ -14,7 +14,7 @@ def shift(co,x,y):
     # where the bit that is at x,y in picture n is in picture n+1
     dx,dy=x-C[0],y-C[1];r=np.maximum(np.hypot(dx,dy),1.);th=np.arctan2(dy,dx);B=base(np.log(np.maximum(r,4)/10)/np.log(64),th)
     a=th+B@co[0];q=r*np.exp(B@co[1]);return (C[0]+np.cos(a)*q).astype(np.float32),(C[1]+np.sin(a)*q).astype(np.float32)
-EXTRA={63:[[(118,215),(160,205),(175,240),(172,300),(150,330),(122,318),(108,270)]],67:[[(60,400),(190,410),(185,452),(150,488),(95,490),(58,455)]],70:[[(0,515),(60,488),(140,478),(262,478),(255,530),(170,565),(110,614),(60,604),(0,590)]]}   # smears of the rope the cut-out does not know
+EXTRA={63:[[(118,215),(160,205),(175,240),(172,300),(150,330),(122,318),(108,270)]],67:[[(60,400),(190,410),(185,452),(150,488),(95,490),(58,455)]],70:[[(58,352),(98,336),(136,346),(156,392),(156,480),(60,492),(50,420)],[(0,515),(60,488),(140,478),(262,478),(255,530),(170,565),(110,614),(60,604),(0,590)]]}   # smears of the rope the cut-out does not know
 def mask(n,grow=9):
     m=cv2.imread(f'mat/{n:04d}.png',0)
     if m is None:raise SystemExit(f'no mask {n}')

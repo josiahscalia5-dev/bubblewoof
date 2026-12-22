@@ -23,11 +23,11 @@ def keys(t,*kv):
     for i in range(1,len(k)-1):m[i]=0 if d[i-1]*d[i]<=0 else (h[i-1]+h[i])*3/((2*h[i]+h[i-1])/d[i-1]+(h[i]+2*h[i-1])/d[i])
     i=np.clip(np.searchsorted(k,t,'right')-1,0,len(k)-2);s=(t-k[i])/h[i];return (2*s**3-3*s*s+1)*v[i]+(s**3-2*s*s+s)*h[i]*m[i]+(3*s*s-2*s**3)*v[i+1]+(s**3-s*s)*h[i]*m[i+1]
 def way(t):
-    r=keys(t,(64,68),(65,78),(66,84),(67,91),(68,99),(70,104),(72,99),(75,86),(78,70),(81,53),(84,36),(87,19),(90,6),(92,0),(100,0))
+    r=keys(t,(64,68),(65,78),(66,84),(67,91),(68,99),(70,104),(72,99),(75,86),(78,70),(81,54),(84,38),(87,21),(90,7),(92,0),(100,0))
     f=keys(t,(64,95),(65,123),(66,152),(67,180),(68,205),(69,229),(70,253),(72,301),(75,373),(78,446),(81,520),(84,595),(87,668),(90,735),(93,790),(100,900))
-    size=keys(t,(64,1.),(65,.99),(66,.97),(67,.95),(68,.92),(70,.85),(72,.775),(75,.67),(78,.58),(81,.505),(84,.45),(87,.415),(89,.41),(91,.47),(92,.54),(93,.635),(94,.69),(98,.72),(100,.73))
+    size=keys(t,(64,1.),(65,.99),(66,.97),(67,.95),(68,.92),(70,.85),(72,.775),(75,.67),(78,.58),(81,.505),(84,.45),(87,.415),(89,.405),(91,.45),(92,.51),(93,.576),(94,.626),(95,.648),(96,.673),(97,.695),(98,.72),(100,.73))
     spin=keys(t,(64,193),(65,208),(66,228),(67,251),(68,276),(69,303),(70,331),(72,388),(75,473),(78,555),(81,632),(84,703),(87,765),(89,795),(91,810),(100,810))
-    c=C0+np.array([-7*ss(88,94,t),-8*ss(88,94,t)]);a=np.radians(f);return c[0]+np.cos(a)*r,c[1]-np.sin(a)*r,size,spin
+    cx=keys(t,(64,242),(84,242),(91,236),(98,237),(100,237));cy=keys(t,(64,345),(82,346),(86,353),(91,366),(92,365),(93,358),(94,350.),(95,347.),(96,344.),(97,340.5),(98,337),(100,336));a=np.radians(f);return cx+np.cos(a)*r,cy-np.sin(a)*r,size,spin
 A=None
 def setup(k):
     global A,B,K;K=k
@@ -41,11 +41,11 @@ def put(S,x,y,size,turn,W_,H_):
         g=.42/(size*K);im=cv2.GaussianBlur(im,(0,0),g);a=cv2.GaussianBlur(a,(0,0),g)
     return cv2.warpAffine(im*a[...,None],M,(W_,H_),flags=how,borderValue=0),cv2.warpAffine(a,M,(W_,H_),flags=how,borderValue=0)
 def frame(n,bg):
-    H_,W_=bg.shape[:2];out=bg.astype(np.float32);t0=float(n);N=9;P=np.zeros((H_,W_,3),np.float32);Q=np.zeros((H_,W_),np.float32)
+    H_,W_=bg.shape[:2];out=bg.astype(np.float32);t0=float(n);N=6;P=np.zeros((H_,W_,3),np.float32);Q=np.zeros((H_,W_),np.float32)
     # half a picture's time of movement, like a real camera
-    mixB=float(ss(91.6,93.6,t0))
+    mixB=float(ss(91.35,92.45,t0))
     for i in range(N):
-        t=t0+(i/(N-1)-.5)*.5;x,y,z,w=way(t)
+        t=t0+(i/(N-1)-.5)*.2;x,y,z,w=way(t)
         for S,q in ((A,1-mixB),(B,mixB)):
             if q<=0:continue
             k=z if S is A else z/.72;p,a=put(S,x,y,k,w,W_,H_);P+=p*q/N;Q+=a*q/N
@@ -63,10 +63,10 @@ def frame(n,bg):
     out=out+(np.array([250,205,255],np.float32)-out)*glow[...,None]
     out=out*(1-Q[...,None])+fur*Q[...,None]
     # where the light opens he is nearly lost in it for a moment
-    f=float(ss(88.5,91.5,t0)*(1-ss(92.2,95.5,t0)))
+    f=float(ss(88.6,91.7,t0)*(1-ss(92.,95.4,t0)))
     if f>0:
-        g=np.exp(-((xx-235*K)**2+(yy-(362-Y0)*K)**2)/(2*(70*K)**2))*f*.62;out=out+(np.array([214,244,255],np.float32)-out)*g[...,None]
+        g=np.exp(-(((xx-236*K)**2+(yy-(366-Y0)*K)**2)/(2*(62*K)**2))**1.4)*f*.9;out=out+(np.array([216,246,255],np.float32)-out)*g[...,None]
     return np.clip(out+.5,0,255).astype(np.uint8)
 if __name__=='__main__':
-    p,q=int(sys.argv[1]),int(sys.argv[2]);a,b=(int(sys.argv[3]),int(sys.argv[4])) if len(sys.argv)>4 else (66,98);setup(1.);os.makedirs('out',exist_ok=True)
-    for n in range(a+p,b,q):cv2.imwrite(f'out/{n:04d}.png',frame(n,cv2.imread(f'world/{n:04d}.png')))
+    p,q=int(sys.argv[1]),int(sys.argv[2]);a,b=(int(sys.argv[3]),int(sys.argv[4])) if len(sys.argv)>4 else (66,98);setup(1.);os.makedirs('out',exist_ok=True);SRC=os.environ.get('SRC','sheet')
+    for n in range(a+p,b,q):cv2.imwrite(f'out/{n:04d}.png',frame(n,cv2.imread(f'{SRC}/{n:04d}.png')))
