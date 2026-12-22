@@ -55,7 +55,7 @@
    async open(){
      const v=this.v;
      if(!v.src)v.src=this.url;
-     if(v.readyState<2)await new Promise((ok,no)=>{
+     if(v.readyState<2||v.error)await new Promise((ok,no)=>{
        // A slow phone may need a while for the first picture.
        const late=setTimeout(()=>no(new Error('The room video did not open.')),90000);
        const done=()=>{if(v.readyState>=2){clearTimeout(late);ok()}};
@@ -79,13 +79,14 @@
    get frames(){return this.info.next||this.info.frames}      // pictures until the next room takes over
    rewind(){
      const v=this.v;v.pause();v.volume=1;this.held=null;
-     if(!v.src)this.open().catch(()=>{});          // it had made room for the next one
+     if(!v.src||v.error)this.open().catch(()=>{});         // it had made room for the next one, or the phone had taken it away
      else if(v.currentTime>0||v.ended){this.winding=performance.now();v.currentTime=0}
      this.fresh=true;
    }
    play(sound){
      const v=this.v;v.muted=!sound;
-     return v.play().catch(()=>{v.muted=true;return v.play().catch(()=>{})});
+     // Only a phone that forbids sound gets it without sound. One that was stopped meanwhile stays stopped.
+     return v.play().catch(e=>{if(e.name!=='NotAllowedError')return;v.muted=true;return v.play().catch(()=>{})});
    }
    pause(){this.v.pause()}
    mute(off){this.v.muted=off}

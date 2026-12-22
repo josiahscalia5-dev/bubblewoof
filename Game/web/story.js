@@ -28,6 +28,7 @@
  function load(app,i){
    const v=app.movies[i];
    if(v&&!v.src)v.src=app.url(REEL[i]+'.mp4');
+   else if(v?.error)v.load();                        // there was no room for it before: once more
    return v;
  }
  function closeStory(app,until=REEL.length){
