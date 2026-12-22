@@ -23,6 +23,7 @@ A page with both was sent at 23:51 UTC (`Studio/world-3-ideas/you-already-made-t
 (passage from the last picture of World 2, the golden ring with the striped shirt, into the drum; the last seconds of the door film as the end). Show pictures and ask for the yes before building.
 
 **THE OWNER'S WISH AFTER THAT PAGE (about 23:54 UTC), word for word:** "Can I have the prompt for kling to make this". "This" = the drum with the star lights and the rainbow rings, and the golden door that opens. **So World 3 is the DRUM (the spin of the machine), not the castle.**
+Then (about 00:01 UTC, 23 Dec): "No, I need the prompt for the kling so I can make the worlds, whatever." Both prompts were given in the chat at once, together with the start picture. They work with the start picture alone; the painted end pictures follow.
 IN PROGRESS: two KLING videos of 5 seconds (480p). Video 1: World 2's last picture -> through the golden ring -> the drum with the rainbow ring. Video 2: the drum -> the round golden door opens. Prompts: `Studio/for-kling/world-3-drum-video-1-prompt.txt` and `...-video-2-prompt.txt`.
 The two pictures (end of video 1 = start of video 2, end of video 2) are being painted from the owner's own older films (`Studio/world-3-ideas/tools/layspin.py`, `lock.py`); the toy is in exactly the same place in all three.
 
