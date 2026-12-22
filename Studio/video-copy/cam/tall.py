@@ -9,39 +9,43 @@ MX,MT,MB=48,104,168;CW,CH=864,1680;E=np.load(S+'/cam/border.npz');A=np.load(S+'/
 yy,xx=np.mgrid[0:CH,0:CW].astype(np.float32);xx=(xx+.5)/K-MX;yy=(yy+.5)/K-MT
 inn=lambda g:cv2.imread(f'{S}/cam/inn/{g}.png').astype(np.float32)/255
 def at(P,X,Y,x0=0.,y0=0.,b=cv2.BORDER_REPLICATE,m=cv2.INTER_LANCZOS4): return cv2.remap(P,((X-x0)*K-.5).astype(np.float32),((Y-y0)*K-.5).astype(np.float32),m,borderMode=b).clip(0,1)
-def side(g,I,right):
-    """the 48 px beside the video: the wall from the pictures before (left) or after (right); the water is the same water 62 px further in"""
-    c=np.s_[:,768:] if right else np.s_[:,:96];X,Y=xx[c].copy(),yy[c].copy();own=I[c];o=own.copy();done=np.zeros(X.shape,bool);way,k,d=('fwd','right',1) if right else ('back','left',-1)
-    Q=I[156:1428,72:792];o_=(xx[c]-480) if right else -xx[c];cop=at(Q,xx[c]+(-62 if right else 62),yy[c].clip(1,846));wall=cop.copy()
-    for n in range(1,9):
-        q=E.get(f'{way}_{k}_{g+(n-1)*d}')
-        if q is None or not os.path.exists(f'{S}/cam/inn/{g+n*d}.png'): break
-        X=X+np.interp(Y,np.arange(848),q[:,0]);Y=Y+np.interp(Y,np.arange(848),q[:,1]);ok=((X<476) if right else (X>4))&(Y>3)&(Y<844)&~done
-        if ok.any(): wall[ok]=at(inn(g+n*d),X,Y)[ok];done|=ok
-    m=ss(418,452,yy[c])[...,None];new=wall*(1-m)+cop*m;w=np.where(m[...,0]>.5,ss(-16,-1,o_),ss(-7,-1,o_))[...,None];return c,own*(1-w)+new*w
+B=np.load(S+'/cam/wallmove.npz');EX=132;TW,TH=round((576+2*EX)*K),768                       # the wide wall: x -180..660, y -104..408
+ty,tx=np.mgrid[0:TH,0:TW].astype(np.float32);tx=(tx+.5)/K-MX-EX;ty=(ty+.5)/K-MT
+def step(g,way,X,Y):
+    """where a place of the wall is in the next (or last) picture"""
+    m,n=A[f'{way}_{g}'],B[f'{way}_{g}'];w=ss(40,230,Y);f=lambda q:q[0]*(1-w)+q[1]*w
+    return f((m[0,0]*X+m[0,1]*Y+m[0,2],n[0,0]*X+n[0,1]*Y+n[0,2])),f((m[1,0]*X+m[1,1]*Y+m[1,2],n[1,0]*X+n[1,1]*Y+n[1,2]))
+def wide(g):
+    """the wall of picture g, also to the left and right of it, as the pictures before and after show it (y from 0 on)"""
+    T=np.zeros((TH,TW,3),np.float32);T[156:]=at(inn(g),tx[156:].clip(1,479),ty[156:]);x0,x1=round((MX+EX)*K),round((MX+EX+480)*K)
+    for right in (False,True):
+        c=np.s_[156:,x1-12:] if right else np.s_[156:,:x0+12];X,Y=tx[c].copy(),ty[c].copy();o_=(X-480) if right else -X;own=T[c].copy();new=at(inn(g),X+np.where(True,(-62 if right else 62)*np.ceil(np.maximum(o_,0)/62+.02),0),Y);done=np.zeros(X.shape,bool);way,d=('fwd',1) if right else ('back',-1)
+        for n in range(1,12):
+            q=g+(n-1)*d
+            if not 154<=q<=206 or not os.path.exists(f'inn/{q+d}.png'): break
+            X,Y=step(q,way,X,Y);ok=((X<476) if right else (X>4))&(Y>2)&(Y<844)&~done
+            if ok.any(): new[ok]=at(inn(q+d),X,Y)[ok];done|=ok
+        w=ss(-7,-1,o_)[...,None];T[c]=own*(1-w)+new*w
+    return T
+def window(s,T,k,x0):
+    """512 px of the wide wall from place x0 on: what is unknown (k) is painted"""
+    i=round((x0+MX+EX)*K);q=np.s_[:,i:i+768];m=(cv2.resize(k[q],(512,512),interpolation=cv2.INTER_AREA)>.02).astype(np.float32);r=lama(s,cv2.resize(T[q],(512,512),interpolation=cv2.INTER_AREA),m)
+    r=r+(r-lp(r,1.3))*.6;r=cv2.resize(r,(768,768),interpolation=cv2.INTER_CUBIC);w=np.maximum(lp(k[q],2.5),k[q])[...,None];o=T.copy();o[q]=o[q]*(1-w)+r*w;return o.clip(0,1)
 def below(P):
     """the water below the video: the same water 1.4 times closer"""
     y0,ya,z=796.,684.,1.4;r=np.s_[round((y0+MT)*K):];X,Y=240+(xx[r]-240)/z,ya+(yy[r]-y0)/z;p=at(P,X,Y,-MX,-MT);w=ss(y0+2,846,yy[r]);n=round((846-y0)*K)
     d=(P[r][:n]-p[:n]).mean(0,keepdims=True);d=cv2.GaussianBlur(d,(0,0),sigmaX=60,sigmaY=.1);d=(.6*d.mean(-1,keepdims=True)+.4*d).clip(-.07,.07);p=p+d*(1-.8*ss(846,1000,yy[r]))[...,None];o=P.copy();o[r]=P[r]*(1-w[...,None])+p*w[...,None];return o.clip(0,1)
-def whole(s,P,k):
-    a=cv2.resize(P[:864],(512,512),interpolation=cv2.INTER_AREA);m=(cv2.resize(k[:864],(512,512),interpolation=cv2.INTER_AREA)>.02).astype(np.float32);r=cv2.resize(lama(s,a,m),(864,864),interpolation=cv2.INTER_CUBIC)
-    r=r+(r-lp(r,2.))*.7;w=np.maximum(lp(k[:864],2.),k[:864])[...,None];o=P.copy();o[:864]=o[:864]*(1-w)+r*w;return o.clip(0,1)
-def edge(s,P,k,right):
-    """the few new columns at one end of the strip: painted at full size, with the known wall mirrored beyond the edge, so that the free tool sees wall on every side"""
-    c=np.flatnonzero(k[:150].mean(0)>.5);n=(len(c)/K if len(c) else 0)+3;v,u=np.mgrid[0:512,0:512].astype(np.float32);y=v-MT-90+.5;x=(528+110-512+u+.5) if right else (-MX-110+u+.5)
-    if right: xk=528-n;X=np.where(x>528,xk-(x-528),x);un=(x>xk)&(x<=528)
-    else: xk=-MX+n;X=np.where(x<-MX,xk+(-MX-x),x);un=(x<xk)&(x>=-MX)
-    t=k[:150][:,(np.arange(CW)<CW-round(n*K)) if right else (np.arange(CW)>round(n*K))];tn=np.flatnonzero(t.mean(1)>.05);yk=-MT+((tn.max()+1)/K+2 if len(tn) else 0);Y=np.where(y<yk,2*yk-y,y)       # rows above that nobody saw: mirrored too, but painted where they show
-    un=(un&(y<17))|((y<yk)&(y>=-MT-1));q=at(P,X,Y,-MX,-MT,m=cv2.INTER_LINEAR);r=lama(s,q,un.astype(np.float32));r=r+(r-lp(r,1.3))*.6
-    U,V=(xx+.5-(528+110-512) if right else xx+MX+110)-.5,yy+MT+90-.5;R=cv2.remap(r.astype(np.float32),U[:186].astype(np.float32),V[:186].astype(np.float32),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE);w=np.maximum(lp(k[:186],2.5),k[:186])[...,None];w=w*((U[:186]>=0)&(U[:186]<=511))[...,None]
-    o=P.copy();o[:186]=o[:186]*(1-w)+R*w;return o.clip(0,1)
 def go(s,g,nb,way):
-    I=np.zeros((CH,CW,3),np.float32);I[156:1428,72:792]=inn(g)
-    for right in (False,True): c,v=side(g,I,right);I[c]=v
-    t=np.s_[:186];out=(xx[t]<2)|(xx[t]>478);w=np.where(out,ss(9,17,yy[t]),ss(0,4,yy[t]));known=np.ones((CH,CW),np.float32);known[t]=w>.5
-    if nb is None: return below(whole(s,I*known[...,None],1-known)),1-known.mean()
-    m=A[f'{way}_{g}'];X,Y=m[0,0]*xx[t]+m[0,1]*yy[t]+m[0,2],m[1,0]*xx[t]+m[1,1]*yy[t]+m[1,2];ok=(X>-47)&(X<527)&(Y>-103);c=at(nb,X,Y,-MX,-MT);I[t]=I[t]*w[...,None]+c*(1-w[...,None]);known[t]=np.maximum(known[t],ok);k=1-known
-    return below(edge(s,I,k,way=='back') if k.sum()>30 else I),k.mean()
+    T=wide(g);t=np.s_[:162];k=np.zeros((TH,TW),np.float32);k[:158]=1
+    if nb is None: T=window(s,T,k,-180);k[:,:round((250+MX+EX)*K)]=0;T=window(s,T,k,148)
+    else:
+        X,Y=step(g,way,tx[t],ty[t]);ok=(X>-MX+1)&(X<527)&(Y>-103);c=at(nb,X,Y,-MX,-MT);w=np.where(ok,ss(0,4,ty[t]),1)[...,None];T[t]=T[t]*w+c*(1-w);k[t]=((~ok)&(ty[t]<1)).astype(np.float32);x=T
+        T=window(s,T,k,-180 if way=='fwd' else 148)
+    I=np.zeros((CH,CW,3),np.float32);I[156:1428,72:792]=inn(g);a=round(EX*K);r=np.s_[:TH];sd=np.s_[156:1428]
+    W0=T[:,a:a+CW];Q=inn(g);o_=np.maximum(xx-480,-xx);cop=at(Q,np.where(xx>240,xx-62,xx+62)[sd],yy[sd]);w=ss(-16,-1,o_[sd])[...,None];I[sd]=I[sd]*(1-w)+cop*w          # the water beside: the same water 62 px further in
+    m=1-ss(385,406,yy[r]);I[r]=I[r]*(1-m[...,None])+W0*m[...,None]
+    d=cv2.GaussianBlur((I[159:183].mean(0)-I[129:153].mean(0))[None],(0,0),sigmaX=30,sigmaY=.1)[0].clip(-.13,.13);t=np.s_[:156];I[t]=(I[t]+d[None]*np.exp(yy[t]/75)[...,None]).clip(0,1)          # the strip takes on the light of the wall just below it
+    return below(I),(k[:,a:a+CW]).mean()*TH/CH
 def write(g,P):
     t=f'ext/{g}.{os.getpid()}.png';cv2.imwrite(t,(P*255+.5).astype(np.uint8),[cv2.IMWRITE_PNG_COMPRESSION,2]);os.replace(t,f'ext/{g}.png')
 if __name__=='__main__':
