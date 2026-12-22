@@ -1,6 +1,6 @@
 # low.py job|look|join : the big gold button when he has just swum over it (pictures 125..139 of the laundry room): the film painter paints the part below the owner's video (y 836..1016)
 #   again, so that the button goes on without a kink and the water under it is clean blue. Result -> lowA.npy (pictures, rows y 832..1016, 576 wide), gold.py puts it in
-import sys,os;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/gold');sys.path.insert(1,'/tmp/claude-0/s/518830892029/scratchpad/vace')
+import sys,os;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/gold');sys.path.insert(1,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/vace')
 import film
 from gold import *
 A,B=124,140;Y0,Y1=712,1016;UN=(125,139)

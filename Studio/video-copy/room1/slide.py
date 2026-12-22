@@ -1,6 +1,6 @@
 # slide.py : where the water of the slide is, in every picture (also hidden behind him)
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
 import clean as C
 from clean import *
 SC=4

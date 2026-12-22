@@ -1,5 +1,5 @@
 # wide.py [seed] : the wide picture in full sharpness (K=1.5, 1716x1680): film's place cam/ext/184 | painted piece try_SEED.png (sharpened like the rooms) | Room 1's first picture without him -> wide15.png; calm15.png = Room 1's calm water
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/cam')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/cam')
 from cl import *
 import onnxruntime as ort
 CUT,GAP=408,160;C1,G1=int(CUT*K),int(GAP*K)
@@ -8,7 +8,7 @@ def sharp(im):
     r=s.run(None,{s.get_inputs()[0].name:x.transpose(2,0,1)[None]})[0][0].transpose(1,2,0)[64:-64,64:-64,::-1];return r.clip(0,1)
 def drops_out(W):
     """two squashed drops that stand still on the water beside his hat"""
-    sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/open');from plate import sess,lama
+    sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/open');from plate import sess,lama
     x,y=600,680;q=(W[y:y+512,x:x+512]*255+.5).astype(np.uint8);k=np.zeros((512,512),np.uint8);k[900-y:968-y,805-x:1010-x]=1;p=q.copy();p[k>0]=0;r=lama(sess(4),p,k).astype(np.float32)/255;a=lp(k.astype(np.float32),2.)[...,None];a=np.maximum(a,k[...,None]*1.)
     W=W.copy();cv2.imwrite('dr.jpg',np.hstack([q,(r*255).astype(np.uint8)]),[1,92]);W[y:y+512,x:x+512]=W[y:y+512,x:x+512]*(1-a)+r*a;return W
 if __name__=='__main__':

@@ -1,4 +1,4 @@
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/gold')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/gold')
 from gold import *
 import gold
 want=(36,114,129,144,174,207,243,357);R=[]

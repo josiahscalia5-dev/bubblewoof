@@ -1,7 +1,7 @@
 # first.py : the surroundings of Room 1's first picture (nothing has left the video yet) -> start0.png (864 x 1680)
 # The free fill-in program sees the picture on one side of each gap and its mirror image on the other, so lamps, windows and wool close up naturally.
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
 import tall
 from tall import *
 if not(len(sys.argv)>1 and sys.argv[1]=='2'):

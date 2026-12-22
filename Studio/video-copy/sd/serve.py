@@ -1,5 +1,5 @@
 # serve.py [threads] : stays in memory and paints what is asked for in jobs/NAME.json {"img":path,"mask":path,"out":path,"prompt":..,"seed":1,"steps":8,"cfg":1.5,"strength":1.0}; the answer is the file out (and jobs/NAME.done). Ask with ask() in ask.py
-import sys,json,glob;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/sd')
+import sys,json,glob;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/sd')
 from fill import *
 os.makedirs(D+'/jobs',exist_ok=True);f=Fill(int(sys.argv[1]) if len(sys.argv)>1 else 4);print('ready',flush=True)
 while 1:

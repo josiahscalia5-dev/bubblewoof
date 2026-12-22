@@ -1,6 +1,6 @@
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/pylib')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/pylib')
 import cv2,numpy as np,subprocess
-W='/tmp/claude-0/s/518830892029/scratchpad/r1/';V='/home/user/bubblewoof/Studio/originals/room1-rainbow-tunnel.mp4'
+W='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1/';V='/home/user/bubblewoof/Studio/originals/room1-rainbow-tunnel.mp4'
 e=cv2.imread(W+'ext/030.png');print('ext',e.shape);c=cv2.imread(W+'cw/030.png');print('cw',c.shape)
 p=subprocess.run(['ffmpeg','-v','error','-i',V,'-frames:v','60','-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE).stdout;i=subprocess.run(['ffprobe','-v','error','-select_streams','v','-show_entries','stream=width,height','-of','csv=p=0',V],stdout=subprocess.PIPE).stdout.decode().strip().split(',');w,h=int(i[0]),int(i[1]);print(w,h,len(p)/(w*h*3))
 F=np.frombuffer(p,np.uint8).reshape(-1,h,w,3);k=480/w

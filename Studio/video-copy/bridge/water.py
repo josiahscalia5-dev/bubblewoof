@@ -1,5 +1,5 @@
 # water.py : takes the upper part of the painted gap (try 1) and paints the water: gap below row 560, and the leftovers of his splash left and right in Room 1's clean water -> wide.png
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/cam');sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/sd')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/cam');sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/sd')
 from cl import *
 from ask import *
 def mix(o,p,m,q=5):

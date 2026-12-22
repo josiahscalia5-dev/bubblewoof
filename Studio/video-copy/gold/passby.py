@@ -1,7 +1,7 @@
 # passby.py : the big gold button on its last pictures, when he has just swum over it (130..139). Below y 744 the pictures 130, 131, 132 go over into the film painter's (low.py, job lowA): there the button is whole.
 #   The whole button of 132 then flies on: 133 exactly where the video has it, 134 as much further as it grew from 132 to 133, 135 only its rim; then clean water. -> passby.npz: m<f> = rows y 736..848 of `main`
 #   (K 1.5), l<f> = rows y 840..1016 of the low strip (K 1). gold.py puts them in. Run it again when something in fix() below y 736 changes.
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/gold')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/gold')
 from low import *
 F0,F1=130,139;R=film.take('lowA').astype(np.float32);K=1.5;W15,H15=864,1680;P1=712
 N={f:tall(fix(f,o,False)).astype(np.float32) for f,o in frames(F0,F1+1)}                   # K 1.5, y -104..1016

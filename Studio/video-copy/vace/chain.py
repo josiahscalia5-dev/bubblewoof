@@ -1,6 +1,6 @@
 # chain.py top|low [first last] : paints the strip above (104 film pixels) or below (168) the owner's opening film, picture 41..398, in pieces of 41 pictures;
 # every piece begins with the last 5 pictures of the piece before it, so nothing jumps. Goes on where it stopped. -> strip/top/NNNN.png, strip/low/NNNN.png, sheets strip/*.jpg
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/vace')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/vace')
 from film import *
 side=sys.argv[1];A,Z=(int(sys.argv[2]),int(sys.argv[3])) if len(sys.argv)>3 else (41,398);N,L=41,5
 O=D+'vace/strip/'+side+'/%04d.png';y0,y1=(0,304) if side=='top' else (752,1120);r=[0,176] if side=='top' else [128,368]

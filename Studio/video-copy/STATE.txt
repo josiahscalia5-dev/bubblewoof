@@ -1,6 +1,6 @@
 Finished pictures in the workshop (written by every save)
-r1: sharpened up 331, raw cut-outs matte 332, cut-outs mat 331, tall pictures ext 331, world without him cw 331, packed pics 331
+r1: sharpened up 331, raw cut-outs matte 332, cut-outs mat 331, tall pictures ext 0, world without him cw 0, packed pics 0
 r2: sharpened up 0, raw cut-outs matte 0, cut-outs mat 0, tall pictures ext 0, world without him cw 0, packed pics 0
-camera turn (cam/): sharpened up 59, cut-outs mat 60, pictures without him fil 53, tall pictures ext 53, finished pictures out 72
+camera turn (cam/): sharpened up 0, cut-outs mat 0, pictures without him fil 0, tall pictures ext 53, finished pictures out 0
 stored in stock/: cam-ext cam-fig open-up r1-mat strip-low strip-top turn-tex 
-game films: landing.mp4 2366295 bytes 02:11; tube.mp4 27254437 bytes 02:11; tunnel.mp4 26065630 bytes 04:36; turn.mp4 5339000 bytes 12:57; whirlpool.mp4 5545846 bytes 12:04; 
+game films: landing.mp4 2366295 bytes 15:12; tube.mp4 27254437 bytes 15:12; tunnel.mp4 26065630 bytes 15:12; turn.mp4 5339000 bytes 15:12; whirlpool.mp4 5545846 bytes 15:12; 

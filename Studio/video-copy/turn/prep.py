@@ -1,6 +1,6 @@
 # prep.py step : free tools on the last sitting picture (1 sharpen, 2 cut him out, 3 empty tunnel)
 import sys,time
-S='/tmp/claude-0/s/518830892029/scratchpad'
+S='/tmp/claude-0/s/336304574931/scratchpad/bw/bw'
 sys.path.insert(0,S+'/pylib')
 import cv2,numpy as np,onnxruntime as ort
 def sess(kind,th=4):

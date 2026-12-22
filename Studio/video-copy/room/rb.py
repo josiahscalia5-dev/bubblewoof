@@ -1,5 +1,5 @@
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
+sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r2")
 from rl import *
 out,x0,x1,y0,y1,s,n=sys.argv[1],*[int(v) for v in sys.argv[2:6]],float(sys.argv[6]),int(sys.argv[7]);r=[]
 for f in [int(v) for v in sys.argv[8:]]:

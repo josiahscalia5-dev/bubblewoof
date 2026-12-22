@@ -1,5 +1,5 @@
 # inn.py part parts : the camera-move pictures without him, sharp, 720x1272 -> inn/NNN.png (needs fil/, mat/, up/)
-import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/cam")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/cam")
 from cl import *
 src=open(S+'/cam/fill.py').read().split("if __name__=='__main__':")[0];exec(src)
 def inner(g):

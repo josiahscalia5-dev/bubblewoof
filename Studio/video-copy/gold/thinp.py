@@ -1,7 +1,7 @@
 # thinp.py : follows the thin grey ring (pictures 206..223) all the way round -> thinp.npz (centre, radius, its exact line and how well it is seen, for 720 directions), thinp.jpg
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/pylib')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/pylib')
 import cv2,numpy as np
-D='/tmp/claude-0/s/518830892029/scratchpad/'
+D='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/'
 ss=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))
 def circ(P):
     P=np.array(P,float);A=np.c_[2*P,np.ones(len(P))];s=np.linalg.lstsq(A,(P**2).sum(1),rcond=None)[0];return s[0],s[1],np.sqrt(s[2]+s[0]**2+s[1]**2)

@@ -1,5 +1,5 @@
 // taps.cjs WxH [top bottom] : real taps on the edges of the buttons, quick double taps, sliding off, the menu and back, a restart, keyboard, calm mode
-'use strict';const {open}=require('../r2/stage/stage.cjs'),assert=require('assert');const C='/tmp/claude-0/s/518830892029/scratchpad/cut/';
+'use strict';const {open}=require('../r2/stage/stage.cjs'),assert=require('assert');const C='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/cut/';
 (async()=>{
   const [w,h]=process.argv[2].split('x').map(Number),top=+(process.argv[3]||0),bottom=+(process.argv[4]||0);
   const S=await open({w,h,dpr:1,tube:process.env.TUBE.replace('.mp4','.webm'),movies:{landing:C+'landing.webm',whirlpool:C+'whirlpool.webm',turn:C+'turn.webm'},real:true}),p=S.page;let n=0;

@@ -1,8 +1,8 @@
 # seam0.py : Room 1, pictures 43..53: the painted strip left of the owner's picture (film x -48..0, seen only when he steers left) did not carry on the golden cloud: a fine upright line. Next to the line the strip now
 #   takes the picture itself, mirrored at x = 3 (the outermost 3 pixels of the video are darker), above his wave, and goes over softly into what was there. r1/ext (state before: edge/ext_before/)
-import sys,os;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/pylib")
+import sys,os;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/pylib")
 import cv2,numpy as np
-W='/tmp/claude-0/s/518830892029/scratchpad/r1/ext/';D='/tmp/claude-0/s/518830892029/scratchpad/edge/ext_before/';os.makedirs(D,exist_ok=True);ss=lambda a,b,v:np.clip((v-a)/(b-a),0,1)**2*(3-2*np.clip((v-a)/(b-a),0,1))
+W='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1/ext/';D='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/edge/ext_before/';os.makedirs(D,exist_ok=True);ss=lambda a,b,v:np.clip((v-a)/(b-a),0,1)**2*(3-2*np.clip((v-a)/(b-a),0,1))
 for f in range(45,54):
     p=f'{f:03d}.png'
     if not os.path.exists(D+p):cv2.imwrite(D+p,cv2.imread(W+p),[cv2.IMWRITE_PNG_COMPRESSION,1])
@@ -11,7 +11,7 @@ for f in range(45,54):
     e=(ss(n-5.5,n-3.5,x)*1.)[None]*(ss(470,486,y)*(1-ss(760,800,y)))[:,None]*float(np.interp(f,(44,45,51,54),(1,1,1,0)));w=np.maximum(w,e)                       # the dark edge itself also further down
     a[:,:n]=a[:,:n]*(1-w[...,None])+m*w[...,None];cv2.imwrite(W+p,a.clip(0,255).astype(np.uint8),[cv2.IMWRITE_PNG_COMPRESSION,1])
 # pictures 43 and 44: the big button itself reaches beyond the left edge of the owner's picture: its last piece comes from the video's own clean button (43) and the same one full of light (44, as in burstline.py)
-os.chdir('/tmp/claude-0/s/518830892029/scratchpad/r1');sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/r1');sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/edge')
+os.chdir('/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1');sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1');sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/edge')
 import btnfit
 B=np.load('btnfit.npy');A,m,ray=btnfit.sprite()
 for f in (43,44):

@@ -1,5 +1,5 @@
 // real.cjs : the game in real time with the real video player (a copy of the room file this browser can open)
-'use strict';const {open}=require('./stage.cjs');const C='/tmp/claude-0/s/518830892029/scratchpad/cut/';
+'use strict';const {open}=require('./stage.cjs');const C='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/cut/';
 (async()=>{
   const w=+(process.env.VW||200),S=await open({w,h:Math.round(w*2.1675),dpr:1,tube:process.env.TUBE,tunnel:process.env.TUNNEL,movies:{landing:C+'landing.webm',whirlpool:C+'whirlpool.webm',turn:C+'turn.webm'},real:true,query:process.env.Q||''});const p=S.page;
   await p.evaluate(()=>{

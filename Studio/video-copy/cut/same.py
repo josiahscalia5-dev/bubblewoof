@@ -1,6 +1,6 @@
 # same.py a b n : are the first n pictures of two videos the same?
 import subprocess,sys
-sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/pylib')
+sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/pylib')
 import numpy as np
 def rd(f,n):
     r=subprocess.run(['ffmpeg','-v','error','-i',f,'-frames:v',str(n),'-f','rawvideo','-pix_fmt','yuv420p','-'],capture_output=True).stdout

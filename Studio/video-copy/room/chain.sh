@@ -1,4 +1,4 @@
-cd /tmp/claude-0/s/518830892029/scratchpad/r2
+cd /tmp/claude-0/s/336304574931/scratchpad/bw/bw/r2
 while pgrep -f "mat4.py m_lite 2 matte" >/dev/null; do sleep 2; done
 python3 -I pose2.py 0 180 q0.npy & python3 -I pose2.py 180 361 q1.npy & wait
 python3 -I redo.py re0 q0.npy,q1.npy > todo0.txt

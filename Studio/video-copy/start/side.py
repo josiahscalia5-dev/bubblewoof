@@ -1,5 +1,5 @@
 # side.py : what the scenery would look like left and right of the picture (free fill-in program), for wide screens only
-import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r2")
 from rl import *
 import onnxruntime as ort
 A=cv2.imread('menu.png').astype(np.float32)/255;H0,W0=A.shape[:2];MX=260;N=700

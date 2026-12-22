@@ -1,7 +1,7 @@
 # water.py a b out : how fast the water runs towards us in every picture (Room 1), measured on the foam below him and beside him
 #  a point at distance r below the horizon was at r/(1+kw*r) one picture earlier
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
 from rl import *
 a,b,out=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3]
 D=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM);D.setFinestScale(0)

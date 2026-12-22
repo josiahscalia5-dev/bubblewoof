@@ -1,5 +1,5 @@
 # stillset.py seed : the chosen painted strip below the girl's video (still.py) -> strip/still_low.png (480 x 168), colour fitted to the video along the seam; sheet stillset.jpg
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/vace')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/vace')
 from film import *
 o=take('still'+sys.argv[1],5).astype(np.float32);print(o.shape,'movement between first and last',np.abs(o[1:].astype(np.float32)-o[4]).mean((1,2,3)).round(1))
 R=[];S=[]

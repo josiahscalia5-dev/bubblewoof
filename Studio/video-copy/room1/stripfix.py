@@ -1,6 +1,6 @@
 # stripfix.py : the strip below the video, where the gold ring passing under the water came out blocky.
 # It takes the strip of a near picture without the ring, laid along the rainbow, and lets the video's last rows run out into it.
-import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
 from rl import *
 import geo;G=geo.G
 FROM={184:183,185:182,186:189,187:190,188:191,207:206,208:211,209:212,210:213,243:241,244:246,245:247,255:253}

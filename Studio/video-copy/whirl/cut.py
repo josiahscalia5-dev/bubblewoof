@@ -1,6 +1,6 @@
 # cut.py threads first last step : him (and the rope) cut out of the whirlpool pictures, whole picture on a square
 import sys,time
-S='/tmp/claude-0/s/518830892029/scratchpad'
+S='/tmp/claude-0/s/336304574931/scratchpad/bw/bw'
 sys.path.insert(0,S+'/pylib')
 import cv2,numpy as np,onnxruntime as ort
 th,a,b,st=[int(v) for v in sys.argv[1:5]]

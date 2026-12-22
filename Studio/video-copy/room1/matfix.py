@@ -2,7 +2,7 @@
 # The free cut-out program does him very well here. Only now and then it takes along a gold button behind the pompom or a wedge of foam under a paw:
 # those stand outside his usual outline (the middle value of the pictures before and after) and go.
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
 from rl import *
 from concurrent.futures import ThreadPoolExecutor
 N=512;E=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1))

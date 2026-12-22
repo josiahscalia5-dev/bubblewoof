@@ -1,5 +1,5 @@
 # calm0.py : Room 1's first picture without him, his wake and the leftovers of his splash (LaMa) -> calm0.png (K=1, 576x1120); and the wide picture's upper part -> wide.png (K=1, rows 0..1119, below row 640 only a soft stand-in)
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/open');sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/bridge')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/open');sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/bridge')
 from plate import *
 sys.path.insert(0,S+'/cam')
 from canvas import new

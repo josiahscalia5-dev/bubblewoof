@@ -1,6 +1,6 @@
 # pose4.py : where he sits and how he leans in every picture, measured on the final cut-outs -> seat.npy, lean.npy
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
 from rl import *
 from geo import med,gs
 yb,xb=np.mgrid[0:320,0:320].astype(np.float32);xb+=HX+.5;yb+=HY+.5

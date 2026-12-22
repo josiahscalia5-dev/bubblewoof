@@ -1,6 +1,6 @@
 # draw.py : the small gold button from the front, round and sharp, with the shape, colours and light of the owner's big gold button (up.png / front.png beside it for comparison)
 # -> new.png (1024x1024, see-through outside), check.jpg = new | the real one turned to the front | the old soft one, large and as small as in the game
-import sys;S='/tmp/claude-0/s/518830892029/scratchpad/';sys.path.insert(0,S+'pylib')
+import sys;S='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/';sys.path.insert(0,S+'pylib')
 import cv2,numpy as np
 N=1024;g=(np.arange(N)+.5)/N*2.04-1.02;x,y=np.meshgrid(g,g);r=np.hypot(x,y)+1e-6
 ss=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1));mix=lambda a,b,t:a+(b-a)*t

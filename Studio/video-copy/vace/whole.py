@@ -1,5 +1,5 @@
 # whole.py out.jpg pictures... : the tall picture as it will be (strip above + owner's sharpened film + strip below), 480x1120 film pixels
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/vace')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/vace')
 from film import *
 R=[];h=float(os.environ.get('H','800'))
 for n in map(int,sys.argv[2:]):

@@ -1,5 +1,5 @@
 # front.py : up.png (the crisp gold button, seen at a slant) -> front.png, the same button seen from the front (1024x1024, see-through outside)
-import sys;S='/tmp/claude-0/s/518830892029/scratchpad/';sys.path.insert(0,S+'pylib')
+import sys;S='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/';sys.path.insert(0,S+'pylib')
 import cv2,numpy as np
 a=cv2.imread('up.png').astype(np.float32);X,Y=110,180;cx,cy,A,B=401+X,282+Y,333.,186.
 hsv=cv2.cvtColor(a.astype(np.uint8),cv2.COLOR_BGR2HSV);m=((hsv[...,0]<34)&(hsv[...,1]>120)&(hsv[...,2]>90)).astype(np.uint8);m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((31,31),np.uint8))

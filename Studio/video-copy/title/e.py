@@ -1,4 +1,4 @@
-import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r2")
 from rl import *
 cl=cv2.imread('clean_a.png').astype(np.float32)/255;H_,W_=cl.shape[:2];Y,X=np.mgrid[0:H_,0:W_].astype(np.float32)
 z=np.load('him.npz');c,al=z['c'],z['al'];cx,base=313.,1003.

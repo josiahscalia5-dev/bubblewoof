@@ -1,7 +1,7 @@
 #!/bin/bash
 # pack.sh : film/0001..0170.png + sound -> Game/web/art/whirlpool.mp4 (480x848, 170 pictures, 7.08 s), and the copies the test programs use (cut/whirlpool.webm, cut/mv/whirlpool/*.jpg)
 # Before it: whirl/cut.py 2 109 116 1 (he cut out), open/plate.py 0 1 (the wall without him), open/join.py
-W=/tmp/claude-0/s/518830892029/scratchpad; G=/home/user/bubblewoof/Game/web/art/whirlpool.mp4; cd $W/open || exit 1; N=$(ls film/*.png | wc -l)
+W=/tmp/claude-0/s/336304574931/scratchpad/bw/bw; G=/home/user/bubblewoof/Game/web/art/whirlpool.mp4; cd $W/open || exit 1; N=$(ls film/*.png | wc -l)
 [ "$N" -ge 170 ] || { echo "pictures missing"; exit 1; }
 python3 -I sound.py join.wav
 I=(-framerate 24 -start_number 1 -i film/%04d.png -i join.wav -frames:v $N); V=scale=in_range=pc:out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p; C=(-color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709)

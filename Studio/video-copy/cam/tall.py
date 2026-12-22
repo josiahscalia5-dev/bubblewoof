@@ -2,7 +2,7 @@
 #  a: from picture 180 back to 154, b: from 181 on to 206 (b waits for 180).
 #  sides: real, from the pictures in which the place comes in or goes out. Above: what a neighbour shows travels along exactly with the wall (topmove.npz), only what no picture
 #  shows is painted by the free tool LaMa, once. Below: the picture's own water, a little closer (1.4 times), softly joined.
-import sys,time;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/cam")
+import sys,time;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/cam")
 from cl import *
 src=open(S+'/cam/fill.py').read().split("if __name__=='__main__':")[0];exec(src)
 MX,MT,MB=48,104,168;CW,CH=864,1680;E=np.load(S+'/cam/border.npz');A=np.load(S+'/cam/topmove.npz')

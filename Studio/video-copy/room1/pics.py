@@ -1,6 +1,6 @@
 # pics.py part parts [frames...] : the packed pictures as files, so two encoders can use them (and small copies for the frame-by-frame player)
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
 from pack import *
 cv2.setNumThreads(1);a,b=int(sys.argv[1]),int(sys.argv[2])
 FIRST=12                                                   # the room's file begins with this picture of the video

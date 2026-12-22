@@ -4,7 +4,7 @@
 #  buttons: small spinning gold buttons: [seconds, x at him, height, [first picture, [x*4, y*4, nearness*1000, lean*1000, radius*10, ...]]].
 #           They ride on the river exactly like the video's own ones (flow.py), appear behind the crest of the water and come towards him.
 import sys,json
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
 from calm import *
 R,L_=106,-108
 ROW=[(R,(40,45,50)),(L_,(66,71,76)),('H',(87,91)),(R,(101,106,111)),('H',(123,127)),(L_,(143,147.,152)),(R,(161,165,170)),

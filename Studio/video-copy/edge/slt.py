@@ -1,4 +1,4 @@
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/pylib');sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/edge')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/pylib');sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/edge')
 out=sys.argv[1];P=[int(v) for v in sys.argv[2:]];sys.argv=['x','0','1']
 import slide,cv2,numpy as np
 R=[]

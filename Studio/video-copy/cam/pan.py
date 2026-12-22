@@ -1,6 +1,6 @@
 # pan.py : how the picture moves from one whirlpool picture to the next: wall (top band) and water (bottom band), at five columns
 import sys
-S='/tmp/claude-0/s/518830892029/scratchpad'
+S='/tmp/claude-0/s/336304574931/scratchpad/bw/bw'
 sys.path.insert(0,S+'/pylib')
 import cv2,numpy as np
 cv2.setNumThreads(1);np.set_printoptions(suppress=True,precision=1,linewidth=200)

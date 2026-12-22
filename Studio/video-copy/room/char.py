@@ -1,5 +1,5 @@
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
+sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r2")
 from rl import *
 from PIL import Image,ImageDraw,ImageFont
 F=lambda s:ImageFont.truetype('/home/user/bubblewoof/Game/web/art/nunito.ttf',s)

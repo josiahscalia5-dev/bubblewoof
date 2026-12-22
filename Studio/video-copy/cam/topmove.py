@@ -1,5 +1,5 @@
 # topmove.py : how the wall at the upper border moves from picture to picture, exactly (picture alignment, affine) -> topmove.npz: b_g: place of picture g -> place in g-1, f_g: -> g+1
-import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/cam")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/cam")
 from cl import *
 E=np.load('border.npz');BH=100
 def gr(g):

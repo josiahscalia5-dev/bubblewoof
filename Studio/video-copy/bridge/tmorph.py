@@ -1,4 +1,4 @@
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/bridge')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/bridge')
 from swing import *
 import morph as mo
 R=[]

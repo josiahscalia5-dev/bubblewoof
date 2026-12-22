@@ -1,5 +1,5 @@
 # try_lama.py : how well does LaMa carry a picture on above and below? -> try/
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/open')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/open')
 from plate import *
 from cam import P
 TOP,BOT=104,168

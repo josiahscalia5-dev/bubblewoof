@@ -1,6 +1,6 @@
 # rest.py folder : how far is the game from the owner's video when nobody steers, picture by picture (0..255)
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
 from rl import *
 d=sys.argv[1];r=[]
 for f in range(361):

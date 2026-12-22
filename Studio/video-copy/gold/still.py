@@ -1,7 +1,7 @@
 # still.py : what stands still in the flowing water at the lower edge (faint flat lines) -> still.npy (864 wide, rows y 780..930 at K=1.5), still.jpg
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/pylib')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/pylib')
 import cv2,numpy as np
-D='/tmp/claude-0/s/518830892029/scratchpad/';A=[]
+D='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/';A=[]
 for f in range(0,361):
     if 24<=f<=40:continue
     o=cv2.imread(D+f'bw/r2/stage/sn/{f:03d}.jpg');M=cv2.transpose(o[0:864,0:1272]);L=cv2.resize(o[888:1056,8:584],(864,252),interpolation=cv2.INTER_CUBIC);A.append(np.vstack([M[750*3//2:],L])[:285].astype(np.float32))

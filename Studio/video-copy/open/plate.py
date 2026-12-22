@@ -1,6 +1,6 @@
 # plate.py part parts : the pictures 109-115 of the old film without him (free tool LaMa), so that he and the wall can be moved separately -> plate/NNNN.png
 import sys,os
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/open')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/open')
 from join import *
 import onnxruntime as ort
 def sess(th):

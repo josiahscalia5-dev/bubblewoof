@@ -1,5 +1,5 @@
 # btnchk.py out.jpg K,f0,f1,step ... : video | video with the clean button laid over it at the fitted place (half see-through at its border)
-import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
 from btnfit import *
 F={(chr(65+int(r[0])),int(r[1])):r[2:5] for r in np.load('btnfit.npy')};S=sprite();R=[]
 for q in sys.argv[2:]:

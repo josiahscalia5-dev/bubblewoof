@@ -1,6 +1,6 @@
 # glide.py : pictures 1..45 of the girl's film: the camera glides slowly towards her (creep.py). One painted picture below (still11, picture 41) and one above (sd/t/top.png), moved along with exactly that glide.
 #   -> strip/low/0001..0045.png, strip/top/0001..0040.png, sheet glide.jpg
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/vace')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/vace')
 from film import *
 import onnxruntime as ort
 C=np.load('creep.npy')

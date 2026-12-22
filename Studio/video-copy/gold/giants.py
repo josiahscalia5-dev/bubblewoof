@@ -1,5 +1,5 @@
 # giants.py : where the three big gold buttons of the laundry room are (picture, middle x y, radius, width/height), measured in the owner's video -> giants.npy, giants.jpg
-import sys,json;D='/tmp/claude-0/s/518830892029/scratchpad/';sys.path.insert(0,D+'bw/pylib')
+import sys,json;D='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/';sys.path.insert(0,D+'bw/pylib')
 import cv2,numpy as np
 S=2.;pic=lambda f:cv2.resize(cv2.imread(D+f'bw/r2/n/{f:03d}.png'),None,fx=S,fy=S,interpolation=cv2.INTER_CUBIC)
 def him(f):

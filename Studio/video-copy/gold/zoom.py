@@ -1,5 +1,5 @@
 # zoom.py out.jpg z x y w h pictures... : after only, a part enlarged (film pixels), N per row
-import sys,os;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/gold')
+import sys,os;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/gold')
 from gold import *
 z=float(sys.argv[2]);x0,y0,w,h=[float(v) for v in sys.argv[3:7]];want=[int(v) for v in sys.argv[7:]];R=[]
 def cut(o):

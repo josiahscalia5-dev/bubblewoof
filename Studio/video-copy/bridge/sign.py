@@ -1,5 +1,5 @@
 # sign.py : Room 1's pictures 0..11 without the small still "AI" sign (it must not travel with the camera) -> sg/PPP.png (only the piece 256x256 round it, K=1.5, place 0,80)
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/open')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/open')
 from plate import *
 if __name__=='__main__':
     s=sess(4);os.makedirs('sg',exist_ok=True);r=[]

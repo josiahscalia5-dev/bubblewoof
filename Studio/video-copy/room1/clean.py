@@ -1,6 +1,6 @@
 # clean.py : the world without him, his trail and his wake, for every picture
 import sys,os
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
 from rl import *
 import geo;G=geo.G
 VP=np.array([240.,320.]);PX0,PY0,PW,PH=-48,300,576,716       # the patch: native x -48..528, y 300..1016, one pixel per video pixel

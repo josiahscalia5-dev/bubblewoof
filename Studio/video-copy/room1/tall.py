@@ -2,7 +2,7 @@
 # What leaves the video at its border stays in place in the world: each canvas takes its surroundings from the one before,
 # moved by the measured motion and then fitted to the video at the seam (place and colour), so arches, lamps and foam run on without a step.
 import sys,time
-sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
 from rl import *
 import flow
 x,y=grid();IN=(x>.6)&(x<W-.6)&(y>.6)&(y<H-2.6)

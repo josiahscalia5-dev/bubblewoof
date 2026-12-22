@@ -1,5 +1,5 @@
 # test: how well do far-apart pictures of the laundry room lie on each other (top area / bottom area)?
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/open')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/open')
 from cam import *
 def sift(a,b,ra,rb,th=2.0,kind='H'):
     s=cv2.SIFT_create(6000,contrastThreshold=.01);ga,gb=[cv2.cvtColor(v,cv2.COLOR_BGR2GRAY) for v in (a,b)]

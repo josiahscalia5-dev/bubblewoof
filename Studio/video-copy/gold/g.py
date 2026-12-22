@@ -1,6 +1,6 @@
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/pylib')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/pylib')
 import cv2,numpy as np
-D='/tmp/claude-0/s/518830892029/scratchpad/'
+D='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/'
 R=[]
 for f in [int(v) for v in sys.argv[2:]]:
     a=cv2.imread(D+f'bw/r2/n/{f:03d}.png')

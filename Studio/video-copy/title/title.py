@@ -1,5 +1,5 @@
 # title.py : the first screen: him in his own picture from the whirlpool video, in focus, the lights behind him soft
-import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r2")
 from rl import *
 K=2.25;TOP,BOT=230,130;W_,H_=1080,round((848+TOP+BOT)*K);oy=round(TOP*K)
 still=cv2.imread(S+'/turn/up/152.png').astype(np.float32)/255;plate=cv2.imread(S+'/turn/up/153.png').astype(np.float32)/255

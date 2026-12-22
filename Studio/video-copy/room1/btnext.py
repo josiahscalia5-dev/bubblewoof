@@ -1,5 +1,5 @@
 # btnext.py part parts [first last] : the video's own gold buttons C to K get the crisp button of the video itself (B, where it is near), exactly in their place; he and his foam stay in front. Pictures before: ext_g/
-import sys,shutil;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+import sys,shutil;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
 from btnfit import *
 os.makedirs('ext_g',exist_ok=True);a,b=int(sys.argv[1]),int(sys.argv[2]);lo,hi=(int(sys.argv[3]),int(sys.argv[4])) if len(sys.argv)>4 else (14,138)
 F={(chr(65+int(r[0])),int(r[1])):r[2:5] for r in np.load('btnfit.npy')};S=sprite();Yk,Xk=np.mgrid[0:1680,0:864].astype(np.float32);Xk=(Xk+.5)/K-MX;Yk=(Yk+.5)/K-MT

@@ -1,6 +1,6 @@
 # coin.py : the small gold button of the game, seen from the front, made from the crisp big gold button of the owner's own first room (picture 16, button A)
 # -> coin.png (1024x1024 with see-through outside), check.jpg. The old one was a soft piece of the laundry room's video.
-import sys;S='/tmp/claude-0/s/518830892029/scratchpad/';sys.path.insert(0,S+'pylib')
+import sys;S='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/';sys.path.insert(0,S+'pylib')
 import cv2,numpy as np,onnxruntime as ort
 o=ort.SessionOptions();o.intra_op_num_threads=2;o.log_severity_level=3;s=ort.InferenceSession(S+'dl/m_general/model.onnx',o,providers=['CPUExecutionProvider']);i=s.get_inputs()[0]
 f=16;B=np.load(S+'r1/btnfit.npy');q=B[(B[:,0]==0)&(B[:,1]==f)][0];cx,cy=(q[2]+48)*1.5,(q[3]+104)*1.5

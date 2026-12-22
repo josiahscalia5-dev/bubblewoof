@@ -1,5 +1,5 @@
 # flick.py out.jpg first last [y0 y1 x0 x1] : the clean world picture after picture (a strip), and how much it jumps from one picture to the next (hole, and the water beside it)
-import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
 from calm import *
 a,b=int(sys.argv[2]),int(sys.argv[3]);box=[int(v) for v in sys.argv[4:8]] if len(sys.argv)>7 else [330,660,110,370];y0,y1,x0,x1=box;r=[];p=None
 for f in range(a,b):

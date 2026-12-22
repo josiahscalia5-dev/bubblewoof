@@ -1,5 +1,5 @@
 # see.py out.jpg pictures... : before | after of the whole picture (tall), side by side in two rows
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/gold')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/gold')
 from gold import *
 want=[int(v) for v in sys.argv[2:]];R=[]
 def tall(o):

@@ -1,6 +1,6 @@
 # Where the work stands right now
 
-Newest branch: `claude/funny-davinci-kepcxi` (since 22 Dec, 02:10 UTC; it carries on from `claude/exciting-einstein-2vx787`). The counts at the bottom of `STATE.txt` are written by every save.
+Newest branch: `claude/upbeat-thompson-e5k6br` (since 22 Dec, 15:12 UTC; it carries on from `claude/funny-davinci-kepcxi`). The counts at the bottom of `STATE.txt` are written by every save.
 
 ## The owner's order (22 Dec, OK given)
 

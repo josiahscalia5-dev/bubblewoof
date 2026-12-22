@@ -1,5 +1,5 @@
 # btnlook.py out.jpg K f0 f1 step : one of the video's own gold buttons: video above, clean world below
-import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
 from calm import *
 cv2.setNumThreads(1)
 out=sys.argv[1];R=[]

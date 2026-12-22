@@ -1,5 +1,5 @@
 # fromt1.py : the first big piece T1 (pictures 41..121) -> strip/top, with the colours matched to the film along the seam (as chain.py does it)
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/vace')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/vace')
 from film import *
 o=np.load('T1.npy');top=cv2.imread(D+'sd/t/top.png')[:TOP]
 for i in range(81):

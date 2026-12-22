@@ -1,8 +1,8 @@
 # ringfill.py [test] : the clean world while a ring splashes: where his trail was, the splash from its left and right side goes on (no flat stripes, no straight edges). Originals in cw_r/.
 import sys,os
-sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/cam')
+sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/cam')
 from cl import *
-os.chdir(S+'/r1');SEAT=np.load('seat.npy');test=len(sys.argv)>1;T='/tmp/claude-0/s/518830892029/scratchpad/'
+os.chdir(S+'/r1');SEAT=np.load('seat.npy');test=len(sys.argv)>1;T='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/'
 PH={186:1,187:1,188:1,189:1,190:1,191:1,192:1,193:1,194:1,195:1,196:.9,197:.75,198:.55,199:.35,200:.2,201:.08}                    # picture: how much
 yy,xx=np.mgrid[0:716,0:576].astype(np.float32);xx+=.5-48;yy+=.5+300;r=[]
 def fill(p):
