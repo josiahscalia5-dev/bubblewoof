@@ -87,6 +87,7 @@ The owner played the app on their real phone and sent a recording (not in this r
       **WAIT FOR THE OWNER'S YES before building it.** Owner, 22 Dec, 13:08 UTC, word for word: "Well, first tell me what enemy or whatever that tries to stop the main character succeeding in the level.
       First tell me what you think it should be before doing it." "That main character, the pink character." My idea (the grumpy lint monster) and the picture I sent at 13:12 UTC: `Studio/enemy-idea/README.md`.
       Until the yes: go on with the other points.
+      **Owner's answer, 22 Dec, 13:18 UTC: "I'm not sure about the enemy yet. I will let you know."** So it is ON HOLD: no enemy in the game, do not ask again and again, wait until the owner speaks of it.
       Must not ruin the game: nothing else changes.
 **Third message (12:31 UTC), word for word, about pictures of the end of the laundry room (last 2 s of the ride):**
 

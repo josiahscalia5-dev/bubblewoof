@@ -8,5 +8,7 @@ pink toy from getting home. He floats in the water in front of him, bobs and slo
 monster got you!" and the level starts again from its beginning (not the girl's movie). 3 of them in the first room, 5 in the laundry room, always with a free way past. Nothing else in the game changes.
 Grey, so that nobody takes him for a gold button or for the pink toy; grumpy, not scary. Other ideas in the picture: B sock monster, C dirty goo blob.
 
+Owner's answer, 22 Dec, 13:18 UTC: "I'm not sure about the enemy yet. I will let you know."
+
 **Do not build it before the owner says yes.** The figures were painted with the free painter (`Studio/video-copy/sd`, results allowed in a paid app): `try.py`, `try2.py`; cut out with `cut.py`; `mock.py` puts
 them into game pictures; `sheet.html` + `shot.cjs` make the sheet. `lint.webp` is the lint monster (grey), cut out.

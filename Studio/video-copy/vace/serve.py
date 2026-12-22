@@ -20,9 +20,13 @@ ENC16=True
 def text(k):
     e=torch.zeros(1,512,4096);e[0,:len(W[k])]=W[k];return e.to(B)
 SIG=[1.,.9375,.8333333,.625]
-def paint(video,mask,words,seed=1,hold=1,sig=SIG,scale=1.):
+def nothing(F,H,W):                               # an empty film, coded once for every size
+    n=f'jobs/empty_{F}_{H}_{W}.pt'
+    if not os.path.exists(n):torch.save(enc(torch.zeros(1,3,F,H,W)),n)
+    return torch.load(n)
+def paint(video,mask,words,seed=1,hold=1,sig=SIG,scale=1.,rows=None):
     t=time.time();F,H,Wd=mask.shape;v=torch.from_numpy(np.ascontiguousarray(video)).permute(3,0,1,2)[None].float()/127.5-1;m=(torch.from_numpy(mask)[None,None]>127).float()
-    a=enc(v*(1-m));b=enc(v*m);h,w=H//8,Wd//8;f=(F+3)//4
+    a=enc(v*(1-m));b=nothing(F,H,Wd);h,w=H//8,Wd//8;f=(F+3)//4
     k=m[0,0].view(F,h,8,w,8).permute(2,4,0,1,3).flatten(0,1);k=torch.nn.functional.interpolate(k[None],size=(f,h,w),mode='nearest-exact')
     ctl=torch.cat([a,b,k],1).to(B);t1=time.time();g=torch.Generator().manual_seed(seed);n=torch.randn(a.shape,generator=g);x=n.clone();e=text(words)
     soft=torch.nn.functional.max_pool3d(k.max(1,keepdim=True)[0],(1,5,5),1,(0,2,2)) if hold else None     # cells that see nothing unknown
@@ -34,6 +38,7 @@ def paint(video,mask,words,seed=1,hold=1,sig=SIG,scale=1.):
         if i+1<len(sig):x=(1-sig[i+1])*x0+sig[i+1]*torch.randn(a.shape,generator=g)
         T.append(time.time()-q)
     t2=time.time()
+    if rows:x0=x0[:,:,:,rows[0]//8:rows[1]//8]
     with torch.autocast('cpu',B,enabled=DEC16):d=vae.decode(x0*S+M,return_dict=False)[0]
     d=((d[0].float().clamp(-1,1)+1)*127.5).round().byte().permute(1,2,3,0).numpy();say('in %.0fs, steps %s, out %.0fs'%(t1-t,' '.join('%.0f'%y for y in T),time.time()-t2));return d
 DEC16=True
