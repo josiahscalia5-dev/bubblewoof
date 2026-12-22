@@ -143,8 +143,11 @@ without stars, comet and windows. `topwall.py all part parts` puts them above th
 - `mix.cjs folder 2620 out.wav` needs `aud/NAME.wav` (sound of the five films: `ffmpeg -i NAME.mp4 -vn -ac 2 -ar 48000 aud/NAME.wav`).
 - `ending.cjs out.png` = ending and start screen at fixed moments, for comparing two versions (`WEB=` other game folder). `panels.cjs`, `door.cjs`, `hitch.cjs warm`, `chain.cjs play|quick|skip|pause|rooms`.
 - `again.cjs`: open videos through the ride's end, Play again, Pause → menu → Play, Time's up → Play again.
-- `lazy.cjs none|stuck|slow|one|fail|wait|lost|noturn|late`: difficult phones in real time (what each word means stands at its top). A weak phone that cannot hold two big films open: at the golden
+- `lazy.cjs none|busy|stuck|slow|one|fail|wait|lost|noturn|late`: difficult phones in real time (what each word means stands at its top). A weak phone that cannot hold two big films open: at the golden
   doorway the first film closes after at most a second, its last picture stays, the second one opens and goes on (`Journey.step`, `Film.held` in `room.js`).
+- **The last pictures of Room 1's file must never be seen.** The door is picture 306 of the file (`next`). The file has 319, only for the change-over, and from 311 on the world without him is not finished
+  (his splash is cut off there: one sees where he was). So: if the next room does not move yet, the picture and the clock stay at the door (`PAST`, `Film.still`, `Journey.time`), the change-over goes
+  as fast as the new film runs however busy the phone is, and the old film stops at 310 (`Journey.cross`). `lazy.cjs` reads the number in every picture shown and says FAILED if one is over 310.
 - `node Game/test/ride.cjs` (rules, 63 of 63 buttons can be reached at 24 to 120 Hz), `node Game/test/files.cjs`, `Game/test/FirstBytesTest.java` (command in `README.md`).
 
 ## 11. On the phone
@@ -160,5 +163,10 @@ without stars, comet and windows. `topwall.py all part parts` puts them above th
 - What makes it work there (all in the scripts): the watchdog's time limit is raised (else Android restarts itself), services that crash without end are switched off (Bluetooth, media storage …),
   the app comes by `adb push` and `pm install` (a direct `adb install` breaks off). The simulated processor miscalculates a checksum in the web view's own engine (V8
   `Snapshot::VerifyChecksum`), so no web page would open: a copy of the web view that steps over this one test is laid over the original.
-- How far it gets: start screen, he sits in the water, the camera turn, the first pictures of Room 1. Then the whole emulator stops (exit 139, five times out of five, sometimes a second later,
-  sometimes when the second big film opens): its own drawing program (an old SwiftShader) fails with the big film. That is no fault of the game; do not spend more time on it.
+- **The whole ride runs there from start to end** with `start.sh swangle` (22 Dec, 07:57 UTC: camera turn, Room 1, golden doorway, Room 2, "Home safe!"), about ten times slower than real.
+  With `swiftshader`, the other drawing program, the whole emulator stops as soon as the big film is drawn (exit 139, five times out of five). That is no fault of the game.
+- The pictures `ride.cjs` takes through the web view's debugging door only show the upper sheet (clock, buttons, panels). What the phone really shows: `adb exec-out screencap -p`, which `ride.cjs` uses
+  as soon as the first ones are empty. When the phone's own windows take the screen the game goes to Pause, as it should; `ride.cjs 60 1 one on` goes on with the same ride.
+- Behind "Wash paused" the room is too pale there instead of dimmed. Looked into for an hour: the simulated phone's drawing program loses what was painted before (what stands there is 63,63,63,63, the
+  filler of untouched graphics memory), only with this exact row of drawing steps; leaving out any one of them makes it go away, and the same drawing is right in the test browser, with and without
+  the graphics path. So the game was left as it is. Have a look at Pause on a real phone once.
