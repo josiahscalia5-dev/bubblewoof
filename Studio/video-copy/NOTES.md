@@ -167,6 +167,6 @@ without stars, comet and windows. `topwall.py all part parts` puts them above th
   With `swiftshader`, the other drawing program, the whole emulator stops as soon as the big film is drawn (exit 139, five times out of five). That is no fault of the game.
 - The pictures `ride.cjs` takes through the web view's debugging door only show the upper sheet (clock, buttons, panels). What the phone really shows: `adb exec-out screencap -p`, which `ride.cjs` uses
   as soon as the first ones are empty. When the phone's own windows take the screen the game goes to Pause, as it should; `ride.cjs 60 1 one on` goes on with the same ride.
-- Behind "Wash paused" the room is too pale there instead of dimmed. Looked into for an hour: the simulated phone's drawing program loses what was painted before (what stands there is 63,63,63,63, the
-  filler of untouched graphics memory), only with this exact row of drawing steps; leaving out any one of them makes it go away, and the same drawing is right in the test browser, with and without
-  the graphics path. So the game was left as it is. Have a look at Pause on a real phone once.
+- **A pale veil over the picture and dark boxes behind the panels there are the simulated phone's fault, not the game's.** Its pretended graphics chip fails with the soft shadows of the panels (what stands
+  there is 63,63,63,63, the filler of untouched graphics memory). Checked with `phone/gpu.cjs`: the same browser version 113 on this computer, also drawing in the graphics process like Android, and
+  the newest version draw every screen right with the graphics path. It goes away there once somebody has read the canvas back (then the processor draws it).

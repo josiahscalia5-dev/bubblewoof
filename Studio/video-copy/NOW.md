@@ -39,10 +39,15 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 - [x] **The app with that was sent to the owner at 06:50 UTC, as the one to use** (built 06:04 UTC, 73.2 MB, same test key as before, goes over the older one).
 - [x] `Game/test/ride.cjs`, `Game/test/files.cjs`, `README.md`, `CONTINUE-HERE.md`, `NOTES.md`, `How to play.txt` fit the new game. What is left over from the earlier version is
       listed at the end of `README.md`; its tools stop with a message.
-- [ ] Honest scores out of 10 for the owner, pictures of the camera turn and the golden doorway.
+- [x] **The whole ride seen in Android's own web view** (simulated phone, `start.sh swangle`, 22 Dec, 07:57 and 08:18 UTC): camera turn, Room 1, golden doorway, Room 2, "Home safe!", no errors.
+- [x] Found there and fixed: when a slow phone was not ready with Room 2 in time, Room 1's film ran on past the golden doorway into its unfinished last pictures, and one saw where he had been.
+      Now the picture and the clock wait at the door (`Journey` in `room.js`, `NOTES.md` section 10). Normal ride: identical to before, point for point, so the recording is still true.
+      Tests again: `lazy.cjs none|busy|one|fail|wait|lost|noturn|late|stuck`, `chain.cjs`, `again.cjs`, `Game/test`: all good.
+- [x] **New app with that built (08:25 UTC, same test key, goes over the older ones) and sent to the owner: this is the one to use.**
+- [ ] Honest scores out of 10 for the owner in the closing message.
 
 ## What I am doing at this moment
 
-Everything of the owner's order is done and sent (recording 05:17 UTC, app 06:50 UTC). One last look: the whole ride on the simulated phone (`phone/all.sh`, about 25 minutes), to see
-the golden doorway and Room 2 in Android's own web view too. If that does not work because the simulated phone breaks down, leave it; it is no fault of the game.
-Then the closing message with honest scores. After that the owner decides: they said they will make a new ending movie.
+Everything of the owner's order is done and sent: the recording (05:17 UTC) and the test app (newest one built 08:25 UTC). There is no open step.
+The next step comes from the owner: they try the app on their real phone (never seen on a real phone yet: ask how smooth it is, whether the sound is right and whether Pause looks right), and they said
+they will make a new ending movie with the same girl. When it comes: put it into `Studio/originals/`, it becomes a film file of its own like the others; until then the old ending stays as it is.
