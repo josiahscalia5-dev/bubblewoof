@@ -109,7 +109,7 @@ async function testLate(){
 async function testStory(){
   const {launchStory,advanceStory,SITS}=BW,trip=await journey();let modes=[],rides=[];
   const app={sound:{reset(){}},soundOn:true,mode:'title',front:{last:()=>null},g:{reset(){}},film:trip,url:n=>n,
-    movies:[9.5,6.375,64/24].map(n=>Object.assign(new Tape(n),{duration:n,src:''})),
+    movies:[9.5,170/24,64/24].map(n=>Object.assign(new Tape(n),{duration:n,src:''})),
     set(mode){this.mode=mode;this.elapsed=0;modes.push(mode+(mode==='clip'?this.reel:''))},ride(blend){rides.push(blend);this.mode='play'}};
   launchStory(app);
   assert.deepEqual(modes,['clip0']);assert.equal(app.video.src,'landing.mp4');assert.equal(app.movies[1].src,'whirlpool.mp4','The next film is already being opened');
@@ -122,7 +122,7 @@ async function testStory(){
   }
   assert.deepEqual(app.movies.map(v=>v.src),['','','turn.mp4'],'Films that are over are closed');assert(open<=3);
   assert.deepEqual(modes,['clip0','clip1','clip2']);assert.equal(app.reel,SITS);assert.deepEqual(rides,[1],'The camera goes over into Room 1');
-  assert(Math.abs(lasted[0]-9.5)<.15&&Math.abs(lasted[1]-6.375)<.12&&lasted[2]>2.2&&lasted[2]<2.5,lasted.join());
+  assert(Math.abs(lasted[0]-9.5)<.15&&Math.abs(lasted[1]-170/24)<.12&&lasted[2]>2.2&&lasted[2]<2.5,lasted.join());
   assert(trip.now.time>.02&&trip.now.time<.1,'Room 1 runs already when it takes over');
   assert(app.video.currentTime+.001<64/24,'and the camera film still has pictures then');
   BW.closeStory(app);assert(app.movies.every(v=>!v.src),'None of them is open during the ride');

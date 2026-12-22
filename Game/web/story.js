@@ -3,7 +3,8 @@
  const {smooth,clamp,mix,TAU,PI,hash,gradient,rect,text,felt,coin,clockText,white,cream}=B;
  const {max,min,sin,cos,abs}=Math;
  // The opening is a row of video files, played one straight after the other:
- // the girl and the washer; the whirlpool, which stops while he still sits;
+ // the girl and the washer; from inside the washer through the golden ring into the
+ // new world, where he lands in the water and sits;
  // and the camera's way round him, until it is behind him where the ride begins.
  const REEL=['landing','whirlpool','turn'],SITS=2;
  const LEAD=10/24;                     // so much of the ride's beginning the camera's file shows at its end
@@ -128,7 +129,7 @@
  // When he has landed in the water the camera stands still, and the wall above
  // the film is known: the film itself showed it a moment before, when the camera
  // came down. The picture holds the places -6 to 486 and -150 to 6 of the film.
- const DOWN=118/24;
+ const DOWN=135/24;
  function wall(c,picture,t,x,top,w,z){
    const a=smooth(-.09,.03,t);
    if(top<=.5||a<=.003)return;
