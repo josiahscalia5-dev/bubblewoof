@@ -27,7 +27,8 @@ def back(g):
     if g<187: return A
     s=shift(g);p=max(0,g-196);X=xx-s*np.maximum(0,1-np.maximum(yy-283,0)/401.);R=at(room(p),X,yy) if s>.05 else room(p)
     if g>=202: return R.clip(0,1)
-    w=ss(XB[g]-45,XB[g]+45,xx)[...,None];return (A*(1-w)+R*w).clip(0,1)
+    d=np.maximum(yy-655,0);b=XB[g]-1.1*d;q=45+.14*d                    # in the water the border lies along the left arm of his wave, not upright
+    w=ss(b-q,b+q,xx)[...,None];return (A*(1-w)+R*w).clip(0,1)
 # ---- him
 RF=np.array([400,412.7,465,552,563,591,620,654,700.7,730]);RR=np.array([404,416.9,470,556,563,580,612,649,688.8,718]);RWD=np.array([1,1,1.02,1.,1.,1.,.98,.965,.95,.95])          # heights in the drawn figure -> in room 1's picture 5, and widths
 def like(F,u):
