@@ -19,7 +19,7 @@
    return true;
  };
  async function loadArt(){
-   const names=['moonlit.png','around.webp','sits.webp','wall.webp','return.webp','nest.webp','yarn.webp','bits.webp','suds.webp'];
+   const names=['moonlit.png','around.webp','sits.webp','wall.webp','return.webp','nest.webp','yarn.webp','bits.webp'];
    await Promise.all(names.map(name=>{
      const image=art[name.split('.')[0]]=new Image();image.src=media(name);return image.decode();
    }));

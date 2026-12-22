@@ -1,0 +1,280 @@
+diff --git a/Game/test/ride.cjs b/Game/test/ride.cjs
+index 52d9005..4c40f76 100644
+--- a/Game/test/ride.cjs
++++ b/Game/test/ride.cjs
+@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
+ const web=path.join(__dirname,'../web'),BW=require('../web/base.js');
+ require('../web/swipe.js');
+ let now=0;
+-for(const f of ['room','arrival','story'])
++for(const f of ['suds','room','arrival','story'])
+   vm.runInNewContext(fs.readFileSync(path.join(web,f+'.js'),'utf8'),{BW,performance:{now:()=>now},console,setTimeout,clearTimeout});
+ const {Film,Journey,FilmRide,Drag}=BW;
+ 
+@@ -17,7 +17,7 @@ function numbers(file){
+ }
+ // A video that runs when it is told to, and needs a moment to start, like on a phone.
+ class Tape{
+-  constructor(length,delay=.05){Object.assign(this,{length,delay,currentTime:0,paused:true,ended:false,volume:1,muted:false,readyState:4,src:'x',wait:0})}
++  constructor(length,delay=.05){Object.assign(this,{length,delay,currentTime:0,paused:true,ended:false,volume:1,playbackRate:1,muted:false,readyState:4,src:'x',wait:0})}
+   addEventListener(){}
+   removeAttribute(){this.src=''}
+   load(){if(!this.src)Object.assign(this,{currentTime:0,paused:true,ended:false,error:null})}
+@@ -25,7 +25,7 @@ class Tape{
+   pause(){this.paused=true}
+   run(dt){
+     if(this.paused||this.ended)return;
+-    const d=Math.max(0,dt-this.wait);this.wait=Math.max(0,this.wait-dt);
++    const d=Math.max(0,dt-this.wait)*this.playbackRate;this.wait=Math.max(0,this.wait-dt);
+     this.currentTime=Math.min(this.length,this.currentTime+d);this.ended=this.currentTime>=this.length;
+   }
+ }
+diff --git a/Game/web/app.js b/Game/web/app.js
+index 1cb3df4..bfb438c 100644
+--- a/Game/web/app.js
++++ b/Game/web/app.js
+@@ -19,7 +19,7 @@
+    return true;
+  };
+  async function loadArt(){
+-   const names=['moonlit.png','around.webp','sits.webp','wall.webp','return.webp','nest.webp','yarn.webp','bits.webp'];
++   const names=['moonlit.png','around.webp','sits.webp','wall.webp','return.webp','nest.webp','yarn.webp','bits.webp','suds.webp'];
+    await Promise.all(names.map(name=>{
+      const image=art[name.split('.')[0]]=new Image();image.src=media(name);return image.decode();
+    }));
+diff --git a/Game/web/index.html b/Game/web/index.html
+index 51af463..837b299 100644
+--- a/Game/web/index.html
++++ b/Game/web/index.html
+@@ -52,6 +52,6 @@ setTimeout(function(){
+ },30000);
+ </script>
+ <script src="base.js"></script><script src="swipe.js"></script><script src="gl.js"></script>
+-<script src="sound.js"></script><script src="ui.js"></script><script src="room.js"></script>
++<script src="sound.js"></script><script src="ui.js"></script><script src="suds.js"></script><script src="room.js"></script>
+ <script src="arrival.js"></script><script src="story.js"></script><script src="front.js"></script><script src="app.js"></script>
+ </body></html>
+diff --git a/Game/web/room.js b/Game/web/room.js
+index 0c692c9..5612964 100644
+--- a/Game/web/room.js
++++ b/Game/web/room.js
+@@ -95,7 +95,7 @@
+      this.fresh=true;return this;
+    }
+    close(at=null){                   // a phone can only hold a few videos open
+-     const v=this.v;v.pause();this.winding=0;this.held=at;this.still=false;
++     const v=this.v;v.pause();v.playbackRate=1;this.winding=0;this.held=at;this.still=false;
+      if(v.src){v.removeAttribute('src');v.load()}
+    }
+    // While it winds back, the picture still belongs to the last ride.
+@@ -107,7 +107,7 @@
+    get stopped(){return this.v.paused&&!this.v.ended}
+    get frames(){return this.info.next||this.info.frames}      // pictures until the next room takes over
+    rewind(){
+-     const v=this.v;v.pause();v.volume=1;this.held=null;this.still=false;
++     const v=this.v;v.pause();v.volume=v.playbackRate=1;this.held=null;this.still=false;
+      if(!v.src||v.error)this.open().catch(()=>{});         // it had made room for the next one, or the phone had taken it away
+      else if(v.currentTime>0||v.ended){this.winding=performance.now();v.currentTime=0}
+      this.fresh=true;
+@@ -168,6 +168,7 @@
+    }
+    pause(){for(const f of this.films)f.pause()}
+    mute(off){this.sound=!off;for(const f of this.films)f.mute(off)}
++   rate(n){const v=this.now.v;if(v.playbackRate!==n)v.playbackRate=n}      // a bump holds the ride up for a moment (suds.js)
+    wake(next){
+      this.woken=true;this.failed=false;next.v.volume=HUSH;
+      next.open().catch(()=>{next.close();this.failed=true});
+@@ -211,11 +212,11 @@
+  // The video sets the pace. The game's clock follows it, and waits if it
+  // ever has to wait. Steering and jumping run on the display's own time.
+  class FilmRide{
+-   constructor(emit,film){this.film=film;this.emit=emit||(()=>{});this.reset()}
++   constructor(emit,film){this.film=film;this.emit=emit||(()=>{});this.met=0;this.reset()}
+    reset(){
+      const f=this.film;
+      this.t=0;this.limit=f.limit;this.time=f.limit;this.status='riding';this.real=0;
+-     this.x=this.target=this.vx=this.tilt=this.jump=0;this.air=-1;this.jumpBuffer=0;
++     this.x=this.target=this.vx=this.lean=this.tilt=this.jump=0;this.air=-1;this.jumpBuffer=0;
+      this.lastLaunch=this.lastLand=this.lastButton=-10;this.squash=0;
+      this.score=this.combo=0;this.perfect=0;this.orbit=0;this.steered=this.leapt=0;
+      this.past=[{t:0,x:0,on:1}];this.fx=[];this.spray=0;
+@@ -225,6 +226,8 @@
+      this.rings=f.list('rings',(q,r)=>{const [n,power]=[q].flat();return {t:r.from+n/r.info.fps,power:power||0,taken:false}});
+      this.buttons=f.list('buttons',([t,x,high,way],r)=>({t:r.from+t,x,high:high||0,room:r,way:way||null,far:r.info.far||1.65,taken:false,gone:false}));
+      this.end=f.length;
++     if(this.foes?.some(e=>e.burst>=0))this.met++;         // so many rides Suds has been met on
++     this.struck=-10;this.bump=this.lost=0;this.foes=B.suds.foes(this,f);
+    }
+    steer(d){
+      if(this.status!=='riding')return;
+@@ -239,8 +242,9 @@
+    }
+    step(dt){
+      if(this.status!=='riding'||!Number.isFinite(dt)||dt<=0)return;
+-     const old=this.t,film=min(this.film.time,this.end);
+-     let t=old+dt;
++     const old=this.t,film=min(this.film.time,this.end),rate=B.suds.pace(this);
++     let t=old+dt*rate;
++     this.film.rate(rate);this.lost+=dt*(1-rate);
+      if(film<this.end-.06){
+        const off=film-t;
+        if(off>.12)t=film;                    // the phone was busy: go on where the video is
+@@ -248,7 +252,7 @@
+        else t+=off*min(1,dt*7);
+      }
+      this.t=t=max(old,t);
+-     this.time=max(0,this.limit-t);
++     this.time=max(0,this.limit-t-this.lost);
+      const n=max(1,ceil(dt*120-1e-7));
+      for(let i=0;i<n;i++)this.move(dt/n);
+      this.meet(old,t);
+@@ -261,7 +265,7 @@
+      if(this.t>this.end-.25)this.target*=exp(-dt*6);
+      this.x+=clamp((this.target-this.x)*ease,-dt*470,dt*470);
+      this.vx=mix(this.vx,(this.x-x0)/dt,1-exp(-dt*14));
+-     this.tilt=mix(this.tilt,clamp(this.vx*.00052,-.15,.15),1-exp(-dt*12));
++     this.lean=mix(this.lean,clamp(this.vx*.00052,-.15,.15),1-exp(-dt*12));this.tilt=this.lean+B.suds.shake(this);
+      if(this.air>=0){
+        this.air+=dt;this.jump=lift(this.air);
+        if(this.air>=LEAP){
+@@ -291,6 +295,7 @@
+      return {x:mix(p.x,q.x,k),on:mix(p.on,q.on,k)};
+    }
+    meet(old,t){
++     B.suds.meet(this,old,t);
+      for(const g of this.giants)if(!g.taken&&t>=g.t){
+        g.taken=true;this.score+=g.worth;this.lastButton=this.t;this.perfect++;
+        if(g.at){                         // the video lets it burst where he sits; beside it or above it the game does
+@@ -531,7 +536,7 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
+ 
+  class FilmPaint{
+    constructor(canvas,film,art){
+-     const bits=art.bits;this.art=art;
++     const bits=art.bits;this.art=art;Object.assign(BIT,B.sudsPieces);
+      const gl=this.gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,
+        desynchronized:false,powerPreference:'high-performance'});
+      if(!gl)throw new Error('This phone needs WebGL 2 for the ride.');
+@@ -557,6 +562,7 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bits);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+      gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
++     this.suds=new B.SudsPaint(this,art.suds);
+      this.empty=gl.createVertexArray();
+      this.vao=gl.createVertexArray();this.vbo=gl.createBuffer();
+      gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.vbo);
+@@ -658,11 +664,11 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
+      }
+      this.count++;
+    }
+-   flush(view){
++   flush(view,unit=2){
+      if(!this.count)return;
+      const gl=this.gl,{p,u}=this.bits;
+      // A negative red marks light that only adds.
+-     gl.useProgram(p);gl.uniform4fv(u.uView,view);gl.uniform1i(u.A,2);
++     gl.useProgram(p);gl.uniform4fv(u.uView,view);gl.uniform1i(u.A,unit);
+      gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.vbo);
+      gl.bufferSubData(gl.ARRAY_BUFFER,0,this.quads.subarray(0,this.count*48));
+      gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+@@ -730,7 +736,7 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
+        room.step=STEP;room.past=new Float32Array(28);
+        for(const sheet of [this.second(),null]){
+          this.scene(g,room,all,sheet);
+-         gl.bindFramebuffer(gl.FRAMEBUFFER,sheet);this.quad('glow',0,0,9,9,0,1,1,1,1,1);this.quad('coin',0,0,9,9);this.flush(all.view);
++         gl.bindFramebuffer(gl.FRAMEBUFFER,sheet);this.quad('glow',0,0,9,9,0,1,1,1,1,1);this.quad('coin',0,0,9,9);this.flush(all.view);this.suds.warm(g,all.view);
+        }
+      }
+      this.lay(.5);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);this.painted='';
+@@ -757,18 +763,20 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
+      gl.uniform2fv(this.world.u.uPast,room.past);gl.uniform1f(this.world.u.uStep,room.step);gl.uniform1f(this.world.u.uTilt,g.tilt);gl.uniform1f(this.world.u.uMirror,film.info.mirror||0);gl.uniform3fv(this.world.u.uFlow,flow);
+      const fade=film.info.fade;gl.uniform1f(this.world.u.uFade,fade?1-smooth(fade[0],fade[1],(g.t-film.from)*film.info.fps):0);
+      gl.bindVertexArray(this.empty);gl.drawArrays(gl.TRIANGLES,0,3);
+-     this.behind(g,o,cam,sx,sy);this.flush(view);
++     const foe=this.suds.find(g,film,cam);
++     this.behind(g,o,cam,sx,sy,foe&&foe.k<=1.02?foe:null,view,zoom);this.flush(view);
+      shared(this.him);
+      gl.uniform4f(this.him.u.uHim,g.x+(at?at.x-o.x:0),g.jump-(at?at.y-o.y:0),g.tilt,1-smooth(0,7,g.jump));
+      const up=g.air>=0?smooth(0,.10,g.air)*(1-smooth(LEAP-.16,LEAP,g.air))*.028:0;
+      gl.uniform2f(this.him.u.uForm,(1+g.squash-up)*size,(1-g.squash+up*1.4)*size);
+      gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+      gl.bindVertexArray(this.empty);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+-     this.front(g,o,cam,sx,sy);this.flush(view);
++     this.front(g,o,cam,sx,sy,foe&&foe.k>1.02?foe:null,view,zoom);this.flush(view);
++     this.suds.splat(g,o.x+g.x*sx-cam,o.y+g.x*sy-g.jump);this.suds.flush(view);
+      gl.bindVertexArray(null);
+    }
+    live(g){
+-     return g.fx.length>0||g.buttons.some(b=>!b.taken&&!b.gone&&b.t-g.t<b.far+.05&&b.t-g.t>-AWAY);
++     return g.fx.length>0||B.suds.active(g)||g.buttons.some(b=>!b.taken&&!b.gone&&b.t-g.t<b.far+.05&&b.t-g.t>-AWAY);
+    }
+    place(b,t,cam){                   // a gold button on its way: from the far point, straight at him
+      if(b.way){                      // or along the bends of the slide, as the file says
+@@ -789,8 +797,13 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
+        fn(q,b,i);
+      }
+    }
+-   behind(g,o,cam,sx,sy){
+-     this.each(g,cam,false,(q,b,i)=>{
++   // Suds stands between the buttons that are farther away than he is and those that are nearer.
++   around(g,cam,front,foe,view,zoom,fn){
++     if(foe){this.each(g,cam,front,(q,b,i)=>q.k<foe.k&&fn(q,b,i));this.flush(view);this.suds.draw(g,foe,view,zoom)}
++     this.each(g,cam,front,(q,b,i)=>foe&&q.k<foe.k||fn(q,b,i));
++   }
++   behind(g,o,cam,sx,sy,foe,view,zoom){
++     this.around(g,cam,false,foe,view,zoom,(q,b,i)=>{
+        const a=b.way?q.a:smooth(1.62,1.35,b.t-g.t),turn=.62*sin((g.t-b.t)*5.2+i*1.1);
+        this.coin(q.x,q.y,q.r,turn,mix(.86,1.06,smooth(.1,1,q.k)),a,q.lean);
+        const glint=max(0,sin(g.t*4.6+i*1.7))**12;
+@@ -826,8 +839,8 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
+        this.drop(x+dir*(out+34*h2),y-6-34*h3,dir*(40+230*h)*kind.force,-(70+250*h2)*kind.force,t,1.2+3*h*h3,(1-smooth(.20,.40+.2*h,t))*smooth(0,.03,t)*.85*power);
+      }
+    }
+-   front(g,o,cam,sx,sy){
+-     this.each(g,cam,true,(q,b,i)=>{
++   front(g,o,cam,sx,sy,foe,view,zoom){
++     this.around(g,cam,true,foe,view,zoom,(q,b,i)=>{
+        this.coin(q.x,q.y,q.r,.62*sin((g.t-b.t)*5.2+i*1.1),1.05,1,q.lean);      // solid until it has left the picture
+      });
+      const now=g.real;
+@@ -920,5 +933,5 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
+      c.save();c.globalAlpha=smooth(0,1,app.blend);B.storyFrame(app,w,h);c.restore();
+    }
+  }
+- Object.assign(B,{HUSH,waits,early,setOff,moves,watch,Film,Journey,FilmRide,FilmPaint,filmHud,LEAP,filmLift:lift});
++ Object.assign(B,{HUSH,REACH,waits,early,setOff,moves,watch,Film,Journey,FilmRide,FilmPaint,filmHud,LEAP,filmLift:lift});
+ })(typeof BW==='undefined'?require('./track.js'):BW);
+diff --git a/Game/web/sound.js b/Game/web/sound.js
+index 113ecc8..f8b87ea 100644
+--- a/Game/web/sound.js
++++ b/Game/web/sound.js
+@@ -76,6 +76,30 @@
+            this.tone(t+.051+j*.041,f,f*1.62,.118,.061,'sine',.004,false,j%2?.54:-.54);
+          }
+          break;
++       // Suds, the foam enemy. v: the side he comes from
++       case 'bubbling':                                   // the foam starts to bubble: blub, blub, faster and faster
++         this.hiss(t,520,1700,.95,.21,.30,.9,v*.5);
++         for(let j=0;j<18;j++){
++           const h=B.hash(j*37+5),f=j%3?430+h*820:300+h*160,at=t+.95*Math.pow(j/18,.82)+B.hash(j*11)*.02;
++           this.tone(at,f,f*(1.8+.6*B.hash(j*7)),j%3?.075:.11,(j%3?.115:.17)+.07*(j/17),'sine',.005,j%4===0,v*(.3+.3*B.hash(j*3)));
++         }
++         break;
++       case 'surge':                                      // he slides in, and giggles
++         this.hiss(t,430,2700,.60,.40,.17,.6,v*.6);
++         this.hiss(t+.10,3300,1200,.55,.17,.12,.7,v*.3);
++         [76,79,77,81,79,84].forEach((n,j)=>this.tone(t+.12+j*.082,hz(n)*.93,hz(n)*1.06,.080,.150,'triangle',.010,j%2===0,v*.45));break;
++       case 'pops':                                       // he bursts: a handful of soap bubbles, one after the other
++         this.hiss(t,3400,1100,.30,.17,.012,.6,v*.5);
++         for(let j=0;j<22;j++){
++           const f=560+B.hash(j*29+3)*1350,at=t+.012+j*.027+B.hash(j*13)*.020;
++           this.tone(at,f,f*2.4,.044,.165*(1-j*.030),'sine',.002,j%4===0,v*(.6-.05*j));
++         }
++         this.chord(t+.12,[86,90,93],.055,.052);break;
++       case 'bump':                                       // right into the foam: soft, and wet
++         this.tone(t,230,78,.21,.34,'sine',.006,false,v*.25);
++         this.hiss(t,1250,320,.42,.44,.012,.5,v*.3);
++         for(let j=0;j<12;j++){const f=420+B.hash(j*17+1)*800;this.tone(t+.05+j*.036,f,f*2.1,.05,.115,'sine',.003,false,v*(.5-.08*j))}
++         break;
+        case 'home':this.chord(t,[62,66,69,74,78,81,86],.106,.10);this.hiss(t,760,2500,1.2,.123,.3);break;
+        case 'freeze':
+          this.tone(t,137,53,.21,.15,'sine',.014);
