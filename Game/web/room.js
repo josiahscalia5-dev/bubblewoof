@@ -43,6 +43,7 @@
      this.v=video;this.url=url;this.info=null;this.fresh=false;this.shown=-1;
      this.heard=0;this.winding=0;
      this.held=null;                   // closed at this second, its last picture still stands
+     this.still=false;                 // the picture it shows now stays, though the file runs on
      this.from=0;                      // when this room begins, in seconds of the whole ride
      video.playsInline=true;video.loop=false;video.preload='auto';
      video.addEventListener('seeked',()=>{this.winding=0;this.fresh=true});
@@ -66,7 +67,7 @@
      this.fresh=true;return this;
    }
    close(at=null){                   // a phone can only hold a few videos open
-     const v=this.v;v.pause();this.winding=0;this.held=at;
+     const v=this.v;v.pause();this.winding=0;this.held=at;this.still=false;
      if(v.src){v.removeAttribute('src');v.load()}
    }
    // While it winds back, the picture still belongs to the last ride.
@@ -78,7 +79,7 @@
    get stopped(){return this.v.paused&&!this.v.ended}
    get frames(){return this.info.next||this.info.frames}      // pictures until the next room takes over
    rewind(){
-     const v=this.v;v.pause();v.volume=1;this.held=null;
+     const v=this.v;v.pause();v.volume=1;this.held=null;this.still=false;
      if(!v.src||v.error)this.open().catch(()=>{});         // it had made room for the next one, or the phone had taken it away
      else if(v.currentTime>0||v.ended){this.winding=performance.now();v.currentTime=0}
      this.fresh=true;
@@ -91,7 +92,7 @@
    pause(){this.v.pause()}
    mute(off){this.v.muted=off}
    changed(){
-     if(!this.ready)return false;
+     if(!this.ready||this.still)return false;
      // Some phones do not announce every new picture, so look at the time too.
      if(performance.now()-this.heard>90&&abs(this.v.currentTime-this.shown)>.02)this.fresh=true;
      return this.fresh;
@@ -107,6 +108,7 @@
  // place. The next video is set off just before that place is reached; as
  // soon as it moves, its picture is laid over within a few pictures.
  const OVER=5/24;                    // seconds until only the new room is seen
+ const PAST=.05;                     // so far a film runs on past the door if the next one does not move yet
  class Journey{
    constructor(films){this.films=films;this.reset()}
    async load(){
@@ -118,7 +120,10 @@
    reset(){this.at=0;this.over=1;this.late=0;this.called=this.woken=this.failed=false}
    get now(){return this.films[this.at]}
    get past(){return this.over<1?this.films[this.at-1]:null}
-   get time(){return this.now.from+this.now.time}
+   get time(){                       // the clock waits at the door until the next room moves
+     const f=this.now,next=this.films[this.at+1],t=f.from+f.time;
+     return next?min(t,next.from+PAST):t;
+   }
    get ready(){return this.now.ready}
    get stopped(){return this.now.stopped}
    room(t){let i=this.films.length-1;while(i>0&&t<this.films[i].from)i--;return this.films[i]}
@@ -138,14 +143,18 @@
      this.woken=true;this.failed=false;
      next.open().then(()=>{next.v.volume=0},()=>{next.close();this.failed=true});
    }
+   // One room goes and the next one comes: in step with the new film, however busy the phone
+   // is. The last pictures of the old file are not finished, so it stops four after the door.
+   cross(dt){
+     const f=this.now,old=this.films[this.at-1];
+     this.over=clamp(max(this.over+dt/OVER,(f.time-.06)/OVER));
+     old.still=old.still||old.time>(old.frames+4)/old.info.fps;
+     f.v.volume=smooth(0,1,this.over);old.v.volume=1-smooth(0,1,this.over);
+     if(this.over>=1)old.pause();
+   }
    step(dt){
+     if(this.over<1)this.cross(dt);
      const f=this.now,next=this.films[this.at+1];
-     if(this.over<1){
-       this.over=min(1,this.over+dt/OVER);
-       const old=this.films[this.at-1];
-       f.v.volume=smooth(0,1,this.over);old.v.volume=1-smooth(0,1,this.over);
-       if(this.over>=1)old.pause();
-     }
      if(!next)return;
      const left=next.from-(f.from+f.time);
      if(!this.woken&&f.time>1.5)this.wake(next);       // while this room plays, let the phone open the next one
@@ -157,8 +166,9 @@
        next.close();this.wake(next);
      }
      if(!this.called&&left<.092&&next.ready){this.called=true;next.play(this.sound)}
-     if(this.called&&next.time>.02){this.at++;this.over=0;this.called=this.woken=false}
-     else if(this.called&&next.stopped&&left<-.25)next.play(this.sound);
+     if(this.called&&next.time>.02){this.at++;this.over=0;this.called=this.woken=false;this.cross(0);return}
+     if(this.called&&next.stopped&&left<-.25)next.play(this.sound);
+     f.still=left<-PAST;               // it does not move yet: the picture at the door stays
    }
  }
 

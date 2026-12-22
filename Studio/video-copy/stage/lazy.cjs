@@ -2,6 +2,7 @@
 //  "stuck" = the first room's film does not come at all, then a tap tries again; "slow" = its first picture needs 24 seconds (longer than the old limit);
 //  "one", "fail" = a weak phone that cannot open the second room's film while the first one is open (it waits, or it reports an error);
 //  "wait" = like "one", and the player pauses and goes on just while the game waits for the second film;
+//  "busy" = the phone does nothing at all for half a second, again and again, just at the golden doorway;
 //  "lost" = the film breaks off in the middle of the first room: main menu and Quick play must start a new ride;
 //  "noturn" = the phone never opens the camera's film, "late" = only after the first two seconds: Play, Skip
 'use strict';const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
@@ -52,9 +53,17 @@ const T={html:'text/html',js:'application/javascript',webp:'image/webp',ttf:'fon
     await p.waitForTimeout(400);await p.evaluate(()=>BW.app.pause());console.log(sec(),'paused while waiting;',await p.evaluate(()=>BW.app.mode+' '+BW.app.g.t.toFixed(2)));await p.screenshot({path:HERE+'../waiting.png'});await p.waitForTimeout(700);
     await p.evaluate(()=>BW.app.resume());console.log(sec(),'goes on');await p.waitForTimeout(600);full=false})().catch(e=>console.log('PAUSE FAILED',e.message))}
   else if(full){const look=setInterval(()=>p.evaluate(()=>!!document.querySelector('[data-file=tunnel]').getAttribute('src')).then(x=>{full=x;if(!x)clearInterval(look)}).catch(()=>{}),30)}
+  // Which picture of the first room is on the glass: the last ones (from 311 on) are not finished and must never be seen.
+  await p.evaluate(()=>{
+    window.shown=[];const F=BW.app.film.films[0].constructor.prototype,up=F.upload,c=document.createElement('canvas');c.width=160;c.height=1;const x=c.getContext('2d',{willReadFrequently:true});
+    F.upload=function(gl){up.call(this,gl);const trip=BW.app.film;if(this!==trip.films[0])return;const q=this.v.videoWidth/1920;x.drawImage(this.v,1712*q,1048*q,160*q,1,0,0,160,1);const d=x.getImageData(0,0,160,1).data;let n=0;for(let i=0;i<9;i++)if(d[(16*i+4)*4+1]>127)n|=1<<i;shown.push([n,trip.at?+trip.over.toFixed(2):0])};
+  });
+  if(how==='busy')await p.evaluate(()=>{const k=()=>{const t=BW.app.film.films[0].time;if(t>11.9&&BW.app.g.t<14.2){const a=performance.now();while(performance.now()-a<500);}requestAnimationFrame(k)};k()});
   await p.evaluate(()=>{window.trip=[];const k=()=>{const f=BW.app.film,g=BW.app.g;trip.push([+(performance.now()/1000).toFixed(3),f.at,+g.t.toFixed(3),+f.time.toFixed(3)]);requestAnimationFrame(k)};k()});
   await p.evaluate(()=>{BW.app.film.now.v.currentTime=11.2;BW.app.g.t=11.2});await p.waitForFunction(()=>BW.app.film.at===1&&BW.app.g.t>14.5,undefined,{timeout:30000}).catch(async e=>{console.log('stands at',await p.evaluate(()=>{const f=BW.app.film;return [BW.app.mode,BW.app.g.status,BW.app.g.t,f.at,f.late,f.called,f.woken,f.failed,f.films.map(x=>[x.held,x.winding,x.v.error?.message,x.v.networkState])].join()}),await state());throw e});console.log(sec(),'second room;',await state(),'sound on:',await p.evaluate(()=>BW.app.soundOn));
   const t=await p.evaluate(()=>trip),i=t.findIndex(x=>x[1]===1);let a=i-1;while(a>0&&t[a-1][2]>t[i-1][2]-.02)a--;console.log('the clock stood still for',(t[i][0]-t[a][0]).toFixed(2),'s before the second room; clock before and after',t[i-1][2],t[Math.min(t.length-1,i+30)][2]);
+  const last=await p.evaluate(()=>shown.filter((x,i)=>x[0]>=300&&(!i||shown[i-1][0]!==x[0])));
+  console.log('pictures of the first room at the doorway (number, share of the second room):',last.map(x=>x.join(' ')).join(', '));if(last.some(x=>x[0]>310))said.push('FAILED: an unfinished picture of the first room was seen');
   await p.evaluate(()=>{BW.app.film.now.v.currentTime=14.2;BW.app.g.t=27.2});await p.waitForFunction(()=>BW.app.mode==='home'&&BW.app.elapsed>3.6,undefined,{timeout:20000});console.log(sec(),'home;',await state());
   await p.evaluate(()=>BW.app.start());await p.waitForFunction(()=>BW.app.mode==='play'&&BW.app.film.at===0&&BW.app.g.t>1,undefined,{timeout:20000});console.log(sec(),'rides again;',await state());
   console.log(how,said.length?'said: '+said.slice(0,4).join(' / '):'no errors');await b.close();s.close();s.closeAllConnections();
