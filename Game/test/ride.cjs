@@ -1,106 +1,140 @@
-// Run via "node test/ride.cjs". No packages, device or browser needed.
+// Plays the game's rules without a browser: node Game/test/ride.cjs. No packages needed.
+// The numbers of both rooms come from the two room files themselves.
 'use strict';
 const path=require('node:path'),vm=require('node:vm'),fs=require('node:fs');
 const assert=require('node:assert/strict');
-const BW=require('../web/track.js');
-require('../web/play.js');
-const js=f=>fs.readFileSync(path.join(__dirname,'../web',f+'.js'),'utf8');
-vm.runInNewContext(js('arrival'),{BW});
-vm.runInNewContext(js('story'),{BW});
-const {Ride,Drag,clamp}=BW;
-function testStory(){
- // The movie takes its timing from the player, even across pauses.
- const film={sound:{reset(){}},soundOn:true,video:{src:'',pause(){},play(){return Promise.resolve()}},
-    url:name=>name,g:new Ride(),set(mode){this.mode=mode;this.elapsed=0},signal(){}};
- BW.launchStory(film);
- assert.equal(film.mode,'clip');assert.equal(film.video.src,'landing.mp4');
- for(const t of [0,5.5,9.458,9.5,11,15.98]){
-   film.video.currentTime=t;film.elapsed=t;BW.advanceStory(film,1/24);
-   assert.equal(film.mode,'clip');assert.equal(film.g.time,75);
- }
- film.video.ended=true;BW.advanceStory(film,1/24);assert.equal(film.mode,'orbit');
- film.elapsed=1.87;BW.advanceStory(film,1/60);assert.equal(film.mode,'play');
- const frames=[];
- const app={paint:{arrival:{draw(rd,t,mode){frames.push(mode)}}}};
- assert(BW.TOUCH<BW.RETURN&&BW.RETURN<BW.LIFT&&BW.LIFT+1.02<3);
- assert(BW.resultsAt>3);
- // Inspect the mode handed to the real 3D ending, with no overlapping poses.
- for(let ms=0;ms<=4000;ms++){
-   BW.drawLanding(app,ms/1000);
-   assert.equal(frames.length,ms+1);
-   assert.equal(frames[ms],ms<740?0:ms<1660?1:2);
- }
- assert(fs.existsSync(path.resolve(__dirname,'../web/art/nest.webp')));
- console.log('Video opening, 3D handoff and basket ending passed.');
+const web=path.join(__dirname,'../web'),BW=require('../web/base.js');
+require('../web/swipe.js');
+let now=0;
+for(const f of ['room','arrival','story'])
+  vm.runInNewContext(fs.readFileSync(path.join(web,f+'.js'),'utf8'),{BW,performance:{now:()=>now},console,setTimeout,clearTimeout});
+const {Film,Journey,FilmRide,Drag}=BW;
+
+function numbers(file){
+  const text=fs.readFileSync(path.join(web,'art',file)).toString('latin1'),a=text.indexOf('BWROOM{'),b=text.indexOf('}BWROOM');
+  assert(a>0&&b>a&&b<524288,file+' carries its numbers near its front');
+  return JSON.parse(text.slice(a+6,b+1));
 }
-function testFirstFrame(){
- const g=new Ride();
- for(const moving of [false,true]){
-   if(moving){g.steer(-1);g.step(.05);g.leap()}
-   const before=JSON.stringify(g);
-   for(const dt of [0,0,-.01,NaN])g.step(dt);
-   assert.equal(JSON.stringify(g),before);
-   g.step(1/60);
-   const cam=BW.camera(g,9/16);
-   assert([g.vx,g.roll,...cam.R,...cam.U,...cam.F].every(Number.isFinite));
- }
- console.log('Start and resume retain a valid camera at zero elapsed time.');
+// A video that runs when it is told to, and needs a moment to start, like on a phone.
+class Tape{
+  constructor(length,delay=.05){Object.assign(this,{length,delay,currentTime:0,paused:true,ended:false,volume:1,muted:false,readyState:4,src:'x',wait:0})}
+  addEventListener(){}
+  removeAttribute(){this.src=''}
+  load(){}
+  play(){if(this.paused)this.wait=this.delay;this.paused=false;return Promise.resolve()}
+  pause(){this.paused=true}
+  run(dt){
+    if(this.paused||this.ended)return;
+    const d=Math.max(0,dt-this.wait);this.wait=Math.max(0,this.wait-dt);
+    this.currentTime=Math.min(this.length,this.currentTime+d);this.ended=this.currentTime>=this.length;
+  }
 }
-function testGestures(){
- const g=new Ride(),p=new Drag(g);
- p.down(1,150,475,360,800,10);p.move(1,109,475,55);p.up(1,109,475,66);
- assert(g.target<-.95);const at=g.target;g.step(.55);assert(Math.abs(g.x-at)<.003);
- p.down(2,59,430,360,800,1100);
- p.move(2,180,430,1160);p.move(2,181,380,1194);p.up(2,181,373,1201);
- assert(g.target>1.7);assert.equal(g.air,0);
- g.step(.71);assert(g.jump>2.27);g.step(.75);assert.equal(g.jump,0);
- g.steer(500);assert.equal(g.target,BW.MAX_X);
- p.down(3,95,430,360,800,1210);p.cancel();p.up(3,95,270,1280);assert.equal(g.air,-1);
- console.log('Swipe, drag, hold, jump, cancel and boundary checks passed.');
+async function journey(delay){
+  const films=['tunnel.mp4','tube.mp4'].map(name=>{
+    const info=numbers(name),f=new Film(new Tape(info.frames/info.fps,delay),name);
+    f.read=async()=>{f.info=info};return f;
+  });
+  return new Journey(films).load();
 }
-function ride(hz,steer=true,leap=true){
- let marks=[],g=new Ride((name,n)=>marks.push([name,n,g.t]));
- const hit=new Set();
- let frames=0, apex=0, stageAt=[0],started=0;
- while(g.status==='riding'&&frames<hz*110){
-    const ix=g.route.findIndex(b=>b.s>g.s+1.6);
-    if(steer&&ix>=0){
-      const b=g.route[ix],prev=g.route[ix-1]||{s:2,x:0};
-      const x=BW.mix(prev.x,b.x,clamp((g.s+1.6-prev.s)/(b.s-prev.s)));
-      g.steer(x-g.target);
+const list=async()=>(await journey()).list('buttons',([t,x,high],r)=>({t:r.from+t,x,high}));
+
+async function testRooms(){
+  const trip=await journey(),[a,b]=trip.films;
+  assert.equal(a.from,0);assert.equal(b.from,a.info.next/a.info.fps);
+  assert(a.info.next<a.info.frames,'Room 1 still shows pictures while Room 2 takes over');
+  const g=new FilmRide(null,trip);
+  assert(g.limit>g.end+3,'The clock gives enough time for both rooms');
+  for(const key of ['buttons','giants','rings']){
+    assert(g[key].length>0);
+    g[key].forEach((q,i)=>assert(q.t>0&&q.t<g.end&&(!i||q.t>g[key][i-1].t),key+' in order'));
+  }
+  // There is always something to do: left, right and up high, in both rooms.
+  let gap=0,last=0;for(const q of [...g.buttons,...g.giants,...g.rings].map(q=>q.t).sort((x,y)=>x-y)){gap=Math.max(gap,q-last);last=q}
+  assert(gap<1.8,'Longest wait '+gap);
+  for(const f of trip.films){const l=g.buttons.filter(q=>q.room===f);assert(l.some(q=>q.x<0)&&l.some(q=>q.x>0)&&l.some(q=>q.high))}
+  console.log('Rooms',trip.films.map(f=>(f.frames/f.info.fps).toFixed(2)+' s'),'clock',g.limit,'s,',g.buttons.length,'small and',g.giants.length,'big buttons,',g.rings.length,'rings, longest wait',gap.toFixed(2),'s');
+}
+async function testGestures(){
+  const g=new FilmRide(null,await journey()),p=new Drag(g),run=s=>{for(let i=0;i<s*120;i++)g.move(1/120)};
+  p.down(1,150,475,360,800,10);p.move(1,109,475,55);p.up(1,109,475,66);
+  assert(g.target<-40);const at=g.target;run(.55);assert(Math.abs(g.x-at)<.2,'He stays where the finger put him');
+  p.down(2,59,430,360,800,1100);p.move(2,300,430,1160);p.move(2,301,370,1194);p.up(2,301,363,1201);
+  assert.equal(g.target,80,'Not further than the edge');assert.equal(g.air,0,'A flick up in the same swipe jumps');
+  run(BW.LEAP/2);assert(g.jump>110);run(BW.LEAP/2+.02);assert.equal(g.jump,0);assert.equal(g.air,-1);
+  p.down(3,95,430,360,800,1210);p.cancel();p.up(3,95,270,1280);assert.equal(g.air,-1,'A finger that is taken over does nothing');
+  g.leap();run(BW.LEAP-.1);g.leap();run(.12);assert(g.air>=0,'A jump asked for just before landing follows at once');
+  console.log('Swipe, hold, jump, cancel and edge checks passed.');
+}
+// Someone who steers to every button, at the display speeds phones have, with a video that needs time to start.
+async function ride(hz,{play=true,delay=.05,hang=0}={}){
+  const trip=await journey(delay),marks=[],g=new FilmRide((name,n)=>marks.push([name,n]),trip),dt=1/hz;
+  trip.play(true);let old=0,step=0,changes=0,was=0,both=0,n=0;const jumps=new Set();
+  while(g.status==='riding'&&n++<hz*60){
+    now+=dt*1000;await null;                                // let the players answer
+    const stuck=hang&&g.t>5&&g.t<5.02&&hang-->0;            // the phone is busy: nothing moves
+    if(!stuck)for(const f of trip.films)f.v.run(dt);
+    trip.step(dt);g.step(dt);
+    assert(g.t>=old,'The clock never runs back');if(!stuck)step=Math.max(step,g.t-old);old=g.t;
+    if(trip.at!==was){changes++;was=trip.at}
+    const loud=trip.films.reduce((s,f)=>s+(f.v.paused?0:f.v.volume),0);
+    if(trip.past){both+=dt;assert(Math.abs(loud-1)<.001,'Sound goes over evenly')}
+    if(play){
+      const q=g.buttons.find(b=>!b.taken&&!b.gone&&b.t>g.t-.03);
+      if(q&&q.t-g.t<.42)g.steer((q.x*.62-g.target)/80*1.72);       // those up high hang in the middle
+      if(q&&q.high&&q.t-g.t<.27&&!jumps.has(q)){jumps.add(q);g.leap()}
     }
-    const w=g.waves.find(q=>q.s>g.s);
-    if(leap&&w&&!hit.has(w.s)&&w.s-g.s<.704*g.speed){hit.add(w.s);g.leap()}
-    const prev=g.stage;
-    g.step(1/hz);
-    if(g.stage!==prev)stageAt.push(g.t);
-    apex=Math.max(apex,g.jump);
-    assert(Math.abs(g.x)<=BW.MAX_X+.00001);
-    if(g.t<3)assert.equal(g.jump,0);
-    frames++;
- }
- assert.equal(marks.filter(m=>m[0]==='button').length,g.score);
- assert.equal(g.buttons.filter(q=>q.taken).length,g.score);
- if(steer&&leap){
-   assert.equal(g.status,'home');assert.equal(g.perfect,4);assert.equal(g.boosters,11);assert.equal(g.bumps,0);
-   assert(g.score>=348&&g.score<=350&&apex>2.28);assert.equal(g.stage,3);
-   stageAt.push(g.t+3); // Include the arrival, stillness and lift.
-   const durations=stageAt.slice(1).map((t,i)=>+(t-stageAt[i]).toFixed(2));
-   console.log(hz+' Hz',g.status,g.score,'buttons, seconds per room',durations);
-   for(let t of durations)assert(t>=14&&t<=15.1);
-   assert(Math.abs(g.t+3-60)<.08);
-   assert.equal(g.socks.length,4);
-   assert.deepEqual(marks.filter(m=>['unlock','threshold','home'].includes(m[0])).map(m=>m[0]),['unlock','threshold','home']);
-   assert.deepEqual(g.route.filter(q=>q.shape).map(q=>q.shape),['heart','spiral']);
-   assert(g.route.every((q,i)=>!i||q.s>g.route[i-1].s));
- }else if(!steer&&!leap){
-    assert(g.socks.some(o=>o.hit));assert.equal(g.status,'late');assert.equal(g.time,0);assert(g.s<BW.DOOR);
-    console.log('Idle run times out. Retry resets the whole level.');
- }
- let time=g.time;g.step(1);assert.equal(g.time,time);
- g.reset();assert.equal(g.time,BW.LIMIT);assert.equal(g.score,0);assert.equal(g.nextButton,0);
- assert.equal(g.fx.length,0);assert.equal(g.status,'riding');
+    assert(Math.abs(g.x)<=80.001);
+  }
+  assert.equal(g.status,'home');assert.equal(changes,1);assert(step<dt+.05,'Largest step '+step);assert(both<.25);
+  const small=g.buttons.filter(b=>b.taken).length;
+  assert.equal(g.score,small+g.giants.reduce((s,b)=>s+b.worth,0));
+  assert.equal(marks.filter(m=>m[0]==='splash').length>=g.rings.length,true);
+  if(play)assert.equal(small,g.buttons.length,'Every button can be reached');
+  console.log(hz+' Hz,',play?'steering':'hands off','- score',g.score,'('+small+' of '+g.buttons.length+' small ones), time left',g.time.toFixed(1),'s, largest step of the clock',Math.round(step*1000),'ms, both rooms for',both.toFixed(2),'s');
+  g.reset();trip.rewind();assert.equal(g.score,0);assert.equal(g.time,g.limit);assert(g.buttons.every(b=>!b.taken&&!b.gone));assert.equal(trip.at,0);
+  return g;
 }
-testStory();testFirstFrame();testGestures();
-for(const hz of [24,30,60,90,120])ride(hz);
-ride(60,false,false);
+async function testLate(){
+  // The clock runs out only if the ride does not get to its end in time.
+  const trip=await journey(),g=new FilmRide(null,trip);trip.limit=10;g.reset();trip.play(true);
+  for(let i=0;i<60*40&&g.status==='riding';i++){for(const f of trip.films)f.v.run(1/60);trip.step(1/60);g.step(1/60)}
+  assert.equal(g.status,'late');assert.equal(g.time,0);const t=g.t;g.step(1);assert.equal(g.t,t);
+  // While the video waits, the clock waits too.
+  const h=new FilmRide(null,await journey());for(let i=0;i<120;i++)h.step(1/60);assert(h.t<.2,'No time is lost while the video is not moving');
+  for(const dt of [0,0,-.01,NaN]){const before=h.t;h.step(dt);assert.equal(h.t,before)}
+  console.log('Clock checks passed.');
+}
+async function testStory(){
+  const {launchStory,advanceStory,SITS}=BW,trip=await journey();let modes=[],rides=[];
+  const app={sound:{reset(){}},soundOn:true,mode:'title',front:{last:()=>null},g:{reset(){}},film:trip,url:n=>n,
+    movies:[9.5,6.375,64/24].map(n=>Object.assign(new Tape(n),{duration:n,src:''})),
+    set(mode){this.mode=mode;this.elapsed=0;modes.push(mode+(mode==='clip'?this.reel:''))},ride(blend){rides.push(blend);this.mode='play'}};
+  launchStory(app);
+  assert.deepEqual(modes,['clip0']);assert.equal(app.video.src,'landing.mp4');assert.equal(app.movies[1].src,'whirlpool.mp4','The next film is already being opened');
+  const lasted=[0,0,0];
+  for(let i=0;i<60*30&&app.mode==='clip';i++){
+    app.video.run(1/60);if(app.rolling)trip.now.v.run(1/60);
+    if(i>300&&i<420)app.video.paused=true;else if(i===420)app.video.paused=false;       // two seconds of waiting change nothing
+    lasted[app.reel]+=app.video.paused?0:1/60;advanceStory(app,1/60);
+  }
+  assert.deepEqual(modes,['clip0','clip1','clip2']);assert.equal(app.reel,SITS);assert.deepEqual(rides,[1],'The camera goes over into Room 1');
+  assert(Math.abs(lasted[0]-9.5)<.15&&Math.abs(lasted[1]-6.375)<.12&&lasted[2]>2.2&&lasted[2]<2.5,lasted.join());
+  assert(trip.now.time>.02&&trip.now.time<.1,'Room 1 runs already when it takes over');
+  assert(app.video.currentTime+.001<64/24,'and the camera film still has pictures then');
+  // A film that cannot be played is passed over.
+  modes=[];launchStory(app);app.video.error={};advanceStory(app,1/60);assert.deepEqual(modes,['clip0','clip1']);
+  modes=[];launchStory(app,SITS);assert.deepEqual(modes,['clip2'],'Quick play starts with the camera');
+  console.log('Opening films: order, waiting, change into Room 1 and Quick play passed.');
+}
+function testEnding(){
+  const frames=[],app={paint:{stage:()=>app.st,present(){}},st:{arrival:{draw(t,mode){frames.push(mode)}}}};
+  assert(BW.TOUCH<BW.RETURN&&BW.RETURN<BW.LIFT&&BW.LIFT+1.02<3&&BW.resultsAt>3);
+  for(let ms=0;ms<=4000;ms++){BW.drawLanding(app,ms/1000);assert.equal(frames[ms],ms<740?0:ms<1660?1:2)}
+  console.log('Ending: one pose at a time.');
+}
+(async()=>{
+  await testRooms();await testGestures();await testStory();
+  for(const hz of [24,30,60,90,120])await ride(hz);
+  await ride(60,{delay:.18});await ride(60,{hang:40});await ride(60,{play:false});
+  await testLate();testEnding();
+})().catch(e=>{console.error(e);process.exit(1)});
