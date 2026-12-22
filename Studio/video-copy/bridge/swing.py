@@ -39,12 +39,7 @@ def back2(n):
         if p>0:e=ss(520,600,yy)[...,None];E=E*e+P*(1-e)                                               # above him it is the same picture anyway
         O=O*(1-k)+E*k
     return O.clip(0,1)
-_dis=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM);_dis.setFinestScale(1)
-def morph(F,R,e):
-    """the drawn him becomes the real him: both are bent towards each other while one goes over into the other, so no double outline is seen"""
-    bg=np.array([.72,.55,.10],np.float32);g=lambda P:cv2.cvtColor(((P[...,:3]+bg*(1-P[...,3:])).clip(0,1)*255).astype(np.uint8),cv2.COLOR_BGR2GRAY);y0,y1=int((330+MT)*K),int((720+MT)*K);f=np.zeros(F.shape[:2]+(2,),np.float32)
-    f[y0:y1]=cv2.GaussianBlur(_dis.calc(g(F)[y0:y1],g(R)[y0:y1],None),(0,0),5.);cy_,cx_=np.mgrid[0:F.shape[0],0:F.shape[1]].astype(np.float32);t=lambda P,k:cv2.remap(P,cx_+k*f[...,0],cy_+k*f[...,1],cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
-    return (t(F,-e)*(1-e)+t(R,1-e)*e).clip(0,1)
+from morph import morph                                                                             # the drawn him becomes the real him: bent into each other by his own marks, no double outline
 def shot2(n):
     if n>=N9:return room(n-P0,False)
     P=back2(n);F=him2(n);e=ss(208.5,214.8,n);q=old(n);P=ground(P,F,q)
