@@ -16,7 +16,7 @@ def paint(o,m,seed,name,starts=(144,0,388)):
     for i,x in enumerate(starts):
         c=k[:,x:x+512];
         if not c.any():continue
-        r=ask(cv2,f'{name}_{i}',q[:,x:x+512],c*255,PR,seed=seed+i,cfg=1.5,steps=8);a=lp(cv2.erode(c,np.ones((5,5))).astype(np.float32),1.2)[...,None];a=np.maximum(a,cv2.erode(c,np.ones((9,9)))[...,None]);q[:,x:x+512]=(q[:,x:x+512]*(1-a)+r*a+.5).astype(np.uint8);k[:,x:x+512]=0 if i else k[:,x:x+512]*0
+        r=ask(cv2,f'{name}_s{seed}_w{i}',q[:,x:x+512],c*255,PR,seed=seed+i,cfg=1.5,steps=8);a=lp(cv2.erode(c,np.ones((5,5))).astype(np.float32),1.2)[...,None];a=np.maximum(a,cv2.erode(c,np.ones((9,9)))[...,None]);q[:,x:x+512]=(q[:,x:x+512]*(1-a)+r*a+.5).astype(np.uint8);k[:,x:x+512]=0
     r=cv2.resize(sharp(q),(WW,HH),interpolation=cv2.INTER_AREA);kk=cv2.erode(m,np.ones((7,7)));a=lp(kk,2.);ring=((cv2.dilate(m,np.ones((41,41)))>0)&(m==0)).astype(np.float32);d=masked(o-r,ring,14.);d=d*ss(.004,.05,lp(ring,14.))[...,None]
     return o*(1-a[...,None])+(r+d).clip(0,1)*a[...,None]
 def store(k,N):

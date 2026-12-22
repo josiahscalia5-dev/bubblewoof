@@ -9,4 +9,4 @@ while 1:
     try:
         q=json.load(open(p));t=time.time();r=f(cv2.imread(q['img']),cv2.imread(q['mask'],0),q['prompt'],seed=q.get('seed',1),steps=q.get('steps',8),cfg=q.get('cfg',1.5),strength=q.get('strength',1.0),**({'neg':q['neg']} if 'neg' in q else {}));cv2.imwrite(q['out']+'.tmp.png',r);os.replace(q['out']+'.tmp.png',q['out']);print(os.path.basename(p),r.shape,round(time.time()-t,1),'s',flush=True)
     except Exception as e:print('FAILED',p,repr(e),flush=True)
-    os.replace(p,p[:-5]+'.done')
+    os.path.exists(p) and os.replace(p,p[:-5]+'.done')
