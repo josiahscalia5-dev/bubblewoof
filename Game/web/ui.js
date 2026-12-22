@@ -51,7 +51,7 @@
    circle(c,-7.4,-7.84,1.14,'#ffffee');c.restore();
  }
  function dial(c,x,y,r,g){
-   const fraction=clamp(g.time/LIMIT),urgent=g.time<16;
+   const fraction=clamp(g.time/(g.limit||LIMIT)),urgent=g.time<(g.limit?3.5:16);
    c.save();c.translate(x,y);c.scale(r/41,r/41);
    shadow(c,6,2.6,'#3d1128ac');circle(c,0,1.19,41,'#812c0d','#6b1d0d',1.2);clearShadow(c);
    circle(c,0,0,41,shine(c,0,0,62,69),'#ffd277',.82);

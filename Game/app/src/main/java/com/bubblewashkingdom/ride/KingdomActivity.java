@@ -25,6 +25,8 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -99,9 +101,11 @@ public final class KingdomActivity extends Activity {
                         file.endsWith(".webp") ? "image/webp" : file.endsWith(".ttf") ? "font/ttf" :
                         file.endsWith(".mp4") ? "video/mp4" : "text/html";
                 try {
-                    InputStream stream = getAssets().open(file, AssetManager.ACCESS_STREAMING);
+                    File own = replacement(file);
+                    InputStream stream = own != null ? new FileInputStream(own)
+                            : getAssets().open(file, AssetManager.ACCESS_STREAMING);
                     Map<String,String> headers = new HashMap<>();
-                    int size = stream.available();
+                    int size = own != null ? (int) own.length() : stream.available();
                     int start = 0, end = size - 1;
                     boolean range = false;
                     // Chromium's media pipeline asks for seekable MP4 byte ranges.
@@ -191,6 +195,17 @@ public final class KingdomActivity extends Activity {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                 OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::gameBack);
         page.loadUrl(ORIGIN + "index.html");
+    }
+    /** A video put on the phone by hand is used in place of the one inside the app:
+     *  Android/data/com.bubblewashkingdom.ride/files/videos/ with the name of the one it
+     *  replaces: landing.mp4, whirlpool.mp4, turn.mp4 or tube.mp4.
+     *  Take the file away again and the app goes back to its own. */
+    private File replacement(String file) {
+        if (!file.endsWith(".mp4")) return null;
+        File folder = getExternalFilesDir("videos");
+        if (folder == null) return null;
+        File own = new File(folder, file.substring("art/".length()));
+        return own.isFile() && own.canRead() && own.length() > 0 && own.length() < Integer.MAX_VALUE ? own : null;
     }
     private void offerRetry() {
         failed = true;

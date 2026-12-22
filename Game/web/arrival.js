@@ -216,9 +216,11 @@
    }
  }
  B.drawLanding=(app,t)=>{
-    const rd=app.paint;
+    const rd=app.paint.stage?app.paint.stage():app.paint;
     if(!rd.arrival)rd.arrival=new Arrival(rd.gl);
+    if(t===undefined){rd.gl.bindFramebuffer(rd.gl.FRAMEBUFFER,null);return}   // only getting ready
     rd.arrival.draw(rd,t,t<TOUCH?0:t<RETURN?1:2);
+    rd.done?.();
  };
  Object.assign(B,{TOUCH,RETURN,LIFT});
 })(BW);

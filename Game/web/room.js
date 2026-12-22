@@ -1,0 +1,647 @@
+'use strict';
+// A room made from one of the owner's videos.
+//
+// One room = one video file (art/tube.mp4). The file holds the video itself
+// and, beside it in the same picture, him cut out and the water without him,
+// so the layers can never drift apart. Its numbers (where he sits, how he
+// leans, when things happen) travel inside the file too. Nothing in this
+// program knows which video it is playing: put in another file and it plays.
+((B)=>{
+ const {clamp,mix,smooth,TAU,PI}=B;
+ const {min,max,abs,sin,cos,exp,round,ceil,hypot,sqrt}=Math;
+ const W=480,H=848;                  // the owner's video, in its own pixels
+ const PW=1920,PH=1088;              // the room file's picture
+ const REACH=80;                     // how far he can steer to each side
+ const LEAP=.60,HIGH=112;            // a jump: seconds, and pixels at its top
+ const FOLLOW=.34;                   // how much the camera goes along with him
+ const OUTRO=.42;                    // golden light after the last picture
+ const SMALL=1,GIANT=10;             // what a gold button is worth
+ const lift=t=>t<=0||t>=LEAP?0:HIGH*4*(t/LEAP)*(1-t/LEAP);
+
+ // ---- the file ----------------------------------------------------------
+ async function numbers(url){
+   const r=await fetch(url,{headers:{Range:'bytes=0-524287'}});
+   if(!r.ok&&r.status!==0)throw new Error('The room video is missing.');
+   // They stand near the front of the file, so the rest need not be read.
+   const read=new TextDecoder('latin1'),from=r.body?.getReader();
+   let text='',b=-1;
+   if(from){
+     while(b<0&&text.length<3e6){
+       const {done,value}=await from.read();
+       if(done)break;
+       text+=read.decode(value,{stream:true});b=text.indexOf('}BWROOM');
+     }
+     from.cancel().catch(()=>{});
+   }else{text=read.decode(await r.arrayBuffer());b=text.indexOf('}BWROOM')}
+   const a=text.indexOf('BWROOM{');
+   if(a<0||b<a)throw new Error('This video has not been prepared as a room yet.');
+   return JSON.parse(text.slice(a+6,b+1));
+ }
+ class Film{
+   constructor(video,url){
+     this.v=video;this.url=url;this.info=null;this.fresh=false;this.shown=-1;
+     this.heard=0;this.winding=0;
+     video.playsInline=true;video.loop=false;video.preload='auto';
+     video.addEventListener('seeked',()=>{this.winding=0;this.fresh=true});
+     video.src=url;
+     if(video.requestVideoFrameCallback){
+       const next=()=>{this.fresh=true;this.heard=performance.now();video.requestVideoFrameCallback(next)};
+       video.requestVideoFrameCallback(next);
+     }
+   }
+   async load(){
+     this.info=await numbers(this.url);
+     const v=this.v;
+     if(v.readyState<2)await new Promise((ok,no)=>{
+       const late=setTimeout(()=>no(new Error('The room video did not open.')),20000);
+       const done=()=>{if(v.readyState>=2){clearTimeout(late);ok()}};
+       v.addEventListener('loadeddata',done);v.addEventListener('canplay',done);
+       v.addEventListener('error',()=>{clearTimeout(late);no(new Error('This phone could not open the room video.'))});
+       v.load();
+     });
+     this.fresh=true;return this;
+   }
+   // While it winds back, the picture still belongs to the last ride.
+   get ready(){
+     if(this.winding&&performance.now()-this.winding>1500)this.winding=0;
+     return !this.winding&&this.v.readyState>=2;
+   }
+   get time(){return this.winding?0:this.v.currentTime}
+   get stopped(){return this.v.paused&&!this.v.ended}
+   rewind(){
+     const v=this.v;v.pause();
+     if(v.currentTime>0||v.ended){this.winding=performance.now();v.currentTime=0}
+     this.fresh=true;
+   }
+   play(sound){
+     const v=this.v;v.muted=!sound;
+     return v.play().catch(()=>{v.muted=true;return v.play().catch(()=>{})});
+   }
+   pause(){this.v.pause()}
+   mute(off){this.v.muted=off}
+   changed(){
+     if(!this.ready)return false;
+     // Some phones do not announce every new picture, so look at the time too.
+     if(performance.now()-this.heard>90&&abs(this.v.currentTime-this.shown)>.02)this.fresh=true;
+     return this.fresh;
+   }
+   upload(gl){
+     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,this.v);
+     this.fresh=false;this.shown=this.v.currentTime;
+   }
+ }
+
+ // ---- the ride ----------------------------------------------------------
+ // The video sets the pace. The game's clock follows it, and waits if it
+ // ever has to wait. Steering and jumping run on the display's own time.
+ class FilmRide{
+   constructor(emit,film){this.film=film;this.emit=emit||(()=>{});this.info=film.info;this.reset()}
+   reset(){
+     const f=this.info;
+     this.t=0;this.limit=f.limit;this.time=f.limit;this.status='riding';this.real=0;
+     this.x=this.target=this.vx=this.tilt=this.jump=0;this.air=-1;this.jumpBuffer=0;
+     this.lastLaunch=this.lastLand=this.lastButton=-10;this.squash=0;
+     this.score=this.combo=0;this.perfect=0;this.orbit=0;this.steered=this.leapt=0;
+     this.past=[{t:0,x:0,on:1}];this.fx=[];this.spray=0;
+     this.giants=(f.giants||[]).map(g=>({t:g/f.fps,taken:false}));
+     this.rings=(f.rings||[]).map(t=>({t:t/f.fps,taken:false}));
+     this.buttons=(f.buttons||[]).map(([t,x,high])=>({t,x,high:high||0,taken:false,gone:false}));
+     this.end=f.frames/f.fps;
+   }
+   steer(d){
+     if(this.status!=='riding')return;
+     this.target=clamp(this.target+d*REACH/1.72,-REACH,REACH);this.steered+=abs(d);
+   }
+   leap(){
+     if(this.status!=='riding'||this.t>this.end-.1)return;
+     if(this.air>=0){if(this.air>LEAP-.17)this.jumpBuffer=.18;return}
+     this.air=0;this.lastLaunch=this.real;this.leapt++;
+     this.fx.push({type:'launch',at:this.real,x:this.x,seed:this.leapt});
+     this.emit('jump');
+   }
+   step(dt){
+     if(this.status!=='riding'||!Number.isFinite(dt)||dt<=0)return;
+     const old=this.t,film=min(this.film.time,this.end);
+     let t=old+dt;
+     if(film<this.end-.06){
+       const off=film-t;
+       if(off>.12)t=film;                    // the phone was busy: go on where the video is
+       else if(off<-.12||film<=0)t=old;      // the video is not ready yet: wait for it
+       else t+=off*min(1,dt*7);
+     }
+     this.t=t=max(old,t);
+     this.time=max(0,this.limit-t);
+     const n=max(1,ceil(dt*120-1e-7));
+     for(let i=0;i<n;i++)this.move(dt/n);
+     this.meet(old,t);
+     if(t>=this.end+OUTRO){this.status='home';this.emit('home')}
+     else if(this.time<=0){this.status='late';this.emit('late')}
+   }
+   move(dt){
+     this.real+=dt;
+     const x0=this.x,ease=1-exp(-dt*15);
+     if(this.t>this.end-.25)this.target*=exp(-dt*6);
+     this.x+=clamp((this.target-this.x)*ease,-dt*470,dt*470);
+     this.vx=mix(this.vx,(this.x-x0)/dt,1-exp(-dt*14));
+     this.tilt=mix(this.tilt,clamp(this.vx*.00052,-.15,.15),1-exp(-dt*12));
+     if(this.air>=0){
+       this.air+=dt;this.jump=lift(this.air);
+       if(this.air>=LEAP){
+         this.air=-1;this.jump=0;this.lastLand=this.real;
+         this.fx.push({type:'land',at:this.real,x:this.x,seed:this.leapt});
+         this.emit('splash');
+         if(this.jumpBuffer>0)this.leap();
+       }
+     }
+     this.jumpBuffer=max(0,this.jumpBuffer-dt);
+     const since=this.real-this.lastLand;
+     this.squash=since<.34?exp(-since*13)*cos(since*22)*.075:0;
+     const a=this.past;a.push({t:this.real,x:this.x,on:this.air>=0?0:1});
+     while(a.length>2&&a[1].t<this.real-.5)a.shift();
+     // Water thrown up by a quick swerve.
+     if(this.air<0&&abs(this.vx)>150){
+       this.spray+=dt*abs(this.vx)*.20;
+       while(this.spray>1){this.spray--;this.fx.push({type:'drop',at:this.real,x:this.x,side:this.vx>0?-1:1,seed:this.real*997%1})}
+     }
+     while(this.fx.length&&this.real-this.fx[0].at>1.3)this.fx.shift();
+   }
+   ago(s){                          // where he was, and whether he touched the water
+     const a=this.past,t=this.real-s;let i=a.length-1;
+     while(i>0&&a[i-1].t>t)i--;
+     if(i===0)return a[0];
+     const p=a[i-1],q=a[i],k=clamp((t-p.t)/max(1e-5,q.t-p.t));
+     return {x:mix(p.x,q.x,k),on:mix(p.on,q.on,k)};
+   }
+   meet(old,t){
+     for(const g of this.giants)if(!g.taken&&t>=g.t){
+       g.taken=true;this.score+=GIANT;this.lastButton=this.t;this.perfect++;
+       this.emit('clear');
+     }
+     // The rings splash in the video itself. Where he steers, water flies too.
+     for(const r of this.rings)if(!r.taken&&t>=r.t){
+       r.taken=true;this.emit('splash');
+       this.fx.push({type:'ring',at:this.real,x:this.x,seed:r.t*24|0,power:this.air>=0?0:smooth(14,70,abs(this.x))});
+     }
+     for(const b of this.buttons){
+       if(b.taken||b.gone||t<b.t-.035)continue;
+       if(abs(this.x-b.x)<62&&(b.high?this.jump>40:this.jump<78)){
+         b.taken=true;this.score+=SMALL;this.lastButton=this.t;
+         this.fx.push({type:'gold',at:this.real,x:b.x,high:b.high,seed:this.score});
+         this.emit('button',this.combo++);
+       }else if(t>b.t+.05){b.gone=true;this.combo=0}
+     }
+   }
+ }
+
+ // ---- drawing -----------------------------------------------------------
+ const COMMON=`#version 300 es
+precision highp float;precision highp int;
+uniform sampler2D V;uniform highp sampler2D D;uniform vec4 uView;uniform vec4 uBox;uniform float uFrame;uniform vec3 uCam;
+const vec2 FAR=vec2(240.,320.);const float LINE=303.;
+vec3 px(vec2 q){return textureLod(V,q/vec2(1920.,1088.),0.).rgb;}`;
+ const DECODE=`
+int code(){                                    // the picture says which one it is
+  int n=0,odd=0;
+  for(int i=0;i<10;i++){
+    float b=texelFetch(V,ivec2(1712+16*i,1048),0).g;
+    if(b>.5){odd^=1;if(i<9)n+=1<<i;}
+  }
+  int last=textureSize(D,0).x-1;
+  return odd==0&&n<=last?n:clamp(int(uFrame),0,last);
+}`;
+ const LOOK=`
+vec3 crisp(vec2 q){                            // smooth enlarging that keeps edges sharp
+  vec2 s=q-.5,f=fract(s),i=s-f+.5;
+  vec2 a=f*(-.5+f*(1.-.5*f)),b=1.+f*f*(-2.5+1.5*f),c=f*(.5+f*(2.-1.5*f)),d=f*f*(-.5+.5*f);
+  vec2 m=b+c,o=i+c/m;
+  vec4 r=vec4(px(vec2(o.x,i.y-1.)),1.)*m.x*a.y+vec4(px(vec2(i.x-1.,o.y)),1.)*a.x*m.y+
+         vec4(px(o),1.)*m.x*m.y+vec4(px(vec2(i.x+2.,o.y)),1.)*d.x*m.y+vec4(px(vec2(o.x,i.y+2.)),1.)*m.x*d.y;
+  return clamp(r.rgb/r.a,0.,1.);
+}
+vec3 film(vec2 p){                             // the owner's video, with what lies just above and below it
+  p.x=clamp(p.x,-47.4,527.4);
+  float up=1.-smoothstep(1.,7.,p.y),lo=smoothstep(840.5,846.5,p.y);
+  vec3 c=vec3(0.);
+  if(up<1.&&lo<1.)c=crisp(vec2(clamp(p.y,1.,847.)*1.5,(p.x+48.)*1.5));
+  if(up>0.)c=mix(c,px(vec2(648.+p.x,984.+clamp(p.y,-103.4,7.5))),up);
+  if(lo>0.)c=mix(c,px(vec2(56.+p.x,40.+clamp(p.y,840.5,1015.4))),lo);
+  return c;
+}
+vec3 clean(vec2 p){                            // the same place without him and his trail
+  vec2 q=clamp((p-vec2(-48.,300.))*vec2(520./576.,646./716.),vec2(.6),vec2(519.4,645.4));
+  return px(vec2(1288.,8.)+q);
+}
+float tile(vec2 p,vec2 at){
+  vec2 q=(p-vec2(-48.,300.))*.25;
+  if(q.y<.5)return 0.;
+  return clamp((px(at+clamp(q,vec2(.6),vec2(143.4,178.4))).g-.03)*1.06,0.,1.);
+}
+float changed(vec2 p){return tile(p,vec2(1704.,662.))*smoothstep(300.,306.,p.y);}
+float slide(vec2 p){return p.y<304.?0.:tile(p,vec2(1704.,849.));}
+float him(vec2 p){
+  vec2 q=(p-uBox.xy)/uBox.zw;
+  if(q.x<.002||q.y<.002||q.x>.998||q.y>.998)return 0.;
+  return clamp((px(vec2(1288.,662.)+q*vec2(405.,418.)).g-.035)*1.075,0.,1.);
+}
+vec3 world(vec2 p){
+  float m=changed(p);
+  if(m<.004)return film(p);
+  if(m>.996)return clean(p);
+  return mix(film(p),clean(p),m);
+}`;
+ const WORLD_V=COMMON+DECODE+`
+out vec2 p;flat out vec4 a,b;
+void main(){
+  vec2 q=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
+  gl_Position=vec4(q*2.-1.,0.,1.);
+  p=uView.xy+vec2(q.x,1.-q.y)*uView.zw;
+  int f=code();a=texelFetch(D,ivec2(f,0),0);b=texelFetch(D,ivec2(f,1),0);
+}`;
+ const WORLD_F=COMMON+LOOK+`
+in vec2 p;flat in vec4 a,b;out vec4 color;
+uniform vec2 uPast[14];uniform float uRest,uStep,uTilt;
+vec2 past(float n){float k=clamp(n/uStep,0.,12.999);int i=int(k);return mix(uPast[i],uPast[i+1],fract(k));}
+float on_(float n,float soft){                  // was he on the water then? with soft, round ends
+  return .25*(past(n-soft).y+past(n-soft*.35).y+past(n+soft*.35).y+past(n+soft).y);
+}
+void main(){
+  vec2 u=FAR+(p-FAR)/uCam.z,w=u;
+  w.x+=uCam.x*min(max(u.y-320.,.9*length(u-FAR))/LINE,1.75);
+  if(uRest>.999){color=vec4(film(w),1.);return;}  // nobody steers: the owner's video, untouched
+  vec3 c=world(w);
+  u.x+=uCam.x*clamp((u.y-320.)/LINE,1.,1.75);      // he and his trail move as one piece
+  vec2 seat=a.xy,side=vec2(cos(a.z),sin(a.z)),ax=b.xy,ap=b.zw;
+  float d=dot(u-seat,ax);
+  if(d>-80.){
+    float n=(1./LINE-1./(LINE+max(d,0.)))/6.0e-4;
+    vec2 h=past(n);
+    h.y=on_(n+.42*pow(dot(u-seat,side)-h.x,2.)/9000.,max(.34,26./((LINE+max(d,0.))*(LINE+max(d,0.))*6.0e-4)));
+    vec2 s=u-side*h.x*(1.+max(d-36.,0.)/LINE);
+    float lean=uTilt*(1.-smoothstep(6.,70.,d));                 // it leans with him where it starts
+    vec2 v=s-seat;s=seat+vec2(cos(lean)*v.x+sin(lean)*v.y,cos(lean)*v.y-sin(lean)*v.x);
+    float l=1.;
+    if(s.x>524.)l=(524.-ap.x)/max(s.x-ap.x,1.);else if(s.x<-44.)l=(-44.-ap.x)/min(s.x-ap.x,-1.);
+    if(s.y>1010.)l=min(l,(1010.-ap.y)/max(s.y-ap.y,1.));
+    s=ap+(s-ap)*l;
+    float m=changed(s),on=smoothstep(-46.,-22.,dot(s-seat,ax))*h.y*(1.-smoothstep(.004,.03,him(s)));
+    if(m*on>.004){
+      vec3 o=film(s),k=mix(o,clean(s),m);
+      vec3 q=(o+.02)/(k+.02);
+      float t=clamp(1.-min(q.r,min(q.g,q.b)),0.,1.);
+      vec3 paint=max(o-k*(1.-t),0.);
+      vec2 r=u-seat-side*h.x;
+      float near=1.-smoothstep(.9,1.25,length(vec2(dot(r,side)/140.,(dot(r,vec2(-side.y,side.x))+18.)/66.)));
+      on*=max(slide(w),near);
+      c=c*(1.-t*on)+paint*on;
+    }
+  }
+  if(uRest>0.)c=mix(c,film(w),uRest);
+  color=vec4(c,1.);
+}`;
+ const HIM_V=COMMON+DECODE+`
+uniform vec4 uHim;uniform vec2 uForm;
+out vec2 p;flat out vec4 a,b;
+void main(){
+  vec2 q=vec2(float(gl_VertexID&1),float(gl_VertexID>>1));
+  p=uBox.xy+q*uBox.zw;
+  int f=code();a=texelFetch(D,ivec2(f,0),0);b=texelFetch(D,ivec2(f,1),0);
+  vec2 side=vec2(cos(a.z),sin(a.z)),up=vec2(side.y,-side.x),r=p-a.xy;
+  r=side*dot(r,side)*uForm.x+up*dot(r,up)*uForm.y;              // squash and stretch
+  float c=cos(uHim.z),s=sin(uHim.z);
+  r=vec2(c*r.x-s*r.y,s*r.x+c*r.y);                              // a little lean into the swerve
+  r+=a.xy+side*uHim.x+up*uHim.y;r.x-=uCam.x;
+  r=FAR+(r-FAR)*uCam.z;
+  vec2 v=(r-uView.xy)/uView.zw;
+  gl_Position=vec4(v.x*2.-1.,1.-v.y*2.,0.,1.);
+}`;
+ const HIM_F=COMMON+LOOK+`
+in vec2 p;flat in vec4 a,b;out vec4 color;uniform float uRest;uniform vec4 uHim;
+void main(){
+  float m=him(p);
+  if(m<.004)discard;
+  vec3 o=film(p),w=world(p),q=(o+.02)/(w+.02);
+  // Right under him his soft edge and the start of his rainbow are one piece.
+  float joined=smoothstep(-46.,-22.,dot(p-a.xy,b.xy))*uHim.w;
+  float t=max(m,clamp(1.-min(q.r,min(q.g,q.b)),0.,1.)*joined);
+  vec4 cut=vec4(min(max(o-w*(1.-t),0.),vec3(max(t,joined))),t)*smoothstep(.004,.03,m);
+  color=mix(cut,vec4(o,1.)*smoothstep(.004,.35,m),uRest);
+}`;
+ const BITS_V=`#version 300 es
+precision highp float;
+layout(location=0) in vec2 at;layout(location=1) in vec2 uv;layout(location=2) in vec4 tint;
+uniform vec4 uView;out vec2 t;out vec4 k;
+void main(){t=uv;k=tint;vec2 v=(at-uView.xy)/uView.zw;gl_Position=vec4(v.x*2.-1.,1.-v.y*2.,0.,1.);}`;
+ const BITS_F=`#version 300 es
+precision mediump float;in vec2 t;in vec4 k;out vec4 color;uniform sampler2D A;
+void main(){vec4 c=texture(A,t);color=vec4(c.rgb*abs(k.rgb),c.a)*k.a;color.a*=step(0.,k.r);}`;
+
+ const COPY_V=`#version 300 es
+precision highp float;out vec2 t;
+void main(){t=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(t*2.-1.,0.,1.);}`;
+ const COPY_F=`#version 300 es
+precision mediump float;in vec2 t;out vec4 color;uniform sampler2D P;
+void main(){color=vec4(texture(P,t).rgb,1.);}`;
+
+ // Small pictures cut from the same video: gold button, foam, sparks.
+ const BIT={ // x,y,w,h in art/bits.webp
+   coin:[0,0,256,256],rim:[256,0,256,256],glow:[512,0,128,128],shade:[768,0,256,128],spark:[640,0,128,64],drop:[640,64,64,64]};
+ for(let i=0;i<6;i++)BIT['crown'+i]=[2+444*(i%3),258+376*(i/3|0),440,370];   // water he throws up, six pictures
+ const BW_=1536,BH_=1024;
+
+ class FilmPaint{
+   constructor(canvas,film,art){
+     const bits=art.bits;this.art=art;
+     const gl=this.gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,
+       desynchronized:false,powerPreference:'high-performance'});
+     if(!gl)throw new Error('This phone needs WebGL 2 for the ride.');
+     this.canvas=canvas;this.film=film;const f=film.info;
+     this.world=this.program(WORLD_V,WORLD_F);this.him=this.program(HIM_V,HIM_F);this.bits=this.program(BITS_V,BITS_F);
+     gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+     this.video=this.texture(gl.LINEAR);
+     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
+     this.data=this.texture(gl.NEAREST);
+     const n=f.frames,a=new Float32Array(n*8),p=f.pose;
+     for(let i=0;i<n;i++){
+       a.set([p.x[i]/10,p.y[i]/10,p.lean[i]/1000,0],i*4);
+       a.set([p.ax[i]/1000,p.ay[i]/1000,p.ex[i],p.ey[i]],(n+i)*4);
+     }
+     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,n,2,0,gl.RGBA,gl.FLOAT,a);
+     this.atlas=this.texture(gl.LINEAR);
+     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bits);
+     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+     gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+     this.empty=gl.createVertexArray();
+     this.vao=gl.createVertexArray();this.vbo=gl.createBuffer();
+     gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.vbo);
+     this.quads=new Float32Array(8*6*900);this.count=0;
+     gl.bufferData(gl.ARRAY_BUFFER,this.quads.byteLength,gl.DYNAMIC_DRAW);
+     [[0,2,0],[1,2,8],[2,4,16]].forEach(([i,k,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,k,gl.FLOAT,false,32,o)});
+     gl.bindVertexArray(null);
+     this.width=this.height=2;this.scale=1;this.slow=0;this.quick=0;this.box=f.box;this.painted='';
+   }
+   program(vs,fs){
+     const gl=this.gl,p=gl.createProgram();
+     for(const [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+       const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+       if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)&&!gl.isContextLost())throw new Error(gl.getShaderInfoLog(s));
+       gl.attachShader(p,s);
+     }
+     gl.linkProgram(p);
+     if(!gl.getProgramParameter(p,gl.LINK_STATUS)&&!gl.isContextLost())throw new Error(gl.getProgramInfoLog(p));
+     const u={};
+     for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){
+       const name=gl.getActiveUniform(p,i).name.replace('[0]','');u[name]=gl.getUniformLocation(p,name);
+     }
+     return {p,u};
+   }
+   texture(filter){
+     const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);
+     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+     return t;
+   }
+   // The ending is still the one the earlier rooms had. It needs depth and soft
+   // edges, which the ride does not, so it is painted in a frame of its own.
+   stage(){
+     const gl=this.gl,w=this.width,h=this.height;let s=this.show;
+     if(!s){
+       const a=this.art,pic=(unit,image,wrap)=>[unit,B.setTexture(gl,unit,image,0,wrap)];
+       s=this.show={gl,time:0,g:{s:0,boost:0,jump:0},cam:{C:[0,0,0],R:[1,0,0],U:[0,1,0],F:[0,0,1],focal:1,aspect:1},
+         pics:[pic(0,a.yarn,true),pic(2,a.plush),pic(6,a.return),pic(7,a.nest)],
+         soft:gl.createFramebuffer(),flat:gl.createFramebuffer(),ink:gl.createRenderbuffer(),deep:gl.createRenderbuffer(),
+         page:this.texture(gl.LINEAR),copy:this.program(COPY_V,COPY_F),done:()=>this.present()};
+     }
+     if(s.w!==w||s.h!==h){
+       s.w=w;s.h=h;const n=min(4,gl.getParameter(gl.MAX_SAMPLES));
+       gl.bindRenderbuffer(gl.RENDERBUFFER,s.ink);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.RGBA8,w,h);
+       gl.bindRenderbuffer(gl.RENDERBUFFER,s.deep);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.DEPTH_COMPONENT24,w,h);
+       gl.bindRenderbuffer(gl.RENDERBUFFER,null);
+       gl.bindFramebuffer(gl.FRAMEBUFFER,s.soft);
+       gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,s.ink);
+       gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,s.deep);
+       gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,s.page);
+       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+       gl.bindFramebuffer(gl.FRAMEBUFFER,s.flat);
+       gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,s.page,0);
+     }
+     for(const [unit,t] of s.pics){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t)}
+     gl.bindFramebuffer(gl.FRAMEBUFFER,s.soft);gl.viewport(0,0,w,h);gl.depthFunc(gl.LEQUAL);gl.clearColor(.953,.652,.854,1);
+     return s;
+   }
+   present(){
+     const gl=this.gl,s=this.show,w=s.w,h=s.h;
+     gl.bindFramebuffer(gl.READ_FRAMEBUFFER,s.soft);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,s.flat);
+     gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+     gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]);
+     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+     gl.useProgram(s.copy.p);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,s.page);gl.uniform1i(s.copy.u.P,3);
+     gl.bindVertexArray(this.empty);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);
+   }
+   size(w,h){this.fullW=w;this.fullH=h;this.fit()}
+   fit(){
+     this.width=max(2,round(this.fullW*this.scale));this.height=max(2,round(this.fullH*this.scale));
+     if(this.canvas.width!==this.width)this.canvas.width=this.width;
+     if(this.canvas.height!==this.height)this.canvas.height=this.height;
+     this.painted='';
+   }
+   // If a phone cannot keep up, draw slightly fewer pixels, never fewer pictures.
+   pace(ms){
+     if(ms>120)return;
+     this.slow=mix(this.slow||ms,ms,.06);this.quick++;
+     if(this.quick>45&&this.slow>21&&this.scale>.56){this.scale=max(.55,this.scale*.86);this.quick=0;this.slow=0;this.fit()}
+   }
+   view(aspect){
+     let w=W,h=W/aspect,y;
+     if(h<H){w=min(W+2*40,H*aspect);h=w/aspect}
+     if(h>H+264){h=H+264;w=h*aspect}
+     y=h>=H?-.3725*(h-H):(H-h)*.55;
+     return [(W-w)/2,y,w,h];
+   }
+   pose(g){                          // where he sits in the video right now, between two pictures
+     const p=this.film.info.pose,n=this.film.info.frames,q=clamp(g.t*this.film.info.fps-.5,0,n-1.001),i=q|0,k=q-i;
+     const at=a=>mix(a[i],a[i+1],k);
+     return {x:at(p.x)/10,y:at(p.y)/10,lean:at(p.lean)/1000,ax:at(p.ax)/1000,ay:at(p.ay)/1000};
+   }
+   quad(name,x,y,rx,ry,turn=0,r=1,g=1,b=1,a=1,glow=0){
+     if(a<=.003||this.count>=900)return;
+     const [u,v,w,h]=BIT[name],q=this.quads,c=cos(turn),s=sin(turn);let o=this.count*48;
+     for(const [i,j] of [[-1,-1],[1,-1],[-1,1],[-1,1],[1,-1],[1,1]]){
+       q[o++]=x+c*i*rx-s*j*ry;q[o++]=y+s*i*rx+c*j*ry;
+       q[o++]=(u+1+(i+1)/2*(w-2))/BW_;q[o++]=(v+1+(j+1)/2*(h-2))/BH_;
+       q[o++]=glow?-r:r;q[o++]=g;q[o++]=b;q[o++]=a;
+     }
+     this.count++;
+   }
+   flush(view){
+     if(!this.count)return;
+     const gl=this.gl,{p,u}=this.bits;
+     // A negative red marks light that only adds.
+     gl.useProgram(p);gl.uniform4fv(u.uView,view);gl.uniform1i(u.A,2);
+     gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.vbo);
+     gl.bufferSubData(gl.ARRAY_BUFFER,0,this.quads.subarray(0,this.count*48));
+     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+     gl.drawArrays(gl.TRIANGLES,0,this.count*6);this.count=0;
+   }
+   coin(x,y,r,turn,light,a){         // one gold button, spinning about its upright axis
+     const c=cos(turn),s=sin(turn),w=max(abs(c),.10),e=.15*s*r;
+     const k=light*(.72+.28*abs(c));
+     for(let i=3;i>0;i--)this.quad('rim',x-e*i/3,y,r*w,r,0,k*.80,k*.80,k*.80,a);
+     this.quad('coin',x+e*.05,y,r*w,r,0,k,k,k,a);
+   }
+   draw(g,motion,aspect){
+     const gl=this.gl,film=this.film,fresh=film.changed();
+     if(fresh){
+       gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.video);
+       film.upload(gl);this.got=true;
+     }
+     if(!this.got||!film.ready)return;         // keep the last picture until the first one is there
+     const view=this.view(aspect),o=this.pose(g),sx=cos(o.lean),sy=sin(o.lean);
+     const after=max(0,g.t-g.end),zoom=1+after*.42;
+     const cam=FOLLOW*g.x*sx,moved=max(abs(g.x)*.5,g.jump*.5,abs(g.tilt)*90,abs(g.squash)*60);
+     let rest=1-smooth(.25,3.2,moved);
+     const list=g.ago?Array.from({length:14},(_,i)=>g.ago(i*STEP/24)):[];
+     if(list.some(q=>q.on<.999||abs(q.x)>.4))rest=min(rest,1-smooth(.2,3,list.reduce((m,q)=>max(m,(1-q.on)*4,abs(q.x)*.5),0)));
+     const live=this.live(g,o,cam,sx,sy);
+     // Nothing new to show: leave the finished picture on the glass.
+     const same=[fresh,live,g.x.toFixed(2),g.jump.toFixed(1),g.tilt.toFixed(3),g.squash.toFixed(3),rest.toFixed(2),zoom,this.width].join();
+     if(!fresh&&!live&&same===this.painted)return;
+     this.painted=same;
+     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,this.width,this.height);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
+     [this.video,this.data,this.atlas].forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)});
+     const shared=({p,u})=>{
+       gl.useProgram(p);gl.uniform1i(u.V,0);gl.uniform1i(u.D,1);gl.uniform4fv(u.uView,view);
+       gl.uniform4fv(u.uBox,this.box);gl.uniform1f(u.uFrame,min(film.info.frames-1,g.t*film.info.fps));
+       gl.uniform3f(u.uCam,cam,0,zoom);gl.uniform1f(u.uRest,rest);
+     };
+     shared(this.world);
+     const past=new Float32Array(28);list.forEach((q,i)=>{past[i*2]=q.x;past[i*2+1]=q.on});
+     gl.uniform2fv(this.world.u.uPast,past);gl.uniform1f(this.world.u.uStep,STEP);gl.uniform1f(this.world.u.uTilt,g.tilt);
+     gl.bindVertexArray(this.empty);gl.drawArrays(gl.TRIANGLES,0,3);
+     this.behind(g,o,cam,sx,sy);this.flush(view);
+     shared(this.him);
+     gl.uniform4f(this.him.u.uHim,g.x,g.jump,g.tilt,1-smooth(0,7,g.jump));
+     const up=g.air>=0?smooth(0,.10,g.air)*(1-smooth(LEAP-.16,LEAP,g.air))*.028:0;
+     gl.uniform2f(this.him.u.uForm,1+g.squash-up,1-g.squash+up*1.4);
+     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+     gl.bindVertexArray(this.empty);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+     this.front(g,o,cam,sx,sy);this.flush(view);
+     gl.bindVertexArray(null);
+   }
+   live(g){
+     return g.fx.length>0||g.buttons.some(b=>!b.taken&&!b.gone&&b.t-g.t<1.7&&b.t-g.t>-.2);
+   }
+   place(b,t,cam){                   // a gold button on its way: from the far point, straight at him
+     const n=(b.t-t)*24,d=1/max(1/LINE_+n*5.6e-4,1/900),k=d/LINE_;
+     const y=b.high?FAR_Y+(LINE_-b.high)*k:FAR_Y+(LINE_-34)*k;
+     return {x:FAR_X-2*k+b.x*k-cam*min(k,1.75),y,r:31*k,k,n};
+   }
+   each(g,cam,front,fn){
+     for(let i=g.buttons.length-1;i>=0;i--){
+       const b=g.buttons[i];
+       if(b.taken||b.t-g.t>1.65||b.t-g.t<-.16)continue;
+       const q=this.place(b,g.t,cam);
+       if((q.k>1.02)!==front)continue;
+       fn(q,b,i);
+     }
+   }
+   behind(g,o,cam,sx,sy){
+     this.each(g,cam,false,(q,b,i)=>{
+       const a=smooth(1.62,1.35,b.t-g.t),turn=.62*sin((g.t-b.t)*5.2+i*1.1);
+       this.coin(q.x,q.y,q.r,turn,mix(.86,1.06,smooth(.1,1,q.k)),a);
+       const glint=max(0,sin(g.t*4.6+i*1.7))**12;
+       this.quad('glow',q.x-q.r*.32,q.y-q.r*.36,q.r*.75,q.r*.75,0,1,.95,.7,.55*glint*a,1);
+     });
+     // In the air: a soft shade on the water under him, wider and fainter the higher he is.
+     if(g.jump>1){const k=smooth(0,HIGH,g.jump);this.quad('shade',o.x+g.x*sx-cam,o.y+g.x*sy+5,mix(84,104,k),mix(17,24,k),o.lean,.0,.13,.27,smooth(1,30,g.jump)*mix(.58,.40,k))}
+     // Water from the video, thrown up all round him: he sits in the middle of it.
+     for(const e of g.fx){
+       const t=g.real-e.at,kind=SPLASH[e.type];
+       if(!kind)continue;
+       const power=kind.power*(e.type==='ring'?e.power:1),p=t/kind.life;
+       if(power<=.01||p>=1)continue;
+       const q=clamp(p*6-.35,0,5),i=min(4,q|0),k=q-i,big=kind.size*(.80+.20*smooth(0,.07,t)+.16*p);
+       const a=power*smooth(0,.035,t)*(1-smooth(.55,1,p)),x=o.x+e.x*sx-cam,y=o.y+e.x*sy+kind.low;
+       const put=(n,v)=>this.quad('crown'+n,x-sy*-55*big,y-55*big,220*big,185*big,o.lean,1,1,1,v);
+       put(i,a*(1-k*k));if(k>0)put(i+1,a*(1-(1-k)*(1-k)));
+       this.drops(e,t,x,o.y+e.x*sy,kind,power,false);
+     }
+   }
+   // One drop: thrown up beside him, then left behind by the ride, so it rushes past the camera.
+   drop(x,y,vx,vy,t,size,a){
+     if(a<=.01)return;
+     const at=t=>{const k=1/max(.16,1-LINE_*6e-4*24*t*.36);return [FAR_X+(x+vx*t-FAR_X)*k,FAR_Y+(y+vy*t+430*t*t-FAR_Y)*k,k]};
+     const p=at(t),q=at(t+.014),dx=q[0]-p[0],dy=q[1]-p[1],l=hypot(dx,dy);
+     this.quad('drop',p[0],p[1],size*p[2]+l*.55,size*p[2],Math.atan2(dy,dx),.92,.97,1,a);
+   }
+   drops(e,t,x,y,kind,power,front){
+     if(t>.62)return;
+     for(let i=front?1:0;i<kind.drops;i+=2){
+       const h=B.hash(i*31+e.seed*17),h2=B.hash(i*7+e.seed*5+3),h3=B.hash(i*3+e.seed*29+7),dir=h3>.5?1:-1,out=front?66:24;
+       this.drop(x+dir*(out+34*h2),y-6-34*h3,dir*(40+230*h)*kind.force,-(70+250*h2)*kind.force,t,1.2+3*h*h3,(1-smooth(.20,.40+.2*h,t))*smooth(0,.03,t)*.85*power);
+     }
+   }
+   front(g,o,cam,sx,sy){
+     this.each(g,cam,true,(q,b,i)=>{
+       this.coin(q.x,q.y,q.r,.62*sin((g.t-b.t)*5.2+i*1.1),1.05,1-smooth(1.03,1.45,q.k));
+     });
+     const now=g.real;
+     for(const e of g.fx){
+       const t=now-e.at,x0=o.x+e.x*sx-cam,y0=o.y+e.x*sy;
+       if(SPLASH[e.type])this.drops(e,t,x0,y0,SPLASH[e.type],e.type==='ring'?e.power:1,true);
+       else if(e.type==='drop'){
+         const h=e.seed,h2=B.hash(floor_(e.seed*9973)),h3=B.hash(floor_(e.seed*7919)+3);
+         this.drop(x0+e.side*(62+30*h3),y0-4-22*h2,e.side*(90+210*h),-(60+190*h2),t,1.3+2.6*h3*h3,(1-smooth(.16,.40+.2*h,t))*.75);
+       }else if(e.type==='gold'&&t<.62){
+         const bx=FAR_X-2+e.x-cam,by=e.high?FAR_Y+LINE_-e.high:FAR_Y+LINE_-34;
+         const flash=1-smooth(.0,.20,t);
+         this.quad('glow',bx,by,70+190*t,70+190*t,0,1,.70,.22,flash*.80,1);
+         for(let i=0;i<30;i++){           // the button bursts into gold, like the big ones in the video
+           const h=B.hash(i*13+e.seed*37),h2=B.hash(i*57+e.seed*11+5),an=TAU*(i+h*.9)/30,v=70+330*h2*h2+60*h;
+           const f=1-exp(-t*5.5),d=14+v*f*.34,px=bx+cos(an)*d,py=by+sin(an)*d*.9+150*t*t,a=1-smooth(.16,.36+.24*h,t);
+           const l=(5+15*h2)*(1.15-f*.75);
+           this.quad('spark',px,py,l,l*.34,Math.atan2(sin(an)*.9*v*(1-f)+300*t,cos(an)*v*(1-f)),1,.74+.22*h,.24+.42*h2*h,a,1);
+           if(i%5===0){const tw=max(0,sin(t*26+i))*a;this.quad('glow',px,py,9+7*h,9+7*h,0,1,.86,.5,tw,1)}
+         }
+       }
+     }
+   }
+ }
+ // jump, landing, rainbow ring: how big and how long the water flies
+ const SPLASH={launch:{power:.55,size:.50,life:.22,low:26,drops:14,force:.7},land:{power:1,size:.80,life:.40,low:22,drops:40,force:1},ring:{power:1,size:1.04,life:.46,low:8,drops:64,force:1.35}};
+ const STEP=.32,LINE_=303,FAR_X=240,FAR_Y=320,floor_=Math.floor;
+
+ // ---- score, clock, pause and the two hints ------------------------------
+ // The glass over the ride is only repainted when something on it changes.
+ function filmHud(app){
+   const {ctx:c,g,W:w,H:h,safe:a}=app,bump=g.t-g.lastButton;
+   const after=max(0,g.t-g.end),gone=smooth(g.end-.35,g.end+.02,g.t);
+   const first=g.buttons.find(b=>b.high),eta=first?first.t-g.t:9;
+   const swim=smooth(.10,.40,g.t)*(1-smooth(2.0,2.35,g.t))*(g.steered>1.1?1-smooth(.9,1.2,g.t):1);
+   const jump=g.leapt?0:smooth(1.05,.80,eta)*smooth(-.05,.10,eta);
+   const moving=bump<.75||swim>.01||jump>.01||gone>0||app.blend>0;
+   const key=[g.score,ceil(g.time*4),w,h,a.top,a.bottom].join();
+   if(!moving&&key===app.hudKey)return;
+   app.hudKey=moving?'':key;
+   c.setTransform(app.k,0,0,app.k,0,0);c.clearRect(0,0,w,h);
+   if(after>0)B.sunburst(c,w,h,g.t-g.end-OUTRO,smooth(0,OUTRO*.92,after));
+   if(gone<1){
+     const {felt,coin,text,rect,dial,hint,cream}=B;
+     c.save();c.globalAlpha=1-gone;
+     const cx=w/2,y=a.top+26,x1=a.left+14,x2=w-38-a.right,wide=g.score>99?90:80;
+     felt(c,x1+wide/2,y+4,wide,37);
+     coin(c,x1+22,y+4,11.61+3.29*exp(-9.41*bump),-.035+.41*exp(-8*bump));
+     text(c,x1+40+(wide-44)*.5,y+5.1,String(g.score),18.93,cream,1.3);
+     dial(c,cx,a.top+47,40.6,g);
+     felt(c,x2,y+4,39,39);
+     for(const k of [-1,1])rect(c,x2+k*4.35,y+4,4.72,16.44,2.28,cream);
+     hint(c,cx,h-a.bottom-41,'Swipe to steer!',swim,false,g.t);
+     if(swim<.02)hint(c,cx,h-a.bottom-41,'Swipe up!',jump,true,g.t);
+     c.restore();
+   }
+   if(app.blend>0){                  // out of the camera's way round him, into the ride
+     c.save();c.globalAlpha=smooth(0,1,app.blend);B.storyFrame(app,w,h);c.restore();
+   }
+ }
+ Object.assign(B,{Film,FilmRide,FilmPaint,filmHud,LEAP,filmLift:lift});
+})(typeof BW==='undefined'?require('./track.js'):BW);

@@ -15,6 +15,7 @@ body{color:#fff5e0;font:900 1rem Pillow,sans-serif;display:flex;align-items:cent
 main{position:relative;overflow:hidden;width:min(100%,76vh);height:100%;isolation:isolate;box-shadow:0 0 4rem #1f081f}
 canvas,video,#await{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 video{pointer-events:none;display:none}
+#room{display:block}
 #await{pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:8%;background:#42174c;font-size:1.2rem}
 #await::before{content:'';width:44px;height:44px;border-radius:50%;border:4px solid #ffdd9f;border-bottom-color:#a83b7a;box-shadow:0 0 20px #db599966;animation:spin 1.3s infinite linear}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -22,8 +23,11 @@ video{pointer-events:none;display:none}
 </style>
 </head><body>
 <main id="game" role="application" aria-label="Bubble Wash Kingdom. Swipe sideways to steer and up to jump.">
+<video playsinline preload="auto" webkit-playsinline id="room" disablepictureinpicture></video>
 <canvas id="water"></canvas>
-<video playsinline preload="auto" webkit-playsinline id="movie" disablepictureinpicture></video>
+<video playsinline preload="auto" webkit-playsinline class="movie" disablepictureinpicture></video>
+<video playsinline preload="auto" webkit-playsinline class="movie" disablepictureinpicture></video>
+<video playsinline preload="auto" webkit-playsinline class="movie" disablepictureinpicture></video>
 <canvas id="menu"></canvas>
 <div id="safe"></div>
 <div id="await">Filling the washer…</div>
@@ -31,6 +35,6 @@ video{pointer-events:none;display:none}
 <script src="track.js"></script><script src="play.js"></script>
 <script src="gl.js"></script><script src="shading.js"></script><script src="channel.js"></script>
 <script src="render.js"></script><script src="park.js"></script><script src="objects.js"></script>
-<script src="toy.js"></script><script src="effects.js"></script><script src="sound.js"></script><script src="ui.js"></script>
+<script src="toy.js"></script><script src="effects.js"></script><script src="sound.js"></script><script src="ui.js"></script><script src="room.js"></script>
 <script src="arrival.js"></script><script src="story.js"></script><script src="app.js"></script>
 </body></html>
