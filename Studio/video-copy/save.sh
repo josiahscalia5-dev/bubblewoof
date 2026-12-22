@@ -2,15 +2,20 @@
 # save.sh [message] : copies the tools into the repository, commits and pushes to my own branch. Prints one line.
 S=/tmp/claude-0/s/518830892029/scratchpad; R=/home/user/bubblewoof; V=$R/Studio/video-copy; B=claude/exciting-einstein-2vx787
 exec 9>$S/save.lock; flock 9
-mkdir -p $V/room $V/stage $V/turn $V/title $V/cut
+mkdir -p $V/room $V/room1 $V/stage $V/turn $V/title $V/cut $V/start $V/stock
 # take from to pattern... : small files only; what is gone here goes there too
 take(){ local a=$1 b=$2; shift 2; find $b -maxdepth 1 -type f -delete; for g in "$@"; do find $a -maxdepth 1 -type f -name "$g" -size -300k -exec cp -p {} $b/ \;; done; }
 take $S/r2 $V/room '*.py' '*.sh' '*.json' '*.npy'
 take $S/r2/stage $V/stage '*.cjs' '*.js' 'plan*.json' '*.py' '*.sh'
 take $S/turn $V/turn '*.py' '*.js' '*.cjs' '*.html' '*.sh' '*.json' '*.npy'
 take $S/cover $V/title '*.py'; take $S/cut $V/cut '*.py'
-cp $S/get-sdk.sh $S/save.sh $V/ 2>/dev/null; cp $S/apk/same.py $V/cut/ 2>/dev/null
+take $S/r1 $V/room1 '*.py' '*.sh' '*.json' '*.npy'; take $S/home $V/start '*.py' '*.cjs' '*.sh'
+cp $S/get-sdk.sh $S/save.sh $S/stock.sh $S/setup.sh $V/ 2>/dev/null; cp $S/apk/same.py $V/cut/ 2>/dev/null
 cd $R || exit 1
+# what is finished in the workshop, for the next session
+n(){ ls $S/$1 2>/dev/null | grep -cE '^[0-9]+\.(png|jpg)$'; }
+{ echo "Finished pictures in the workshop (written by every save)"; for r in r1 r2; do echo "$r: sharpened up $(n $r/up), raw cut-outs matte $(n $r/matte), cut-outs mat $(n $r/mat), tall pictures ext $(n $r/ext), world without him cw $(ls $S/$r/cw 2>/dev/null | grep -cE '^[0-9]+\.png$'), packed pics $(n $r/pics)"; done
+  echo "camera turn: new pictures $(n t2/new)"; echo "stored in stock/: $(ls $V/stock 2>/dev/null | sed 's/\..*//' | sort -u | tr '\n' ' ')"; echo "game films: $(cd Game/web/art; ls -la --time-style=+%H:%M *.mp4 | awk '{print $7" "$5" bytes "$6";"}' | tr '\n' ' ')"; } > $V/STATE.txt
 note=""; for f in Game/web/*.js; do node --check $f >/dev/null 2>&1 || note="$note $(basename $f) is half-written;"; done
 git add -A Game Studio *.md 2>/dev/null
 if git diff --cached --quiet; then git fetch -q origin $B 2>/dev/null; [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/$B 2>/dev/null)" ] && { echo "$(TZ=UTC date +%H:%M) UTC: nothing new since the last save, all is on GitHub ($(git log -1 --format=%h))"; exit 0; }

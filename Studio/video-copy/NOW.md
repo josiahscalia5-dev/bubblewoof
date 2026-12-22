@@ -1,0 +1,27 @@
+# Where the work stands right now
+
+Newest branch: `claude/exciting-einstein-2vx787`. The counts at the bottom of `STATE.txt` are written by every save.
+
+## The owner's order (22 Dec, OK given)
+
+Fix 3 small things in the laundry room → build ROOM 1 → join everything → one recording of the whole game + test app with easy steps.
+
+## Steps
+
+- [x] Fix 1: small gold buttons between 6.5 and 13.5 s of the recording. 16 new ones, their ways through the bends are in `room/plan.json`
+      (made by `room/ways.py`), drawn by `room.js`. Seen in the game at rest, steering left and right: good.
+- [x] Fix 3: he stays sitting with both paw pads in the jump (`room/sit.py`, pictures 229-253). Seen while steering and jumping: good.
+- [ ] Put the new Room 2 file into the game: `r2/stage/tube.v3.mp4` → `Game/web/art/tube.mp4` (made, not yet copied and checked).
+- [ ] Fix 2: camera turn with a clean, sharp background. Designed in `NOTES.md` ("Fix 2"). Needs Room 1's first tall picture `r1/ext/000.png`.
+- [ ] ROOM 1, steps: sharpen `up/` → cut out `matte/`, `mat/` → tall pictures `ext/` → world without him `cw/` → `plan.json` → `pics.py` →
+      `pack.py` → `Game/web/art/tunnel.mp4`.
+- [ ] Join: `index.html` gets a second `<video class="room" data-file="tunnel">` in front of the tube. `room.js` (Journey) already plays rooms one after
+      the other: a room's `info.next` says after how many pictures the next one takes over (Room 1: 318).
+- [ ] Clock for both rooms (each room file has its own `limit`, they are added up), old four rooms out, pictures of the new rooms behind Pause and
+      Time's up.
+- [ ] Test programs `record`, `chain`, `real`, `after`, `old`, `go`, `begin` must tap the real buttons `#play` and `#quick`.
+- [ ] One recording of the whole game, test app (APK) with easy steps, tests, old notes, `SHA256SUMS`, honest scores out of 10.
+
+## What I am doing at this moment
+
+Room 1: sharpening (331 pictures) and cutting him out are running. Next: poses, tall pictures, world without him.

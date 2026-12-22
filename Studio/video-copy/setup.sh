@@ -1,11 +1,33 @@
 #!/usr/bin/env bash
-# setup.sh /absolute/work/folder : puts the tools where they can run again on a new machine.
-# The tools were written with fixed paths; this copies them and writes the new path into them.
+# setup.sh [/absolute/work/folder] : builds the whole workshop again on a new machine, just as the last session left it.
+# Without a folder it uses the same path as before, so every tool runs unchanged. About 3 to 5 minutes. It can be run twice.
 set -euo pipefail
-W=${1:?give an absolute work folder}; H=$(cd "$(dirname "$0")" && pwd); O=/tmp/claude-0/s/518830892029/scratchpad
-mkdir -p "$W"/r2/stage "$W"/turn "$W"/cover "$W"/cut "$W"/dl/m_general "$W"/apk
-cp -r "$H"/room/. "$W"/r2/; cp -r "$H"/stage/. "$W"/r2/stage/; cp -r "$H"/turn/. "$W"/turn/; cp -r "$H"/title/. "$W"/cover/; cp -r "$H"/cut/. "$W"/cut/; cp "$H"/models/general/* "$W"/dl/m_general/; cp "$H"/save.sh "$H"/get-sdk.sh "$W"/
-grep -rlI "$O" "$W" --include='*.py' --include='*.sh' --include='*.cjs' --include='*.js' --include='*.json' --include='*.html' | xargs -r sed -i "s|$O|$W|g"
-python3 -m pip install -q --target "$W"/pylib opencv-python-headless onnxruntime numpy
-mkdir -p "$W"/r2/n; ffmpeg -v error -y -i "$H"/../originals/room2-laundry-tube.mp4 -start_number 0 "$W"/r2/n/%03d.png
-echo "Ready in $W. Other models are listed in Studio/video-copy/README.md."
+O=/tmp/claude-0/s/518830892029/scratchpad; W=${1:-$O}; H=$(cd "$(dirname "$0")" && pwd); R=$(cd "$H/../.." && pwd); t0=$SECONDS
+say(){ echo "[$((SECONDS-t0)) s] $*"; }
+mkdir -p "$W"/{r1/{n,logs,up,matte,matte_r,mat,pnt,ext,cw,pics,stage},r2/{stage,n,logs},turn/tex,t2/w,home,cover,cut/mv,apk,dl/m_general}
+put(){ [ -d "$H/$1" ] && cp -rp "$H/$1/." "$W/$2/" || true; }
+put room r2; put room1 r1; put stage r2/stage; put turn turn; put title cover; put cut cut; put start home; put models/general dl/m_general
+cp -p "$H"/{save.sh,stock.sh,get-sdk.sh} "$W"/; say "tools copied to $W"
+if [ "$W" != "$O" ] || [ "$R" != /home/user/bubblewoof ]; then
+  grep -rlIE "$O|/home/user/bubblewoof" "$W" --include='*.py' --include='*.sh' --include='*.cjs' --include='*.js' --include='*.json' --include='*.html' 2>/dev/null | grep -v '/pylib/' | xargs -r sed -i "s|$O|$W|g;s|/home/user/bubblewoof|$R|g"
+fi
+command -v ffmpeg >/dev/null || { apt-get update -qq && apt-get install -y -qq ffmpeg imagemagick >/dev/null; }
+command -v montage >/dev/null || apt-get install -y -qq imagemagick >/dev/null || true
+[ -d "$W"/pylib/cv2 ] || python3 -m pip install -q --target "$W"/pylib opencv-python-headless onnxruntime numpy; say "picture tools ready"
+# the two larger free models (checked by their fingerprints)
+model(){ local d=$W/dl/$1; mkdir -p "$d"; echo "$3  $d/model.onnx" | sha256sum -c --status 2>/dev/null || { curl -fsSL --retry 4 -o "$d/model.onnx" "https://huggingface.co/$2" && echo "$3  $d/model.onnx" | sha256sum -c --status || echo "MODEL MISSING: $1 from huggingface.co/$2"; }; }
+model m_lite onnx-community/BiRefNet_lite-ONNX/resolve/main/onnx/model.onnx 5600024376f572a557870a5eb0afb1e5961636bef4e1e22132025467d0f03333 &
+model m_lama Carve/LaMa-ONNX/resolve/main/lama_fp32.onnx 1faef5301d78db7dda502fe59966957ec4b79dd64e16f03ed96913c7a4eb68d6 &
+# the pictures of the owner's videos
+[ -e "$W"/r2/n/360.png ] || ffmpeg -v error -y -i "$R"/Studio/originals/room2-laundry-tube.mp4 -start_number 0 "$W"/r2/n/%03d.png &
+[ -e "$W"/r1/n/360.png ] || ffmpeg -v error -y -i "$R"/Studio/originals/room1-rainbow-tunnel.mp4 -start_number 0 "$W"/r1/n/%03d.png &
+[ -e "$W"/t2/w/0200.png ] || ffmpeg -v error -y -i "$R"/Studio/originals/whirlpool-full.mp4 "$W"/t2/w/%04d.png &
+wait; say "models and pictures ready"
+# what the last session had finished already
+REPO=$R bash "$W"/stock.sh back; say "finished steps are back"
+# copies of the game's films that the test browser can play, and stills for the picture-by-picture player
+A=$R/Game/web/art
+for n in landing whirlpool turn; do mkdir -p "$W"/cut/mv/$n; ( [ -e "$W"/cut/mv/$n/0001.jpg ] || ffmpeg -v error -y -i $A/$n.mp4 -q:v 1 "$W"/cut/mv/$n/%04d.jpg; [ -e "$W"/cut/$n.webm ] || ffmpeg -v error -y -i $A/$n.mp4 -c:v libvpx-vp9 -crf 20 -b:v 0 -row-mt 1 -cpu-used 6 -c:a libopus "$W"/cut/$n.webm ) & done; wait
+room(){ local n=$1 d=$2; [ -e $A/$n.mp4 ] || return 0; mkdir -p "$W"/$d/stage/sn; ( ls "$W"/$d/stage/sn/*.jpg >/dev/null 2>&1 || ffmpeg -v error -y -i $A/$n.mp4 -fps_mode passthrough -vf "scale=in_color_matrix=bt709:out_color_matrix=bt601:in_range=tv:out_range=pc:flags=accurate_rnd+full_chroma_int,format=yuvj444p" -q:v 1 -start_number 0 "$W"/$d/stage/sn/%03d.jpg ) & ( [ -e "$W"/$d/stage/$n.webm ] || ffmpeg -v error -y -i $A/$n.mp4 -c:v libvpx-vp9 -crf 22 -b:v 0 -row-mt 1 -cpu-used 6 -c:a libopus "$W"/$d/stage/$n.webm ) & }
+room tube r2; room tunnel r1; wait; say "test copies of the films ready"
+echo "Ready in $W. Read Studio/video-copy/NOW.md and go on there."

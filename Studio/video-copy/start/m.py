@@ -1,0 +1,12 @@
+import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
+from rl import *
+a=cv2.imread('menu.png').astype(np.float32);print(a.shape)
+rgb=lambda v:tuple(int(round(float(q))) for q in v[::-1])
+print('top row  ',[rgb(a[0:4,x:x+20].mean((0,1))) for x in (0,150,300,440,600,750,867)])
+print('row 20   ',[rgb(a[18:22,x:x+20].mean((0,1))) for x in (0,150,300,440,600,750,867)])
+print('left col ',[(y,rgb(a[y:y+6,0:6].mean((0,1)))) for y in range(0,1774,110)])
+print('right col',[(y,rgb(a[y:y+6,-6:].mean((0,1)))) for y in range(0,1774,110)])
+print('bottom   ',[rgb(a[-4:,x:x+20].mean((0,1))) for x in (0,150,300,440,600,750,867)])
+print('row 1710 ',[rgb(a[1708:1712,x:x+20].mean((0,1))) for x in (0,150,300,440,600,750,867)])
+h=a-cv2.GaussianBlur(a,(0,0),2.5)
+for n,(y0,y1,x0,x1) in dict(topsky=(2,22,100,700),sky=(150,260,8,70),water=(1720,1770,20,860),edgewater=(1500,1600,5,120)).items(): print('grain',n,h[y0:y1,x0:x1].std((0,1)).round(2))
