@@ -42,11 +42,11 @@ def lane2(m,k,low=6.):
 # ---- the encounters ---------------------------------------------------------------------------------------------
 # T: video picture in which he is beside the toy. side: where he comes from on the first ride (1 right, -1 left); later rides choose.
 # tip: how far his nose reaches (film pixels from the middle of the water, on his own side; smaller = he blocks more). warn: seconds from the first bubbles until they meet.
-# a, A: how he comes nearer (near). bank: how far the edge of the water is from the middle, left and right. rim: how high the golden rim stands there (0: there is none, he hangs over the edge). fade: so far behind the edge his tail is lost in the foam. trail: golden buttons through the gap: [seconds before (-) or after they meet, how far from the middle]
+# a, A: how he comes nearer (near). bank: how far the edge of the water is from the middle, left and right (or one number for some pictures). rim: how high the golden rim stands there (0: there is none, he hangs over the edge). fade: so far behind the edge his tail is lost in the foam. trail: golden buttons through the gap: [seconds before (-) or after they meet, how far from the middle]
 #   Buttons with a minus lie on his own side: long before (they lead towards him) or after him. instead: the room's own buttons between these seconds make room for the trail.
 PLAN=dict(
- r1=[dict(T=135,side=1,tip=34,warn=2.85,a=1.8,A=2.9,bank=[520,450],rim=34,fade=[60,170],instead=(3.6,5.95),trail=[(-34/24,-106),(-29/24,-106),(-1,-106),(-.74,28),(-.435,60),(-.255,102),(-.085,112),(.085,112),(.275,102),(12/24,108),(17/24,108)]),
-     dict(T=255,side=-1,tip=26,warn=2.60,a=2.0,A=2.7,bank=[485,485],rim=34,fade=[60,190],instead=(8.8,10.1),trail=[(-29/24,-106),(-25/24,-106),(-.55,36),(-.36,76),(-.17,106),(0.,114)])],
+ r1=[dict(T=135,side=1,tip=34,warn=2.85,a=1.8,A=2.9,bank=[[(68,690),(75,640),(82,630),(89,600),(97,575),(104,570),(111,560),(118,515),(125,495),(135,490)],[(68,525),(75,545),(82,525),(89,508),(97,492),(104,470),(111,520),(118,505),(125,510),(135,520)]],rim=45,fade=[60,170],instead=(3.6,5.95),trail=[(-34/24,-106),(-29/24,-106),(-1,-106),(-.74,28),(-.435,60),(-.255,102),(-.085,112),(.085,112),(.275,102),(12/24,108),(17/24,108)]),
+     dict(T=255,side=-1,tip=26,warn=2.60,a=2.0,A=2.7,bank=[415,415],rim=78,fade=[90,230],instead=(8.8,10.1),trail=[(-29/24,-106),(-25/24,-106),(-.55,36),(-.36,76),(-.17,106),(0.,114)])],
  r2=[dict(T=92.4,side=1,tip=18,warn=2.50,a=2.2,A=2.5,bank=[160,160],rim=0,fade=[40,330],instead=(3.4,4.6),trail=[(-.55,40),(-.36,80),(-.18,110),(0.,120),(.19,114),(.39,106),(.59,106)]),
      dict(T=331,side=-1,tip=10,warn=2.40,a=2.3,A=2.4,bank=[160,160],rim=0,fade=[40,330],instead=(12.3,13.8),trail=[(-1.46,-106),(-1.26,-106),(-.52,40),(-.34,82),(-.17,112),(0.,124)])])
 W0=820                                                                       # how wide he is beside the toy (film pixels)
@@ -79,7 +79,7 @@ def foes(room):
     for e in PLAN[room]:
         T=e['T'];first=int(np.floor(T-24*(e['warn']+.15)));last=int(np.ceil(T+3));o=[]
         for f in range(first,last+1):
-            k=near((T-f)/24,e['a'],e['A']);x,y,ph=lane(f,min(k,1.6));o+=[round(x*4),round(y*4),round(k*1000),round(ph*1000)]
+            k=near((T-f)/24,e['a'],e['A']);x,y,ph=lane(f,min(k,1.6));o+=[round(x*4),round(y*4),round(k*1000),round(ph*1000)]+[round(float(np.interp(f,[q[0] for q in b],[q[1] for q in b]))) if isinstance(b,list) else b for b in e['bank']]
         t=(T+.5-off)/24;tr=[]
         for dt,x in e['trail']:
             b=[round(t+dt,4),x]
@@ -89,7 +89,7 @@ def foes(room):
                     w=btn(n,s*x);w=[w[0]-off,w[1]];cut=max(0,-w[0]);w=[w[0]+cut,w[1][cut*5:]];b.append(w)
                 b[0]=round((n+.5-off)/24,4)
             tr.append(b)
-        L.append(dict(t=round(t,4),side=e['side'],tip=e['tip'],warn=e['warn'],a=e['a'],wide=W0,bank=e['bank'],rim=e['rim'],fade=e['fade'],way=[first-off,o],hoops=hoops(room,T,e['a'],e['A'],first-off,last-off),trail=tr,instead=e['instead']))
+        L.append(dict(t=round(t,4),side=e['side'],tip=e['tip'],warn=e['warn'],a=e['a'],wide=W0,rim=e['rim'],fade=e['fade'],way=[first-off,o],hoops=hoops(room,T,e['a'],e['A'],first-off,last-off),trail=tr,instead=e['instead']))
     return L
 if __name__=='__main__':
     out={}
@@ -97,5 +97,5 @@ if __name__=='__main__':
         import subprocess
         if len(sys.argv)<2:subprocess.run([sys.executable,'-I',__file__,room],check=True);continue
         q=foes(room);json.dump(q,open(f'{W}suds/foes-{room}.json','w'),separators=(',',':'))
-        for e in q:print(room,'t',e['t'],'side',e['side'],'pictures',e['way'][0],len(e['way'][1])//4,'k',e['way'][1][2::4][::12],'hoops',len(e['hoops']),[h[0] for h in e['hoops']],'trail',[(b[0],b[1]) for b in e['trail']])
+        for e in q:print(room,'t',e['t'],'side',e['side'],'pictures',e['way'][0],len(e['way'][1])//6,'k',e['way'][1][2::6][::12],'hoops',len(e['hoops']),[h[0] for h in e['hoops']],'trail',[(b[0],b[1]) for b in e['trail']])
         print(room,os.path.getsize(f'{W}suds/foes-{room}.json'),'bytes')

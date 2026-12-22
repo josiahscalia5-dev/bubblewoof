@@ -10,7 +10,7 @@ const B0='/tmp/claude-0/s/518830892029/scratchpad/';
     const a=BW.app,g=a.g;const d=Math.random;Math.random=()=>side>0?.9:.1;g.met=side?1:0;if(side)g.foes=[{burst:0}];g.reset();g.met=side?1:0;Math.random=d;a.set('play');
     const e=g.foes[n];window.foe=e;window.sx=x*(Math.sign(x)||1)*1;const t=e.t-t0-.4;
     await reel(0,t);g.t=t;g.time=g.limit-t;g.real=t;g.x=g.target=x;g.past=[{t:0,x,on:1},{t,x,on:1}];g.steered=9;g.leapt=1;g.lastButton=-9;
-    for(const b of g.buttons)if(b.t<t)b.gone=true;for(const q of [...g.giants,...g.rings])if(q.t<t)q.taken=true;
+    for(const b of g.buttons)if(b.t<t)b.gone=true;for(const q of g.foes)if(q.t<t)q.burst=0;for(const q of [...g.giants,...g.rings])if(q.t<t)q.taken=true;
     for(const c of cards)c.on=c===cards[a.film.at];
     window.run=async T=>{while(g.t<T-1e-4){const dt=Math.min(1/60,Math.max(.001,T-g.t));for(const c of cards)if(c.on)c.t=Math.min(c.t+dt*(a.film.now.v.playbackRate||1),99);g.target=x;a.film.step(dt);g.step(dt)}await cards[a.film.at].load()};
   },[+n,+x,+(process.env.SIDE||0),L[0]]);
