@@ -7,4 +7,4 @@ for a,b in (("        page = new WebView(this);\n","        WebView.setWebConten
 open(p,'w').write(s)
 PY
 (cd $E/app && ANDROID_SDK_ROOT=/opt/android-sdk bash scripts/build-android.sh $E/look.apk | tail -1)
-$A shell am force-stop com.bubblewashkingdom.ride; $A push $E/look.apk /data/local/tmp/look.apk | tail -1; $A shell pm install -r -g /data/local/tmp/look.apk
+$A push $E/look.apk /data/local/tmp/look.apk | tail -1; $A shell 'pm uninstall com.bubblewashkingdom.ride; pm install -g /data/local/tmp/look.apk'      # this copy has another test key each time
