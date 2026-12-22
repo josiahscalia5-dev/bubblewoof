@@ -42,6 +42,10 @@ tip=np.minimum(seg(156,-6,148,12),seg(156,-6,165,12));kt=1-ss(6,15,tip)     # th
 O=Z.copy();h=np.zeros((CH,CW),np.float32);h[r]=((hx>128)&(hx<292)&(hy<0));h=np.maximum(h,0);LL=np.zeros_like(Z);LL[r]=L
 b=(lp(h,5.)*(y<0)*ss(0,-6,y)*(1-kt));b=np.where(y<-6,np.maximum(b,h*(1-kt)*ss(128,146,x)*(1-ss(268,292,x))),b)[...,None];O=O*(1-b)+LL*b
 O=np.where((y<1)[...,None],O*(1-kb[...,None])+c*kb[...,None],O);
-# the round window at the right border closes to a whole window (it would be a second, mirrored one otherwise)
-ax=464.5;w=ss(128,140,y)*(1-ss(334,346,y))*ss(478.5,481.,x);R=samp(canvas0(0),np.minimum(2*ax-x+ss(490,480,x)*0,479.),y,K,-MX,-MT);O=O*(1-w[...,None])+R*w[...,None]
-q=(ss(0,3.,DO)*IN)[...,None];save('start0.png',canvas0(0)*q+O*(1-q))
+# the round window at the right border closes to a whole window (it would be a second, mirrored one otherwise): gold rim and wool from its left side, glass runs on
+E0=canvas0(0);w=ss(118,134,y)*(1-ss(338,354,y))*ss(478.5,481.,x)
+dx,dy=x-455.,y-235.;r=np.hypot(dx,dy)+1e-3;el=lambda a,b:1/np.sqrt((dx/r/a)**2+(dy/r/b)**2);lo_=dy>0
+new,old,out=el(41.,np.where(lo_,60.,68.)),el(43.,70.),el(54.,91.)          # where the glass ends, where its frame starts on the left side, where the frame ends
+q_=np.where(r<out,old+(r-new)*(out-old)/(out-new),r)/r;R=samp(E0,455.-dx*q_,235.+dy*q_,K,-MX,-MT)
+g=1-ss(-1.,1.2,r-new);G=samp(cv2.GaussianBlur(E0,(0,0),1.5),479-(x-480)*.55,235+(y-235)*(1-.004*np.maximum(x-480,0)),K,-MX,-MT);R=R*(1-g[...,None])+G*g[...,None]
+O=O*(1-w[...,None])+R*w[...,None];q=(ss(0,3.,DO)*IN)[...,None];save('start0.png',E0*q+O*(1-q))
