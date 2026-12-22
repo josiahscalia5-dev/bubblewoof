@@ -1,3 +1,6 @@
+> **This page describes an earlier version** with four other rooms. It is still on the branch `main`. The game as it is now: [README.md](README.md),
+> [CONTINUE-HERE.md](CONTINUE-HERE.md) and [Studio/video-copy/NOW.md](Studio/video-copy/NOW.md).
+
 # Play Bubble Wash Kingdom
 
 Download the game ZIP and extract it. Open Play.html in a browser with WebGL 2 and sound enabled. Select Play for the story or Quick play to start riding. Drag sideways to steer and swipe up to jump. Collect the gold buttons and aim for rainbow rings. A boost clears a slowdown.

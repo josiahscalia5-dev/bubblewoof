@@ -24,13 +24,19 @@
    c.restore();
  }
  // Each file has a player of its own, so that the next one is ready in time.
+ // A phone can only hold a few videos open: a film that is over is closed.
  function load(app,i){
    const v=app.movies[i];
    if(v&&!v.src)v.src=app.url(REEL[i]+'.mp4');
    return v;
  }
- function rewindStory(app){
+ function closeStory(app,until=REEL.length){
+   for(const v of app.movies.slice(0,until))if(v.src){v.pause();v.removeAttribute('src');v.load()}
+ }
+ // Back to the beginning, and open again what the player can ask for next.
+ function rewindStory(app,menu){
    for(const v of app.movies){v.pause();if(v.src&&(v.currentTime>0||v.ended))v.currentTime=0}
+   load(app,SITS);if(menu)load(app,0);
  }
  function launchStory(app,first=0){
    const front=app.mode==='title'?app.front.last():null;
@@ -67,6 +73,7 @@
    // Buffering and background pauses do not consume riding time.
    app.stall=v.currentTime===app.position?app.stall+dt:0;
    app.position=v.currentTime;
+   if(app.position>.25)closeStory(app,app.reel);
    if(app.reel===SITS){
      // The room needs a moment to start. Set it off when the camera
      // arrives, and change over as soon as it moves: both show the same.
@@ -157,5 +164,5 @@
    app.buttons.push({x,y:y2,w:151,h:28,fn:()=>app.set('title')});
    c.restore();
  }
- Object.assign(B,{resultsAt,playMovie,rewindStory,loadStory:load,storyFrame:frame,SITS,launchStory,advanceStory,drawStory,home});
+ Object.assign(B,{resultsAt,playMovie,rewindStory,closeStory,loadStory:load,storyFrame:frame,SITS,launchStory,advanceStory,drawStory,home});
 })(BW);

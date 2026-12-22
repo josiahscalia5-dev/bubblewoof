@@ -1,3 +1,6 @@
+> **This page describes an earlier version** with four other rooms. It is still on the branch `main`. The game as it is now: [README.md](README.md),
+> [CONTINUE-HERE.md](CONTINUE-HERE.md) and [Studio/video-copy/NOW.md](Studio/video-copy/NOW.md).
+
 # Bubble Wash Kingdom handoff
 
 The current game is the four-room browser build. Its editable files, artwork, sound, Android source and capture tools are together on [the main branch of bubblewoof](https://github.com/josiahscalia5-dev/bubblewoof). The opening film in this build is the compact 480 × 848 copy from the supplied backups. It retains the source preview watermark.

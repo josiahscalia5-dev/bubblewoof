@@ -144,7 +144,7 @@
    signal(name,value){if(this.soundOn)this.sound.event(name,value)}
    set(mode){if(mode==='title'){this.sound.reset();this.keys.clear()}
      // Wind everything back early, so the next ride starts at once.
-     if(['title','home','late'].includes(mode))B.rewindStory(this);
+     if(['title','home','late'].includes(mode))B.rewindStory(this,mode==='title');
      if(mode==='late')film.pause();           // the place where the time ran out stays behind the panel
      else if(['title','home','clip'].includes(mode)&&!this.rolling)film.rewind();
      this.drag.cancel();this.pressed=null;this.elapsed=0;this.mode=mode;this.buttons=[];this.hudKey='';this.paint.painted='';this.front.show(mode==='title')}
@@ -189,6 +189,7 @@
          this.blend=max(0,this.blend-dt/.16);this.video.volume=this.blend;film.now.v.volume=1-this.blend;
          if(!this.blend)this.video.pause();
        }
+       if(g.t>1)B.closeStory(this);
        if(g.status!=='riding'){
          this.best=Math.max(this.best,g.score);local('best',this.best);
          this.set(g.status);

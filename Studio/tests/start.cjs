@@ -6,7 +6,7 @@ const {chromium}=require('playwright');
 const root=path.resolve(process.argv[2]||path.join(__dirname,'../..'));
 const origin='https://bubble-wash.invalid';
 const names=['Wash','Rinse','Spin','Done'];
-const files=['Start.html','Game/Play.html','Game/web/art/yarn.webp','Game/web/art/cover.webp',
+const files=['Start.html','Game/Play.html','Game/web/art/yarn.webp','Previews/cover.webp',
  'Studio/Rooms.jpg','Game/web/art/nunito.ttf',...names.map((n,i)=>'Clips/0'+(i+1)+' '+n+'.mp4')];
 const mime={'.mp4':'video/mp4','.html':'text/html; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.ttf':'font/ttf'};
 const data=new Map(files.map(f=>[f,fs.readFileSync(path.join(root,f))]));

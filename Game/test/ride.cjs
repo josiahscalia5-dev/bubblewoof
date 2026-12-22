@@ -20,7 +20,7 @@ class Tape{
   constructor(length,delay=.05){Object.assign(this,{length,delay,currentTime:0,paused:true,ended:false,volume:1,muted:false,readyState:4,src:'x',wait:0})}
   addEventListener(){}
   removeAttribute(){this.src=''}
-  load(){}
+  load(){if(!this.src)Object.assign(this,{currentTime:0,paused:true,ended:false,error:null})}
   play(){if(this.paused)this.wait=this.delay;this.paused=false;return Promise.resolve()}
   pause(){this.paused=true}
   run(dt){
@@ -111,16 +111,21 @@ async function testStory(){
     set(mode){this.mode=mode;this.elapsed=0;modes.push(mode+(mode==='clip'?this.reel:''))},ride(blend){rides.push(blend);this.mode='play'}};
   launchStory(app);
   assert.deepEqual(modes,['clip0']);assert.equal(app.video.src,'landing.mp4');assert.equal(app.movies[1].src,'whirlpool.mp4','The next film is already being opened');
-  const lasted=[0,0,0];
+  const lasted=[0,0,0];let open=0;
   for(let i=0;i<60*30&&app.mode==='clip';i++){
     app.video.run(1/60);if(app.rolling)trip.now.v.run(1/60);
     if(i>300&&i<420)app.video.paused=true;else if(i===420)app.video.paused=false;       // two seconds of waiting change nothing
     lasted[app.reel]+=app.video.paused?0:1/60;advanceStory(app,1/60);
+    open=Math.max(open,app.movies.filter(v=>v.src).length);assert(app.video.src,'The film that plays is open');
   }
+  assert.deepEqual(app.movies.map(v=>v.src),['','','turn.mp4'],'Films that are over are closed');assert(open<=3);
   assert.deepEqual(modes,['clip0','clip1','clip2']);assert.equal(app.reel,SITS);assert.deepEqual(rides,[1],'The camera goes over into Room 1');
   assert(Math.abs(lasted[0]-9.5)<.15&&Math.abs(lasted[1]-6.375)<.12&&lasted[2]>2.2&&lasted[2]<2.5,lasted.join());
   assert(trip.now.time>.02&&trip.now.time<.1,'Room 1 runs already when it takes over');
   assert(app.video.currentTime+.001<64/24,'and the camera film still has pictures then');
+  BW.closeStory(app);assert(app.movies.every(v=>!v.src),'None of them is open during the ride');
+  BW.rewindStory(app);assert.deepEqual(app.movies.map(v=>v.src),['','','turn.mp4'],'Ready for Play again');
+  BW.rewindStory(app,true);assert.deepEqual(app.movies.map(v=>v.src),['landing.mp4','','turn.mp4'],'Ready for the start screen');
   // A film that cannot be played is passed over.
   modes=[];launchStory(app);app.video.error={};advanceStory(app,1/60);assert.deepEqual(modes,['clip0','clip1']);
   modes=[];launchStory(app,SITS);assert.deepEqual(modes,['clip2'],'Quick play starts with the camera');

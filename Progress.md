@@ -1,3 +1,6 @@
+> **This page describes an earlier version** with four other rooms. It is still on the branch `main`. The game as it is now: [README.md](README.md),
+> [CONTINUE-HERE.md](CONTINUE-HERE.md) and [Studio/video-copy/NOW.md](Studio/video-copy/NOW.md).
+
 # Bubble Wash Kingdom • current ride
 
 The current playable source is in Game/web. All three supplied guide videos were reviewed. Compact contact sheets in Studio/guides show the reference art. The original videos and exported recordings are separate to keep the source file small.

@@ -22,10 +22,10 @@ Owner's own picture `moonlit-menu.png` as start screen, unchanged, with real tra
 ## 2. Key Technical Concepts / Architecture
 
 - Vanilla HTML/JS game in an Android WebView; `#water` = WebGL2 canvas (ride), `#menu` = 2D canvas (HUD, title, films), three `.movie` videos plus `#room` video; logical width W=400 units, video coordinates 480×848.
-- **One file per video** in `Game/web/art/`: `landing.mp4` (228 pictures), `whirlpool.mp4` (153 pictures, 6.375 s), `turn.mp4` (camera move, 42 pictures, 1.75 s, 864×1680 = x −48..528, y −104..1016 at K=1.5), `tube.mp4` (Room 2, packed 1920×1088, 361 pictures). `story.js:8`: `const REEL=['landing','whirlpool','turn'],SITS=2`; at the end of `turn` → `app.ride(1)`. Room numbers sit in the file as comment `BWROOM{json}BWROOM`, written by `pack.py` from `plan.json`.
+- **One file per video** in `Game/web/art/`: `landing.mp4` (228 pictures), `whirlpool.mp4` (153 pictures, 6.375 s), `turn.mp4` (camera move, 64 pictures, 2.667 s, 864×1680 = x −48..528, y −104..1016 at K=1.5; its last 10 pictures are Room 1's first 10, `LEAD=10/24`), `tunnel.mp4` (Room 1, packed 1920×1088, 319 pictures), `tube.mp4` (Room 2, packed 1920×1088, 361 pictures). `story.js:8`: `const REEL=['landing','whirlpool','turn'],SITS=2`; at the end of `turn` → `app.ride(1)`. Room numbers sit in the file as comment `BWROOM{json}BWROOM`, written by `pack.py` from `plan.json`.
 - **Packed layout** (room.js ⇔ pack.py): `main` (0,0) 1272×864 transposed K=1.5; `low` (8,880) 576×176; `top` (600,880) 576×112; `clean` (1288,8) 520×646 = x −48..528, y 300..1016; `him` alpha (1288,662) 405×418 over `box` (Room 2: [77,358,283,315]); masks M (1704,662), S (1704,849) 144×179; frame-number code x=1704+16·i, y 1040..1056.
 - At rest the ride shows the video's own pictures; when steering/jumping, layers (him, trail/wake) move separately over the clean world. FAR=(240,320), LINE=303, REACH ±80 px, jump .60 s, 112 px (`BW.LEAP`, `BW.filmLift`).
-- Phone replacement folder `Android/data/com.bubblewashkingdom.ride/files/videos/<name>.mp4`. `index.html?old` = four earlier rooms (to be removed at the end).
+- Phone replacement folder `Android/data/com.bubblewashkingdom.ride/files/videos/<name>.mp4`. (The four earlier rooms and `index.html?old` were taken out on 22 Dec.)
 - Headless Chromium has no H.264 → `.webm` copies (`S/cut/landing.webm, whirlpool.webm, turn.webm`, `S/r2/stage/tube.new.webm`, now the current v2 one) or stills.
 - Free tools: LaMa, Real-ESRGAN general v3, BiRefNet (models in `S/dl/m_*/model.onnx`), OpenCV, ONNX Runtime; ffmpeg.
 
@@ -54,7 +54,7 @@ Then **`Game/web/room.js` must use the ways**: constructor line 108 `this.button
  - He sits lower/larger there: feet y≈689 at picture 0, ~677 at 48, ~665 at 144, ~639 at 192, ~615 at 304; x 105–372 → the cut-out square must be moved: **HY=380 instead of 350** in r1's `rl.py`, `mat4.py`, `mat4p.py` (80,380,400,700).
  - Pipeline order: sr.py → mat4.py (BiRefNet lite, 4 per run) → pose2 → redo (`pnt/`) → mat4p → pose3 → trail.py/maps (geo.py: axis, apex, speed) → final `mat/` → pose4 (`seat.npy`,`lean.npy`) → ext/extv/extfix/strips (tall pictures) → clean/behind/foam… (`cw/###.png`, `_m.png`) → plan.json → pics.py → pack.py (`ROOM_VIDEO=… python3 -I pack.py stage/out.mp4|.webm`). Many tools have 361 pictures hard-coded (`range(361)`, `frames=361`).
 
-**Test tools:** `S/home/taps.cjs WxH [top bottom]` (fixed: a second Tab if the first lands nowhere); `S/r2/stage/`: `stage.cjs`, `record.cjs folder first last` (48/s, 720×1560, four parts in parallel), `look.cjs out.jpg x jump frames…`, `sweep.cjs`, `rest.cjs`, `chain.cjs play|quick|skip|pause`, `real.cjs`, `after.cjs`, `old.cjs`, `go.cjs`, `begin.cjs`, `film.cjs`, `mix.cjs folder pictures sound.wav`, `plan-play.json` + `hands.js`; env `TUBE=$PWD/tube.new.mp4 STILLS=$PWD/sn MOVIE=S/cut/mv`. **record/chain/real/after/old/go/begin still tap Play/Quick play on the canvas at the old places → must use the real buttons `#play`/`#quick`.** `unpack.sh stage/x.mp4 stage/folder` makes stills.
+**Test tools:** `S/home/taps.cjs WxH [top bottom]` (fixed: a second Tab if the first lands nowhere); `S/r2/stage/`: `stage.cjs`, `record.cjs folder first last` (48/s, 720×1560, four parts in parallel), `look.cjs out.jpg x jump frames…`, `sweep.cjs`, `rest.cjs`, `chain.cjs play|quick|skip|pause`, `real.cjs`, `after.cjs`, `old.cjs`, `go.cjs`, `begin.cjs`, `film.cjs`, `mix.cjs folder pictures sound.wav`, `plan-play.json` + `hands.js`; env `TUBE=$PWD/tube.new.mp4 STILLS=$PWD/sn MOVIE=S/cut/mv`. `record`, `chain`, `real` press the real buttons `#play`/`#quick`; `go` and `begin` still tap the old places and are not needed any more. `unpack.sh stage/x.mp4 stage/folder` makes stills.
 
 **APK build** (~5 s): `cd /home/user/bubblewoof/Game; ANDROID_SDK_ROOT=/opt/android-sdk bash scripts/build-android.sh /tmp/claude-0/s/518830892029/scratchpad/apk/Bubble-Wash-Kingdom-test.apk`; the existing APK (01:16 UTC) is outdated. `KingdomActivity.java` has the file allowlist (add the new video name).
 
@@ -103,3 +103,37 @@ Then **`Game/web/room.js` must use the ways**: constructor line 108 `this.button
 - The video's own floating gold buttons reach him at pictures (`ARR` in `calm.py`): B 45 (left), C 60, D 70, E 82.5, F 94, G 103.5, H 114, I 120.5,
   J 128.5, K 137.5. Each bursts into gold there in the video: the game counts them there. A passes on the left (31).
 - Water speed at him, per picture and /303²: 2.4e-4 (pictures 45-165), 4.3e-4 to 6.3e-4 later (Room 2: 6.0e-4). The trail's delay in `room.js` needs it.
+
+**Last touches on Room 1's pictures** (each keeps the pictures before it in its own folder, so it can be repeated):
+
+- `fin3.py` (above and below the video while a ring flies past, `ext_f2/`), `topwool.py` (knitted wall above the video), `leftedge.py` (`ext_l/`), `bottomfix.py` (water below the
+  video), `cornerfix.py run` (lower right corner of pictures 13-50, `ext_k/`), `ringfill.py` (clean world 186-201 behind him at the first ring, `cw_r/`).
+- `ringedge.py run part parts`, then `ringedge.py clean`: the strips left and right of the video at the six rings (`ext_r/`, `cw_e/`). The ring goes on along its own circle
+  (`ringc.npy`), mirrored at the video's border; wall, foam and water behind it come from LaMa. Seen only when he steers.
+- Then `pics.py part parts [pictures]` → `pics/` and `stage/sj/`, `pack.py stage/tunnel.mp4 12 331` → copy to `Game/web/art/tunnel.mp4`, `packq.py` → `stage/quick.webm` for the browser tests.
+- `pack.py stage/tunnel.mp4 12 331 numbers` only writes new numbers. Numbers for the picture's edge and the change-over: `fade=[30,42]` (the wave runs out softly beside the
+  video in the first pictures), `grow=1.12` and `flow=[1.105,-.4]` (he and the arches change size in step with Room 2 at the golden doorway).
+
+## 8. The camera's way round him (`cam/`)
+
+The owner's whirlpool video goes on after 6.375 s with a camera move past the knitted wall; only its scenery is used, never him. `mat*.py` cut him out, `fill.py`, `border.py`, `wall.py`,
+`topmove.py` make the scenery without him, `tall.py a|b` the tall pictures `ext/154..206`, `plan.py 8` → `figplan.json`, `way.npy` (where he sits and how far he is turned),
+`node fig.cjs figplan.json fig part 2` → `fig/` (he, sitting, drawn from his own textures), `comp.py part parts [pictures]` → `out/154..217.png`, `cmpend.py` compares the end with Room 1,
+`sound.py turn.wav` (whirlpool sound going over into Room 1's), `pack.sh` → `Game/web/art/turn.mp4`, `cut/turn.webm`, `cut/mv/turn/*.jpg`.
+
+## 9. The game's code since the old rooms are out (22 Dec)
+
+- `base.js` small helpers, `swipe.js` the finger (class `Drag`), `gl.js` only what the ending needs, `sound.js` jump, splash, buttons, ending, `ui.js` panels and buttons, `room.js` films as
+  rooms (`Film`, `Journey`, `FilmRide`, `FilmPaint`, `filmHud`), `arrival.js` the ending, `story.js` opening films, `front.js` start screen, `app.js` screens.
+- `FilmPaint.warm()` uses every way of painting once before the start; without it the phone stands still for half a second at the first room change.
+- The stage for the ending binds `yarn` (0), `return` (1), `nest` (2).
+- Time's up keeps the picture where the time ran out; Pause the exact place.
+
+## 10. Recording and tests
+
+- `stage/plan.py` → `plan-play.json` (one swipe for each row of buttons, from the numbers in the two room files). `record.cjs folder first last` in four parts:
+  `STILLS=tunnel=r1/stage/sg,tube=r2/stage/sn MOVIE=cut/mv` where `sg/` and `sn/` are the pictures unpacked from the game's own mp4 files
+  (`ffmpeg -i tunnel.mp4 -start_number 0 -q:v 2 sg/%03d.jpg`). `DRY=1` rehearses without pictures. 2620 pictures at 48 a second.
+- `mix.cjs folder 2620 out.wav` needs `aud/NAME.wav` (sound of the five films: `ffmpeg -i NAME.mp4 -vn -ac 2 -ar 48000 aud/NAME.wav`).
+- `ending.cjs out.png` = ending and start screen at fixed moments, for comparing two versions (`WEB=` other game folder). `panels.cjs`, `door.cjs`, `hitch.cjs warm`, `chain.cjs play|quick|skip|pause|rooms`.
+- `node Game/test/ride.cjs` (rules, 63 of 63 buttons can be reached at 24 to 120 Hz) and `node Game/test/files.cjs`.

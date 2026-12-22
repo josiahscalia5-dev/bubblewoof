@@ -1,56 +1,34 @@
 # Bubble Wash Kingdom
 
-Help Pip get back to the laundry basket before Mia returns. Steer through bubbles, jump over foam and collect gold buttons on the ride through **Wash, Rinse, Spin and Done**.
+A phone game. The pink toy with the purple knitted hat falls into the washing machine, is whirled around and rides home on the water.
+**The owner's own videos are the game**: every room is one of the owner's films, and the player really steers, jumps and collects in it.
 
-[Browse all screens](Screens) · [Developer handoff](HANDOFF.md) · [Full project ZIP](https://github.com/josiahscalia5-dev/bubblewoof/archive/refs/heads/main.zip)
+Start screen → the girl and the washer → whirlpool → the camera turns behind him → **Room 1**, the rainbow tunnel → golden doorway →
+**Room 2**, the laundry room → home in the basket. Without gaps or cuts.
 
-[![From the knitted Wash tunnel through the star door to the basket](Previews/Ride.png)](Screens)
+- Swipe left and right to steer, swipe up to jump. Keyboard: arrow keys, Up or Space to jump, Esc to pause, M for sound.
+- Gold buttons left, right and up high; big splash at the rainbow rings. The clock starts at 0:32, the ride takes about 28 seconds.
 
-## Downloads
+## Where things are
 
-| Download | What you get | Size |
-| --- | --- | ---: |
-| [Play, watch and edit](https://github.com/josiahscalia5-dev/bubblewoof/raw/refs/heads/main/Downloads/Bubble-Wash-Portable.zip) | The game, four smaller room videos and source. Open **Start.html**. | 31.4 MB |
-| [Game only](https://github.com/josiahscalia5-dev/bubblewoof/raw/refs/heads/main/Downloads/Bubble-Wash-Kingdom.zip) | Extract and open **Play.html** in a WebGL 2 browser. | 7.3 MB |
-| [Editable handoff](https://github.com/josiahscalia5-dev/bubblewoof/raw/refs/heads/main/Downloads/Bubble-Wash-Continue.zip) | Game source, artwork, build scripts and the complete replay log. | 8.0 MB |
-| [One-minute ride](https://github.com/josiahscalia5-dev/bubblewoof/raw/refs/heads/main/Videos/Full.mp4) | 540 × 960 at 30 fps with uninterrupted stereo sound. | 16.0 MB |
-| [One-minute ride in HD](https://github.com/josiahscalia5-dev/bubblewoof/raw/refs/heads/main/Videos/Full-HD.mp4) | 720 × 1280 at 60 fps with uninterrupted stereo sound. | 85.1 MB |
+| Folder | What is in it |
+| --- | --- |
+| `Game/web/` | the game. `art/` holds one file per video, so each can be swapped on its own |
+| `Game/app/`, `Game/scripts/build-android.sh` | the Android app around it |
+| `Studio/originals/` | the owner's videos and the start screen picture, untouched |
+| `Studio/video-copy/` | the workshop: how a video becomes a room. Start with `NOW.md`, then `README.md` and `NOTES.md` |
+| `CONTINUE-HERE.md` | what the owner wants, word for word, and the rules |
 
-**15-second HD recordings** &nbsp; [Wash](https://github.com/josiahscalia5-dev/bubblewoof/raw/refs/heads/main/Clips/01%20Wash.mp4) · [Rinse](https://github.com/josiahscalia5-dev/bubblewoof/raw/refs/heads/main/Clips/02%20Rinse.mp4) · [Spin](https://github.com/josiahscalia5-dev/bubblewoof/raw/refs/heads/main/Clips/03%20Spin.mp4) · [Done](https://github.com/josiahscalia5-dev/bubblewoof/raw/refs/heads/main/Clips/04%20Done.mp4)
+## Play and build
 
-Each clip uses the actual game with repeatable touch input and stereo game sound. The recorded run scores 350 buttons and includes the basket lift.
+```sh
+python3 -m http.server 3000 --bind 127.0.0.1 --directory Game/web          # then open http://127.0.0.1:3000/
+bash Studio/video-copy/get-sdk.sh                                          # free Android tools, once per computer
+cd Game && ANDROID_SDK_ROOT=/opt/android-sdk bash scripts/build-android.sh ../Bubble-Wash-Kingdom-test.apk
+node Game/test/ride.cjs && node Game/test/files.cjs                        # the rules of the game, and whether all files are there
+```
 
-## Play offline
+A new computer makes a new test key. The phone then has to remove the old test app before it takes the new one.
 
-Extract the ZIP first. Use **Play** to watch the opening or **Quick play** to start riding. Drag sideways to steer and swipe up to jump. On a keyboard, steer with the arrow keys, jump with Up or Space, pause with Esc and toggle sound with M.
-
-In the full project, open **Start.html** to play or watch a room. Open **SCREENS.html** for the gallery. Choose a screenshot for a larger view, then swipe or use the arrow keys.
-
-## Work on the game
-
-- [Project handoff](HANDOFF.md) and [current design](Progress.md)
-- [Build and recording instructions](CONTINUE-HERE.md) and [test results](Status.md)
-- [Browser source](Game/web), [Android source](Game/app/src) and [native bridge](Game/native)
-- [Capture tools](Studio/tests), [gameplay timeline](Studio/work/Rooms/events.jsonl) and [video checksums](Studio/recordings.json)
-
-Run `python3 Studio/tests/verify-project.py --full` from a fresh checkout to verify the source, downloads and original video files. The public handoff includes the design decisions. Personal chats, signing credentials and temporary render frames stay outside the repository.
-
-<details>
-<summary>Recording and browser playback checks</summary>
-
-The four HD clips match the 3,600 decoded frames of the HD movie. The four smaller clips match all 1,800 frames of the compact movie. Both sets keep the same order across all three room changes. The stereo tracks were checked against the game mix.
-
-Each file then played through once and stopped on its own in offline Chromium 156 on the Linux build computer, after rendering had finished. The last column gives frames skipped by that browser during real-time playback. All encoded frames were present. Performance on a phone depends on the device and has not been measured here.
-
-| Recording | Duration | FPS | Encoded frames | Browser skips |
-| --- | ---: | ---: | ---: | ---: |
-| Wash | 15 s | 60 | 900 | 9 |
-| Rinse | 15 s | 60 | 900 | 5 |
-| Spin | 15 s | 60 | 900 | 2 |
-| Done | 15 s | 60 | 900 | 6 |
-| Full ride, compact | 60 s | 30 | 1,800 | 7 |
-| Full ride, HD | 60 s | 60 | 3,600 | 14 |
-
-Use [the handoff](HANDOFF.md) for the build environment and [the checks](Status.md) for the story, controls and screen sizes. A typical playback check is `node Studio/tests/playback.cjs "Clips/01 Wash.mp4"`.
-
-</details>
+The branch `main` and the folders `Videos`, `Clips`, `Previews`, `Screens`, `Downloads` and `Studio/tests` still belong to an earlier version with
+four other rooms. That version is not worked on any more.

@@ -1,3 +1,6 @@
+> **This page describes an earlier version** with four other rooms. It is still on the branch `main`. The game as it is now: [README.md](README.md),
+> [CONTINUE-HERE.md](CONTINUE-HERE.md) and [Studio/video-copy/NOW.md](Studio/video-copy/NOW.md).
+
 # Bubble Wash Kingdom • release checks
 
 The starting dial is 75 seconds. A clean run reaches the basket scene in 57 seconds and shows the drop, landing and lift during the next 3 seconds. Obstacle hits and missed rings can lengthen a ride. The first collision slows the current for about 2 seconds. Repeated collisions extend the slowdown, and any boost clears it.

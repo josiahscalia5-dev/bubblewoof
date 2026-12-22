@@ -200,7 +200,7 @@ public final class KingdomActivity extends Activity {
     }
     /** A video put on the phone by hand is used in place of the one inside the app:
      *  Android/data/com.bubblewashkingdom.ride/files/videos/ with the name of the one it
-     *  replaces: landing.mp4, whirlpool.mp4, turn.mp4 or tube.mp4.
+     *  replaces: landing.mp4, whirlpool.mp4, turn.mp4, tunnel.mp4 or tube.mp4.
      *  Take the file away again and the app goes back to its own. */
     private File replacement(String file) {
         if (!file.endsWith(".mp4")) return null;
