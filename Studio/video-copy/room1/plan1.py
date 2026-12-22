@@ -30,4 +30,12 @@ if __name__=='__main__':
         for n in ns: hi=x=='H';w=way(n,0 if hi else x,hi);B.append([round(int(n)/24+1/48,4),0 if hi else x,250 if hi else 0,w])
     lead=max(b[0]*24-b[3][0] for b in B)/24
     p=dict(limit=14,next=318,far=round(lead+.05,2),wake=[-172,-140],mirror=2.06,giants=G,rings=[186.5,[219.5,.8],[237.5,.8],[260,.8],[276.3,.8],[292.5,.8]],buttons=B)
+    # flash: where the first big button (left of him) lies over his wave with its reflection and then with its burst: [x, y, radius, how strong] per picture. The game takes the foam there from his other side, mirrored
+    q=FIT[FIT[:,0]==1];F0=36;Z=[]
+    for f in range(F0,56):
+        if f<44:
+            v=q[q[:,1]==f][0];Z.append([round(float(v[2])),round(float(v[3]+.6*v[4])),round(float(1.75*v[4])),round(float(np.interp(f,(F0-1,F0+3),(0,1))),2)])
+        else:
+            t=f-44;R=float(np.interp(t,(0,1,2,4,8,14),(105,110,120,135,165,190)));Z.append([round(62-2.2*t),round(556+4.6*t),round(1.30*R),round(float(np.interp(f,(51,56),(1,0))),2)])
+    p['flash']=dict([('from',F0),('at',Z)])
     json.dump(p,open('plan.json','w'),separators=(',',':'));print(len(G),'big',len(B),'small',os.path.getsize('plan.json'),'bytes, seen up to',round(lead,2),'s before');print(G);print([(b[0],b[1],b[3][0],len(b[3][1])//5) for b in B])

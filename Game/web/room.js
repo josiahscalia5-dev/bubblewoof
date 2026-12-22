@@ -384,20 +384,27 @@ vec3 world(vec2 p){
   return mix(film(p),clean(p),m);
 }`;
  const WORLD_V=COMMON+DECODE+`
-out vec2 p;flat out vec4 a,b;flat out float near;uniform vec3 uFlow;
+out vec2 p;flat out vec4 a,b,e;flat out float near;uniform vec3 uFlow;
 void main(){
   vec2 q=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
   gl_Position=vec4(q*2.-1.,0.,1.);
   p=uView.xy+vec2(q.x,1.-q.y)*uView.zw;
-  int f=code();a=texelFetch(D,ivec2(f,0),0);b=texelFetch(D,ivec2(f,1),0);
+  int f=code();a=texelFetch(D,ivec2(f,0),0);b=texelFetch(D,ivec2(f,1),0);e=texelFetch(D,ivec2(f,2),0);
   near=pow(uFlow.x,clamp(uFlow.y-float(f),-2.,2.)*uFlow.z);    // how much closer everything has come since this picture
 }`;
  const WORLD_F=COMMON+LOOK+`
-in vec2 p;flat in vec4 a,b;flat in float near;out vec4 color;
+in vec2 p;flat in vec4 a,b,e;flat in float near;out vec4 color;
 uniform vec2 uPast[14],uWake;uniform float uRest,uStep,uTilt,uMirror,uFade;
 vec2 past(float n){float k=clamp(n/uStep,0.,12.999);int i=int(k);return mix(uPast[i],uPast[i+1],fract(k));}
 float on_(float n,float soft){                  // was he on the water then? with soft, round ends
   return .25*(past(n-soft).y+past(n-soft*.35).y+past(n+soft*.35).y+past(n+soft).y);
+}
+vec4 foam(vec2 s,float m,float gild){            // his wave there: its light, and how much of the water under it it takes away
+  vec3 o=film(s),k=mix(o,under(s,o,0.),m),q=(o+.02)/(k+.02),dif=abs(o-k);
+  float t=clamp(1.-min(q.r,min(q.g,q.b)),0.,1.);
+  // On a gold button and on light his foam lies on top. Added to the gold it would turn orange.
+  t=mix(t,clamp((o.r-k.r)/max(.94-k.r,.1),0.,1.),gild);
+  return vec4(max(o-k*(1.-t),0.),t)*mix(1.,smoothstep(.04,.16,max(dif.r,max(dif.g,dif.b))),gild);
 }
 void main(){
   vec2 u=FAR+(p-FAR)/uCam.z,w=FAR+(u-FAR)/near;
@@ -427,19 +434,23 @@ void main(){
     }
     float m=changed(s),on=smoothstep(uWake.x,uWake.y,dot(s-seat,ax))*h.y*(1.-smoothstep(.004,.03,him(s)));
     on*=1.-uFade*smoothstep(-44.,0.,far);          // where the wave has no line yet that could go on, it runs out softly
-    if(m*on>.004){
-      vec3 o=film(s),k=mix(o,under(s,o,0.),m);
-      vec3 q=(o+.02)/(k+.02);
-      float t=clamp(1.-min(q.r,min(q.g,q.b)),0.,1.);
-      // On a gold button his foam lies on top. Added to the gold it would turn orange.
-      float on_gold=smoothstep(.12,.34,gold(c));
-      t=mix(t,clamp((o.r-k.r)/max(.94-k.r,.1),0.,1.),on_gold);
-      vec3 dif=abs(o-k);on*=mix(1.,smoothstep(.04,.16,max(dif.r,max(dif.g,dif.b))),on_gold);
-      vec3 paint=max(o-k*(1.-t),0.);
+    // A button bursts beside him and its light lies over his wave there: his other side, mirrored, has the same foam without it.
+    float lit=e.w>0.?e.w*(1.-smoothstep(.72,1.,length(s-e.xy)/e.z)):0.;
+    vec2 z=vec2(480.-s.x,s.y);
+    float there=lit>.004?changed(z):0.;
+    if(max(m,there)*on>.004){
+      float gild=max(smoothstep(.12,.34,gold(c)),smoothstep(.45,.75,c.r));
+      vec4 lay=foam(s,m,gild);
+      if(lit>.004){
+        float arm=smoothstep(.004,.03,him(z));
+        vec4 other=foam(z,there,gild);
+        if(arm>0.){z+=vec2(44.,40.);other=mix(other,foam(z,changed(z),gild)*(1.-smoothstep(.004,.03,him(z))),arm);}     // behind his arm: the foam a little further on
+        lay=mix(lay,other,lit);
+      }
       vec2 r=u-seat-side*h.x;
       float close=1.-smoothstep(.9,1.25,length(vec2(dot(r,side)/140.,(dot(r,vec2(-side.y,side.x))+18.)/66.)));
       on*=max(slide(w),close);
-      c=c*(1.-t*on)+paint*on;
+      c=c*(1.-lay.a*on)+lay.rgb*on;
     }
   }
   if(uRest>0.)c=mix(c,film(w),uRest);
@@ -517,12 +528,13 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      this.rooms=film.films.map(f=>{
        const video=this.texture(gl.LINEAR);
        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
-       const data=this.texture(gl.NEAREST),n=f.info.frames,a=new Float32Array(n*8),p=f.info.pose;
+       const data=this.texture(gl.NEAREST),n=f.info.frames,a=new Float32Array(n*12),p=f.info.pose,flash=f.info.flash;
        for(let i=0;i<n;i++){
          a.set([p.x[i]/10,p.y[i]/10,p.lean[i]/1000,p.w?p.w[i]*1e-6:RUN],i*4);
          a.set([p.ax[i]/1000,p.ay[i]/1000,p.ex[i],p.ey[i]],(n+i)*4);
        }
-       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,n,2,0,gl.RGBA,gl.FLOAT,a);
+       if(flash)flash.at.forEach((v,i)=>{const k=flash.from+i;if(k>=0&&k<n)a.set(v,(2*n+k)*4)});     // light over his wave: [x, y, radius, how strong]
+       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,n,3,0,gl.RGBA,gl.FLOAT,a);
        return {film:f,video,data,got:false};
      });
      this.atlas=this.texture(gl.LINEAR);

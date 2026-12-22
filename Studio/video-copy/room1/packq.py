@@ -47,7 +47,8 @@ def info(plan,a=0,b=331):
     def way(q):                                              # a button's way: [its first picture, five numbers per picture]
         k=max(a-q[0],0);return [q[0]+k-a,q[1][5*k:]]
     buttons=[[round(q[0]-a/24,4),q[1],q[2]]+([way(q[3])] if len(q)>3 else []) for q in plan['buttons']]
-    return dict(v=1,frames=n,fps=24,limit=plan['limit'],next=plan['next']-a,far=plan['far'],wake=plan['wake'],mirror=plan['mirror'],fade=[30,42],grow=1.12,flow=[1.105,-.4],box=[round(v,2) for v in BOX],
+    flash=plan.get('flash');flash=dict([('from',flash['from']-a),('at',flash['at'])]) if flash else None
+    return dict(v=1,frames=n,fps=24,flash=flash,limit=plan['limit'],next=plan['next']-a,far=plan['far'],wake=plan['wake'],mirror=plan['mirror'],fade=[30,42],grow=1.12,flow=[1.105,-.4],box=[round(v,2) for v in BOX],
         pose=dict(x=I(s[:,0],10),y=I(s[:,1],10),lean=I(l,1000),ax=[0]*n,ay=[1000]*n,ex=[240]*n,ey=[283]*n,w=I(w,1e6)),giants=giants,rings=rings,buttons=buttons)
 if __name__=='__main__':
     out=sys.argv[1];a,b=(int(sys.argv[2]),int(sys.argv[3])) if len(sys.argv)>3 else (0,331)
