@@ -21,6 +21,7 @@ def smooth_giants():
     return o
 GI=smooth_giants();ON={0:(84,88),1:(290,293),2:(317,321)}                                # first pictures: it comes in softly over the video's own small one
 COIN=cv2.imread(D+'coin/new.png',-1).astype(np.float32)/255
+LAMP=np.load(D+'gold/lamp.npy')                    # the lamp ring that crosses the second pair at its beginning
 def blob(f,a,x,y,him):
     """brown glassy shapes left and right of him (blobs.py knows where): calm water in the colours round them instead, a little of the streaks stays"""
     import blobs
@@ -30,12 +31,24 @@ def blob(f,a,x,y,him):
             if m.max()==0:return a
             full=m.astype(np.float32)/255;w=cv2.remap(cv2.GaussianBlur(full,(0,0),4),(x-.5).astype(np.float32),(y-.5).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT);w=np.clip(w*1.5,0,1)*(1-him)
             if w.max()<.02:return a
-            kx=a.shape[1]/576.;b=a.astype(np.float32);V=b.max(-1);soft=cv2.GaussianBlur(b,(0,0),1.6*kx);ice=ss(.50,.62,soft.max(-1))*ss(.06,.16,soft[...,0]-soft[...,2]);edge=np.abs(x-240)<30+.583*(y-390)+7;ice=cv2.GaussianBlur((ice*edge).astype(np.float32),(0,0),1.2*kx);inside=1-ss(-14,-6,np.abs(x-240)-(30+.583*(y-390)));dull=soft[...,0]-soft[...,2];e=k=='b' and f<=294 or k=='c' and f>=326;dull=(1-ss(.17,.27,dull))*(1-(ss(.44,.56,-dull) if e else ss(.34,.46,-dull)))*(1-(ss(.86,.95,soft.max(-1)) if e else ss(.68,.80,soft.max(-1))));dull=np.clip(cv2.GaussianBlur(cv2.dilate(dull.astype(np.float32),np.ones((5,5),np.uint8)),(0,0),2.2*kx)*1.5,0,1);w=w*(1-np.maximum(np.clip(ice*1.4,0,1),inside))*dull;sea=ss(.16,.30,b[...,0]-b[...,2])*(1-ss(.62,.80,V))*(1-np.clip(w*4,0,1))*(1-np.clip(him*8,0,1));num=0;den=0
+            kx=a.shape[1]/576.;b=a.astype(np.float32);V=b.max(-1);soft=cv2.GaussianBlur(b,(0,0),1.6*kx);ice=ss(.50,.62,soft.max(-1))*ss(.06,.16,soft[...,0]-soft[...,2]);edge=np.abs(x-240)<30+.583*(y-390)+7;ice=cv2.GaussianBlur((ice*edge).astype(np.float32),(0,0),1.2*kx);inside=1-ss(-14,-6,np.abs(x-240)-(30+.583*(y-390)));dull=soft[...,0]-soft[...,2];e=k=='b' and f<=294 or k=='c' and f>=326;dull=(1-ss(.17,.27,dull))*(1-(ss(.44,.56,-dull) if e else ss(.34,.46,-dull)))*(1-(ss(.86,.95,soft.max(-1)) if e else ss(.68,.80,soft.max(-1))));dull=np.clip(cv2.GaussianBlur(cv2.dilate(dull.astype(np.float32),np.ones((5,5),np.uint8)),(0,0),2.2*kx)*1.5,0,1);w=w*(1-np.maximum(np.clip(ice*1.4,0,1),inside))*dull
+            if k=='b' and f<=297:
+                g=[np.interp(f,LAMP[:,0],LAMP[:,i]) for i in (1,2,3)];w=w*float(ss(288,295.5,f))*ss(6.5,10,np.abs(np.hypot(x-g[0],y-g[1])-g[2]))*(1-np.clip(cv2.GaussianBlur(cv2.dilate(ss(.74,.84,soft.max(-1)).astype(np.float32),np.ones((9,9),np.uint8)),(0,0),2*kx)*1.3,0,1))
+            sea=ss(.16,.30,b[...,0]-b[...,2])*(1-ss(.62,.80,V))*(1-np.clip(w*4,0,1))*(1-np.clip(him*8,0,1));num=0;den=0
             for sg,g in ((7,1.),(16,.05),(40,.002)):
                 r=1/4;S=lambda v:cv2.GaussianBlur(cv2.resize(v,None,fx=r,fy=r,interpolation=cv2.INTER_AREA),(0,0),sg*kx*r);num=num+g*S(b*sea[...,None]);den=den+g*S(sea.astype(np.float32))
             L=cv2.resize(num/np.maximum(den,1e-6)[...,None],(a.shape[1],a.shape[0]),interpolation=cv2.INTER_CUBIC);d=b-cv2.GaussianBlur(b,(0,0),3*kx);d=d.mean(-1,keepdims=True)*.12
             return b*(1-w[...,None])+(L+d)*w[...,None]
     return a
+def wings(f,x,y):
+    """where the pale glassy shapes are (not the lamp ring): no gold there"""
+    import blobs
+    for k,(p,q) in blobs.R.items():
+        if p-1<=f<=q+1:
+            m=blobs.mask(k,min(max(f,p),q)).astype(np.float32)/255;w=cv2.remap(cv2.GaussianBlur(m,(0,0),3),(x-.5).astype(np.float32),(y-.5).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT);w=np.clip(w*1.6,0,1)
+            if k=='b' and f<=297:g=[np.interp(f,LAMP[:,0],LAMP[:,i]) for i in (1,2,3)];w=w*ss(6.5,10,np.abs(np.hypot(x-g[0],y-g[1])-g[2]))
+            return w
+    return np.zeros_like(x,np.float32)
 def warm(a,keep=None):
     """gold as strong as in the first room: brownish and olive gold becomes warm gold; blue water, pink, purple and white stay. The metal keeps its own light and shade"""
     h=cv2.cvtColor(a.astype(np.float32),cv2.COLOR_BGR2HSV);H,S,V=h[...,0],h[...,1],h[...,2]                    # H 0..360
@@ -89,7 +102,8 @@ def put(o,x,y,a,pad=8):
 def fix(f,o):
     s=o.copy();M=cv2.transpose(o[0:864,0:1272]).astype(np.float32)/255;C=o[8:654,1288:1808].astype(np.float32)/255;Tp=o[880:992,600:1176].astype(np.float32)/255;L=o[880:1056,8:584].astype(np.float32)/255
     him=himat(o,X1,Y1);M=blob(f,M,X1,Y1,him);C=blob(f,C,X2,Y2,0*X2)
-    M=warm(M,np.maximum(him,0));C=warm(C);Tp=warm(Tp);L=warm(L)
+    pale=wings(f,X1,Y1);pal2=wings(f,X2,Y2)
+    M=warm(M,np.maximum(him,pale));C=warm(C,pal2);Tp=warm(Tp);L=warm(L)
     m=1-ss(2,9,np.abs(np.clip(f,24,40)-f)) if not 24<=f<=40 else 1.;M[1125:]-=STILL[:147]*(1-m);L[:100]-=STILLL[:100]*(1-m)      # faint flat lines that stood still in the flowing water (still.py)
     M=thin(M,X1,Y1,f,1-him);C=thin(C,X2,Y2,f);Tp=thin(Tp,XT,YT,f)
     if f in PL:M=plain(M,X1,Y1,f,1-him);C=plain(C,X2,Y2,f);Tp=plain(Tp,XT,YT,f)
