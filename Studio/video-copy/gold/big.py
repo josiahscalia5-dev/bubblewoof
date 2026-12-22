@@ -1,11 +1,11 @@
-# big.py out.jpg zoom x y w h pictures... : a part of the finished picture, enlarged, before | after
-import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/gold')
-from gold import *
-z=float(sys.argv[2]);x0,y0,w,h=[float(v) for v in sys.argv[3:7]];want=[int(v) for v in sys.argv[7:]];R=[]
-def cut(o):
-    M=cv2.transpose(o[0:864,0:1272]);T=cv2.resize(o[880:984,600:1176],(864,156),interpolation=cv2.INTER_CUBIC);L=cv2.resize(o[880+8:1056,8:584],(864,252),interpolation=cv2.INTER_CUBIC);a=np.vstack([T,M,L])
-    X0=int((x0+48)*1.5);Y0=int((y0+104)*1.5);return cv2.resize(a[Y0:Y0+int(h*1.5),X0:X0+int(w*1.5)],None,fx=z/1.5,fy=z/1.5,interpolation=cv2.INTER_AREA if z<1.5 else cv2.INTER_CUBIC)
-for f,o in frames(0,max(want)+1):
-    if f in want:
-        a=cut(o);b=cut(fix(f,o));cv2.putText(a,str(f),(6,24),0,.8,(255,255,255),2);R.append(np.vstack([a,b]))
-cv2.imwrite(sys.argv[1],np.hstack(R),[1,88])
+# big.py out.jpg pictures... : upper part of the tall picture, before | after, large
+import sys,runpy
+sys.argv=['ringtop.py','none']+sys.argv[1:]
+import json
+g=runpy.run_path('/tmp/claude-0/s/518830892029/scratchpad/gold/ringtop.py')
+np,cv2=g['np'],g['cv2'];L=[]
+for t in map(int,sys.argv[3:]):
+    R=[r for r in json.load(open(g['G_']+'ringtop.json')) if r['ts']<t][-1];tc=g['clean_after'](R);h=g['flowk'](tc,min(tc+1,360));O=g['pic'](t);N=g['seamed'](g['paint'](R,t,tc,h),t) if t<tc else O
+    v=np.hstack([cv2.resize(z[:620],None,fx=.62,fy=.62,interpolation=cv2.INTER_AREA) for z in (O,N)]);v=(v.clip(0,1)*255).astype(np.uint8);cv2.putText(v,str(t),(5,24),0,.8,(255,255,255),2);L.append(v)
+while len(L)%2:L.append(L[0]*0)
+cv2.imwrite(sys.argv[2],np.vstack([np.hstack(L[i:i+2]) for i in range(0,len(L),2)]),[1,90])

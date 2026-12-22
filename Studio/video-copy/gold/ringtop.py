@@ -45,7 +45,7 @@ def fit(ts,r0):
         xs,ys=to(p,x,y);v=cv2.remap(F[t],((xs+48)*1.5-.5).astype(np.float32),((ys+104)*1.5-.5).astype(np.float32),cv2.INTER_LINEAR);w=Z*((ys>2)&(xs>2)&(xs<478)&(ys<700)&wedge(xs,ys))
         return float((w[...,None]*np.minimum((v-S)**2,.09)).sum()/(w.sum()+1))+(.05 if w.sum()<350 else 0)
     o={tc:[1.,0.,cx,cy]};E={}
-    for t in [t for t in (tc-1,tc-2,tc+1,tc+2,tc+3) if t in T+[ts]]:
+    for t in [t for t in (tc-1,tc-2,tc+1,tc+2,tc+3,tc+4) if t in T+[ts]]:
         n1=t+1 if t<tc else t-1;n2=n1+1 if t<tc else n1-1;a=o[n1]
         if n2 in o:b=o[n2];i=2/a[0]-1/b[0];p=[1/max(i,.1),2*a[1]-b[1],2*a[2]-b[2],2*a[3]-b[3]]
         else:p=[1/(1-.15*(t-n1))*a[0],0.,a[2],a[3]]
@@ -69,75 +69,105 @@ if __name__=='__main__' and sys.argv[1]=='fit':
     from multiprocessing import Pool
     only=[int(v) for v in sys.argv[2:]]
     with Pool(int(os.environ.get('PARTS','3'))) as P:o=P.starmap(fit,[r for r in RINGS if not only or r[0] in only],chunksize=1)
-    if not only:json.dump(o,open(G_+'ringtop.json','w'))
+    for R in o:R['last']=R['ts']+2 if R['err'].get(str(R['ts']+2),R['err'].get(R['ts']+2,1))<.0475 else R['ts']+1
+    old=[r for r in json.load(open(G_+'ringtop.json'))] if only else [];json.dump(sorted(o+[r for r in old if r['ts'] not in only],key=lambda r:r['ts']),open(G_+'ringtop.json','w'))
     for R in o:print(R['ts'],'middle',R['c'],'radius',R['rb'],'rays',R['n'],'off by',R['fit'],'| size',' '.join(f'{t}:{v[0]:.3f}({v[1]*57.3:+.1f} {v[2]:.0f},{v[3]:.0f})e{R["err"].get(t,R["err"].get(int(t),0))}' for t,v in R['at'].items()),'| then',' '.join('%d:%.0f'%(t,R['rb']*place(R,t)[0]) for t in range(R['ts']+2,R['ts']+6)))
 # ---- painting
 OUT=(X<0)|(X>480)|(Y<0)                                             # everything outside the owner's video
 DI=np.maximum(np.maximum(-X,X-480),-Y)                              # how far outside
 TOPIC={}
-def ringness(a,x,y,c,r):
-    """how much of each place is ring (gold, dark rim, lamps) and not water, only near the ring"""
-    b=lp(a,.8);q=np.hypot(x-c[0],y-c[1])/r;return ss(-.27,-.05,b[...,2]-b[...,0])*ss(.80,.88,q)*(1-ss(1.33,1.43,q))
+_w={}
+def water(f):
+    """the picture without the small "AI" sign that stands still in the video: it must not appear a second time in the strips"""
+    if f not in _w:
+        if len(_w)>6:_w.pop(next(iter(_w)))
+        a=pic(f).copy();r=np.s_[round(118*1.5):round(158*1.5),round(61*1.5):round(102*1.5)];b=lp(a[r],1.2);n,m=b.shape[:2]
+        k=np.zeros((n,m),np.float32);k[5:-5,5:-5]=1;k=lp(k,2.5)[...,None];u=np.linspace(0,1,m)[None,:,None];v=np.linspace(0,1,n)[:,None,None]      # filled from its four borders, the near one counts most
+        num=0;den=0
+        for z,d in ((b[:,:1],u),(b[:,-1:],1-u),(b[:1],v),(b[-1:],1-v)):q=1/(d+.03);num=num+np.broadcast_to(z,b.shape)*q;den=den+np.broadcast_to(q,(n,m,1))
+        a[r]=a[r]*(1-k)+lp((num/den).astype(np.float32),2.)*k;_w[f]=a.astype(np.float32)
+    return _w[f]
+def warp(f,c,k):return cv2.remap(water(f),((c[0]+(X-c[0])*k+48)*1.5-.5).astype(np.float32),((c[1]+(Y-c[1])*k+104)*1.5-.5).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT_101)
 def melted(a):
-    """what is left of the old ring in the strips: gold, brown murk, greenish lamps"""
-    b=lp(a,2.);d=b[...,2]-b[...,0];g=ss(.80,.90,b[...,1])*ss(.30,.45,b[...,2])*ss(-.10,.0,b[...,1]-b[...,0]);return np.maximum(ss(-.34,-.20,d),g)
-def warp(f,c,k):return at(f,c[0]+(X-c[0])*k,c[1]+(Y-c[1])*k)
+    """what is left of the old ring in the strips: gold, brown and red murk, greenish and white lamps. Water, also its light ripples, always has more blue than green"""
+    b=lp(a,2.);return np.maximum(1-ss(-.01,.05,b[...,0]-b[...,1]),ss(-.22,-.02,b[...,2]-b[...,0]))
+EL=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n))
+MX=(np.where(X<0,-X,np.where(X>480,960-X,X))+48)*1.5-.5;MY=(np.abs(Y)+104)*1.5-.5
+def ripples(t):
+    """the soft light lines of the water just inside the video, mirrored outward (nothing with a clear outline: no socks, bubbles, sign)"""
+    O=water(t);h=lp(O,.9)-lp(O,5.);e=cv2.dilate(lp(np.abs(O-lp(O,2.5)).mean(-1),.8),EL(21));h=h*lp(1-ss(.022,.040,e),4.)[...,None];return cv2.remap(h,MX.astype(np.float32),MY.astype(np.float32),cv2.INTER_LINEAR).clip(-.06,.06)
+def src(R,f):
+    """picture f with how much of each place is ring (gold, dark rim, lamps) and not water"""
+    k=(f,R['ts'])
+    if k not in TOPIC:
+        if len(TOPIC)>6:TOPIC.pop(next(iter(TOPIC)))
+        s,a,u,v=place(R,f);b=lp(pic(f),.8);q=np.hypot(X-u,Y-v)/(R['rb']*s);m=ss(-.27,-.05,b[...,2]-b[...,0])*ss(.815,.865,q)*(1-ss(1.25,1.33,q))*(Y>1.5)*(X>1.5)*(X<478.5);TOPIC[k]=m.astype(np.float32)
+    return pic(f),TOPIC[k]
 def ringpart(R,t):
-    """the ring of the owner's video in picture t: colour, how solid. Upper part from ts, the sides from two pictures earlier (there the sides are still inside the video), the lower half is the upper one mirrored"""
-    c=R['c'];col=0;al=0;side=np.abs(np.rad2deg(np.arctan2(X-c[0],np.abs(Y-c[1]))));w2=ss(50,58,side)
-    for ts,w in ((R['ts'],1-w2),(R['ts']-3,w2)):
-        g=growth(R,t)/growth(R,ts);xs=c[0]+(X-c[0])/g;ys=c[1]-np.abs(Y-c[1])/g;v=at(ts,xs,ys)
-        if (ts,R['ts']) not in TOPIC:
-            if len(TOPIC)>6:TOPIC.pop(next(iter(TOPIC)))
-            TOPIC[ts,R['ts']]=ringness(pic(ts),X,Y,c,R['r']*growth(R,ts))*(Y>1.5)*(X>1.5)*(X<478.5)
-        a=cv2.remap(TOPIC[ts,R['ts']].astype(np.float32),((xs+48)*1.5-.5).astype(np.float32),((ys+104)*1.5-.5).astype(np.float32),cv2.INTER_LINEAR);col=col+v*(a*w)[...,None];al=al+a*w
+    """the ring of the owner's video in picture t: colour, how solid. Upper part from picture ts, the sides from ts-3 (there they are still inside the video), the lowest part is the upper one mirrored"""
+    s,a,u,v=place(R,t);c_,s_=np.cos(a),np.sin(a);dx,dy=(X-u)/s,(Y-v)/s;x0,y0=c_*dx+s_*dy,-s_*dx+c_*dy;g=np.abs(np.rad2deg(np.arctan2(x0,-y0)));w_=[1-ss(48,56,g),ss(48,56,g)*(1-ss(118,127,g)),ss(118,127,g)];col=0;al=0
+    for f,w,m in ((R['ts'],w_[0],1),(R['ts']-3,w_[1],1),(R['ts']-3,w_[2],-1)):
+        if w.max()<=0:continue
+        P,A=src(R,f);s2,a2,u2,v2=place(R,f);c2,s2_=np.cos(a2),np.sin(a2);yy=y0*m;xs=u2+s2*(c2*x0-s2_*yy);ys=v2+s2*(s2_*x0+c2*yy);mx,my=((xs+48)*1.5-.5).astype(np.float32),((ys+104)*1.5-.5).astype(np.float32);A=cv2.remap(A,mx,my,cv2.INTER_LINEAR);col=col+cv2.remap(P,mx,my,cv2.INTER_LINEAR)*(A*w)[...,None];al=al+A*w
     return col/np.maximum(al,1e-4)[...,None],np.clip(al,0,1)
 def clean_after(R):
     """the first picture after the ring in which nothing of it is left in the strips"""
     b=None
-    for t in range(R['ts']+4,min(R['ts']+10,360)):
-        if R['r']*growth(R,t)*.84<545 and t<R['ts']+6:continue
-        e=float(melted(pic(t))[OUT&(Y<700)].mean())+.004*(t-R['ts'])
+    for t in range(R['ts']+4,min(R['ts']+(11 if R['ts'] not in (157,166,229,241) else 8 if R['ts']!=166 else 6),361)):
+        z=melted(pic(t));e=float(z[(Y<0)].mean())+float(z[OUT&(Y>=0)&(Y<700)].mean())*.5+.0012*(t-R['ts'])
         if b is None or e<b[0]:b=(e,t)
     return b[1]
-def flowk(R,a,b):
+FARP=(240.,320.)
+def flowk(a,b):
     """how much the water grows in one picture, seen inside the video"""
-    c=R['c'];A,B=lp(pic(a),1.5),lp(pic(b),1.5);m=((X>8)&(X<472)&(Y>8)&(Y<250)&(np.hypot(X-c[0],Y-c[1])>110)).astype(np.float32);q=np.s_[::3,::3];o=[]
-    for k in np.arange(1.,1.13,.01):
+    c=FARP;A,B=lp(pic(a),1.5),lp(pic(b),1.5);m=((X>8)&(X<472)&(Y>8)&(Y<230)&(np.hypot(X-c[0],Y-c[1])>120)).astype(np.float32);q=np.s_[::3,::3];o=[]
+    for k in np.arange(1.,1.09,.01):
         xs,ys=c[0]+(X-c[0])[q]*k,c[1]+(Y-c[1])[q]*k;v=cv2.remap(B,((xs+48)*1.5-.5).astype(np.float32),((ys+104)*1.5-.5).astype(np.float32),cv2.INTER_LINEAR);w=m[q]*((ys>2)&(xs>2)&(xs<478));o.append(((np.minimum((v-A[q])**2,.05).sum(-1)*w).sum()/w.sum(),k))
     return float(min(o)[1])
+def pull(img,w,levels=9):
+    """calm fill: every place takes the colours of the nearest trusted places"""
+    h0,w0=w.shape;w1,h1=w0//3,h0//3;I=cv2.resize(img*w[...,None],(w1,h1),interpolation=cv2.INTER_AREA);A=cv2.resize(w,(w1,h1),interpolation=cv2.INTER_AREA);st=[(I,A)]
+    for _ in range(levels):
+        if min(I.shape[:2])<4:break
+        I=cv2.pyrDown(I);A=cv2.pyrDown(A);st.append((I,A))
+    I,A=st[-1];o=I/(A[...,None]+1e-4)
+    for I,A in st[-2::-1]:
+        o=cv2.pyrUp(o,dstsize=(I.shape[1],I.shape[0]));o=cv2.GaussianBlur(o,(0,0),1.2);a=np.minimum(A*3.,1.)[...,None];o=o*(1-a)+I/(A[...,None]+1e-4)*a
+    return cv2.resize(o,(w0,h0),interpolation=cv2.INTER_CUBIC)
 def paint(R,t,tc,h):
-    """the outside of picture t"""
-    c=R['c'];O=pic(t);r=R['r']*growth(R,t);q=np.hypot(X-c[0],Y-c[1])/max(r,1);tp=R['ts']-1
-    Wi=warp(tc,c,h**(tc-t));Wo=warp(tp,c,h**(tp-t));k=ss(1.02,1.12,q)[...,None];Wt=Wi*(1-k)+Wo*k                         # water seen through the ring | water in front of it
-    zone=ss(.74,.82,q)*(1-ss(1.45,1.60,q));old=np.clip(lp(cv2.dilate(melted(O).astype(np.float32),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(19,19))),5.)*1.3,0,1)
-    m=np.maximum(old,zone*1.);N=O*(1-m[...,None])+Wt*m[...,None];col,a=ringpart(R,t) if r*.8<560 else (0*O,0*q);N=N*(1-a[...,None])+col*a[...,None]
-    return N,a,m
+    """the outside of picture t: the water that is there stays, only the melted ring goes out of it (calm water in the colours beside it), and the video's own ring goes in"""
+    c=FARP;O=pic(t);s,a,u,v=place(R,t);r=R['rb']*s;d=np.hypot(X-u,Y-v);q=d/r;tp=R['ts']-1;here=r*.8<560
+    lag=R['rb']*(place(R,t-2)[0]*.5+place(R,t-3)[0]*.5) if t>R['ts']+2 else R['rb']*place(R,R['ts']-1)[0]*.95              # the old ring in the strips came two to three pictures behind
+    old=np.clip(lp(cv2.dilate(melted(O).astype(np.float32),EL(25)),6.)*1.5,0,1)*ss(lag*.74,lag*.82,d);zone=ss(.80,.87,q)*(1-ss(1.36,1.50,q)) if here else 0*q;m=np.maximum(old,zone)
+    bad=np.maximum(np.where(OUT,m,0),cv2.dilate((melted(O)*(d>r*.78)).astype(np.float32),EL(29)));near=np.where(OUT,1.,(DI>-60)*1.);P=pull(O,((1-np.clip(bad*1.6,0,1))*near).astype(np.float32))+ripples(t)
+    if here:k=ss(.98,1.04,q)[...,None];P=P*(1-k)+warp(tp,c,h**(tp-t))*k                                                     # water in front of the ring: from the picture before
+    N=O*(1-m[...,None])+P*m[...,None]
+    if here:col,a=ringpart(R,t);N=N*(1-a[...,None])+col*a[...,None]
+    return N
 def seamed(N,t):
-    """at the edge of the owner's video the new strips take on its light, and go over within two pixels"""
-    O=pic(t);D=np.zeros_like(N);W_=np.zeros(N.shape[:2],np.float32)
-    y0=156
-    d=(O[y0+1:y0+7]-N[y0+1:y0+7]).mean(0);d=cv2.GaussianBlur(d[None],(0,0),12)[0].clip(-.12,.12);u=np.exp(-np.maximum(-Y[:y0],0)/30.);D[:y0]+=(d[None]*u[...,None]);W_[:y0]+=u
-    for l,sl,e in ((True,np.s_[:,:72],np.s_[:,73:79]),(False,np.s_[:,792:],np.s_[:,785:791])):
-        d=(O[e]-N[e]).mean(1);d=cv2.GaussianBlur(d[:,None],(0,0),12)[:,0].clip(-.12,.12);x=(np.maximum(-X,0) if l else np.maximum(X-480,0))[sl];u=np.exp(-x/30.);D[sl]+=d[:,None]*u[...,None];W_[sl]+=u
-    N=N+D/np.maximum(W_,1)[...,None];k=ss(-1.6,.4,DI)[...,None];low=(1-ss(690,730,Y))[...,None];return N*k*low+O*(1-k*low)
+    """at the edge of the owner's video the new strips take on its light (every place from the nearest place of the edge, also round the corners), and go over within two pixels"""
+    O=pic(t);y0,x0,x1=156,72,791;e=O-N
+    L=e[y0:,x0+1:x0+7].mean(1)[::-1];T=e[y0+1:y0+7,x0:x1+1].mean(0);Rr=e[y0:,x1-6:x1].mean(1);n=len(L);w=len(T);b=np.concatenate([L,T,Rr]);b=cv2.GaussianBlur(b[None],(0,0),9)[0].clip(-.14,.14)                       # up the left side, along the top, down the right side
+    yi=np.clip(np.arange(1428)-y0,0,n-1)[:,None];xi=np.clip(np.arange(864)-x0,0,w-1)[None];k=np.where(X<0,np.where(Y<0,n,n-1-yi),np.where(X>480,np.where(Y<0,n+w-1,n+w+yi),n+xi)).astype(int)
+    N=N+b[np.clip(k,0,len(b)-1)]*(np.exp(-np.hypot(np.maximum(np.maximum(-X,X-480),0),np.maximum(-Y,0))/34.)*OUT)[...,None]
+    k=ss(-1.6,.4,DI)[...,None];low=(1-ss(690,730,Y))[...,None];return N*k*low+O*(1-k*low)
 def todo():
     for R in json.load(open(G_+'ringtop.json')):
-        tc=clean_after(R);h=flowk(R,tc,min(tc+1,360))
+        tc=clean_after(R);h=flowk(tc,min(tc+1,360))
         for t in range(R['ts']+1,tc):yield R,t,tc,h
 if __name__=='__main__' and sys.argv[1]=='look':
     want=[int(v) for v in sys.argv[3:]];L=[]
     for R in json.load(open(G_+'ringtop.json')):
         if not any(R['ts']<t<R['ts']+10 for t in want):continue
-        tc=clean_after(R);h=flowk(R,tc,min(tc+1,360));print(R['ts'],'clean',tc,'water',round(h,3),flush=True)
+        tc=clean_after(R);h=flowk(tc,min(tc+1,360));print(R['ts'],'clean',tc,'water',round(h,3),flush=True)
         for t in want:
             if R['ts']<t<R['ts']+10:
-                O=pic(t);N=seamed(paint(R,t,tc,h)[0],t) if t<tc else O;v=np.vstack([cv2.resize(z[:900],None,fx=.36,fy=.36,interpolation=cv2.INTER_AREA) for z in (O,N)]);v=(v.clip(0,1)*255).astype(np.uint8);cv2.putText(v,str(t),(5,20),0,.7,(255,255,255),2);L.append(v)
+                O=pic(t);N=seamed(paint(R,t,tc,h),t) if t<tc else O;v=np.vstack([cv2.resize(z[:900],None,fx=.36,fy=.36,interpolation=cv2.INTER_AREA) for z in (O,N)]);v=(v.clip(0,1)*255).astype(np.uint8);cv2.putText(v,str(t),(5,20),0,.7,(255,255,255),2);L.append(v)
     cv2.imwrite(sys.argv[2],np.hstack(L),[1,90])
 if __name__=='__main__' and sys.argv[1]=='prep':
     from multiprocessing import Pool
     def job(q):
-        R,t,tc,h=q;N=seamed(paint(R,t,tc,h)[0],t);u=lambda v:(v.clip(0,1)*255+.5).astype(np.uint8);return t,u(cv2.resize(N[:168],(576,112),interpolation=cv2.INTER_AREA)),u(N[156:156+1272,:78]),u(N[156:156+1272,786:])
+        R,t,tc,h=q;N=seamed(paint(R,t,tc,h),t);u=lambda v:(v.clip(0,1)*255+.5).astype(np.uint8);return t,u(cv2.resize(N[:168],(576,112),interpolation=cv2.INTER_AREA)),u(N[156:156+1272,:78]),u(N[156:156+1272,786:])
     Q=list(todo());o={}
     with Pool(int(os.environ.get('PARTS','3'))) as P:
         for t,a,b,c in P.imap(job,Q,chunksize=4):o[f't{t}'],o[f'l{t}'],o[f'r{t}']=a,b,c
