@@ -1,6 +1,6 @@
 # edge.py job|look|join : repairs two spots at the outer edges of the first room (seen only when he steers far to one side), painted by the film painter vace/
 #   L: left edge, pictures 31..59 (the glass tube goes out of the picture, the golden cloud of the button)      R: right edge, pictures 80..120 (the big lamp arch)
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/vace')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/vace')
 from film import *
 R1=D+'bw/r1/';K=1.5;Y0,Y1=-104,696
 P=dict(L=dict(x0=-48,a=31,b=59,un=(-48,0),full=(33,57),use=(33,34,49,54)),R=dict(x0=352,a=80,b=132,un=(480,528),full=(81,128),use=(80,82,125,129)))      # the painter works in groups of four pictures (a+1..a+4 ...): known and unknown must not meet inside a group. use = where the new edge fades in and out

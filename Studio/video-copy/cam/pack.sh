@@ -1,6 +1,6 @@
 #!/bin/bash
 # pack.sh : out/154..225.png (154..180 cam/comp.py, 181..225 bridge/swing.py) + turn.wav -> Game/web/art/turn.mp4 (864x1680, 72 pictures, 3.0 s; the last 10 = the first 10 of the ride, LEAD in story.js), and the copies the test programs use (cut/turn.webm, cut/mv/turn/*.jpg)
-W=/tmp/claude-0/s/336304574931/scratchpad/bw/bw; G=/home/user/bubblewoof/Game/web/art/turn.mp4; cd $W/cam || exit 1
+W=/tmp/claude-0/s/518830892029/scratchpad; G=/home/user/bubblewoof/Game/web/art/turn.mp4; cd $W/cam || exit 1
 for n in $(seq 181 225); do cp -p ../bridge/out/$n.png out/$n.png || exit 1; done
 [ "$(ls out/*.png | wc -l)" -ge 72 ] || { echo "pictures missing"; exit 1; }
 I=(-framerate 24 -start_number 154 -i out/%d.png -i turn.wav -frames:v 72); V=scale=in_range=pc:out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p; C=(-color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709)

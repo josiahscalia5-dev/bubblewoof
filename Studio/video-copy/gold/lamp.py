@@ -1,7 +1,7 @@
 # lamp.py : the lamp ring that crosses the second pair of glassy shapes (pictures 286..297): its circle -> lamp.npy
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/pylib')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/pylib')
 import cv2,numpy as np
-D='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/';th=np.deg2rad(np.r_[np.arange(5,60,2),np.arange(120,176,2)]);G={286:(243,284,75),288:(243,283,82),290:(243,284,92),292:(243,288,108),293:(242,294,113),295:(241,300,133),297:(240,306,160)};k=sorted(G);o=[]
+D='/tmp/claude-0/s/518830892029/scratchpad/';th=np.deg2rad(np.r_[np.arange(5,60,2),np.arange(120,176,2)]);G={286:(243,284,75),288:(243,283,82),290:(243,284,92),292:(243,288,108),293:(242,294,113),295:(241,300,133),297:(240,306,160)};k=sorted(G);o=[]
 for f in range(286,298):
     a=cv2.imread(D+f'bw/r2/n/{f:03d}.png').astype(np.float32)/255;q=cv2.GaussianBlur(a[...,2]-a[...,0],(0,0),.8);p=np.array([np.interp(f,k,[G[t][i] for t in k]) for i in range(3)]);b=(-9,p)
     def m(c,r):

@@ -1,5 +1,5 @@
 # strips.py dir first last out [y0 y1 x0 x1] : one strip of every picture on one sheet
-import sys;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from rl import *
 d,a,b,out=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4];y0,y1=(int(sys.argv[5]),int(sys.argv[6])) if len(sys.argv)>6 else (770,1016);W=int(os.environ.get('W',210));C=int(os.environ.get('C',12));T=300 if d=='cw' else -104
 r=[]

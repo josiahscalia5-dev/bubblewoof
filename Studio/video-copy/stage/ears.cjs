@@ -1,8 +1,8 @@
 // ears.cjs [times] : the same two joins again and again with the late loudspeaker (see ear.cjs): camera's film -> room 1, and room 1 -> room 2. Prints for each one how long
 // the picture stood and how many pictures were skipped or came twice.   bash ear.sh 65536 node ears.cjs 8
-'use strict';const {open}=require('./stage.cjs');const C='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/cut/';
+'use strict';const {open}=require('./stage.cjs');const C='/tmp/claude-0/s/518830892029/scratchpad/cut/';
 (async()=>{
-  const S=await open({w:160,h:347,dpr:1,tube:'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r2/stage/tube.webm',tunnel:'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1/stage/quick.webm',movies:{landing:C+'landing.webm',whirlpool:C+'whirlpool.webm',turn:C+'turn.webm'},real:true,launch:{headless:true,ignoreDefaultArgs:['--mute-audio']}}),p=S.page,N=+(process.argv[2]||8);
+  const S=await open({w:160,h:347,dpr:1,tube:'/tmp/claude-0/s/518830892029/scratchpad/r2/stage/tube.webm',tunnel:'/tmp/claude-0/s/518830892029/scratchpad/r1/stage/quick.webm',movies:{landing:C+'landing.webm',whirlpool:C+'whirlpool.webm',turn:C+'turn.webm'},real:true,launch:{headless:true,ignoreDefaultArgs:['--mute-audio']}}),p=S.page,N=+(process.argv[2]||8);
   await p.evaluate(()=>{
     const a=BW.app,trip=a.film,F=trip.films[0].constructor.prototype,up=F.upload;
     F.upload=function(gl){up.call(this,gl);this.code=Math.round((this.v.media||0)*24)};

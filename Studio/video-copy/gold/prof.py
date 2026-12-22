@@ -1,6 +1,6 @@
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/pylib')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/pylib')
 import cv2,numpy as np
-D='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/'
+D='/tmp/claude-0/s/518830892029/scratchpad/'
 C={176:(168,336,137),180:(164,330,205),182:(149,330,290),196:(319,335,131),202:(335,330,232),204:(335,335,313)}
 for f,(x,y,R) in C.items():
     a=cv2.imread(D+f'bw/r2/n/{f:03d}.png')[...,::-1]

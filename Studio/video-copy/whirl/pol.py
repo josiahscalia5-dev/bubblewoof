@@ -1,6 +1,6 @@
 # shared: the whirlpool in polar places: columns = angle (half degrees), rows = ln(radius)
 import sys
-S='/tmp/claude-0/s/336304574931/scratchpad/bw/bw'
+S='/tmp/claude-0/s/518830892029/scratchpad'
 sys.path.insert(0,S+'/pylib')
 import cv2,numpy as np
 cv2.setNumThreads(1)

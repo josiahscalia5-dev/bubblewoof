@@ -1,6 +1,6 @@
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/pylib')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/pylib')
 import cv2,numpy as np
-W='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1/';R=[]
+W='/tmp/claude-0/s/518830892029/scratchpad/r1/';R=[]
 for v in [int(q) for q in sys.argv[2:]]:                  # v = picture of the ride
     f=v+12;E=cv2.resize(cv2.imread(W+f'ext/{f:03d}.png'),(576,1120),interpolation=cv2.INTER_AREA)[404:1120];g=cv2.imread(W+f'cw/{f:03d}.png');m=cv2.imread(W+f'cw/{f:03d}_m.png');
     if not R:print(g.shape,m.shape)

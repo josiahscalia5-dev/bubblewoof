@@ -1,6 +1,6 @@
 # rug.py : the cream knitted tip at the lower left of the girl's first pictures (1..24) was cut by the seam. It gets its lower half (its own upper half, turned over, a little darker) and a soft shadow, painted into the big
 #   floor picture strip/still_low_big.png -> strip/still_low_rug.png; glide.py then takes that one. (The film painter invented other things there: a basket, a shoe.)
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/vace')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/vace')
 from glide import *
 ss=lambda a,b,v:np.clip((v-a)/(b-a),0,1)**2*(3-2*np.clip((v-a)/(b-a),0,1));Q=4                           # worked out at 4 x film size
 f=cv2.imread(D+'bw/open/up/0001.png').astype(np.float32);w=96;S0=820                                    # film picture 1 at K 1.5 : the piece x 0..96, y 820..848

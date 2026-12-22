@@ -2,7 +2,7 @@
 # and ends with picture 109 of the old whirlpool film; from there the old film goes on (110-153, he lands in the water). One file: whirlpool.mp4.
 # The camera glides backward at the end of the new film and pushes forward in the old one: around that place the time runs slower for a moment (he floats at the top, then falls).
 import sys,os,subprocess
-S='/tmp/claude-0/s/336304574931/scratchpad/bw/bw';sys.path.insert(0,S+'/pylib')
+S='/tmp/claude-0/s/518830892029/scratchpad';sys.path.insert(0,S+'/pylib')
 import cv2,numpy as np
 from concurrent.futures import ProcessPoolExecutor
 cv2.setNumThreads(1)

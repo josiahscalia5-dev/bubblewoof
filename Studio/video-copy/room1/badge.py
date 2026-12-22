@@ -1,6 +1,6 @@
 # badge.py : where the small "AI" sign stands in the video (it stands still while everything moves) -> badge.npy (0..1, 480 x 848)
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from rl import *
 a=[]
 for f in range(0,331,3):

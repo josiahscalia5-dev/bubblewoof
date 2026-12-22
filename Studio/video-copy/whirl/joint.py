@@ -1,6 +1,6 @@
 # joint.py : how fast does the picture move on both sides of the place where the new film goes over into the old one (camera: shift and growth per picture; him: his place)
 from pol import *
-T='/tmp/claude-0/s/336304574931/scratchpad/bw/bw'
+T='/tmp/claude-0/s/518830892029/scratchpad'
 new=[cv2.imread(f'{T}/new/n/{i:04d}.png') for i in range(98,122)];old=[cv2.imread(f'{T}/bw/t2/w/{i:04d}.png') for i in range(109,121)]
 def fit(a,b):
     g=[cv2.cvtColor(v,cv2.COLOR_BGR2GRAY) for v in (a,b)];m=np.full(g[0].shape,255,np.uint8);m[150:480,120:370]=0;m[:70,:70]=0;m[795:,300:]=0

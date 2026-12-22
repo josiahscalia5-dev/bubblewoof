@@ -1,6 +1,6 @@
 # make.py part parts : the finished layers of every picture -> cw/NNN.png (clean world patch), cw/NNN_m.png (masks)
 import sys,time
-sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r2")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
 from clean import *
 import behind
 def hard(f): return f<=40 or 100<=f<=133 or 146<=f<=284 or 300<=f<=316 or 322<=f<=345

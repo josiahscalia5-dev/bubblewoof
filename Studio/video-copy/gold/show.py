@@ -1,5 +1,5 @@
 # show.py out.jpg pictures... : before / now, for the owner
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/gold')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/gold')
 from gold import *
 want=[int(v) for v in sys.argv[2:]];R={}
 def tall(o):

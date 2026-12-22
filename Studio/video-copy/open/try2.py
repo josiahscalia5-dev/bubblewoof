@@ -1,5 +1,5 @@
 # try2.py step pictures... : the same in small steps
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/open')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/open')
 from try_lama import *
 def steps(s,a,st):
     a=bare(a);o=np.zeros((H+TOP+BOT,W,3),np.uint8);o[TOP:TOP+H]=a

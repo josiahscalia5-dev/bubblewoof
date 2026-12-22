@@ -1,5 +1,5 @@
 # paint1.py name seeds... : asks for the gap (window of 512 columns round it), several tries -> try_SEED.png
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/cam');sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/sd')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/cam');sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/sd')
 from cl import *
 from ask import *
 o=cv2.imread('canvas.png');m=cv2.imread('canvas_m.png',0);x0=408+80-256;q=o[:,x0:x0+512].copy();k=m[:,x0:x0+512].copy()

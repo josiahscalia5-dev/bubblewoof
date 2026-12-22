@@ -1,5 +1,5 @@
 # planview.py out.jpg pictures... : the small gold buttons drawn into the tall pictures
-import sys,json;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
+import sys,json;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from rl import *
 p=json.load(open('plan.json'));r=[]
 for f in [int(v) for v in sys.argv[2:]]:

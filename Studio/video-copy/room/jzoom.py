@@ -1,4 +1,4 @@
-import sys;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r2")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
 from rl import *
 out=sys.argv[1];s=np.load('seat.npy');r=[]
 for f in [int(v) for v in sys.argv[2:]]:

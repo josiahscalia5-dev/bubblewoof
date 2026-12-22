@@ -1,4 +1,4 @@
-import sys;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r2")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
 from rl import *
 b=cv2.imread('lg/big.png').astype(np.float32)/255;m=cv2.imread('lg/m_lite.png',0).astype(np.float32)/255;H_,W_=m.shape;Y,X=np.mgrid[0:H_,0:W_].astype(np.float32)
 # the old pompom left purple light on the lower hem of the ribbon: the clean hem beside it goes on there instead

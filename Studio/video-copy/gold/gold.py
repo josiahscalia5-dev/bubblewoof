@@ -3,7 +3,7 @@
 #   2. all gold rings in the same strong, warm gold (the ones without lamps were brownish)
 #   3. the brown glassy shapes beside him gone (blobs.py, painted by the film painter)
 # It works on the finished file (Game/web/art/tube.mp4), so nothing else of the room changes: he, his trail, the water, the numbers and the sound stay.
-import sys,os,subprocess,json;D='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/';sys.path.insert(0,D+'bw/pylib');sys.path.insert(0,D+'gold');sys.path.insert(0,D+'vace')
+import sys,os,subprocess,json;D='/tmp/claude-0/s/518830892029/scratchpad/';sys.path.insert(0,D+'bw/pylib');sys.path.insert(0,D+'gold');sys.path.insert(0,D+'vace')
 import cv2,numpy as np
 cv2.setNumThreads(1);SRC=os.environ.get('SRC',D+'gold/tube.first.mp4');PW,PH=1920,1088;BOX=(77,358,283,315)
 ss=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))

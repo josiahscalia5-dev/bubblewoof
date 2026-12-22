@@ -2,7 +2,7 @@
 # Like tall.py, but what is carried along stays free of the rainbow rings (they fly past much faster than the wall behind them) and of the still "AI" sign.
 # Outside the video the rings are drawn with their own measured circle (ringc.npy) and their own colours (ringp.npy).
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 import tall
 from tall import *
 RC=np.load('ringc.npy');RP=np.load('ringp.npy');BG=np.load('badge.npy')

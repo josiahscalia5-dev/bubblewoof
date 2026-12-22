@@ -1,6 +1,6 @@
 # secs.py folder out-prefix : video still | game | game while steering, for every second
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from rl import *
 from PIL import Image,ImageDraw,ImageFont
 d,out=sys.argv[1:3];F=lambda s:ImageFont.truetype('/home/user/bubblewoof/Game/web/art/nunito.ttf',s)

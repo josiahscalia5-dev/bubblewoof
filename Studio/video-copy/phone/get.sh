@@ -1,5 +1,5 @@
 # get.sh : loads Google's Android emulator and an Android 14 image and makes the simulated phone "test" (360 x 780). Free, about 5 GB unpacked, 2 minutes.
-set -e; E=/tmp/claude-0/s/336304574931/scratchpad/bw/bw/phone; mkdir -p $E; cd $E
+set -e; E=/tmp/claude-0/s/518830892029/scratchpad/phone; mkdir -p $E; cd $E
 curl -sS -f --retry 3 -o emulator.zip https://dl.google.com/android/repository/emulator-linux_x64-16970787.zip &
 curl -sS -f --retry 3 -o img34.zip https://dl.google.com/android/repository/sys-img/android/x86_64-34_r04.zip &
 wait

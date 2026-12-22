@@ -1,10 +1,10 @@
 # wall2.py : the knitted wall above the video in the camera turn (pieces 154, 168, 180, 190 of cam/topwall.py): the row where the invented knitting meets the film's own is healed (LaMa closes a narrow strip along it),
 #  so that no line is seen at y = 0 -> cam/wall/*.npz (the old ones stay in cam/wall_old). Then: cam/topwall.py all, cam/comp.py, bridge/wide.py, bridge/swing.py
-import sys,os;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/open');os.chdir('/tmp/claude-0/s/336304574931/scratchpad/bw/bw/cam');A0=sys.argv[:];sys.argv=['x','no']
+import sys,os;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/open');os.chdir('/tmp/claude-0/s/518830892029/scratchpad/cam');A0=sys.argv[:];sys.argv=['x','no']
 from plate import *
-sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/cam')
+sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/cam')
 exec(open('topwall.py').read().split("if __name__=='__main__' and sys.argv[1]=='pieces'")[0])
-B='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/bridge/'
+B='/tmp/claude-0/s/518830892029/scratchpad/bridge/'
 def load(k):z=np.load(f'{S}/cam/wall_old/{k}.npz');return z['o'].astype(np.float32)/65535,z['w'].astype(np.float32)/255
 def heal(se,o,m):
     """closes the places m (narrow) of o in windows of 512x512 with a good overlap"""

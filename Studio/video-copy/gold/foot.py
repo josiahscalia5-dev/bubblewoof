@@ -1,5 +1,5 @@
 # foot.py out.jpg pictures... : the lower part of finished pictures as the phone shows it (film y 560..986), env RAW=1: before
-import os,sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/gold')
+import os,sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/gold')
 from gold import *
 want=[int(v) for v in sys.argv[2:]];R=[];RAW=os.environ.get('RAW');z=float(os.environ.get('Z','.6'));Y=int(os.environ.get('Y','560'))
 def tall(o):

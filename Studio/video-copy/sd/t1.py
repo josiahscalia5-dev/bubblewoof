@@ -1,7 +1,7 @@
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/sd')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/sd')
 from fill import *
 t=time.time();f=Fill(2);print('loaded',round(time.time()-t,1),flush=True)
-a=cv2.imread('/tmp/claude-0/s/336304574931/scratchpad/bw/bw/look/g001.png')   # 480x848
+a=cv2.imread('/tmp/claude-0/s/518830892029/scratchpad/look/g001.png')   # 480x848
 o=np.zeros((104+848+168,480,3),np.uint8);o[104:952]=a
 TOP='cozy laundry room, wooden wall, hanging green plant, warm golden light, 3d animated movie, detailed, soft depth of field'
 BOT='wicker basket standing on a warm wooden floor, sunlight, 3d animated movie, detailed'

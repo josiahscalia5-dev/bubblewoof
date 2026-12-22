@@ -1,6 +1,6 @@
 # shared by the camera-move tools. Video pixels 480x848, whirlpool pictures g = 1-based numbers
 import sys,os
-S='/tmp/claude-0/s/336304574931/scratchpad/bw/bw'
+S='/tmp/claude-0/s/518830892029/scratchpad'
 sys.path.insert(0,S+'/pylib')
 import cv2,numpy as np
 cv2.setNumThreads(1);K=1.5

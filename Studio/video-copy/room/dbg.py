@@ -1,5 +1,5 @@
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r2")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
 from clean import *
 f=60;p=clean(f)
 O=cv2.imread(f'ext/{f:03d}.png').astype(np.float32)/255;O=samp(cv2.GaussianBlur(O,(0,0),.5),X2,Y2,K,-MX,-MT,cv2.INTER_LINEAR)

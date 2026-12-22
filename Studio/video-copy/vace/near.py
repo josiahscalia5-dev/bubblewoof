@@ -1,5 +1,5 @@
 # near.py out.jpg top|low file.npy first pictures... : painted strip put on the film, large
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/vace')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/vace')
 from film import *
 out,side,f,a=sys.argv[1:5];o=np.load(f);R=[]
 for n in map(int,sys.argv[5:]):

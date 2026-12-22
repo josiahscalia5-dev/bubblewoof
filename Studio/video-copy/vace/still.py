@@ -1,5 +1,5 @@
 # still.py job|look : the strip below the girl's video while the camera stands still (pictures 1..45), painted by the film painter from pictures 33..41, three tries -> still.jpg; the chosen one becomes strip/still_low.png
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/vace')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/vace')
 from film import *
 if sys.argv[1]=='job':
     for s in map(int,sys.argv[2:]):

@@ -1,5 +1,5 @@
 # creep.py : how the camera creeps in the girl's film, pictures 1..60: movement of picture n against picture 41 in the lower part (basket, floor) and in the upper part (wall) -> creep.npy (n, side, a b tx c d ty : point of n -> point of 41)
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/vace')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/vace')
 from film import *
 def pts(a,b,y0,y1):                               # points of a found again in b
     ga,gb=[cv2.cvtColor(v,cv2.COLOR_BGR2GRAY) for v in (a,b)];m=np.zeros_like(ga);m[y0:y1]=255

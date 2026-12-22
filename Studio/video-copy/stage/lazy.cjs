@@ -6,7 +6,7 @@
 //  "lost" = the film breaks off in the middle of the first room: main menu and Quick play must start a new ride;
 //  "noturn" = the phone never opens the camera's film, "late" = only after the first two seconds: Play, Skip
 'use strict';const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
-const WEB=process.env.WEB||'/home/user/bubblewoof/Game/web',C='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/cut/',HERE='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/';
+const WEB=process.env.WEB||'/home/user/bubblewoof/Game/web',C='/tmp/claude-0/s/518830892029/scratchpad/cut/',HERE='/tmp/claude-0/s/518830892029/scratchpad/';
 const map={'art/tunnel.mp4':HERE+'r1/stage/quick.webm','art/tube.mp4':HERE+'r2/stage/tube.webm','art/landing.mp4':C+'landing.webm','art/whirlpool.mp4':C+'whirlpool.webm','art/turn.mp4':C+'turn.webm'};
 const T={html:'text/html',js:'application/javascript',webp:'image/webp',ttf:'font/ttf',webm:'video/webm',png:'image/png'};
 (async()=>{

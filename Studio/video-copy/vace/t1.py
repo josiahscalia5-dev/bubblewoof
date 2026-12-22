@@ -1,4 +1,4 @@
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/vace')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/vace')
 from film import *
 a,z=int(sys.argv[1]),int(sys.argv[2]);H=int(sys.argv[3]);name=sys.argv[4];opt=json.loads(sys.argv[5]) if len(sys.argv)>5 else {}
 top=cv2.imread(D+'sd/t/top.png');V=[];M=[]

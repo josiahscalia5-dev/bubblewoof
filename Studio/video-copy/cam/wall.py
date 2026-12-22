@@ -1,6 +1,6 @@
 # wall.py move          : how the wall and the foam bank behind him move between pictures (band y 200..470, he is left out) -> wallmove.npz
 # wall.py fill part parts: the wall behind him as it really is, from the pictures in which he does not cover it -> fil2/NNN.png (what no picture shows stays as in fil/)
-import sys;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/cam")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/cam")
 from cl import *
 src=open(S+'/cam/fill.py').read().split("if __name__=='__main__':")[0].replace('import onnxruntime as ort','');exec(src)
 Y0,Y1=190,468;T0=np.load(S+'/cam/topmove.npz')

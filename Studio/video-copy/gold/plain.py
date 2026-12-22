@@ -1,7 +1,7 @@
 # plain.py : the two gold rings without lamps in the bends (pictures 168..184 and 184..206): their circles, measured -> plain.npy (picture, ring, x, y, outer radius, inner radius), plain.jpg
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/pylib')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/pylib')
 import cv2,numpy as np
-D='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/'
+D='/tmp/claude-0/s/518830892029/scratchpad/'
 A={168:(195,338,78),170:(187,335,87),172:(180,334,101),174:(171,336,118),176:(168,336,137),178:(163,337,167),180:(164,330,205),181:(158,330,240),182:(149,330,290),183:(145,328,352),184:(142,326,430)}
 B={180:(141,329,45),184:(198,341,62),186:(227,346,70),188:(251,342,76),190:(271,338,84),192:(292,335,97),194:(313,337,114),196:(319,335,131),198:(320,335,155),200:(322,335,183),202:(335,330,232),204:(335,335,313),205:(336,336,372),206:(337,337,440)}
 ss=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))

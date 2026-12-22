@@ -1,7 +1,7 @@
 # thin.py : the thin grey ring in the bend (pictures 204..223): its circle, measured -> thin.npy
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/pylib')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/pylib')
 import cv2,numpy as np
-D='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/'
+D='/tmp/claude-0/s/518830892029/scratchpad/'
 P={204:(346,359,69),206:(313,359,75),208:(297,355,82.5),210:(270.9,352.6,91.4),212:(262.9,346.9,101.7),214:(245.7,343.4,115.4),216:(236.6,343.4,136),218:(234.3,343.4,165.7),220:(228.6,338.9,206.9),222:(241.1,346.9,271)}
 k=sorted(P);th=np.deg2rad(np.arange(-172,-8,2.));o=[]
 for f in range(204,224):

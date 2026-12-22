@@ -2,9 +2,9 @@
 #   world.py had put the whole burst into the wave's mask, so it jumped sideways with him when he steered. Now the mask there is only the wave itself (its usual line); above that line the owner's picture stands still,
 #   and below it the hidden world gets the other half of the burst: the glowing button from the video's own button (44), the cloud and the sparkles (45..52) mirrored at the line of the wave.
 #   Works on edge/cw_before/ (the state slide.py starts from), keeps the older state in edge/cw_before2/. Afterwards: slide.py, pics.py for these pictures.
-import sys,os;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/pylib");sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1");os.chdir("/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
+import sys,os;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/pylib");sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1");os.chdir("/tmp/claude-0/s/518830892029/scratchpad/r1")
 from world import *
-D='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/edge/cw_before/';D2='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/edge/cw_before2/';os.makedirs(D2,exist_ok=True)
+D='/tmp/claude-0/s/518830892029/scratchpad/edge/cw_before/';D2='/tmp/claude-0/s/518830892029/scratchpad/edge/cw_before2/';os.makedirs(D2,exist_ok=True)
 def line(e):
     """the wave's line as a straight one: signed distance of every pixel (below = +), and the place mirrored at it"""
     xs=np.arange(-48,150);s,k=np.polyfit(xs,e[0,(xs-PX0).astype(int)],1);d=(yy-(s*xx+k))/np.hypot(s,1);n=np.array([-s,1.])/np.hypot(s,1);return d,(xx-2*d*n[0]-PX0-.5).astype(np.float32),(yy-2*d*n[1]-PY0-.5).astype(np.float32)

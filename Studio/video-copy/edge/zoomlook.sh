@@ -1,8 +1,8 @@
 # zoomlook.sh out.jpg x y0 y1 x0 x1 pictures... : phone pictures of Room 1 (steered to x), cut to a part (in parts of 1000 of the phone picture), side by side
-T=/tmp/claude-0/s/336304574931/scratchpad/bw/bw; W=$T/bw; cd $W/r2/stage; out=$1; x=$2; y0=$3; y1=$4; x0=$5; x1=$6; shift 6
+T=/tmp/claude-0/s/518830892029/scratchpad; W=$T/bw; cd $W/r2/stage; out=$1; x=$2; y0=$3; y1=$4; x0=$5; x1=$6; shift 6
 export ROOM=${ROOM:-tunnel} DPR=1.8 OW=720 COLS=${COLS:-7} TUBE=$W/r2/stage/tube.webm TUNNEL=$W/r1/stage/quick.webm STILLS="tunnel=$W/r1/stage/sj,tube=${TS:-$W/r2/stage/sn}" MOVIE=$W/cut/mv
 nice node look.cjs $T/edge/zl_$$.jpg $x ${JUMP:-0} "$@"; python3 -I - $T/edge/zl_$$.jpg $out $y0 $y1 $x0 $x1 $COLS "$@" <<'PY'
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/pylib')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/pylib')
 import cv2,numpy as np
 src,out,y0,y1,x0,x1,C=sys.argv[1],sys.argv[2],*[int(v) for v in sys.argv[3:8]];P=sys.argv[8:];a=cv2.imread(src);n=len(P);r=-(-n//C);h=a.shape[0]//r;w=a.shape[1]//C;L=[]
 for i,p in enumerate(P):

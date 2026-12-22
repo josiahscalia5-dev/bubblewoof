@@ -2,7 +2,7 @@
 #   strips part parts [first last]  : sharpens the strips (Real-ESRGAN general v3, 720 wide)  -> up/top/NNNN.png 720x156 (+24 rows of film as a help), up/low/NNNN.png 720x252
 #   make part parts [first last]    : film/NNNN.png 720x1680, colour step at the seam taken out, soft seam of a few pixels
 #   look out.jpg pictures...        : finished pictures side by side       near out.jpg pictures... : both seams enlarged
-import sys,os;S='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/';sys.path.insert(0,S+'bw/pylib')
+import sys,os;S='/tmp/claude-0/s/518830892029/scratchpad/';sys.path.insert(0,S+'bw/pylib')
 import cv2,numpy as np,time
 W=S+'tall/';UP=S+'bw/open/up/%04d.png';ST=S+'vace/strip/%s/%04d.png';K=1.5;TOP,LOW=156,252;ss=lambda a,b,v:np.clip((v-a)/(b-a),0,1)**2*(3-2*np.clip((v-a)/(b-a),0,1))
 def src(side,n):return cv2.imread(ST%(side,n))         # strip of picture n (pictures 1..45: glide.py, one painted picture that glides along with the camera; from 41/46 on: chain.py)

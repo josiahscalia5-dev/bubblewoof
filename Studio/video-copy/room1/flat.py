@@ -1,6 +1,6 @@
 # flat.py : on the straight stretches everything rushes past, so anything that stands still in the filled water is a mark he left. Find it.
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from rl import *
 A=[f for f in range(42,100)];C=[f for f in range(286,298)]+[f for f in range(318,326)]+[f for f in range(346,356)];B=list(range(136,144))
 rd=lambda f:cv2.imread(f'cw/{f:03d}.png').astype(np.float32)/255

@@ -1,6 +1,6 @@
 # fix.py part parts [frames...] : takes his standing marks and wrong tints out of the clean worlds (cw0 -> cw)
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 import flat;from flat import *
 flat.rd=rd=lambda f:cv2.imread(f'cw0/{f:03d}.png').astype(np.float32)/255
 msk=lambda f:cv2.resize(cv2.imread(f'cw0/{f:03d}_m.png').astype(np.float32)/255,(576,716),interpolation=cv2.INTER_LINEAR)

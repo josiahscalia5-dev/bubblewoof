@@ -1,6 +1,6 @@
 # mat4.py threads pictures... : him (lying) cut out of the whirlpool's camera-move pictures, four per run, square 480x480 from y=230, saved 512x512
 import sys,time
-S='/tmp/claude-0/s/336304574931/scratchpad/bw/bw'
+S='/tmp/claude-0/s/518830892029/scratchpad'
 sys.path.insert(0,S+'/pylib')
 import cv2,numpy as np,onnxruntime as ort
 th=int(sys.argv[1]);fs=[int(v) for v in sys.argv[2:]]

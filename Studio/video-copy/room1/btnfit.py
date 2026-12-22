@@ -1,5 +1,5 @@
 # btnfit.py : finds the exact place and size of the video's own gold buttons in every picture (one clean button is laid over the real one until both agree) -> btnfit.npy  (button, picture, x, y, r)
-import sys;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from calm import *
 cv2.setNumThreads(1);NS=288
 def sprite(k='B',f=36):

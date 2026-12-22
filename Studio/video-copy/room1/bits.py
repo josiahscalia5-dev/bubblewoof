@@ -1,6 +1,6 @@
 # bits.py out.webp : small pictures for the live parts, cut from the owner's video (gold button, foam) and simple lights
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from rl import *
 A=np.zeros((1024,1536,4),np.float32)                           # b g r a, not multiplied
 def put(x,y,rgb,a): h,w=a.shape;A[y:y+h,x:x+w,:3]=rgb;A[y:y+h,x:x+w,3]=a

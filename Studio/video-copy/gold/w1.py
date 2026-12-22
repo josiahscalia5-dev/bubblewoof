@@ -1,4 +1,4 @@
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/gold')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/gold')
 from low import *
 r=film.take('lowA');print(r.shape,r.dtype)
 R=[]

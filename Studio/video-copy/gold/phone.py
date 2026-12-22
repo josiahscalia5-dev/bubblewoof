@@ -1,5 +1,5 @@
 # phone.py out.jpg pictures... : finished pictures as the owner's phone shows them (720x1602: film x 48.. about 381 wide), before and after are not shown, only after
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/gold')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/gold')
 from gold import *
 want=[int(v) for v in sys.argv[2:]];R=[]
 def tall(o):

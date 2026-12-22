@@ -1,5 +1,5 @@
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from clean import *
 seat=np.load('seat.npy')
 def crop(f,s=.62):

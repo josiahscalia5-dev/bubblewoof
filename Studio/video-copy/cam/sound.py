@@ -1,5 +1,5 @@
 # sound.py out.wav : the sound of the camera turn (72 pictures, the last 10 are already the ride): the whirlpool video's own sound goes on (from 6.375 s), a light whoosh when the camera is at his side, and room 1's own sound comes in
-import sys,wave;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/cam")
+import sys,wave;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/cam")
 from cl import *
 R=44100;rd=lambda n:np.fromfile(f'{S}/cam/{n}.f32',np.float32).reshape(-1,2);W,T=rd('whirlpool-full'),rd('room1-rainbow-tunnel')
 n=round(72/24*R);t=np.arange(n)/R;D=n/R;a=W[round(153/24*R):][:n];w=np.zeros((n,2),np.float32);w[:len(a)]=a;k=round(22/24*R)          # the room's own sound of its pictures 0..11 lies at the very end; before that it is drawn out backwards from there

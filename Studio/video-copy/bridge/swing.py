@@ -1,7 +1,7 @@
 # swing.py part parts [pictures...] : the camera turn from picture 181 on, new (22 Dec): the camera swings over ONE wide picture (wide15.png: film's place | painted piece | Room 1), no soft edge between two worlds any more.
 #  His wake grows behind him while he starts to swim. Pictures n = 154..225 (72, way2.py); 154..180 are the ones of cam/out as they were; from 216 on Room 1's own (its picture n-204). Uses cam/comp.py for him, his shade and the foam. -> out/NNN.png
-import sys,os;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/cam');sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/bridge');B='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/bridge/'
-os.chdir('/tmp/claude-0/s/336304574931/scratchpad/bw/bw/cam')
+import sys,os;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/cam');sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/bridge');B='/tmp/claude-0/s/518830892029/scratchpad/bridge/'
+os.chdir('/tmp/claude-0/s/518830892029/scratchpad/cam')
 import comp
 from comp import *
 from way2 import s,old,N0,N9

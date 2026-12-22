@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # save.sh [message] : copies the tools into the repository, commits and pushes to this session's own branch. Prints one line.
 # It works from any workshop folder: in the repository every tool keeps the usual path (O), setup.sh changes it when needed.
-S=$(cd "$(dirname "$0")" && pwd); O=/tmp/claude-0/s/336304574931/scratchpad/bw/bw; R=/home/user/bubblewoof; V=$R/Studio/video-copy; B=$(git -C $R branch --show-current)
+S=$(cd "$(dirname "$0")" && pwd); O=/tmp/claude-0/s/518830892029/scratchpad; R=/home/user/bubblewoof; V=$R/Studio/video-copy; B=$(git -C $R branch --show-current)
 case "$B" in ""|main|master) echo "NOT SAVED: '$B' is not an own branch"; exit 1;; esac
 L=${CLAUDE_CODE_REMOTE_SESSION_ID:+https://claude.ai/code/session_${CLAUDE_CODE_REMOTE_SESSION_ID#cse_}}
 exec 9>$S/save.lock; flock 9
@@ -18,8 +18,8 @@ mkdir -p $V/cam; take $S/cam $V/cam '*.py' '*.sh' '*.cjs' '*.js' '*.json' '*.npy
 mkdir -p $V/open; [ -d $S/open ] && take $S/open $V/open '*.py' '*.sh'
 mkdir -p $V/whirl; [ -d $S/whirl ] && take $S/whirl $V/whirl '*.py' '*.sh' '*.npz'
 mkdir -p $V/bridge; [ -d $S/bridge ] && take $S/bridge $V/bridge '*.py' '*.sh' '*.npz' '*.npy' '*.json'
-mkdir -p $V/vace; for d in $S/vace $S/../vace; do [ -d $d ] && { take $d $V/vace '*.py' '*.sh' 'creep.npy'; mkdir -p $V/vace/strip; cp -p $d/strip/still_low*.png $V/vace/strip/ 2>/dev/null; break; }; done
-for n in coin gold edge tall; do mkdir -p $V/$n; for d in $S/$n $S/../$n; do [ -d $d ] && { take $d $V/$n '*.py' '*.sh' '*.npy' '*.json'; for q in new.png thinp.npz lowA.npy passby.npz; do [ -f $d/$q ] && cp -p $d/$q $V/$n/; done; break; }; done; done
+mkdir -p $V/vace; for d in $S/vace $S/../vace; do [ -d $d ] && { take $d $V/vace '*.py' '*.sh' 'creep.npy'; mkdir -p $V/vace/strip; cp -p $d/strip/still_low*.png $V/vace/strip/ 2>/dev/null; [ -f $d/words.pt ] && cp -p $d/words.pt $V/vace/; break; }; done
+for n in coin gold edge tall; do mkdir -p $V/$n; for d in $S/$n $S/../$n; do [ -d $d ] && { take $d $V/$n '*.py' '*.sh' '*.npy' '*.json'; for q in new.png thinp.npz lowA.npy passby.npz still.npy; do [ -f $d/$q ] && cp -p $d/$q $V/$n/; done; break; }; done; done
 mkdir -p $V/sd; for d in $S/sd $S/../sd; do [ -d $d ] && { take $d $V/sd '*.py' '*.sh'; break; }; done
 cp $S/get-sdk.sh $S/save.sh $S/stock.sh $S/setup.sh $V/ 2>/dev/null; cp $S/apk/same.py $V/cut/ 2>/dev/null
 [ "$S" = "$O" ] || grep -rlIF "$S" $V --include='*.py' --include='*.sh' --include='*.cjs' --include='*.js' --include='*.json' --include='*.html' | xargs -r sed -i "s|$S|$O|g"

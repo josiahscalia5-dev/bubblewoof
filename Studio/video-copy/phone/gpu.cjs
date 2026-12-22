@@ -3,7 +3,7 @@
 //   xvfb-run -a node gpu.cjs                            this computer's browser
 //   xvfb-run -a node gpu.cjs .../chrome-linux64/chrome  another version, e.g. 113 like the simulated phone's web view: https://storage.googleapis.com/chrome-for-testing-public/113.0.5672.0/linux64/chrome-linux64.zip
 'use strict';const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),path=require('path');
-const WEB=process.env.WEB||'/home/user/bubblewoof/Game/web',W='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/',C=W+'cut/';
+const WEB=process.env.WEB||'/home/user/bubblewoof/Game/web',W='/tmp/claude-0/s/518830892029/scratchpad/',C=W+'cut/';
 const map={'art/tunnel.mp4':W+'r1/stage/quick.webm','art/tube.mp4':W+'r2/stage/tube.webm','art/landing.mp4':C+'landing.webm','art/whirlpool.mp4':C+'whirlpool.webm','art/turn.mp4':C+'turn.webm'};
 const T={html:'text/html',js:'application/javascript',webp:'image/webp',png:'image/png',ttf:'font/ttf',webm:'video/webm'};
 (async()=>{

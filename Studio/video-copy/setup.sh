@@ -10,6 +10,7 @@ put room r2; put room1 r1; put stage r2/stage; put turn turn; put cam cam; put t
 cp -p "$H"/{save.sh,stock.sh,get-sdk.sh} "$W"/; say "tools copied to $W"
 if [ "$W" != "$O" ] || [ "$R" != /home/user/bubblewoof ]; then
   grep -rlIE "$O|/home/user/bubblewoof" "$W" --include='*.py' --include='*.sh' --include='*.cjs' --include='*.js' --include='*.json' --include='*.html' 2>/dev/null | grep -v '/pylib/' | xargs -r sed -i "s|$O|$W|g;s|/home/user/bubblewoof|$R|g"
+  sed "s|/home/user/bubblewoof|$R|g" "$H"/save.sh > "$W"/save.sh      # it must keep the usual path (O), or every save writes this machine's folder into the tools
 fi
 command -v ffmpeg >/dev/null || { apt-get update -qq && apt-get install -y -qq ffmpeg imagemagick >/dev/null; }
 command -v montage >/dev/null || apt-get install -y -qq imagemagick >/dev/null || true

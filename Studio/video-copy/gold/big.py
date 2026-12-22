@@ -1,5 +1,5 @@
 # big.py out.jpg zoom x y w h pictures... : a part of the finished picture, enlarged, before | after
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/gold')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/gold')
 from gold import *
 z=float(sys.argv[2]);x0,y0,w,h=[float(v) for v in sys.argv[3:7]];want=[int(v) for v in sys.argv[7:]];R=[]
 def cut(o):

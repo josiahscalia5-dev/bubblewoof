@@ -1,5 +1,5 @@
 # around.py : the scenery goes on round the owner's start picture, for phones that are taller or wider than it. Nothing of the picture itself is changed.
-import sys;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r2")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
 from rl import *
 A=cv2.imread('menu.png').astype(np.float32)/255;H0,W0=A.shape[:2];MX=260;MY=300
 ss=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))

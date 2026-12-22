@@ -1,5 +1,5 @@
 # ringlook.sh x pictures(10)... : ring moments steered to x above, the untouched video below -> a3.jpg (first five) b3.jpg (last five)
-T=/tmp/claude-0/s/336304574931/scratchpad/bw/bw; cd $T/edge; x=$1; shift
+T=/tmp/claude-0/s/518830892029/scratchpad; cd $T/edge; x=$1; shift
 (COLS=10 bash zoomlook.sh $T/edge/a1.jpg $x 480 860 0 1000 "$@" & COLS=10 bash zoomlook.sh $T/edge/a2.jpg 0 480 860 0 1000 "$@" & wait)
 python3 -I -c "
 import sys;sys.path.insert(0,'$T/bw/pylib')

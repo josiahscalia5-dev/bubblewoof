@@ -1,6 +1,6 @@
 # ask.py : ask(img_bgr, mask, prompt, seed..) -> painted picture, from the painter that runs in the background (serve.py). Works with any python that has cv2
 import os,json,time,sys
-D='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/sd'
+D='/tmp/claude-0/s/518830892029/scratchpad/sd'
 def put(cv2,name,img,mask,prompt,**k):
     J=D+'/jobs';os.makedirs(J,exist_ok=True);a,b,o=[f'{J}/{name}.{v}.png' for v in ('img','mask','out')]
     if os.path.exists(o):os.remove(o)

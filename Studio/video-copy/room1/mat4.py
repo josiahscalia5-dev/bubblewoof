@@ -1,6 +1,6 @@
 # mat4.py model threads outdir f f f f ...   four pictures of him per run (2x2), box around him in native px
 import sys,time
-S='/tmp/claude-0/s/336304574931/scratchpad/bw/bw'
+S='/tmp/claude-0/s/518830892029/scratchpad'
 sys.path.insert(0,S+'/pylib')
 import cv2,numpy as np,onnxruntime as ort
 X0,Y0,X1,Y1=80,380,400,700              # 320 x 320 native px around him, always

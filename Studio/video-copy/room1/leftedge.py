@@ -1,9 +1,9 @@
 # leftedge.py [test] : pictures 20..47 of room 1: the gold ring of the glass tube, carried along above the video at the left, has small teeth: they are rounded off (median filter, only there)
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 import tall
 from tall import *
-T='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/';test=len(sys.argv)>1;r=[]
+T='/tmp/claude-0/s/518830892029/scratchpad/';test=len(sys.argv)>1;r=[]
 for t in range(20,48):
     n=f'ext/{t:03d}.png';b=f'ext_l/{t:03d}.png'
     if not test:

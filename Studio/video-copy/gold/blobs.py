@@ -1,5 +1,5 @@
 # blobs.py look|job|take : the brown glassy shapes left and right of him in the laundry room (three times, before a big gold button) are painted over with water by the film painter
-import sys,os,json,time;D='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/';sys.path.insert(0,D+'bw/pylib');sys.path.insert(0,D+'vace')
+import sys,os,json,time;D='/tmp/claude-0/s/518830892029/scratchpad/';sys.path.insert(0,D+'bw/pylib');sys.path.insert(0,D+'vace')
 import cv2,numpy as np
 from film import job,take,J
 Y0,Y1=336,640

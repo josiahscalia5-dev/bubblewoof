@@ -1,5 +1,5 @@
 # film.py : hands pieces of the opening to the film painter and takes them back. TOP = 104 film pixels above, LOW = 168 below the 480x848 film
-import sys,os,json,time;D='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/';sys.path.insert(0,D+'bw/pylib')
+import sys,os,json,time;D='/tmp/claude-0/s/518830892029/scratchpad/';sys.path.insert(0,D+'bw/pylib')
 import cv2,numpy as np
 TOP,LOW=104,168;UP=D+'bw/open/up/%04d.png';J=D+'vace/jobs/'
 SM=np.zeros((848,480),np.uint8);SM[26:54,20:50]=255;SM[812:836,318:476]=255              # the two signs (AI, KlingAI): hidden from the painter, they stay in the film

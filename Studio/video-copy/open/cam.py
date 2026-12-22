@@ -1,5 +1,5 @@
 # cam.py : how the camera moves from picture to picture in the opening films (shift, growth, turn; how many points agree) -> cam.npz  (row = 1..228 girl, 229..398 the film whirlpool.mp4)
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/open')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/open')
 from join import *
 def P(n):return cv2.imread(f'{S}/open/girl/{n:04d}.png' if n<=228 else f'{S}/open/film/{n-228:04d}.png')
 def fit(n):

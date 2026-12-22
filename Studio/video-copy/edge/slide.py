@@ -1,12 +1,12 @@
 # slide.py part parts [first last] : Room 1: the gold buttons beside him never belong to his wave. The wave's mask was cut with a straight line that ran through the near button's lower edge and its reflection; when he steers,
 #   that bit slid along with the wave as a brown sliver. Near a button everything gold (and the button itself, unless foam covers it) leaves the mask, and the hidden world shows the owner's own picture there.
 #   cw/NNN.png, cw/NNN_m.png (the state before is kept in edge/cw_before/)
-import sys,os;sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/pylib");sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1");os.chdir("/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
+import sys,os;sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/pylib");sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1");os.chdir("/tmp/claude-0/s/518830892029/scratchpad/r1")
 import cv2,numpy as np
 import btnfit
 from world import xx,yy
 from pack import hm,HX,HY
-OLD='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/edge/cw_before/';os.makedirs(OLD,exist_ok=True);ss=lambda a,b,v:np.clip((v-a)/(b-a),0,1)**2*(3-2*np.clip((v-a)/(b-a),0,1))
+OLD='/tmp/claude-0/s/518830892029/scratchpad/edge/cw_before/';os.makedirs(OLD,exist_ok=True);ss=lambda a,b,v:np.clip((v-a)/(b-a),0,1)**2*(3-2*np.clip((v-a)/(b-a),0,1))
 B=np.load('btnfit.npy');cv2.setNumThreads(1)
 def zone(f,E,shape):
     """E = the film on the clean world's pixels (0..1)"""

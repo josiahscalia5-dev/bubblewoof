@@ -1,5 +1,5 @@
 # up.py part parts [first last] : the pictures of the opening (1-228 girl, 229-398 whirlpool.mp4) sharpened like the rooms (Real-ESRGAN general v3), 720 wide -> up/NNNN.png
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/open')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/open')
 from cam import *
 import onnxruntime as ort,time
 if __name__=='__main__':

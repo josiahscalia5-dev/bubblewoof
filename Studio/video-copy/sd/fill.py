@@ -3,7 +3,7 @@ import os,sys,time
 os.environ.setdefault('HF_HUB_OFFLINE','1')
 import numpy as np,torch,cv2
 from PIL import Image
-D='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/sd'
+D='/tmp/claude-0/s/518830892029/scratchpad/sd'
 class Fill:
     def __init__(s,threads=4,lcm=True):
         from diffusers import StableDiffusionInpaintPipeline,LCMScheduler,DPMSolverMultistepScheduler

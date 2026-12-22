@@ -1,5 +1,5 @@
 # zoom.py out.jpg top|low x y w h z pictures... : a piece of the finished tall picture enlarged (720x1680 pixels)
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/tall')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/tall')
 from tall import *
 x,y,w,h=map(int,sys.argv[2:6]);z=float(sys.argv[6]);R=[]
 for n in map(int,sys.argv[7:]):

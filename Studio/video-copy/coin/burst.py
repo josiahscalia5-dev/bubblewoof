@@ -1,9 +1,9 @@
 # burst.py : the owner's own burst as stamps for the game: 'lit' (the big button when it lights up, picture 44 of the video) and 'star' (one golden sparkle, picture 55) -> into art/bits.webp
 #   lit at (1024,0) 256x192, star at (1280,0) 128x128 of the atlas (premultiplied by the game when it loads; the file holds plain colours with alpha)
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/pylib')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/pylib')
 import cv2,os,numpy as np
 from PIL import Image
-W='/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1/';ART='/home/user/bubblewoof/Game/web/art/bits.webp';ss=lambda a,b,v:np.clip((v-a)/(b-a),0,1)**2*(3-2*np.clip((v-a)/(b-a),0,1))
+W='/tmp/claude-0/s/518830892029/scratchpad/r1/';ART='/home/user/bubblewoof/Game/web/art/bits.webp';ss=lambda a,b,v:np.clip((v-a)/(b-a),0,1)**2*(3-2*np.clip((v-a)/(b-a),0,1))
 def cut(f,cx,cy,rx,ry,w,h):
     """the film round (cx,cy), +-rx, +-ry film pixels, as w x h picture (0..1, rgb)"""
     im=cv2.imread(W+f'ext/{f:03d}.png');K=im.shape[1]/576;x=(cx-rx+(np.arange(w)+.5)/w*2*rx+48)*K-.5;y=(cy-ry+(np.arange(h)+.5)/h*2*ry+104)*K-.5
@@ -30,4 +30,4 @@ if __name__=='__main__':
     c=np.zeros((192,1024,3),np.float32)+np.array([.03,.48,.70],np.float32);c[:,512:]=[.8,.3,.5];S=[]
     for x0 in (0,512):
         c[:,x0:x0+256]=c[:,x0:x0+256]*(1-lit[...,3:])+lit[...,:3]*lit[...,3:];c[32:160,x0+290:x0+418]=c[32:160,x0+290:x0+418]*(1-star[...,3:])+star[...,:3]*star[...,3:]
-    cv2.imwrite('/tmp/claude-0/s/336304574931/scratchpad/bw/bw/coin/burst.jpg',cv2.resize((c[...,::-1]*255).astype(np.uint8),None,fx=1.8,fy=1.8,interpolation=cv2.INTER_CUBIC),[1,93])
+    cv2.imwrite('/tmp/claude-0/s/518830892029/scratchpad/coin/burst.jpg',cv2.resize((c[...,::-1]*255).astype(np.uint8),None,fx=1.8,fy=1.8,interpolation=cv2.INTER_CUBIC),[1,93])

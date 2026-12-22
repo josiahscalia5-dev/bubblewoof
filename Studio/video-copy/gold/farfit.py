@@ -1,5 +1,5 @@
 # farfit.py : middle, half width and half height of the big buttons while they are still far away (they also spin there) -> far.npy, sheet far.jpg
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/gold')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/gold')
 from gold import *
 import gold
 O=[];R=[];w0=sorted({f for t in FAR for f in range(t[0][0],t[-1][0]+1)})

@@ -1,7 +1,7 @@
 # ringfit.py : circle (middle, radius of its yellow line) of every rainbow ring in every picture -> rings.npy [ring, picture, cx, cy, r]
 # 1/r falls evenly from picture to picture, so the circle is known too when it has just left the video.
 import sys
-sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r1")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from rl import *
 SPAN=[(168,186),(207,219),(224,237),(254,260),(264,275),(280,292)]             # pictures where each ring is big enough and still in the video
 def yellow(f):

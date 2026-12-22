@@ -1,6 +1,6 @@
 # mat1.py threads pictures... : him (lying) cut out, one picture per run (for the ones where four per run failed); a square round him, saved like mat4.py's
 import sys,time
-S='/tmp/claude-0/s/336304574931/scratchpad/bw/bw'
+S='/tmp/claude-0/s/518830892029/scratchpad'
 sys.path.insert(0,S+'/pylib')
 import cv2,numpy as np,onnxruntime as ort
 th=int(sys.argv[1]);o=ort.SessionOptions();o.intra_op_num_threads=th;o.inter_op_num_threads=1;o.log_severity_level=3;o.enable_cpu_mem_arena=False;o.enable_mem_pattern=False

@@ -1,6 +1,6 @@
 # pack.py out.mp4 [first last] : all layers of the room side by side in one video file, with its numbers and its own sound inside
 import sys,json,subprocess
-sys.path.insert(0,"/tmp/claude-0/s/336304574931/scratchpad/bw/bw/r2")
+sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r2")
 from rl import *
 import geo;G=geo.G
 PW,PH=1920,1088

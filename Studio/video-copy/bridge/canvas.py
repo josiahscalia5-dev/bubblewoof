@@ -1,5 +1,5 @@
 # canvas.py : the wide picture (K=1): the film's place (cam/ext/184, columns 0..CUT) | a gap of GAP columns | Room 1's first picture without him and his wake -> canvas.png, canvas_m.png (white = to be painted)
-import sys;sys.path.insert(0,'/tmp/claude-0/s/336304574931/scratchpad/bw/bw/cam')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/cam')
 from cl import *
 CUT,GAP=408,160
 def new():

@@ -1,6 +1,6 @@
 # the ceiling above the video's picture, filled in by LaMa (free), in two overlapping pieces
 import sys
-S='/tmp/claude-0/s/336304574931/scratchpad/bw/bw';sys.path.insert(0,S+'/pylib')
+S='/tmp/claude-0/s/518830892029/scratchpad';sys.path.insert(0,S+'/pylib')
 import cv2,numpy as np,onnxruntime as ort
 o=ort.SessionOptions();o.intra_op_num_threads=4;o.log_severity_level=3;o.enable_cpu_mem_arena=False
 s=ort.InferenceSession(f'{S}/dl/m_lama/model.onnx',o,providers=['CPUExecutionProvider']);names=[i.name for i in s.get_inputs()]
