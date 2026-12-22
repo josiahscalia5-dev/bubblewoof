@@ -9,7 +9,7 @@ def sharp(im):
 def drops_out(W):
     """two squashed drops that stand still on the water beside his hat"""
     sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/open');from plate import sess,lama
-    x,y=600,680;q=(W[y:y+512,x:x+512]*255+.5).astype(np.uint8);k=np.zeros((512,512),np.uint8);k[905-y:965-y,805-x:935-x]=1;p=q.copy();p[k>0]=0;r=lama(sess(4),p,k).astype(np.float32)/255;a=lp(k.astype(np.float32),2.)[...,None];a=np.maximum(a,k[...,None]*1.)
+    x,y=600,680;q=(W[y:y+512,x:x+512]*255+.5).astype(np.uint8);k=np.zeros((512,512),np.uint8);k[900-y:968-y,805-x:1010-x]=1;p=q.copy();p[k>0]=0;r=lama(sess(4),p,k).astype(np.float32)/255;a=lp(k.astype(np.float32),2.)[...,None];a=np.maximum(a,k[...,None]*1.)
     W=W.copy();cv2.imwrite('dr.jpg',np.hstack([q,(r*255).astype(np.uint8)]),[1,92]);W[y:y+512,x:x+512]=W[y:y+512,x:x+512]*(1-a)+r*a;return W
 if __name__=='__main__':
     seed=sys.argv[1] if len(sys.argv)>1 else '1';f=lambda p:cv2.imread(p).astype(np.float32)/255

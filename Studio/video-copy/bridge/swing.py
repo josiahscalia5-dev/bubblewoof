@@ -29,7 +29,7 @@ def back2(n):
     if p>0:                                                                                           # Room 1 begins to live
         X=xx-sh*law(yy);R=at(live(p),X,yy);k=ss(-44,-26,X)[...,None];P=P*(1-k)+R*k
     q=old(n);o=grade(rd(f'ext/{min(n,206)}.png'),q);nn=ss(184,197,n)                                    # the film's own living water near him goes over into Room 1's calm water in time, not with an edge
-    nn=np.maximum(nn,ss(184.5,188.5,n)*ss(290,350,xx)*ss(585,640,yy))[...,None]                         # the foam clouds beside him dissolve a little earlier (their lower edge is cut off straight in the film)
+    nn=np.maximum(nn,ss(184.5,189.,n)*ss(170,470,xx+(yy-640)*.45)*ss(560,670,yy))[...,None]                         # the foam clouds beside him dissolve a little earlier (their lower edge is cut off straight in the film)
     if n<=N0:seam=1-ss(CUT-60,CUT-20,u);near=np.maximum(ss(505,600,yy),seam);O=P*(1-near[...,None])+o*near[...,None]
     elif p==0:near=(ss(490,590,yy)*(1-ss(204,205,n)))[...,None];O=P*(1-near)+(o*(1-nn)+C0*nn)*near
     else:O=P*(1-ss(600,684,yy)[...,None])+C0*ss(600,684,yy)[...,None]
@@ -39,10 +39,16 @@ def back2(n):
         if p>0:e=ss(520,600,yy)[...,None];E=E*e+P*(1-e)                                               # above him it is the same picture anyway
         O=O*(1-k)+E*k
     return O.clip(0,1)
+_dis=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM);_dis.setFinestScale(1)
+def morph(F,R,e):
+    """the drawn him becomes the real him: both are bent towards each other while one goes over into the other, so no double outline is seen"""
+    bg=np.array([.72,.55,.10],np.float32);g=lambda P:cv2.cvtColor(((P[...,:3]+bg*(1-P[...,3:])).clip(0,1)*255).astype(np.uint8),cv2.COLOR_BGR2GRAY);y0,y1=int((330+MT)*K),int((720+MT)*K);f=np.zeros(F.shape[:2]+(2,),np.float32)
+    f[y0:y1]=cv2.GaussianBlur(_dis.calc(g(F)[y0:y1],g(R)[y0:y1],None),(0,0),5.);cy_,cx_=np.mgrid[0:F.shape[0],0:F.shape[1]].astype(np.float32);t=lambda P,k:cv2.remap(P,cx_+k*f[...,0],cy_+k*f[...,1],cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
+    return (t(F,-e)*(1-e)+t(R,1-e)*e).clip(0,1)
 def shot2(n):
     if n>=N9:return room(n-P0,False)
     P=back2(n);F=him2(n);e=ss(208.5,214.8,n);q=old(n);P=ground(P,F,q)
-    if e>0:F=F*(1-e)+real(n-P0)*e
+    if e>0:F=morph(F,real(n-P0),e)
     O=foam(P*(1-F[...,3:])+F[...,:3],F,q)
     if n>210:w=ss(210,215,n);O[80:336,:256]=O[80:336,:256]*(1-w)+room(n-P0,False)[80:336,:256]*w
     return O.clip(0,1)
