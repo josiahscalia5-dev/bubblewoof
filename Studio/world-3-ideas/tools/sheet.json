@@ -1,0 +1,68 @@
+{
+ "top": 104,
+ "title": "What should World 3 be?",
+ "rows": [
+  {
+   "head": 58,
+   "headtext": "What you already have",
+   "foot": 128,
+   "pics": [
+    {
+     "file": "/tmp/claude-0/s/248242175845/scratchpad/ref/w1.png",
+     "t": "World 1",
+     "s": [
+      "pink knitted tunnel"
+     ]
+    },
+    {
+     "file": "/tmp/claude-0/s/248242175845/scratchpad/ref/w2.png",
+     "t": "World 2",
+     "s": [
+      "deep blue water,",
+      "socks floating past"
+     ]
+    },
+    {
+     "file": "/tmp/claude-0/s/248242175845/scratchpad/ref/menu916.png",
+     "t": "Your start screen",
+     "s": [
+      "see the castle",
+      "and the moon?"
+     ]
+    }
+   ]
+  },
+  {
+   "head": 70,
+   "headtext": "Three ideas for World 3",
+   "foot": 132,
+   "pics": [
+    {
+     "file": "/tmp/claude-0/s/248242175845/scratchpad/paint/out/1-kingdom.png",
+     "t": "1  The Kingdom",
+     "s": [
+      "where all lost socks go",
+      "my pick: 9.5 / 10"
+     ],
+     "star": 1
+    },
+    {
+     "file": "/tmp/claude-0/s/248242175845/scratchpad/paint/out/2-dryer.jpg",
+     "t": "2  Golden Dryer",
+     "s": [
+      "warm, soft and shiny",
+      "8.5 / 10"
+     ]
+    },
+    {
+     "file": "/tmp/claude-0/s/248242175845/scratchpad/paint/out/3-meadow.jpg",
+     "t": "3  Fresh Meadow",
+     "s": [
+      "sunny and green",
+      "7 / 10"
+     ]
+    }
+   ]
+  }
+ ]
+}

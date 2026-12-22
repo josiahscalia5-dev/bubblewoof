@@ -6,9 +6,17 @@ Newest branch: `claude/hopeful-wright-wubq70` (since 22 Dec, 22:58 UTC; it carri
 
 Word for word: "I'm just trying to figure out what the third world should be on the next one. I don't know what it should look like, and I'm having difficulty trying to figure out what it should be."
 
-IN PROGRESS (23:16 UTC): three ideas are being painted (kingdom, dryer, meadow; my pick is the kingdom). A first rough look of the kingdom was sent to the owner at 23:15 UTC (`Studio/world-3-ideas/first-rough-look.jpg`). Still to come: the three
-finished pictures, the overview, the end picture for KLING. The prompt is ready (`Studio/for-kling/world-3-kingdom-part-1-prompt-5-seconds.txt`). Everything is explained in `Studio/world-3-ideas/README.md`. **After that the owner chooses.** If the owner takes
-another idea or changes something: new end picture with the tools named in that README, new prompt, send both. Nothing of World 3 is in the game. The start of the tunnel (below) is still NOT repaired; it was not touched in this session.
+A little later the owner wrote (dictated, not quite clear): "Let's do the next world look like". That is not a choice yet.
+
+**DONE and sent (22 Dec, 23:15 to 23:40 UTC), now WAITING FOR THE OWNER'S CHOICE:** three ideas with pictures: **1 the Kingdom of Lost Socks (my pick, 9.5), 2 the Golden Dryer (8.5), 3 the Fresh Meadow (7)**. Everything is explained in
+`Studio/world-3-ideas/README.md` (pictures, why, how it goes on, tools). For idea 1 the whole KLING set is ready and was sent: `Studio/for-kling/world-3-start-picture.png`, `Studio/for-kling/world-3-kingdom-end-picture.png`,
+`Studio/for-kling/world-3-kingdom-part-1-prompt-5-seconds.txt` (5 seconds, start AND end picture, smallest setting: 480p / Draft).
+
+What happens next:
+- **The owner says "1" or sends the KLING video of the kingdom:** go on with step 1 of "PAUSED BY THE OWNER" below (save the video in `Studio/originals/`, look at it, then piece 2: through the golden gate into the great hall).
+- **The owner takes 2, 3, a mix, or changes something:** make a new end picture (tools and commands in that README) and a new prompt, send both.
+- Nothing of World 3 is in the game. Build it only after the owner has chosen AND sent the finished KLING video.
+- The scenery jump at the start of the tunnel (0:00 to 0:04, "NEWEST ORDER" below) is still NOT repaired. It was not touched in this session; the owner was told so.
 
 ## PAUSED BY THE OWNER (22 Dec, 20:15 UTC): "Well, you might as well pause everything till I give you the kling video."
 
