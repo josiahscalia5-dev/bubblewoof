@@ -46,7 +46,7 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 - [x] **New app with that built (08:25 UTC, same test key, goes over the older ones) and sent to the owner: this is the one to use.**
 - [ ] Honest scores out of 10 for the owner in the closing message.
 
-## What I am doing at this moment (22 Dec, 12:46 UTC)
+## What I am doing at this moment (22 Dec, 12:58 UTC)
 
 The owner played the app on their real phone and sent a recording (not in this repository: it shows private things of their phone). It runs evenly there. Then new wishes came. In this order:
 
@@ -68,16 +68,13 @@ The owner played the app on their real phone and sent a recording (not in this r
 > swimming through the real world, the real game, somehow make it where the real game and the video doesn't look like it's cut off. And make it connected where it looks clean. And same for the rest of the
 > game, if there's any issues that I just mentioned right now.
 
-4. [ ] **0:20 = the second half of the camera turn** (`cam/comp.py`, whirlpool numbers 186 to 202): there Room 1's world was laid over the film's world with a soft upright edge that travels to the left,
-      faster than the walls: it looked like a wipe. New (tools in `bridge/`): one wide picture of the place (film's wall and window | a painted piece in between | Room 1's first picture, without his wake), and the
-      camera swings over it as over one real place; his wake grows behind him while he starts to swim; the water goes slowly from turquoise to the game's blue.
-      State 12:45 UTC: `canvas.py`, `paint1.py`, `calm0.py`, `wide.py`, `way2.py` (the turn is 8 pictures longer now: 72 instead of 64, pictures 154 to 225, softer landing), `sign.py`, `swing.py` are done, the
-      result looks like one place, no edge and no double picture any more (`bash bridge/look.sh s.jpg 232 11 182 184 ...` makes the pictures and lays them out). Next: `wall2.py` paints the wall above the video
-      without the visible row at y = 0 (pieces 168 and 180), then `cam/topwall.py all 0 1`, `cam/comp.py` 154..183, `bridge/wide.py`, `bridge/swing.py 0 1`; then sound (`cam/sound.py`, 72/24 s instead of 64/24),
-      `cam/pack.sh` (72 pictures) -> `Game/web/art/turn.mp4`, `cut/turn.webm`, `cut/mv/turn/`, and 64 -> 72 in `Game/test/ride.cjs` lines 112 and 127.
-5. [ ] **The girl's video fills the whole phone**: all opening pictures (228 girl + 170 `whirlpool.mp4`) sharpened like the rooms (`open/up.py` -> `open/up/`), and above and below real scenery instead of the
-      blurred mirror image. Content untouched. New free tool for painting what no picture shows: Stable Diffusion (`sd/`, model dreamshaper-8-inpainting + LCM, licence CreativeML OpenRAIL-M: results may be used
-      in a paid app; `sd/get2.sh`, `sd/fill.py`). First try on picture 1: very good. The camera's way is measured in `open/cam.npz` (`open/cam.py`).
+4. [x] **0:20 = the second half of the camera turn: done (12:58 UTC), picture sent to the owner.** Before, Room 1's world was laid over the film's world with a soft upright edge: it looked like a wipe. Now there is one
+      wide picture of the place (film's wall and window | a painted piece | Room 1's first picture, without his wake), and the camera swings over it as over one real place; his wake grows behind him while he starts
+      to swim; the water goes slowly from turquoise to the game's blue; the drawn him bends into the real him without a double outline. `turn.mp4` has 72 pictures now (3.0 s, before 64). Tools: `bridge/` (order:
+      `canvas.py`, `paint1.py`, `calm0.py`, `wall2.py`, `cam/topwall.py all i 3`, `cam/comp.py i 4 154..180`, `sign.py`, `wide.py 1`, `way2.py` + `cam/fig.cjs`, `swing.py i 4`, `cam/sound.py turn.wav`, `cam/pack.sh`).
+5. [ ] **The girl's video fills the whole phone** (in work now): all opening pictures (228 girl + 170 `whirlpool.mp4`) are sharpened like the rooms (`open/up.py` -> `open/up/`, 398 done), and above and below them comes real scenery
+      instead of the blurred mirror image. Content untouched. What the camera shows a moment earlier or later goes there (camera's way: `open/cam.py` -> `open/cam.npz`), only the rest is painted with the free painter (`sd/`,
+      dreamshaper-8-inpainting + LCM, licence CreativeML OpenRAIL-M: results may be used in a paid app). The new films are to be 864x1680 like `turn.mp4`; then `story.js frame()` shows them without `runOn` and `wall`.
 **Next message of the owner (12:26 UTC), word for word:**
 
 > And also make sure that the entire game, you know, the yellow coins when the pink character tries to go by them or whatever, the yellow coins. Make sure the yellow coins look okay, not blurry, and make sure
