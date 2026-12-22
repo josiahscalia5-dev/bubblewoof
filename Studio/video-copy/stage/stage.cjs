@@ -76,8 +76,9 @@ async function open({w=400,h=867,dpr=2,tube=process.env.TUBE,tunnel=process.env.
         const k=document.createElement('canvas'),kc=k.getContext('2d'),N=count[name];let mt=0,on=false,cur=-1,busy=null;
         const get=async()=>{const n=Math.min(N-1,Math.floor(mt*24+1e-6));if(n===cur)return;const b=await createImageBitmap(await (await fetch('/movie/'+name+'/'+String(n+1).padStart(4,'0')+'.jpg')).blob());if(cur<0){k.width=b.width;k.height=b.height}kc.drawImage(b,0,0);b.close();cur=n};
         await get();
-        Object.assign(k,{readyState:4,seeking:false,videoWidth:k.width,videoHeight:k.height,muted:false,src:'x',duration:N/24,play(){on=true;return Promise.resolve()},pause(){on=false},error:null,name});
-        Object.defineProperties(k,{currentTime:{get:()=>mt,set:v=>{mt=v}},ended:{get:()=>mt>=N/24-1e-6},paused:{get:()=>!on}});
+        Object.assign(k,{readyState:4,seeking:false,videoWidth:k.width,videoHeight:k.height,muted:false,duration:N/24,play(){on=true;return Promise.resolve()},pause(){on=false},error:null,name});
+        let src='x';k.removeAttribute=()=>{src=''};k.load=()=>{if(!src){on=false;mt=0;k.readyState=0}};      // closed and opened again, like a video
+        Object.defineProperties(k,{src:{get:()=>src,set:v=>{src=v;k.readyState=v?4:0}},currentTime:{get:()=>mt,set:v=>{mt=v}},ended:{get:()=>mt>=N/24-1e-6},paused:{get:()=>!on}});
         k.go=async dt=>{if(on)mt=Math.min(N/24,mt+dt);if(!window.skim)await get()};films.push(k);
       }
       app.movies=films;app.video=films[0];window.movie=async dt=>{for(const f of films)await f.go(dt)};

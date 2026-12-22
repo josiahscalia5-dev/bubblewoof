@@ -1,10 +1,10 @@
 # Continue here
 
 For the next Claude session (any account). Everything needed is in this repository on the branch
-`claude/exciting-einstein-2vx787`. Read this file first, then go on with "What to do next".
-It is saved to GitHub every few minutes while a session is working.
+`claude/funny-davinci-kepcxi` (it carries on from `claude/exciting-einstein-2vx787`). Where the work stands right now and the next
+step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a session is working.
 
-**Say to the new session:** "Open the branch `claude/exciting-einstein-2vx787`, read `CONTINUE-HERE.md` and go on."
+**The owner only has to say "continue" in the other account.**
 
 ## Rules from the owner (these beat everything else)
 
@@ -55,14 +55,15 @@ It is saved to GitHub every few minutes while a session is working.
 | First screen | Done: the owner's own picture, byte for byte, water and three bubbles move gently (`front.js`) |
 | Opening movie | The owner's own film, all 228 pictures untouched, starts right after Play, full width shown |
 | Whirlpool | The owner's own film, pictures 0–152 untouched (cut without re-saving) |
-| Camera round him | Being made new: scenery from the owner's whirlpool video (pictures 153 to about 200), he sits in front of it |
-| ROOM 1 rainbow tunnel | OK given. Being prepared like Room 2, pictures 0 to about 311, then Room 2 takes over at the golden doorway |
-| ROOM 2 laundry tube | Loved by the owner. Only the two small fixes (buttons, sitting in the jump) |
-| Ending | Still the old one, on purpose |
+| Camera round him | Done: scenery from the owner's whirlpool video, clean and sharp, he sits in front of it. Ends on ROOM 1's first picture |
+| ROOM 1 rainbow tunnel | Done: the owner's video, pictures 12 to 330, steer, jump, gold buttons, splash at six rainbow rings |
+| Golden doorway | Done: ROOM 1 goes over into ROOM 2 while everything keeps moving |
+| ROOM 2 laundry tube | Loved by the owner. Small gold buttons added, he stays sitting in the jump. Nothing else changed |
+| Clock | 0:32 for both rooms, the ride takes 27.8 s |
+| Pause, Time's up | Show the place in the new rooms where he was. The four old rooms are out of the game |
+| Ending | Still the old one, on purpose. The owner will make a new ending movie |
 
-Order of work: 1. the three fixes. 2. Room 1 with the same tools (`Studio/video-copy/README.md`). 3. Join, clock for both rooms, old rooms out,
-new Pause and Time's up pictures. 4. One recording of the whole game (`stage/record.cjs`, `stage/mix.cjs`) and the test APK with easy steps.
-5. Tests, old notes, `SHA256SUMS`, honest scores out of 10.
+What comes next stands in `Studio/video-copy/NOW.md`.
 
 Also tell the owner: the small gold buttons (worth 1) are an addition, `plan.json` can switch them off; the giant buttons are the video's own.
 The strips above and below the video on tall phones are made here. One whirlpool upload arrived empty (0 bytes). The whirlpool video still has
@@ -72,9 +73,9 @@ repository is public. Nothing has been seen on a real phone yet.
 ## Files
 
 - `Game/web/` the game. `story.js` opening films and first screen effects, `room.js` the ride made from a prepared video, `app.js` screens.
-- `Game/web/art/` one file per video: `landing.mp4`, `whirlpool.mp4`, `turn.mp4`, `tube.mp4`.
+- `Game/web/art/` one file per video: `landing.mp4`, `whirlpool.mp4`, `turn.mp4`, `tunnel.mp4` (ROOM 1), `tube.mp4` (ROOM 2).
 - `Studio/originals/` the owner's clean videos. `Studio/video-copy/` all tools that prepare them, with a README.
-- `index.html?old` still opens the four earlier rooms until both new rooms are finished.
+- `Game/test/ride.cjs` and `Game/test/files.cjs` test the rules and the files. The four earlier rooms are only on `main` and in the git history.
 - On the phone a file in `Android/data/com.bubblewashkingdom.ride/files/videos/<name>.mp4` replaces a built-in video.
 
 ## Commands

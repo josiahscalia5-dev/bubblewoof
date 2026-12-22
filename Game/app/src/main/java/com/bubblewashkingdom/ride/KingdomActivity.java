@@ -108,7 +108,8 @@ public final class KingdomActivity extends Activity {
                     int size = own != null ? (int) own.length() : stream.available();
                     int start = 0, end = size - 1;
                     boolean range = false;
-                    // Chromium's media pipeline asks for seekable MP4 byte ranges.
+                    // The video player asks for parts of a file. The web view skips to the beginning
+                    // of the part itself, so it gets the file from its first byte (see FirstBytes).
                     if (type.equals("video/mp4")) {
                         headers.put("Accept-Ranges", "bytes");
                         String bytes = null;
@@ -125,15 +126,9 @@ public final class KingdomActivity extends Activity {
                                 return new WebResourceResponse(type,null,416,"Range Not Satisfiable",headers,
                                         new ByteArrayInputStream(new byte[0]));
                             }
-                            long remaining = start;
-                            while (remaining > 0) {
-                                long n = stream.skip(remaining);
-                                if (n <= 0) { stream.close(); return missing(); }
-                                remaining -= n;
-                            }
                             range = true;
                             headers.put("Content-Range","bytes " + start + "-" + end + "/" + size);
-                            if (end < size - 1) stream = new Slice(stream,end-start+1);
+                            if (end < size - 1) stream = new FirstBytes(stream,end+1);
                         }
                     }
                     headers.put("Content-Length", Integer.toString(end-start+1));
@@ -216,20 +211,6 @@ public final class KingdomActivity extends Activity {
         startupLabel.setText("The washer stopped.\nTap to try again.");
         startup.setOnClickListener(view -> { view.setEnabled(false); recreate(); });
         startup.setVisibility(View.VISIBLE);
-    }
-    private static final class Slice extends java.io.FilterInputStream {
-        private int left;
-        Slice(InputStream input,int count){super(input);left=count;}
-        @Override public int available() throws IOException {return Math.min(left,super.available());}
-        @Override public int read() throws IOException {
-            if(left<=0)return -1;
-            int n=super.read();if(n>=0)left--;return n;
-        }
-        @Override public int read(byte[] buf,int off,int n) throws IOException {
-            if(n==0)return 0;
-            if(left<=0)return -1;
-            int read=super.read(buf,off,Math.min(left,n));if(read>0)left-=read;return read;
-        }
     }
     private static WebResourceResponse missing(){
         return new WebResourceResponse("text/plain","UTF-8",404,"Not Found",new HashMap<>(),new ByteArrayInputStream(new byte[0]));
