@@ -186,7 +186,7 @@
      this.stage=new Program(gl,stageV,stageF);
      this.geo=[B.rectangle(),toyMesh(false),toyMesh(true),liftMesh(),sleeve(true),sleeve(false)].map(m=>new Geometry(gl,m));
    }
-   draw(rd,t,mode){
+   draw(t,mode){
      const gl=this.gl;
      gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);
      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -197,7 +197,7 @@
      const zoom=wide?1.096-.059*pull:1.006+.033*t;
      const travel=wide?21*lift-7+11*(.5-pull):-23*(1-fall)+12*clamp(t/RETURN);
      const pan=wide?8*(pull-.5):0;
-     const p=this.stage.use(rd).vec('uView',[zoom,pan,travel]).vec('uMove',[t,lift,wide?1:0]);
+     const p=this.stage.use().vec('uView',[zoom,pan,travel]).vec('uMove',[t,lift,wide?1:0]);
      const draw=(part,x=0,y=0,k=1,pitch=0,yaw=0,tilt=0)=>{
        p.val('uPart',part).vec('uPlace',[x,y,k]).vec('uPose',[pitch,yaw,tilt]);
        this.geo[part].draw();
@@ -216,11 +216,11 @@
    }
  }
  B.drawLanding=(app,t)=>{
-    const rd=app.paint.stage?app.paint.stage():app.paint;
+    const rd=app.paint.stage();
     if(!rd.arrival)rd.arrival=new Arrival(rd.gl);
     if(t===undefined){rd.gl.bindFramebuffer(rd.gl.FRAMEBUFFER,null);return}   // only getting ready
-    rd.arrival.draw(rd,t,t<TOUCH?0:t<RETURN?1:2);
-    rd.done?.();
+    rd.arrival.draw(t,t<TOUCH?0:t<RETURN?1:2);
+    app.paint.present();
  };
  Object.assign(B,{TOUCH,RETURN,LIFT});
 })(BW);

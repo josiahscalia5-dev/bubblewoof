@@ -313,22 +313,23 @@ vec3 world(vec2 p){
   return mix(film(p),clean(p),m);
 }`;
  const WORLD_V=COMMON+DECODE+`
-out vec2 p;flat out vec4 a,b;
+out vec2 p;flat out vec4 a,b;flat out float near;uniform vec3 uFlow;
 void main(){
   vec2 q=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
   gl_Position=vec4(q*2.-1.,0.,1.);
   p=uView.xy+vec2(q.x,1.-q.y)*uView.zw;
   int f=code();a=texelFetch(D,ivec2(f,0),0);b=texelFetch(D,ivec2(f,1),0);
+  near=pow(uFlow.x,clamp(uFlow.y-float(f),-2.,2.)*uFlow.z);    // how much closer everything has come since this picture
 }`;
  const WORLD_F=COMMON+LOOK+`
-in vec2 p;flat in vec4 a,b;out vec4 color;
+in vec2 p;flat in vec4 a,b;flat in float near;out vec4 color;
 uniform vec2 uPast[14],uWake;uniform float uRest,uStep,uTilt,uMirror,uFade;
 vec2 past(float n){float k=clamp(n/uStep,0.,12.999);int i=int(k);return mix(uPast[i],uPast[i+1],fract(k));}
 float on_(float n,float soft){                  // was he on the water then? with soft, round ends
   return .25*(past(n-soft).y+past(n-soft*.35).y+past(n+soft*.35).y+past(n+soft).y);
 }
 void main(){
-  vec2 u=FAR+(p-FAR)/uCam.z,w=u;
+  vec2 u=FAR+(p-FAR)/uCam.z,w=FAR+(u-FAR)/near;
   w.x+=uCam.x*min(max(u.y-320.,.9*length(u-FAR))/LINE,1.75);
   if(uRest>.999){color=vec4(film(w),1.);return;}  // nobody steers: the owner's video, untouched
   vec3 c=world(w);
@@ -361,8 +362,8 @@ void main(){
       float t=clamp(1.-min(q.r,min(q.g,q.b)),0.,1.);
       vec3 paint=max(o-k*(1.-t),0.);
       vec2 r=u-seat-side*h.x;
-      float near=1.-smoothstep(.9,1.25,length(vec2(dot(r,side)/140.,(dot(r,vec2(-side.y,side.x))+18.)/66.)));
-      on*=max(slide(w),near);
+      float close=1.-smoothstep(.9,1.25,length(vec2(dot(r,side)/140.,(dot(r,vec2(-side.y,side.x))+18.)/66.)));
+      on*=max(slide(w),close);
       c=c*(1.-t*on)+paint*on;
     }
   }
@@ -475,16 +476,15 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
      return t;
    }
-   // The ending is still the one the earlier rooms had. It needs depth and soft
-   // edges, which the ride does not, so it is painted in a frame of its own.
+   // The ending needs depth and soft edges, which the ride does not, so it is
+   // painted in a frame of its own.
    stage(){
      const gl=this.gl,w=this.width,h=this.height;let s=this.show;
      if(!s){
        const a=this.art,pic=(unit,image,wrap)=>[unit,B.setTexture(gl,unit,image,0,wrap)];
-       s=this.show={gl,time:0,g:{s:0,boost:0,jump:0},cam:{C:[0,0,0],R:[1,0,0],U:[0,1,0],F:[0,0,1],focal:1,aspect:1},
-         pics:[pic(0,a.yarn,true),pic(2,a.plush),pic(6,a.return),pic(7,a.nest)],
+       s=this.show={gl,pics:[pic(0,a.yarn,true),pic(1,a.return),pic(2,a.nest)],
          soft:gl.createFramebuffer(),flat:gl.createFramebuffer(),ink:gl.createRenderbuffer(),deep:gl.createRenderbuffer(),
-         page:this.texture(gl.LINEAR),copy:this.copy,done:()=>this.present()};
+         page:this.texture(gl.LINEAR)};
      }
      if(s.w!==w||s.h!==h){
        s.w=w;s.h=h;const n=min(4,gl.getParameter(gl.MAX_SAMPLES));
@@ -509,7 +509,7 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
      gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]);
      gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
-     gl.useProgram(s.copy.p);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,s.page);gl.uniform1i(s.copy.u.P,3);gl.uniform1f(s.copy.u.uSolid,1);
+     gl.useProgram(this.copy.p);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,s.page);gl.uniform1i(this.copy.u.P,3);gl.uniform1f(this.copy.u.uSolid,1);
      gl.bindVertexArray(this.empty);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);
    }
    size(w,h){this.fullW=w;this.fullH=h;this.fit()}
@@ -579,13 +579,21 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
        r.step=STEP*RUN/this.pose(g,r.film).run;r.past=new Float32Array(28);
        if(g.ago)for(let i=0;i<14;i++){const q=g.ago(i*r.step/24);r.past.set([q.x,q.on],i*2);if(q.on<.999||abs(q.x)>.4)rest=min(rest,1-smooth(.2,3,max((1-q.on)*4,abs(q.x)*.5)))}
      }
+     // Shortly before and after a room goes over into the next he is drawn by himself.
+     const next=trip.films[trip.at+1],since=g.t-now.film.from-OVER;
+     rest=old?0:min(rest,next?smooth(.03,.18,next.from-g.t):1,trip.at?smooth(0,.15,since):1);
      // Nothing new to show: leave the finished picture on the glass.
      const same=[fresh,this.live(g),trip.at,trip.over,g.x.toFixed(2),g.jump.toFixed(1),g.tilt.toFixed(3),g.squash.toFixed(3),rest.toFixed(2),zoom,this.width].join();
      if(!fresh&&!this.live(g)&&!old&&same===this.painted)return;
      this.painted=same;
      const all={view,zoom,rest};
      if(old&&old.got){                         // two rooms at once, for a few pictures
-       this.scene(g,old,all,null);this.scene(g,now,all,this.second());this.lay(smooth(0,1,trip.over));
+       // He is one and the same in both: he goes from his place and size in the first to those in the second.
+       const k=smooth(0,1,trip.over),a=this.pose(g,old.film),b=this.pose(g,now.film),big=old.film.info.grow||1,size=mix(1,big,k);
+       const at={x:mix(a.x,b.x,k),y:mix(a.y,b.y,k)},flow=old.film.info.flow||[1,0],q=r=>(g.t-r.film.from)*r.film.info.fps;
+       this.scene(g,old,{...all,at,size,flow:[flow[0],q(old)+flow[1],smooth(0,.35,trip.over)]},null);
+       this.scene(g,now,{...all,at,size:size/big,flow:[flow[0],q(now),1-smooth(.65,1,trip.over)]},this.second());
+       this.lay(k);
      }else this.scene(g,now,all,null);
    }
    lay(solid){                       // the second sheet over the first
@@ -618,7 +626,7 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      }
      return o.frame;
    }
-   scene(g,room,{view,zoom,rest},target){
+   scene(g,room,{view,zoom,rest,at,size=1,flow=[1,0,0]},target){
      const gl=this.gl,film=room.film,o=this.pose(g,film),sx=cos(o.lean),sy=sin(o.lean),cam=FOLLOW*g.x*sx,wake=film.info.wake||[-46,-22];
      gl.bindFramebuffer(gl.FRAMEBUFFER,target);gl.viewport(0,0,this.width,this.height);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
      [room.video,room.data,this.atlas].forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)});
@@ -628,14 +636,14 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
        gl.uniform3f(u.uCam,cam,0,zoom);gl.uniform1f(u.uRest,rest);gl.uniform2fv(u.uWake,wake);
      };
      shared(this.world);
-     gl.uniform2fv(this.world.u.uPast,room.past);gl.uniform1f(this.world.u.uStep,room.step);gl.uniform1f(this.world.u.uTilt,g.tilt);gl.uniform1f(this.world.u.uMirror,film.info.mirror||0);
+     gl.uniform2fv(this.world.u.uPast,room.past);gl.uniform1f(this.world.u.uStep,room.step);gl.uniform1f(this.world.u.uTilt,g.tilt);gl.uniform1f(this.world.u.uMirror,film.info.mirror||0);gl.uniform3fv(this.world.u.uFlow,flow);
      const fade=film.info.fade;gl.uniform1f(this.world.u.uFade,fade?1-smooth(fade[0],fade[1],(g.t-film.from)*film.info.fps):0);
      gl.bindVertexArray(this.empty);gl.drawArrays(gl.TRIANGLES,0,3);
      this.behind(g,o,cam,sx,sy);this.flush(view);
      shared(this.him);
-     gl.uniform4f(this.him.u.uHim,g.x,g.jump,g.tilt,1-smooth(0,7,g.jump));
+     gl.uniform4f(this.him.u.uHim,g.x+(at?at.x-o.x:0),g.jump-(at?at.y-o.y:0),g.tilt,1-smooth(0,7,g.jump));
      const up=g.air>=0?smooth(0,.10,g.air)*(1-smooth(LEAP-.16,LEAP,g.air))*.028:0;
-     gl.uniform2f(this.him.u.uForm,1+g.squash-up,1-g.squash+up*1.4);
+     gl.uniform2f(this.him.u.uForm,(1+g.squash-up)*size,(1-g.squash+up*1.4)*size);
      gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
      gl.bindVertexArray(this.empty);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
      this.front(g,o,cam,sx,sy);this.flush(view);

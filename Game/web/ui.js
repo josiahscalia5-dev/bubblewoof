@@ -1,6 +1,6 @@
 'use strict';
 ((B)=>{
- const {TAU,PI,smooth,clamp,mix,LIMIT}=B;
+ const {TAU,PI,clamp}=B;
  const {sin,cos,min,max,abs,floor,ceil,exp}=Math;
  const ink='#421138',cream='#ffefcb',gold='#ffd275',white='#fffdf4';
  const font='Pillow, "Arial Rounded MT Bold", system-ui,sans-serif';
@@ -51,7 +51,7 @@
    circle(c,-7.4,-7.84,1.14,'#ffffee');c.restore();
  }
  function dial(c,x,y,r,g){
-   const fraction=clamp(g.time/(g.limit||LIMIT)),urgent=g.time<(g.limit?3.5:16);
+   const fraction=clamp(g.time/g.limit),urgent=g.time<3.5;
    c.save();c.translate(x,y);c.scale(r/41,r/41);
    shadow(c,6,2.6,'#3d1128ac');circle(c,0,1.19,41,'#812c0d','#6b1d0d',1.2);clearShadow(c);
    circle(c,0,0,41,shine(c,0,0,62,69),'#ffd277',.82);
@@ -96,8 +96,7 @@
    text(c,x+15,y+.95,caption,15.1,white);
    c.restore();
  }
- // One expanding fan of golden light, shared by the two sides of the door.
- // Its clock crosses zero exactly as the camera clears the jamb.
+ // One expanding fan of golden light, from the end of the ride into the ending.
  function sunburst(c,w,h,p,opacity){
    if(opacity<=0)return;
    const x=w*.5,y=h*(.40+.055*p),r=Math.hypot(w*.5,h*.64);
@@ -128,73 +127,5 @@
    }
    c.restore();
  }
- // A sheet of bubbles flows past the camera on both sides of each seam.
- // Its position follows distance, so pausing also freezes the transition.
- function burst(c,g,W,H){
-   const boundary=[B.CAVERN,B.starts[2],B.starts[3]].find(s=>Math.abs(s-g.s)<13);
-   if(g.s>B.DOOR-2.5){
-     const sun=smooth(B.DOOR-2.5,B.FINISH,g.s),whiteout=smooth(B.DOOR+.7,B.FINISH,g.s);
-     c.save();c.globalAlpha=sun;
-     B.glints(c,W,H,g.t,0,95,'#fff0a5');
-     c.restore();
-     B.flash(c,W*.5,H*.38,H*1.14,sun*.81,'#ffe391');
-     sunburst(c,W,H,g.arrival-B.ARRIVAL,whiteout);
-   }
-   if(!boundary)return;
-   const q=(g.s-boundary)/13,amount=1-smooth(.03,1,Math.abs(q));
-   const tint=boundary===B.starts[3]?'#fff4ca':boundary===B.CAVERN?'#ffe6d3':'#cdfbff';
-   if(boundary===B.CAVERN)B.flash(c,W*.49,H*.39,H*.89,amount*.62,'#ffdf9c');
-   c.save();c.globalAlpha=.55*amount;
-   c.fillStyle=tint;c.fillRect(0,0,W,H);
-   for(let i=0;i<46;i++){
-     const seed=B.hash(i*17+4),speed=.28+.31*seed;
-     const x=W*(B.hash(41*i+11)*1.4-.2+.07*sin(q*5+i));
-     const y=H*(B.hash(i*67+12)*1.36-.18-speed*q);
-     const r=W*(.048+.27*seed*seed)*(.24+.86*amount);
-     c.globalAlpha=amount*.89;
-     const pearl=c.createRadialGradient(x,y,0,x,y,r);
-     pearl.addColorStop(0,'#f2feff65');pearl.addColorStop(.62,'#97f7ff77');
-     pearl.addColorStop(.85,i%2?'#a4daffbd':'#f8b8fadd');pearl.addColorStop(1,tint);
-     circle(c,x,y,r,pearl,white,1.5);
-     c.beginPath();c.arc(x,y,r*.79,3.53,4.54);
-     c.lineCap='round';c.lineWidth=r*.092;c.strokeStyle=white;c.stroke();
-     circle(c,x+r*.48,y+r*.56,r*.093,white);
-   }
-   c.restore();
- }
- function hud(c,g,W,H,inset){
-   burst(c,g,W,H);
-   // Leave the timer up for a player still racing the last seconds.
-   const urgent=g.stage===3&&g.time<=B.ARRIVAL-g.arrival+1;
-   c.save();c.globalAlpha=urgent?1:1-smooth(B.DOOR-3,B.DOOR+.02,g.s);
-   const cx=W/2,y=inset.top+26;
-   const x1=inset.left+14,x2=W-38-inset.right;
-   const bump=g.t-g.lastButton;
-   const w=g.score>99?90:80;
-   c.save();
-   felt(c,x1+w/2,y+4,w,37);
-   coin(c,x1+22,y+4,11.61+3.29*exp(-9.41*bump),-.035+.41*exp(-8*bump));
-   text(c,x1+40+(w-44)*.5,y+5.1,String(g.score),18.93,cream,1.3);
-   dial(c,cx,inset.top+47-(urgent?0:124*smooth(B.DOOR-16,B.DOOR-11,g.s)),40.6,g);
-   felt(c,x2,y+4,39,39);
-   for(const k of [-1,1])rect(c,x2+k*4.35,y+4,4.72,16.44,2.28,cream);
-   const next=g.waves.find(w=>w.s>g.s);
-   const eta=next?(next.s-g.s)/g.speed:1000;
-   const line=H-inset.bottom-41;
-   hint(c,cx,line,'Swipe to swim!',smooth(.08,.39,g.t)*(1-smooth(2.66,3.03,g.t)),false,g.t);
-   if(g.air<0&&g.perfect<2)hint(c,cx,line,'Swipe up!',smooth(1.91,1.43,eta)*smooth(.13,.41,eta),true,g.t);
-   const sock=g.socks.find(s=>s.s>g.s);
-   if(sock&&sock===g.socks[0]){
-     const left=(sock.s-g.s)/g.speed;
-     hint(c,cx,line,'Dodge the sock!',smooth(1.86,1.48,left)*smooth(.07,.38,left),false,g.t);
-   }
-   c.restore();c.restore();
- }
- function testHUD(el,rd){
-   const c=el.getContext('2d');let w=el.width,h=el.height,k=w/400;
-   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);
-   c.setTransform(k,0,0,k,0,0);
-   if(!rd.g.orbit)hud(c,rd.g,400,h/k,{top:5,left:0,right:0,bottom:0});
- }
- Object.assign(B,{sunburst,ink,white,cream,clockText,stops,gradient,shine,dark,circle,rect,text,shadow,clearShadow,felt,coin,dial,hint,hud,testHUD});
+ Object.assign(B,{sunburst,ink,white,cream,clockText,stops,gradient,shine,dark,circle,rect,text,shadow,clearShadow,felt,coin,dial,hint});
 })(BW);

@@ -9,22 +9,18 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 
 ## Steps
 
-- [x] Fix 1 (small gold buttons) and Fix 3 (he stays sitting in the jump): done, in `Game/web/art/tube.mp4`.
-- [ ] **Fix 2: camera turn with a clean, sharp background – IN PROGRESS** (tools in `cam/`, workshop folder `cam/`, `NOTES.md` section 8).
-- [ ] **ROOM 1**: it runs in the real game (`Game/web/art/tunnel.mp4`, made by `room1/pack.py`). Tall pictures, clean water, buttons, rings are done.
-      Seen in the game: at rest, steered left/right and jumping at pictures 2, 33, 60, 98, 125, 150: good, two flaws found:
-  - [x] a thin line at the top and bottom when a ring passes: `fin3.py` (done in `r1/ext/`, not yet packed)
-  - [ ] pictures 44-62: the video's golden burst on the left is cut off hard in the clean world when he is steered (`world.py`, `clean()`)
-  - [ ] then `pics.py` again (2 parts), `pack.py stage/tunnel.mp4 12 331`, copy it to `Game/web/art/tunnel.mp4`
-  - [ ] look at steering/jumping at the rings (174-306), check that Room 2 looks exactly as before with the changed `room.js`
-- [ ] Join: `index.html` gets a second `<video class="room" data-file="tunnel">` line in front of the tube, `KingdomActivity.java` gets `tunnel.mp4` in its
-      list of files. `room.js` (Journey) already plays rooms one after the other.
-- [ ] Clock for both rooms (each room file has its own `limit`, they are added up: 14 + 18 s), old four rooms out, pictures of the new rooms behind
-      Pause and Time's up.
-- [ ] Test programs `record`, `chain`, `real`, `after`, `old`, `go`, `begin` must tap the real buttons `#play` and `#quick`.
-- [ ] One recording of the whole game, test app (APK) with easy steps, tests, old notes, `SHA256SUMS`, honest scores out of 10.
+- [x] Fix 1 (small gold buttons), Fix 2 (camera turn, clean and sharp, `turn.mp4`, 64 pictures) and Fix 3 (he stays sitting in the jump).
+- [x] **ROOM 1**: finished, `Game/web/art/tunnel.mp4` (pictures 12 to 330 of the owner's video, made by `room1/pack.py`). Looked at in the game at rest,
+      steered left and right, in the air, at the rainbow rings.
+- [x] **Join**: `index.html` lists `tunnel` before `tube`; the camera turn goes over into Room 1, Room 1 goes over into Room 2 at the golden doorway
+      (he stays one single figure there, `grow` and `flow` in the file's numbers). Room 2 looks exactly as before (0 difference in 45 pictures).
+- [x] Clock for both rooms: 0:32 (14 + 18 s), the ride takes 27.8 s.
+- [ ] **Old four rooms out – IN PROGRESS** (scripts `shading, channel, render, park, objects, toy, effects`, the old parts of `track, play, ui, story, app, sound`,
+      pictures `basket, smile, door, ripples`; the ending in `arrival.js` stays). Behind Pause and Time's up stand pictures of the new rooms.
+- [ ] Test programs `record`, `after`, `old`, `go`, `begin`, `mix` must press the real buttons `#play` and `#quick` and know both rooms; new finger plan
+      `plan-play.json` for the ride of 27.8 s (`chain`, `real`, `hitch`, `door`, `panels` are ready).
+- [ ] One recording of the whole game, test app (APK) with easy steps, tests in `Game/test`, old notes, `SHA256SUMS`, honest scores out of 10.
 
 ## What I am doing at this moment
 
-The camera turn: the owner's own whirlpool pictures 154-206 (1-based) without him become the background, he sits in front of it (3D figure of
-`turn/`), and the last 12 pictures blend into Room 1's own pictures 0-11. Room 1's file therefore begins with picture 12.
+Taking the four old rooms out of the game.
