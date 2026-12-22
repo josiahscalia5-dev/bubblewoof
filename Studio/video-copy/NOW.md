@@ -46,7 +46,7 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 - [x] **New app with that built (08:25 UTC, same test key, goes over the older ones) and sent to the owner: this is the one to use.**
 - [ ] Honest scores out of 10 for the owner in the closing message.
 
-## What I am doing at this moment (22 Dec, 12:15 UTC)
+## What I am doing at this moment (22 Dec, 12:25 UTC)
 
 The owner played the app on their real phone and sent a recording (not in this repository: it shows private things of their phone). It runs evenly there. Then new wishes came. In this order:
 
@@ -60,5 +60,18 @@ The owner played the app on their real phone and sent a recording (not in this r
       film, then the old film from 110 on (he falls into the water), one file of 170 pictures, 7.08 s, made by `open/join.py`, `open/sound.py`, `open/pack.sh`. The camera glides backward at the end of
       the new film and pushes forward in the old one, so the time runs slower for a moment there (6 pictures more). The repair of the old film (`whirl/`) is not needed any more.
       [x] **Test app with it (and without the two stops) sent to the owner at 12:12 UTC, together with a 24 s recording of the new opening: this is the app to use.** All tests good.
-4. [ ] **The opening "more fitting in a game"**, "not changing how the video is", "not the structure". Plan: the three opening films as tall and as sharp as the rooms, so that they fill the whole
-      phone (now they are 480x848 and above and below stands a soft mirror image), content untouched. Matters of taste first as pictures.
+**Second recording from the owner's phone (12:18 UTC, with the new app; it shows private things at its end: never into this repository). The owner's words:**
+
+> I do think there's a couple things, like the very beginning of the girl, where I think the screen, it just looks like the video's not fully fitting into my phone. It looks like some of it's cut off in the
+> very beginning with the girl. [...] at 0.20 where it changes into the real game. But see how the world and then the video 0.20 where he first lands into the new world and he's about to go through the new
+> world with the actual game besides from the video. I want to make it somehow where we can fix that at 0.20 about and make it where he lands into the new world from the video, but then when he starts
+> swimming through the real world, the real game, somehow make it where the real game and the video doesn't look like it's cut off. And make it connected where it looks clean. And same for the rest of the
+> game, if there's any issues that I just mentioned right now.
+
+4. [ ] **0:20 = the second half of the camera turn** (`cam/comp.py`, whirlpool numbers 186 to 202): there Room 1's world is laid over the film's world with a soft upright edge that travels to the left, faster
+      than the walls: it looks like a wipe. New: one wide picture of the place (film's wall and window | a painted piece in between | Room 1's first picture, without his wake), and the camera swings over it
+      as over one real place; his wake grows behind him while he starts to swim; the water goes slowly from turquoise to the game's blue. Tools: `bridge/`.
+5. [ ] **The girl's video fills the whole phone**: all opening pictures (228 girl + 170 `whirlpool.mp4`) sharpened like the rooms (`open/up.py` -> `open/up/`), and above and below real scenery instead of the
+      blurred mirror image. Content untouched. New free tool for painting what no picture shows: Stable Diffusion (`sd/`, model dreamshaper-8-inpainting + LCM, licence CreativeML OpenRAIL-M: results may be used
+      in a paid app; `sd/get2.sh`, `sd/fill.py`). First try on picture 1: very good. The camera's way is measured in `open/cam.npz` (`open/cam.py`).
+6. [ ] Checked in the recording: golden doorway (Room 1 to Room 2) and the way into the ending look clean on the phone.

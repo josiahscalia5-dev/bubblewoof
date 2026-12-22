@@ -39,6 +39,10 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
 
   Also asked before: when both rooms are done, take out the four old rooms and put pictures of the new rooms behind Pause and Time's up.
   (Seconds of the recording = seconds of the laundry video + 1.65.)
+- **Newest wishes (22 Dec, 12:18 UTC, after playing on the real phone), word for word:** "the very beginning of the girl [...] it just looks like the video's not fully fitting into my phone, my Android phone
+  screen. It looks like some of it's cut off" and "at 0.20 where it changes into the real game [...] make it where he lands into the new world from the video, but then when he starts swimming through the real
+  world, the real game, somehow make it where the real game and the video doesn't look like it's cut off, you know what I'm saying? And make it connected where it looks clean. And same for the rest of the game,
+  if there's any issues that I just mentioned right now."
 - Leave the ending as it is. The owner will make a new ending movie with the girl from the opening (same face, hair, pyjamas). Later: he
   drops into her basket and lies still like a normal toy before she comes back; she just picks up the basket, no hug.
 - Free tools and art only, allowed in a paid app. Spend no money. Leave the KlingAI marks in the opening for now.
