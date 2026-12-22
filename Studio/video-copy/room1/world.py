@@ -37,12 +37,12 @@ def clouds(f,O,A):
     L=lp(O,1.5);m=((L[...,2]>.50)&(L[...,0]>.55)&(L[...,1]>.42)&(L.max(-1)-L.min(-1)<.42)).astype(np.uint8);m=m*(np.abs(xx-240)>np.interp(yy,(600,700,850,1016),(150,165,170,170)))*(yy>674)
     k=cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_CLOSE,E(4));o=cv2.morphologyEx(k,cv2.MORPH_OPEN,E(9));n,l,s,_=cv2.connectedComponentsWithStats(k);keep=np.unique(l[o>0]);big=np.isin(l,keep[keep>0]).astype(np.uint8)
     big=cv2.morphologyEx(cv2.dilate(big,E(4)),cv2.MORPH_CLOSE,E(10));return cv2.GaussianBlur(big.astype(np.float32),(0,0),2.2)*float(np.interp(f,(14,22),(1,0)))
-def wk(f): return float(np.interp(f,(183,186,203,209,331),(1,0,0,1,1)))              # during the big splash there is no wake of his own
+def wk(f): return float(np.interp(f,(183,186,196.5,201.5,331),(1,0,0,1,1)))              # during the big splash there is no wake of his own
 def lamaset(f):
     """how much of the place behind him comes from the free fill-in program (slow start, far edge of the water behind his hat, big splash)"""
-    return float(np.interp(f,(0,44,54,103,109,178,183,206,210,331),(1,1,0,0,1,1,1,1,0,0)))
+    return float(np.interp(f,(0,44,54,103,109,331),(1,1,0,0,1,1)))
 def clean(f):
-    O=patch(f);A=him(f);Ag=cv2.GaussianBlur(cv2.dilate((A>.05).astype(np.float32),E(7)),(0,0),2.5)
+    O=patch(f);A=him(f);wide=int(round(float(np.interp(f,(181,184,203,209),(7,15,15,7)))));Ag=cv2.GaussianBlur(cv2.dilate((A>.05).astype(np.float32),E(wide)),(0,0),2.5)
     b,_,w=base(f);d,acc,mid=ripples(f);P=(b+d).clip(0,1)
     cl=clouds(f,O,A)
     if cl is not None: P=P*(1-cl[...,None])+O*cl[...,None]
@@ -50,9 +50,9 @@ def clean(f):
     e=edge(f)-np.interp(f,(0,14,30),(12,15,20));Wk=ss(-8,9,yy-e)*wk(f);R=rainbow(f);M=np.maximum(np.maximum(Ag,Wk),R)
     l=lamaset(f)
     if l>0:
-        W0=O*(1-np.maximum(Wk,R)[...,None])+P*np.maximum(Wk,R)[...,None];hole=(cv2.dilate((A>.05).astype(np.float32),E(9))>.5).astype(np.float32)
+        W0=O*(1-np.maximum(Wk,R)[...,None])+P*np.maximum(Wk,R)[...,None];hole=(cv2.dilate((A>.05).astype(np.float32),E(wide+2))>.5).astype(np.float32)
         x0,y0,n=48,326,384;r=np.s_[y0-PY0:y0-PY0+n,x0-PX0:x0-PX0+n];L=W0.copy();L[r]=tall.lama(W0[r],hole[r])
-        m0=float(np.interp(f,RIMM[:,0],RIMM[:,1]));low=ss(545,600,yy) if f<60 else ss(m0+45,m0+85,yy) if f<183 else np.zeros_like(yy);q=(l*(1-low))[...,None];P=np.where((Ag>.002)[...,None],P*(1-q)+L*q,P)
+        m0=float(np.interp(f,RIMM[:,0],RIMM[:,1]));lo=float(np.interp(f,(183,206,214,331),(900,900,500,500)));low=ss(545,600,yy) if f<60 else ss(m0+45,m0+85,yy) if f<183 else ss(lo,lo+60,yy);q=(l*(1-low))[...,None];P=np.where((Ag>.002)[...,None],P*(1-q)+L*q,P)
     P=draw_buttons(P,f);keep=(1-ss(0.,.02,M))[...,None];P=O*keep+P*(1-keep);S=ss(6,26,yy-rim(f));return O,A,P.clip(0,1),M.clip(0,1).astype(np.float32),S.astype(np.float32)
 # --- the game's own way of putting the layers together, for looking at the result here
 def at_(img,X,Y,mode=cv2.BORDER_CONSTANT): return cv2.remap(img,(X-PX0-.5).astype(np.float32),(Y-PY0-.5).astype(np.float32),cv2.INTER_LINEAR,borderMode=mode)

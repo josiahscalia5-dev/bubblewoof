@@ -8,7 +8,7 @@ sys.path.insert(0,"/tmp/claude-0/s/518830892029/scratchpad/r1")
 from rl import *
 import flow
 from flow import HZ,PW as POW,C,SX,BD,N
-EXT='ext2' if len(os.listdir('ext2'))>=331 else 'ext'
+EXT='ext'
 PX0,PY0,PW_,PH_=-48,300,576,716
 yy,xx=np.mgrid[0:PH_,0:PW_].astype(np.float32);xx+=PX0+.5;yy+=PY0+.5
 LUM=np.array([.114,.587,.299],np.float32);E=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1))

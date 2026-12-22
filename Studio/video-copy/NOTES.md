@@ -85,3 +85,21 @@ Then **`Game/web/room.js` must use the ways**: constructor line 108 `this.button
   `STILLS=tunnel=folder,tube=folder` the stills, `ROOM=tube` the room that `look`, `sweep` and `rest` count their pictures in.
 - `r2/still.py folder first last` makes stills straight from `pics/`.
 - Room 1 uses the frame `HY=380` for him (he sits lower there); tools in `room1/`, workshop folder `r1/`.
+
+
+## 7. Room 1: how it is made (workshop folder `r1/`, 331 pictures, 0..317 are shown, the rest is for the change-over)
+
+- `first.py` → `start0.png` = first tall picture (864×1680, x -48..528, y -104..1016, K=1.5).
+- `matfix.py` → `mat/NNN.png` cut-outs; `pose5.py` → `seat.npy`, `lean_real.npy`; `lean.npy` is all zeros on purpose (the river stays level).
+- `flow.py` = the rules of motion: distance below the horizon r=y-283 grows by `C[t]*r^1.42` per picture, bend `SX[t]*BD(r)`, walls `wall()`.
+- `ringfit.py`, `ringfit2.py` → `ringc.npy` (circles of the rainbow rings: ring, picture, x, y, radius of the yellow line), `ringp.npy` (their colours).
+  Rings pass him at 186-188, 219-221, 237-239, 260-261, 276-277, 292-294.
+- `badge.py` → `badge.npy` (the still "AI" sign, so that it is not copied outward).
+- `tall2.py first last folder start startpicture` → tall pictures. What lies outside the video is carried along from the picture before by the
+  rules of motion; rings outside are drawn with their own circle; he and the rings are never carried along.
+- `calm.py det a b` → `det/` ripples of the calm water; `world.py look out.jpg pictures...` shows video | without him | steered left | right |
+  jump; `world.py save part parts [first last]` → `cw/NNN.png` (world without him and his wake) + `cw/NNN_m.png` (M = what moves with him, S = where
+  water is). `views.sh out.jpg size pictures...` = the same for several pictures at once.
+- The video's own floating gold buttons reach him at pictures (`ARR` in `calm.py`): B 45 (left), C 60, D 70, E 82.5, F 94, G 103.5, H 114, I 120.5,
+  J 128.5, K 137.5. Each bursts into gold there in the video: the game counts them there. A passes on the left (31).
+- Water speed at him, per picture and /303²: 2.4e-4 (pictures 45-165), 4.3e-4 to 6.3e-4 later (Room 2: 6.0e-4). The trail's delay in `room.js` needs it.
