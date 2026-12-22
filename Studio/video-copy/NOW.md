@@ -17,7 +17,8 @@ Fix 3 small things in the laundry room → build ROOM 1 → join everything → 
 - [x] **Old four rooms are out** (22 Dec, 04:15 UTC). The game is now `base, swipe, gl, sound, ui, room, arrival, story, front, app` (.js). The ending looks
       exactly as before (0 difference). Behind Pause and Time's up stands the place in the new rooms where he was.
 - [x] Edges of the rainbow rings (seen only when he steers) are clean: `room1/ringedge.py run`, `stay`, `clean`, then packed again. Checked steered to both sides at all six.
-- [x] **Final recording made, looked at from start to end and sent to the owner** (22 Dec, 04:41 UTC, 54.6 s, 43.7 MB).
+- [x] **Final recording made, looked at from start to end and sent to the owner** (22 Dec, 04:41 UTC, 54.6 s, 43.7 MB). After that the camera turn got cleaner once more (in the
+      water the change-over lies along his wave, `cam/comp.py back()`), and the recording was made again with it: it goes to the owner together with the test app.
 - [x] A film that is over is closed: never more than four videos open, only two during the ride (`story.js closeStory`, test `stage/again.cjs`).
 - [x] Bug found by reading Chromium's source and fixed: the phone's web view skips to the asked part of a video by itself, the app must not skip too (`FirstBytes.java`,
       test `Game/test/FirstBytesTest.java`).

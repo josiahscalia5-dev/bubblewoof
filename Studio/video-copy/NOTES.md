@@ -136,7 +136,8 @@ The owner's whirlpool video goes on after 6.375 s with a camera move past the kn
   (`ffmpeg -i tunnel.mp4 -start_number 0 -q:v 2 sg/%03d.jpg`). `DRY=1` rehearses without pictures. 2620 pictures at 48 a second.
 - `mix.cjs folder 2620 out.wav` needs `aud/NAME.wav` (sound of the five films: `ffmpeg -i NAME.mp4 -vn -ac 2 -ar 48000 aud/NAME.wav`).
 - `ending.cjs out.png` = ending and start screen at fixed moments, for comparing two versions (`WEB=` other game folder). `panels.cjs`, `door.cjs`, `hitch.cjs warm`, `chain.cjs play|quick|skip|pause|rooms`.
-- `node Game/test/ride.cjs` (rules, 63 of 63 buttons can be reached at 24 to 120 Hz) and `node Game/test/files.cjs`.
+- `again.cjs`: open videos through the ride's end, Play again, Pause → menu → Play, Time's up → Play again.
+- `node Game/test/ride.cjs` (rules, 63 of 63 buttons can be reached at 24 to 120 Hz), `node Game/test/files.cjs`, `Game/test/FirstBytesTest.java` (command in `README.md`).
 
 ## 11. On the phone
 

@@ -26,6 +26,7 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory Game/web          # the
 bash Studio/video-copy/get-sdk.sh                                          # free Android tools, once per computer
 cd Game && ANDROID_SDK_ROOT=/opt/android-sdk bash scripts/build-android.sh ../Bubble-Wash-Kingdom-test.apk
 node Game/test/ride.cjs && node Game/test/files.cjs                        # the rules of the game, and whether all files are there
+D=$(mktemp -d); javac -d $D Game/app/src/main/java/com/bubblewashkingdom/ride/FirstBytes.java Game/test/FirstBytesTest.java && java -cp $D com.bubblewashkingdom.ride.FirstBytesTest   # how the app hands out parts of a film
 ```
 
 A new computer makes a new test key. The phone then has to remove the old test app before it takes the new one.
