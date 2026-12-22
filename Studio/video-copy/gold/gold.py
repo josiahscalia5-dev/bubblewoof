@@ -49,6 +49,28 @@ def wings(f,x,y):
             if k=='b' and f<=297:g=[np.interp(f,LAMP[:,0],LAMP[:,i]) for i in (1,2,3)];w=w*ss(6.5,10,np.abs(np.hypot(x-g[0],y-g[1])-g[2]))
             return w
     return np.zeros_like(x,np.float32)
+NEAR={100:(101,),160:(159,161),331:(332,),345:(346,)}      # the strip below the video had a hard sandy patch there (the ring under the water): its colour is taken from the pictures next to it, the lines of the water stay
+_foot={}
+def foot(f,L,M):
+    """L: strip below (y 840..1016, 576 wide), M: the video (K 1.5)"""
+    if f==196:                                              # one small patch beside the rainbow: blue water
+        y,x=np.mgrid[0:L.shape[0],0:576].astype(np.float32);w=(1-ss(.62,1.12,np.hypot((x-253-(y-60)*.25)/62,(y-62)/40)))*(1-ss(286,300,x-(y-40)*.55));w=cv2.GaussianBlur(w.astype(np.float32),(0,0),3)[...,None];C=np.median(L[40:100,150:190].reshape(-1,3),0);return L*(1-w)+(C+(L-cv2.GaussianBlur(L,(0,0),5))*.6)*w,M
+    if f not in NEAR:return L,M
+    if not _foot:
+        z=np.load(D+'gold/foot.npz');_foot.update({k:z[k].astype(np.float32)/255 for k in z.files})
+    B=lambda v,q:cv2.GaussianBlur(v,(0,0),q);N=np.mean([_foot[f'l{k}'] for k in NEAR[f]],0);w=ss(4,22,np.arange(L.shape[0],dtype=np.float32))[:,None,None]
+    if f in (331,345):                                      # there it begins in the last rows of the video already
+        r=slice(1200,1272);n=_foot[f'm{NEAR[f][0]}'];M=M.copy();M[r]+=(B(n,9)-B(M[r],9))*ss(0,30,np.arange(72,dtype=np.float32))[:,None,None];w=np.ones_like(w)
+    return L+(B(N,7)-B(L,7))*w,M
+def lamps(T):
+    """lamps in the strip above the video that came out greenish: warm white. A lamp is one bright spot of a certain size that is less blue than the foam"""
+    b,g,r=T[...,0],T[...,1],T[...,2];m=((g>.78)&(r>.50)&(b<g+.05)).astype(np.uint8);m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((5,5),np.uint8));n,l,st,_=cv2.connectedComponentsWithStats(m);w=np.zeros(m.shape,np.float32)
+    for i in range(1,n):
+        q=l==i;c=T[q].mean(0)
+        if 250<st[i,4]<4500 and c[0]<.895 and st[i,2]<95:
+            h=cv2.morphologyEx(q.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((15,15),np.uint8));w=np.maximum(w,h.astype(np.float32))
+    if not w.any():return T
+    w=cv2.GaussianBlur(cv2.dilate(w,np.ones((3,3),np.uint8)),(0,0),1.6)[...,None];v=T.max(-1);t=np.stack([v*.80,v*.955,np.minimum(v*1.04,1)],-1);return T*(1-w)+t*w
 def warm(a,keep=None):
     """gold as strong as in the first room: brownish and olive gold becomes warm gold; blue water, pink, purple and white stay. The metal keeps its own light and shade"""
     h=cv2.cvtColor(a.astype(np.float32),cv2.COLOR_BGR2HSV);H,S,V=h[...,0],h[...,1],h[...,2]                    # H 0..360
@@ -103,7 +125,7 @@ def fix(f,o):
     s=o.copy();M=cv2.transpose(o[0:864,0:1272]).astype(np.float32)/255;C=o[8:654,1288:1808].astype(np.float32)/255;Tp=o[880:992,600:1176].astype(np.float32)/255;L=o[880:1056,8:584].astype(np.float32)/255
     him=himat(o,X1,Y1);M=blob(f,M,X1,Y1,him);C=blob(f,C,X2,Y2,0*X2)
     pale=wings(f,X1,Y1);pal2=wings(f,X2,Y2)
-    M=warm(M,np.maximum(him,pale));C=warm(C,pal2);Tp=warm(Tp);L=warm(L)
+    M=warm(M,np.maximum(him,pale));C=warm(C,pal2);Tp=lamps(warm(Tp));L=warm(L);L,M=foot(f,L,M)
     m=1-ss(2,9,np.abs(np.clip(f,24,40)-f)) if not 24<=f<=40 else 1.;M[1125:]-=STILL[:147]*(1-m);L[:100]-=STILLL[:100]*(1-m)      # faint flat lines that stood still in the flowing water (still.py)
     M=thin(M,X1,Y1,f,1-him);C=thin(C,X2,Y2,f);Tp=thin(Tp,XT,YT,f)
     if f in PL:M=plain(M,X1,Y1,f,1-him);C=plain(C,X2,Y2,f);Tp=plain(Tp,XT,YT,f)
@@ -124,6 +146,11 @@ def frames(a=0,b=361):
         if f>=a:yield f,np.frombuffer(d,np.uint8).reshape(PH,PW,3)
 def one(q):return fix(*q)
 if __name__=='__main__':
+    if sys.argv[1]=='foot':
+        w=sorted({k for v in NEAR.values() for k in v});q={}
+        for f,o in frames(0,max(w)+1):
+            if f in w:q[f'l{f}']=o[880:1056,8:584].copy();q[f'm{f}']=cv2.transpose(o[0:864,0:1272])[1200:1272].copy()
+        np.savez_compressed(D+'gold/foot.npz',**q);print(w)
     if sys.argv[1]=='look':
         want=[int(v) for v in sys.argv[3:]];R=[]
         for f,o in frames(0,max(want)+1):
