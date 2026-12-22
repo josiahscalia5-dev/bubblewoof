@@ -76,7 +76,7 @@
 
  // How far his nose is from the middle, s seconds after the first bubbles: hidden, then he looks out, then he slides in.
  function nose(e,edge,s){
-   const hide=e.rim?edge+e.fade[1]+10:edge+60,peek=e.rim?edge-172:edge-30,a=TUNE.bubbling,b=a+TUNE.look;
+   const hide=e.rim?edge+e.fade[1]+10:edge+110,peek=e.rim?edge-172:edge+45,a=TUNE.bubbling,b=a+TUNE.look;
    return mix(mix(hide,peek,smooth(a-.25,b-.02,s)),e.tip,smooth(0,1,(s-b)/TUNE.slide));
  }
  // Everything about him at this moment.
@@ -132,6 +132,20 @@ void main(){
   if(uEdge.y>0.)bank*=mix(1.,smoothstep(-5.,5.,q.y-cover),smoothstep(-100.,-80.,e));
   if(uEdge.y<=0.)bank*=smoothstep(.42,.72,uMove.x);               // nothing of him shows before he looks out
   if(bank<.003)discard;
+  float keep=1.,rim=0.;
+  if(uMove.y>0.){                                                 // he bursts: round holes that grow like popping bubbles, from the nose on
+    for(int n=0;n<2;n++){
+      float size=n==0?64.:34.;vec2 g=q/size+float(n)*17.3,c=floor(g),f=g-c;ivec2 d=ivec2(f.x<.5?-1:0,f.y<.5?-1:0);
+      for(int i=0;i<2;i++)for(int j=0;j<2;j++){                   // only the four nearest ones can reach here
+        vec2 b=c+vec2(d+ivec2(i,j));float h1=hash(b),h2=hash(b+71.7),h3=hash(b+13.1);
+        float r=smoothstep(0.,.34,uMove.y-.50*h3-.12*clamp(q.x/420.,0.,1.))*(n==0?1.05:.8);
+        float l=length(g-b-.5-.42*(vec2(h1,h2)-.5));
+        keep*=smoothstep(r-.05,r+.02,l+.001);if(r>0.&&r<.99)rim=max(rim,exp(-pow((l-r)/.07,2.)));
+      }
+    }
+    keep*=1.-smoothstep(.26,.62,uMove.y);
+    if(keep<.004)discard;
+  }
   float hang=uEdge.y>0.?0.:.5*max(e+26.,0.)*max(e+26.,0.)/(max(e+26.,0.)+60.),qy=q.y+hang;low=max(-qy,0.);   // no rim: he has climbed over the edge, his tail hangs down behind it
   vec2 u=vec2(q.x/uWide,-qy/(H*uMove.w))+NOSE;
   u.y-=(1.-uMove.x)*.55*step(0.,qy);                             // still half under water
@@ -184,19 +198,7 @@ void main(){
     if(uEdge.y<=0.)water*=1.-smoothstep(-30.,20.,e);             // no water beyond the edge
     s+=water*(1.-s.a)*smoothstep(2.,-1.,qy);
   }
-  if(uMove.y>0.){                                                 // he bursts: round holes that grow like popping bubbles, from the nose on
-    float keep=1.,rim=0.;
-    for(int n=0;n<2;n++){
-      float size=n==0?64.:34.;vec2 g=q/size+float(n)*17.3,c=floor(g);
-      for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){
-        vec2 b=c+vec2(i,j);float h1=hash(b),h2=hash(b+71.7),h3=hash(b+13.1);
-        float r=smoothstep(0.,.34,uMove.y-.50*h3-.12*clamp(q.x/420.,0.,1.))*(n==0?1.05:.8);
-        float l=length(g-b-.5-.42*(vec2(h1,h2)-.5));
-        keep*=smoothstep(r-.05,r+.02,l+.001);rim=max(rim,r>0.&&r<.99?exp(-pow((l-r)/.07,2.)):0.);
-      }
-    }
-    s*=keep;s.rgb+=rim*s.a*.22;s*=1.-smoothstep(.26,.62,uMove.y);
-  }
+  s.rgb+=rim*s.a*.22;s*=keep;
   s*=bank;
   if(uHoop.w>0.){float l=length(p+vec2(uEdge.z*min(max(p.y-320.,.9*length(p-vec2(240.,320.)))/303.,1.75),0.)-uHoop.xy);s*=1.-(uHoop.z>0.?.62:1.)*smoothstep(uHoop.z-5.,uHoop.z+5.,l)*(1.-smoothstep(uHoop.w-12.,uHoop.w+4.,l));}   // what is nearer stands in front of him: a ring of light (he shines through), or a big button
   color=s;
@@ -240,7 +242,7 @@ void main(){
      this.behind(g,o);this.flush(view);this.foam(g,o,view,zoom);this.before(g,o);this.flush(view);
    }
    foam(g,o,view,zoom){
-     if(o.pop>=1)return;
+     if(o.pop>=.62)return;
      const gl=this.paint.gl,{p,u}=this.wave,e=o.e,light=LIGHT[g.film.films.indexOf(e.room)]||LIGHT[0],far=clamp((.62-o.k)*.24,0,.08);
      const end=min(e.wide,o.edge+e.fade[1]+30-o.tip);
      if(end<-55)return;
@@ -259,13 +261,13 @@ void main(){
    // The foam lights up from inside, pink and violet, before he looks out of it.
    light(o){
      const s=o.s,v=smooth(0,.22,s)*(1-smooth(1.0,1.6,s))*(.72+.28*sin(s*11-1));if(o.since>=0||v<.01)return;
-     const a=o.e.rim?min(o.edge+10,max(o.tip+80,o.edge-110)):o.edge+40,c=cos(o.lean),q=sin(o.lean),x=o.e.side*a*o.k,y=-54*o.k,big=Math.pow(min(o.k,1),-.35);
+     const a=o.e.rim?min(o.edge+10,max(o.tip+80,o.edge-110)):o.edge+120,c=cos(o.lean),q=sin(o.lean),x=o.e.side*a*o.k,y=-54*o.k,big=Math.pow(min(o.k,1),-.35);
      for(const [r,l] of [[270,.80],[130,.75]])this.paint.quad('glow',o.x+c*x-q*y,o.y+q*x+c*y,r*big*o.k,r*big*.8*o.k,o.lean,1,.34,.80,v*l,1);
    }
    // The foam at the edge boils, and bubbles rise: that is the warning.
    behind(g,o){
      const e=o.e,s=o.s;if(o.since>=0)return;
-     const edge=e.rim?o.edge+18:o.edge+66,big=Math.pow(min(o.k,1),-.5),boil=smooth(0,.18,s)*(1-smooth(TUNE.bubbling+TUNE.look,TUNE.bubbling+TUNE.look+.45,s));
+     const edge=e.rim?o.edge+18:o.edge+130,big=Math.pow(min(o.k,1),-.5),boil=smooth(0,.18,s)*(1-smooth(TUNE.bubbling+TUNE.look,TUNE.bubbling+TUNE.look+.45,s));
      if(boil>.01)for(let i=0;i<9;i++){
        const h=B.hash(i*17+3),h2=B.hash(i*5+11),b=.5+.5*sin(s*(9+5*h)+i*2.1),r=(15+16*h2)*mix(.55,1.1,b)*boil*big;
        this.put(o,'puff'+i%4,edge-60+120*h,e.rim*.8+r*.5+16*b,r,i+s*.6,boil*.95);
@@ -274,7 +276,7 @@ void main(){
    }
    before(g,o){
      if(o.since>=0){this.burst(g,o);return}
-     this.rising(g,o,o.e.rim?o.edge+18:o.edge+66,Math.pow(min(o.k,1),-.5),true);
+     this.rising(g,o,o.e.rim?o.edge+18:o.edge+130,Math.pow(min(o.k,1),-.5),true);
      if(o.rush>.02)for(let i=0;i<12;i++){              // water and foam he pushes along with his nose
        const h=B.hash(i*23+7),h2=B.hash(i*41+2),c=(g.real*2.1+h*3)%1,r=mix(5,13,h2)*(1-.4*c);
        this.put(o,i%3?'bub'+i%4:'puff'+i%4,o.tip-8-c*mix(20,64,h),6+sin(c*Math.PI)*mix(14,58,h2),r,i,o.rush*smooth(0,.12,c)*(1-smooth(.6,1,c)));

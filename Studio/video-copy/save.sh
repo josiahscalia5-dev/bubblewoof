@@ -6,8 +6,8 @@ case "$B" in ""|main|master) echo "NOT SAVED: '$B' is not an own branch"; exit 1
 L=${CLAUDE_CODE_REMOTE_SESSION_ID:+https://claude.ai/code/session_${CLAUDE_CODE_REMOTE_SESSION_ID#cse_}}
 exec 9>$S/save.lock; flock 9
 mkdir -p $V/room $V/room1 $V/stage $V/turn $V/title $V/cut $V/start $V/stock
-# take from to pattern... : small files only; what is gone here goes there too
-take(){ local a=$1 b=$2; shift 2; find $b -maxdepth 1 -type f -delete; for g in "$@"; do find $a -maxdepth 1 -type f -name "$g" -size -300k -exec cp -p {} $b/ \;; done; }
+# take from to pattern... : small files only; what is gone here goes there too, but only files of these kinds: the owner's words and pictures in the same folder stay
+take(){ local a=$1 b=$2; shift 2; for g in "$@"; do find $b -maxdepth 1 -type f -name "$g" -delete; done; for g in "$@"; do find $a -maxdepth 1 -type f -name "$g" -size -300k -exec cp -p {} $b/ \;; done; }
 take $S/r2 $V/room '*.py' '*.sh' '*.json' '*.npy'
 take $S/r2/stage $V/stage '*.cjs' '*.js' 'plan*.json' '*.py' '*.sh'
 take $S/turn $V/turn '*.py' '*.js' '*.cjs' '*.html' '*.sh' '*.json' '*.npy'

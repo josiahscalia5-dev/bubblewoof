@@ -49,7 +49,9 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
   over the level."
   **But first ask (22 Dec, 13:08 UTC), word for word:** "Well, first tell me what enemy or whatever that tries to stop the main character succeeding in the level. First tell me what you think it should be before
   doing it." "That main character, the pink character." So: no enemy in the game before the owner has said yes to the idea.
-  After my idea (lint monster, `Studio/enemy-idea/`) the owner wrote at 13:18 UTC: "I'm not sure about the enemy yet. I will let you know." **On hold until the owner speaks of it.**
+  After my idea (lint monster, `Studio/enemy-idea/`) the owner wrote at 13:18 UTC: "I'm not sure about the enemy yet. I will let you know."
+  **Then the owner decided (22 Dec, 15:51 UTC): the enemy is SUDS, a living wave of soap foam, with the owner's own picture.** Word for word: `Studio/video-copy/suds/OWNER.md`, details `suds/PROMPT.md`.
+  He is built into the ride (see `NOW.md`). "Keep my existing pink character, purple hat, tunnel, lighting, camera, controls, and gameplay." "Always leave a reachable opening for the player to escape."
 - **And (22 Dec, 12:31 UTC), word for word:** "make sure that the gold [rings], you know, like where he's swimming through, [...] the color looks good. It looks like my approved video [...] Make sure it doesn't
   look like faded [...] every little detail is very, very important to me. So make sure every little even small thing that doesn't look right to you, please fix it, so it doesn't look messy for my game."
 - Leave the ending as it is. The owner will make a new ending movie with the girl from the opening (same face, hair, pyjamas). Later: he
