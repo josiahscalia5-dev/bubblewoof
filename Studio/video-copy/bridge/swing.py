@@ -1,49 +1,52 @@
-# swing.py part parts [pictures...] : the second half of the camera turn new: from picture 181 on the camera swings over ONE wide picture (wide15.png: film's place | painted piece | Room 1), no soft edge between two worlds any more.
-#  His wake grows behind him while he starts to swim. Uses cam/comp.py for him, his shade and the foam. -> out/NNN.png (181..207)
-import sys,os;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/cam');B='/tmp/claude-0/s/518830892029/scratchpad/bridge/'
+# swing.py part parts [pictures...] : the camera turn from picture 181 on, new (22 Dec): the camera swings over ONE wide picture (wide15.png: film's place | painted piece | Room 1), no soft edge between two worlds any more.
+#  His wake grows behind him while he starts to swim. Pictures n = 154..225 (72, way2.py); 154..180 are the ones of cam/out as they were; from 216 on Room 1's own (its picture n-204). Uses cam/comp.py for him, his shade and the foam. -> out/NNN.png
+import sys,os;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/cam');sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/bridge');B='/tmp/claude-0/s/518830892029/scratchpad/bridge/'
 os.chdir('/tmp/claude-0/s/518830892029/scratchpad/cam')
+import comp
 from comp import *
-G0,G9=184,207;S0=568.;V0=42.8;CUT,GAP=408,160
-W=rd(B+'wide15.png');C0=rd(B+'calm15.png')
-A_=S0/(V0*(G9-G0));A_=A_/(1-A_)                                                                       # speed V0*(1-t^A_) from picture 184 to 207: begins as fast as the film's camera, ends at rest
-def s(g):
-    """how far Room 1 still is to the right (film px)"""
-    if g<=G0:return S0+sum(DX[k-154] for k in range(int(g),G0))
-    t=min((g-G0)/(G9-G0),1.);return S0-V0*(G9-G0)*(t-t**(A_+1)/(A_+1))
-def toG0(g):
-    """places of picture g -> places of picture 184 (g<=184), by the measured way of the wall"""
+from way2 import s,old,N0,N9
+P0=204;CUT,GAP=408,160;W=rd(B+'wide15.png');C0=rd(B+'calm15.png');W[80:336,int((CUT+GAP)*K):int((CUT+GAP)*K)+256]=rd(B+'sg/000.png')*1.
+fig0=comp.figure
+def figure2(n):
+    if n<=N0 or n>214:return fig0(int(round(old(n))) if n>214 else n)
+    f=cv2.imread(B+f'fig/{n}.png',-1).astype(np.float32)/255;a=f[...,3:];return np.dstack([f[...,:3]*a,a])
+def him2(n):
+    q=old(n);F=at(figure2(n),xx,yy,0,250,K,cv2.BORDER_CONSTANT);return tint(like(F,ss(184,199,q)),ss(172,197,q)).clip(0,1)
+def toN0(n):
     H=np.eye(3)
-    for k in range(g,G0):H=np.vstack([M[f'fwd_{k}'],[0,0,1]])@H
+    for k in range(n,N0):H=np.vstack([M[f'fwd_{k}'],[0,0,1]])@H
     return H
-def far(g):
-    """wall, lamps, clouds and the water behind him, all from the wide picture"""
-    if g<=G0:
-        H=toG0(g);d=H[2,0]*xx+H[2,1]*yy+H[2,2];X=(H[0,0]*xx+H[0,1]*yy+H[0,2])/d;Y=(H[1,0]*xx+H[1,1]*yy+H[1,2])/d;u=X+48
-    else:u=xx+48+(S0-s(g))*fall(yy);Y=yy
+law=lambda y:1-ss(505,684,y)                                                                          # wall, lamps, tube and lane go all the way; the water under him stays with him
+trail=lambda y:np.minimum(0,1-(y-283)/401.)                                                           # nearer than he the ground goes the other way: so his wake trails off to the side until the camera is behind him
+def far(n):
+    if n<=N0:H=toN0(n);u=H[0,0]*xx+H[0,1]*yy+H[0,2]+48;Y=H[1,0]*xx+H[1,1]*yy+H[1,2]
+    else:u=xx+48+(568.-s(n))+s(n)*(1-law(yy));Y=yy
     return at(W,u,Y,0,-MT),u
-def fall(y):return 1-.55*ss(500,640,y)                                                             # the water near him moves less than the wall: the camera goes round him
-def wake(g):
-    """how much of his wake is there (0..1): it grows from him outward and down"""
-    t=(g-189)/16.;r=np.sqrt(((xx-240)/1.25)**2+((yy-676)*np.where(yy>676,.62,1.))**2);R=-40+430*t;return 1-ss(R-70,R+70,r)
-def back2(g):
-    P,u=far(g);p=max(0,g-196)
-    # old water near him: the film's own, living; it goes over into Room 1's calm water in time, not with an edge
-    old=grade(rd(f'ext/{min(g,206)}.png'),g);n=ss(184,195,g)
-    seam=1-ss(CUT-60,CUT-20,u)                                                                          # left of the painted piece the living picture goes on (until 184 everywhere, later only near him)
-    if g<=G0:near=np.maximum(ss(505,600,yy),seam);O=P*(1-near[...,None])+old*near[...,None]
-    else:near=ss(490,590,yy);nw=old*(1-n)+C0*n;O=P*(1-near[...,None])+nw*near[...,None]
-    E=room(p,True) if False else rd(R1+f'ext/{p:03d}.png');k=wake(g)
-    live=ss(198,205,g);w=np.maximum(k*ss(470,520,yy),live)[...,None]                                   # his wake from the real pictures; at the end everything is the living video
-    if g>=189:
-        a=cv2.imread(R1+f'mat/{p:03d}.png',0).astype(np.float32)/255;a=cv2.dilate(a,np.ones((11,11)));a=lp(a,3.);m=at(a,xx,yy,80,380,1.6,cv2.BORDER_CONSTANT,cv2.INTER_LINEAR)[...,None]   # he himself is not taken from there
-        c=at(rd(R1+f'cw/{p:03d}.png'),xx,yy,-48,300,1.);E=E*(1-m)+c*m;O=O*(1-w)+E*w
+def live(p):
+    E=room(p).copy();E[80:336,:256]=rd(B+f'sg/{p:03d}.png')*1.;return E
+def back2(n):
+    P,u=far(n);p=max(0,n-P0);sh=float(s(n)) if n>N0 else 0.
+    if p>0:                                                                                           # Room 1 begins to live
+        X=xx-sh*law(yy);R=at(live(p),X,yy);k=ss(-44,-26,X)[...,None];P=P*(1-k)+R*k
+    q=old(n);o=grade(rd(f'ext/{min(n,206)}.png'),q);nn=ss(184,197,n)                                    # the film's own living water near him goes over into Room 1's calm water in time, not with an edge
+    if n<=N0:seam=1-ss(CUT-60,CUT-20,u);near=np.maximum(ss(505,600,yy),seam);O=P*(1-near[...,None])+o*near[...,None]
+    elif p==0:near=(ss(490,590,yy)*(1-ss(204,205,n)))[...,None];O=P*(1-near)+(o*(1-nn)+C0*nn)*near
+    else:O=P*(1-ss(600,684,yy)[...,None])+C0*ss(600,684,yy)[...,None]
+    if n>=185:
+        U=xx-sh*trail(yy);t=(n-185)/20.;r=np.sqrt(((U-240)/1.25)**2+((yy-676)*np.where(yy>676,.62,1.))**2);rad=-60+470*t;k=(1-ss(rad-80,rad+80,r))*ss(470,520,yy);k=np.maximum(k,ss(204,212,n))[...,None]
+        E=at(live(p),U,yy) if sh>.05 else live(p)
+        if p>0:e=ss(520,600,yy)[...,None];E=E*e+P*(1-e)                                               # above him it is the same picture anyway
+        O=O*(1-k)+E*k
     return O.clip(0,1)
-def shot2(g):
-    if g>=206:return room(g-196,False)
-    P=back2(g);F=him_on(g);e=ss(200.5,205.5,g);P=ground(P,F,g)
-    if e>0:F=F*(1-e)+real(g-196)*e
-    return foam(P*(1-F[...,3:])+F[...,:3],F,g).clip(0,1)
+def shot2(n):
+    if n>=N9:return room(n-P0,False)
+    P=back2(n);F=him2(n);e=ss(208.5,214.8,n);q=old(n);P=ground(P,F,q)
+    if e>0:F=F*(1-e)+real(n-P0)*e
+    O=foam(P*(1-F[...,3:])+F[...,:3],F,q)
+    if n>210:w=ss(210,215,n);O[80:336,:256]=O[80:336,:256]*(1-w)+room(n-P0,False)[80:336,:256]*w
+    return O.clip(0,1)
+comp.CU_=comp.CU;comp.CU=lambda g:comp.CU_(int(g))
 if __name__=='__main__':
-    os.makedirs(B+'out',exist_ok=True);a,n=int(sys.argv[1]),int(sys.argv[2])
-    for g in [int(v) for v in sys.argv[3:]] or range(178,208):
-        if g%n==a:cv2.imwrite(B+f'out/{g}.png',(shot2(g)*255+.5).astype(np.uint8),[cv2.IMWRITE_PNG_COMPRESSION,2]);print(g,round(s(g),1),flush=True)
+    os.makedirs(B+'out',exist_ok=True);a,m=int(sys.argv[1]),int(sys.argv[2])
+    for n in [int(v) for v in sys.argv[3:]] or range(181,226):
+        if n%m==a:cv2.imwrite(B+f'out/{n}.png',(shot2(n)*255+.5).astype(np.uint8),[cv2.IMWRITE_PNG_COMPRESSION,2]);print(n,flush=True)
