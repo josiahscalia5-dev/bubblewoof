@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#32113f">
+<meta name="theme-color" content="#191f63">
 <title>Bubble Wash Kingdom</title>
 <link rel="icon" href="data:,">
 <style>
@@ -16,19 +16,30 @@ main{position:relative;overflow:hidden;width:min(100%,76vh);height:100%;isolatio
 canvas,video,#await{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 video{pointer-events:none;display:none}
 #room{display:block}
-#await{pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:8%;background:#42174c;font-size:1.2rem}
-#await::before{content:'';width:44px;height:44px;border-radius:50%;border:4px solid #ffdd9f;border-bottom-color:#a83b7a;box-shadow:0 0 20px #db599966;animation:spin 1.3s infinite linear}
+#await{pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:8%;background:#191f63;font-size:1.2rem;color:#0000;animation:slow .4s 1.4s forwards}
+#await::before{content:'';width:44px;height:44px;border-radius:50%;border:4px solid #ffdd9f;border-bottom-color:#a83b7a;box-shadow:0 0 20px #db599966;opacity:0;animation:spin 1.3s infinite linear,show .4s 1.4s forwards}
 @keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slow{to{color:#fff5e0}}
+@keyframes show{to{opacity:1}}
+#front{position:absolute;inset:0;pointer-events:none}
+#front[hidden]{display:none}
+#front button{position:absolute;margin:0;padding:0;border:0;border-radius:999px;background:none;outline:0;cursor:pointer;pointer-events:auto}
+#front button:focus-visible{outline:3px solid #fff6df;box-shadow:0 0 0 6px #3a1560}
 #safe{position:absolute;pointer-events:none;visibility:hidden;inset:var(--top) var(--right) var(--bottom) var(--left)}
 </style>
 </head><body>
 <main id="game" role="application" aria-label="Bubble Wash Kingdom. Swipe sideways to steer and up to jump.">
 <video playsinline preload="auto" webkit-playsinline id="room" disablepictureinpicture></video>
-<canvas id="water"></canvas>
+<canvas id="water" aria-hidden="true"></canvas>
 <video playsinline preload="auto" webkit-playsinline class="movie" disablepictureinpicture></video>
 <video playsinline preload="auto" webkit-playsinline class="movie" disablepictureinpicture></video>
 <video playsinline preload="auto" webkit-playsinline class="movie" disablepictureinpicture></video>
-<canvas id="menu"></canvas>
+<canvas id="menu" aria-hidden="true"></canvas>
+<div id="front" hidden>
+<button type="button" id="play" aria-label="Play"></button>
+<button type="button" id="quick" aria-label="Quick play"></button>
+<button type="button" id="hear" role="switch" aria-checked="true" aria-label="Sound"></button>
+</div>
 <div id="safe"></div>
 <div id="await">Filling the washer…</div>
 </main>
@@ -36,5 +47,5 @@ video{pointer-events:none;display:none}
 <script src="gl.js"></script><script src="shading.js"></script><script src="channel.js"></script>
 <script src="render.js"></script><script src="park.js"></script><script src="objects.js"></script>
 <script src="toy.js"></script><script src="effects.js"></script><script src="sound.js"></script><script src="ui.js"></script><script src="room.js"></script>
-<script src="arrival.js"></script><script src="story.js"></script><script src="app.js"></script>
+<script src="arrival.js"></script><script src="story.js"></script><script src="front.js"></script><script src="app.js"></script>
 </body></html>

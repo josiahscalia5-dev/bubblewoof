@@ -3,7 +3,6 @@
  const {clamp,mix,smooth,TAU,PI,ink,cream,white,coin,shadow,clearShadow,gradient,rect,circle,felt,text,hud,clockText}=B;
  const {min,max,round,sin,cos,exp}=Math;
  const media=name=>('art/'+name);
- const MORE=120;                     // the first screen goes on below the glass: it glides up when he sets off
  const el=s=>document.getElementById(s);
  const art={};
  // The ride is the owner's video, one file for each room. The four earlier
@@ -23,10 +22,10 @@
    return true;
  };
  async function loadArt(){
-   const names=['title','name','bubble','sits','return','nest','plush','yarn'];
+   const names=['moonlit','around','sits','return','nest','plush','yarn'];
    if(old)names.push('basket','smile','door','ripples');
    await Promise.all(names.map(async key=>{
-     let image=art[key]=new Image();image.src=media(key+'.webp');await image.decode()
+     let image=art[key]=new Image();image.src=media(key+(key==='moonlit'?'.png':'.webp'));await image.decode()
    }));
    try{await document.fonts.load('900 17px Pillow')}catch(e){}
  }
@@ -53,6 +52,7 @@
      if(film)B.drawLanding(this);          // get the ending ready now, so it does not stutter later
      this.g=film?new B.FilmRide(tell,film):new B.Ride(tell);
      this.drag=new B.Drag(this.g);
+     this.front=new B.Front(this);
      this.mode='title';this.buttons=[];this.keys=new Set();
      this.best=Number(local('best'))||0;
      this.elapsed=0;this.now=0;this.last=0;this.motion=0;
@@ -107,6 +107,7 @@
        const key=ev.code;
        if(this.soundOn&&this.mode!=='pause')this.sound.unlock();
        if(key==='KeyM'&&!ev.repeat){this.toggleSound();return}
+       if((key==='Enter'||key==='Space')&&ev.target?.closest?.('#front'))return;     // the button itself answers
        if(['Space','ArrowLeft','ArrowRight','ArrowUp','Escape','Enter'].includes(key))ev.preventDefault();
        if(ev.repeat)return;
        this.keys.add(key);
@@ -132,30 +133,6 @@
      if(!this.soundOn){this.sound.sleep();this.sound.reset()}
      else if(this.mode!=='pause'){this.sound.unlock();this.sound.event('button',0)}
    }
-   // The first screen is put together once for this phone: his own picture
-   // from the whirlpool film, the name above him and the button below.
-   poster(){
-     const {W:w,H:h,k,safe:a}=this,{title,name}=art,e=document.createElement('canvas'),c=e.getContext('2d');
-     e.width=this.canvas.width;e.height=round((h+MORE)*k);e.key=[w,h,k,a.top,a.bottom].join();
-     c.setTransform(k,0,0,k,0,0);c.imageSmoothingQuality='high';
-     c.fillStyle='#1b1147';c.fillRect(0,0,w,h+MORE);
-     const HIS=325,MID=572.5,tall=w*title.naturalHeight/title.naturalWidth,r=name.naturalHeight/name.naturalWidth;
-     const head=a.top+18,room=h-a.bottom-106-head;                     // from the top edge to the button
-     const s=clamp((room-36-190*r)/HIS,.4,1),lw=s<1?190:clamp((room-40-HIS)/r,190,322),free=room-lw*r-HIS*s;
-     const y=clamp(head+lw*r+free*.5+HIS*s/2-MID*s,min(0,h-tall*s),0),x=(w-w*s)/2;
-     if(s<1){                                                            // short and wide: the same picture, blurred, at the sides
-       const m=document.createElement('canvas'),tw=title.naturalWidth,th=title.naturalHeight;m.width=2;m.height=40;
-       m.getContext('2d').drawImage(title,0,0,tw*.05,th,0,0,1,40);m.getContext('2d').drawImage(title,tw*.95,0,tw*.05,th,1,0,1,40);
-       c.drawImage(m,0,0,1,40,0,y,w/2,tall*s);c.drawImage(m,1,0,1,40,w/2,y,w/2,tall*s);
-       const f=document.createElement('canvas'),g=f.getContext('2d');f.width=round(w*s*k);f.height=round(tall*s*k);g.imageSmoothingQuality='high';g.drawImage(title,0,0,f.width,f.height);
-       const q=g.createLinearGradient(0,0,f.width,0);q.addColorStop(0,'#0000');q.addColorStop(.10,'#000');q.addColorStop(.90,'#000');q.addColorStop(1,'#0000');g.globalCompositeOperation='destination-in';g.fillStyle=q;g.fillRect(0,0,f.width,f.height);
-       c.drawImage(f,x,y,w*s,tall*s);
-     }else c.drawImage(title,0,y,w,tall);
-     c.fillStyle=gradient(c,0,h-a.bottom-150,0,h,['#1c0e4400','#1c0e44b8']);c.fillRect(0,h-a.bottom-150,w,150+a.bottom+MORE);
-     c.save();c.shadowColor='#16042acc';c.shadowBlur=22*k;c.shadowOffsetY=7*k;c.drawImage(name,(w-lw)/2,head,lw,lw*r);c.restore();
-     e.top=s<1?0:y+410*w/400;                                          // where his pompom begins
-     return e;
-   }
    soundButton(x,y){
      const c=this.ctx;
      this.buttons.push({x,y,w:53,h:53,fn:()=>this.toggleSound()});
@@ -174,12 +151,12 @@
      // Wind everything back early, so the next ride starts at once.
      if(['title','home','late'].includes(mode))B.rewindStory(this);
      if(film&&['title','home','late','clip'].includes(mode)&&!this.rolling)film.rewind();
-     this.drag.cancel();this.pressed=null;this.elapsed=0;this.mode=mode;this.buttons=[];this.hudKey='';this.paint.painted=''}
+     this.drag.cancel();this.pressed=null;this.elapsed=0;this.mode=mode;this.buttons=[];this.hudKey='';this.paint.painted='';this.front.show(mode==='title')}
    // Every ride begins with him sitting there, and the camera going round behind him.
    start(){if(film)B.launchStory(this,B.SITS);else this.ride()}
    ride(blend=0){
      if(!blend)this.video.pause();         // else it runs on while the ride appears
-     this.leaving=null;this.glide=0;
+     this.leaving=null;
      this.sound.reset();this.g.reset();this.motion=0;this.blend=blend;
      if(film&&!this.rolling){film.rewind();film.play(this.soundOn)}
      this.rolling=false;this.set('play');this.last=0;this.signal('ride')}
@@ -250,14 +227,7 @@
      }
      c.setTransform(this.k,0,0,this.k,0,0);c.clearRect(0,0,w,h);
      if(this.mode==='title'){
-       if(!this.front||this.front.key!==[w,h,this.k,a.top,a.bottom].join())this.front=this.poster();
-       c.setTransform(1,0,0,1,0,0);c.drawImage(this.front,0,0);c.setTransform(this.k,0,0,this.k,0,0);
-       B.floating(c,w,h,this.now,art.bubble);
-       B.glints(c,w,h,this.now,0,12);
-       this.button(w/2,h-a.bottom-76,178,54,'Play',()=>B.launchStory(this),true);
-       text(c,w/2,h-a.bottom-22,'Quick play',15.4,white,3.6);
-       this.buttons.push({x:w/2,y:h-a.bottom-23,w:148,h:37,fn:()=>this.start()});
-       this.soundButton(w-36-a.right,a.top+33);
+       this.front.draw(c);
        return;
      }
      if(['clip','orbit'].includes(this.mode)){B.drawStory(this);return}

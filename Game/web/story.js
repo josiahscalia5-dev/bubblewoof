@@ -37,18 +37,6 @@
    }
    c.restore();
  }
- // A few soap bubbles rise past him on the first screen.
- const SOAP=[[.13,.78,17,.021],[.89,.46,12,.026],[.80,.93,21,.017],[.06,.44,8,.031],[.95,.70,7,.035],[.24,1.02,9,.029]];
- function floating(c,w,h,t,image){
-   if(!image?.naturalWidth)return;
-   c.save();
-   SOAP.forEach(([x,y,r,v],i)=>{
-     const p=(y+.12-t*v+9)%1.12-.06,px=x*w+sin(t*.55+i*2.1)*7,py=p*h,q=1+.035*sin(t*1.7+i);
-     c.globalAlpha=.80*smooth(.30,.42,p)*(1-smooth(.98,1.05,p));
-     c.drawImage(image,px-r*q,py-r/q,2*r*q,2*r/q);
-   });
-   c.restore();
- }
  // Each file has a player of its own, so that the next one is ready in time.
  function load(app,i){
    const v=app.movies[i];
@@ -59,16 +47,13 @@
    for(const v of app.movies){v.pause();if(v.src&&(v.currentTime>0||v.ended))v.currentTime=0}
  }
  function launchStory(app,first=0){
-   const front=app.film&&app.mode==='title'?app.front:null;
+   const front=app.mode==='title'?app.front.last():null;
    app.sound.reset();app.g.reset();app.motion=0;app.last=0;app.blend=0;
    rewindStory(app);show(app,first);
-   // The name and the button fade, and if the camera moves off at once, the
-   // picture glides from where the first screen had him.
-   app.leaving=front;
-   if(front?.top&&first===SITS){const [x,y,a]=app.paint.view(app.W/app.H);if(a<=FW)app.glide=front.top-(262-y)*app.W/a}
+   app.leaving=front;                                 // the start screen fades into the film
  }
  function show(app,i){
-   const last=app.video;last?.pause();app.leaving=null;app.glide=0;
+   const last=app.video;last?.pause();app.leaving=null;
    app.before=i&&last?.ended?last:null;              // its last picture stays until the next file has one
    app.reel=i;app.video=load(app,i);app.rolling=false;
    if(i<SITS)load(app,i+1);
@@ -149,8 +134,7 @@
    if(!app.film){plate(c,v,w,h);return}
    const to=app.paint.view(w/h),s=min(1,FW/to[2]),from=[max(0,to[0]),to[1]+to[3]*(1-s)*.55,to[2]*s,to[3]*s];
    if(abs(vw/vh-WIDE)<.004){
-     const k=vw/576,t=v.currentTime||0,p=smooth(.06,.94,t/(v.duration||1)),[x,y0,a,b]=from.map((q,i)=>mix(q,to[i],p)),z=w/a,film=[OX*k,OY*k,FW*k,FH*k];
-     const y=app.glide?y0-app.glide/z*(1-smooth(0,.62,app.elapsed)):y0;
+     const k=vw/576,t=v.currentTime||0,p=smooth(.06,.94,t/(v.duration||1)),[x,y,a,b]=from.map((q,i)=>mix(q,to[i],p)),z=w/a,film=[OX*k,OY*k,FW*k,FH*k];
      c.drawImage(v,(x+OX)*k,(y+OY)*k,a*k,b*k,0,0,w,h);
      runOn(c,v,film,-y,-y*z,w,z,true,1-smooth(.22,.70,t));
      runOn(c,v,film,y+b-FH,(FH-y)*z,w,z,false,1-smooth(.03,.24,t));
@@ -168,9 +152,9 @@
      else if(app.before?.readyState>=2)frame(app,w,h,app.before);
      else if(app.reel)frame(app,w,h,art.sits);         // he sits there while the file opens
      else {c.fillStyle='#270e38';c.fillRect(0,0,w,h)}
-     if(app.leaving&&t<.40){
-       c.save();c.globalAlpha=1-smooth(.02,.40,t);c.drawImage(app.leaving,0,app.glide?-app.glide*smooth(0,.62,t):0,w,app.leaving.height/app.k);c.restore();
-     }
+     if(app.leaving&&t<.50){
+       c.save();c.globalAlpha=1-smooth(.02,.50,t);c.drawImage(app.leaving,0,0,w,h);c.restore();
+     }else app.leaving=null;
    }else if(mode==='orbit'){
      app.paint.draw(app.g,app.motion,w/h);
      if(app.blendSmile&&t<.40){
@@ -211,5 +195,5 @@
    app.buttons.push({x,y:y2,w:151,h:28,fn:()=>app.set('title')});
    c.restore();
  }
- Object.assign(B,{resultsAt,playMovie,rewindStory,loadStory:load,storyFrame:frame,SITS,plate,flash,glints,floating,launchStory,orbit,advanceStory,drawStory,home});
+ Object.assign(B,{resultsAt,playMovie,rewindStory,loadStory:load,storyFrame:frame,SITS,plate,flash,glints,launchStory,orbit,advanceStory,drawStory,home});
 })(BW);

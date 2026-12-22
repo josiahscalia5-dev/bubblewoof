@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <style name="AppTheme" parent="@style/BaseTheme">
-    <item name="android:windowSplashScreenBackground">#42174C</item>
+    <item name="android:windowSplashScreenBackground">#191F63</item>
     <item name="android:windowSplashScreenAnimatedIcon">@mipmap/pip</item>
     <item name="android:windowSplashScreenIconBackgroundColor">@color/mint</item>
   </style>

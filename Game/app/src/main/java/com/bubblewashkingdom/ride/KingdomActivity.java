@@ -53,7 +53,7 @@ public final class KingdomActivity extends Activity {
             w.setAttributes(p);
         }
         page = new WebView(this);
-        page.setBackgroundColor(Color.rgb(66,23,76));
+        page.setBackgroundColor(Color.rgb(25,31,99));
         page.setVerticalScrollBarEnabled(false);
         page.setHorizontalScrollBarEnabled(false);
         page.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -96,9 +96,9 @@ public final class KingdomActivity extends Activity {
                 String address = req.getUrl().toString();
                 if (!address.startsWith(ORIGIN)) return missing();
                 String file = address.substring(ORIGIN.length());
-                if (!file.matches("(index[.]html|[a-z]+[.]js|art/[a-z]+[.](ttf|webp|mp4))")) return missing();
+                if (!file.matches("(index[.]html|[a-z]+[.]js|art/[a-z]+[.](ttf|webp|png|mp4))")) return missing();
                 String type = file.endsWith(".js") ? "application/javascript" :
-                        file.endsWith(".webp") ? "image/webp" : file.endsWith(".ttf") ? "font/ttf" :
+                        file.endsWith(".webp") ? "image/webp" : file.endsWith(".png") ? "image/png" : file.endsWith(".ttf") ? "font/ttf" :
                         file.endsWith(".mp4") ? "video/mp4" : "text/html";
                 try {
                     File own = replacement(file);
@@ -171,13 +171,15 @@ public final class KingdomActivity extends Activity {
         FrameLayout root = new FrameLayout(this);
         root.addView(page);
         startup = new FrameLayout(this);
-        startup.setBackgroundColor(Color.rgb(66,23,76));
+        startup.setBackgroundColor(Color.rgb(25,31,99));
         startupLabel = new TextView(this);
         startupLabel.setTextColor(Color.rgb(255,245,224));
         startupLabel.setTextSize(20);
         startupLabel.setTypeface(Typeface.createFromAsset(getAssets(),"art/nunito.ttf"));
         startupLabel.setGravity(Gravity.CENTER);
         startupLabel.setText("Filling the washer…");
+        startupLabel.setAlpha(0f);                       // only seen if the phone needs a moment
+        startupLabel.animate().alpha(1f).setStartDelay(1400).setDuration(300);
         int unit = Math.round(16 * getResources().getDisplayMetrics().density);
         startupLabel.setPadding(unit,unit,unit,unit);
         Drawable icon = getDrawable(getApplicationInfo().icon);
@@ -209,6 +211,8 @@ public final class KingdomActivity extends Activity {
     }
     private void offerRetry() {
         failed = true;
+        startupLabel.animate().cancel();
+        startupLabel.setAlpha(1f);
         startupLabel.setText("The washer stopped.\nTap to try again.");
         startup.setOnClickListener(view -> { view.setEnabled(false); recreate(); });
         startup.setVisibility(View.VISIBLE);

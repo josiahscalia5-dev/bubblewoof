@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../web');
 const read=f=>fs.readFileSync(path.join(root,f));
-const assets={},types={webp:'image/webp',mp4:'video/mp4',ttf:'font/ttf'};
+const assets={},types={webp:'image/webp',png:'image/png',mp4:'video/mp4',ttf:'font/ttf'};
 for(const file of fs.readdirSync(root+'/art')){
  const type=types[file.split('.').pop()];
  if(!type)continue;

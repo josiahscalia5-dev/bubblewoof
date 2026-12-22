@@ -3,7 +3,7 @@
   <string name="app_name">Bubble Wash Kingdom</string>
   <color name="mint">#1DDDCF</color>
   <style name="BaseTheme" parent="@android:style/Theme.Material.NoActionBar">
-    <item name="android:windowBackground">#42174C</item>
+    <item name="android:windowBackground">#191F63</item>
     <item name="android:windowNoTitle">true</item>
     <item name="android:windowActionModeOverlay">true</item>
     <item name="android:windowFullscreen">true</item>
