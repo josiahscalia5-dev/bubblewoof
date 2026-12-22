@@ -90,7 +90,7 @@
  function hint(c,x,y,caption,alpha,up,t){
    if(alpha<=0)return;
    c.save();c.globalAlpha*=alpha;
-   const w=up?153:175;
+   const w=up?(caption.length>12?194:153):175;
    felt(c,x,y,w,34);
    hand(c,x-w*.364,y+1,up,t);
    text(c,x+15,y+.95,caption,15.1,white);

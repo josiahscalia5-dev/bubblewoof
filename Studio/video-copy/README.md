@@ -1,44 +1,44 @@
-# Video copy: the two Kling videos as a playable ride
+# Video copy: the owner's videos as the game
 
-The owner's final instruction (21 December): Room 1 is the knitted rainbow tunnel video and Room 2 is the
-laundry tube video. The game must be an exact copy of both, but really playable. The world is the video's
-own footage. He, his trail, the splashes and the gold buttons are live layers on top.
+The world of the ride is the owner's own footage. He, his trail, the splashes and the gold buttons are live layers on top.
+At rest the game shows the video as it is; only when he is steered or jumps do the layers move apart.
 
-**Status: only three still moments of Room 2 exist (0.92 s, 2.46 s, 6.21 s). They wait for the owner's OK.
-Nothing here is in the app yet.** Do not build the rest before that OK.
+## Swapping a video
 
-Order of the level: opening movie, Room 1, golden doorway, Room 2. The old bubble cavern and the slow gold
-tunnel are dropped.
+| File in `Game/web/art/` | What it is | How to swap |
+| --- | --- | --- |
+| `landing.mp4` | girl with the laundry, washer | put in any H.264 video, any length. Nothing else to do |
+| `whirlpool.mp4` | whirlpool, only while he sits | same; if the last picture changes, make `turn.mp4` and `sits.webp` new too |
+| `turn.mp4` | the camera moves round him (1.75 s) | made by `turn/` from the last whirlpool picture and the first ride picture |
+| `tube.mp4` | ROOM 2, the laundry tube | a new room video has to be prepared once (below); the game itself stays the same |
 
-## How one moment is made
-1. `sr.py` sharpens the frame. `lib.py` mixes that with the untouched frame and keeps the video's colours.
-2. `matte.py` cuts him out.
-3. `extend.py` makes the picture taller for phones. The extra strips come from the frames just before it.
-4. `plate*.py` make the world without him, his trail or the splash. The clean stream comes from frames 133
-   and 134, where he is in the air. `behind.py` takes out only him.
-5. `layers.py` splits the frame into world, trail and him, then checks that they add up to the frame again
-   (largest error 3 of 255).
-6. `game/ride.js` draws the layers live: swipe sideways to steer, swipe up to jump.
-7. `shot.cjs` takes pictures, `pair.py` compares them with the video, `boards.py` lays them out.
+An opening film is cut without re-saving a single picture:
 
-Set `BW_WORK` to a folder holding `pylib` (OpenCV), `dl/m_general`, `dl/m_matte`, `dl/m_lama` and `room2/n`
-(every frame of the video as `000.png`…), and `BW_REPO` to this repository. Run the tools inside
-`$BW_WORK/room2`. The frame numbers and rates used so far:
+    ffmpeg -i Studio/originals/whirlpool-full.mp4 -an -c:v copy -t 6.20 pictures.mp4      # exactly 153 pictures
+    python3 cut/same.py …                                                                # proves that they are equal
 
-    extend.py 22 324 .0003 .00036 .0004 5
-    extend.py 59 324 .00023 .00027 .00045 6
-    extend.py 149 324 .0005 .0005 .0005 4
+A room file carries its own numbers (his seat, buttons, rings, clock) as a comment `BWROOM{…}BWROOM`. A video without them shows
+"This video has not been prepared as a room yet."
+
+## Preparing a room (`room/`)
+
+`setup.sh /work/folder` puts the tools and the pictures of the video in place on a new machine. Every picture is one file per step.
+
+1. `sr.py` sharpens (`up/`), `rl.py frame()` mixes that with the untouched video and keeps the video's colours.
+2. `mat4.py`, `mat4p.py` cut him out (`mat/`), `pose*.py`, `lean`, `seat.npy` measure where and how he sits.
+3. `extv.py`, `extfix.py` make the picture taller for phones (`ext/`, 864×1680 = x −48…528, y −104…1016).
+4. `clean.py`, `behind.py`, `foam.py`, `drop.py` make the world without him (`cw/`, x −48…528, y 300…1016).
+5. `plan.json` holds the clock, the giant buttons, the rings and the small buttons.
+6. `pack.py tube.mp4` packs all layers side by side in one 1920×1088 video. `Game/web/room.js` knows the same layout.
+
+## Checking (`stage/`)
+
+`stage.cjs` opens the real game in a browser and steps it picture by picture. `rest.cjs`, `secs.cjs` compare with the video, `sweep.cjs`
+steers through every picture, `chain.cjs` and `real.cjs` run in real time, `front.cjs` and `go.cjs` show the first screen, `record.cjs` and
+`mix.cjs` make the recording of someone playing.
 
 ## Free tools used, all allowed for paid apps
-- Real-ESRGAN general v3, BSD-3-Clause (sharpening)
-- BiRefNet matting, MIT (cut-out)
-- LaMa, Apache-2.0 (filling in water)
-- OpenCV, Apache-2.0, and ONNX Runtime, MIT
 
-These run only while preparing pictures. None of them ships in the app.
-
-## Known gaps
-- When he is steered off the middle, small flaws show in the water where the video had him.
-- Only still moments so far: no motion, no collecting, no phone test.
-- The videos carry a "KlingAI 4.5 Preview" mark and an "AI" badge. They are left in on purpose. Ask the owner
-  for clean downloads, and have the commercial rights checked before publishing.
+Real-ESRGAN general v3 (BSD-3-Clause, in `models/`), BiRefNet lite and BiRefNet-matting (MIT, ONNX versions on Hugging Face, put as
+`dl/m_lite/model.onnx` and `dl/m_matte/model.onnx`), LaMa (Apache-2.0, `lama_fp32.onnx` by Carve on Hugging Face, as `dl/m_lama/model.onnx`),
+OpenCV (Apache-2.0), ONNX Runtime (MIT), FFmpeg. They run only while preparing. None of them is inside the app.

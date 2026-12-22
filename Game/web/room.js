@@ -636,7 +636,7 @@ void main(){color=vec4(texture(P,t).rgb,1.);}`;
      felt(c,x2,y+4,39,39);
      for(const k of [-1,1])rect(c,x2+k*4.35,y+4,4.72,16.44,2.28,cream);
      hint(c,cx,h-a.bottom-41,'Swipe to steer!',swim,false,g.t);
-     if(swim<.02)hint(c,cx,h-a.bottom-41,'Swipe up!',jump,true,g.t);
+     if(swim<.02)hint(c,cx,h-a.bottom-41,'Swipe up to jump!',jump,true,g.t);
      c.restore();
    }
    if(app.blend>0){                  // out of the camera's way round him, into the ride

@@ -1,70 +1,77 @@
-# Bubble Wash Kingdom · 2026-12-21 20:05:57 UTC
+# Continue here
 
-Start with [the handoff](HANDOFF.md) for the file map and platform details. After downloading the project, extract it into its own folder. The browser game, Android source, art, music, controls and recording tools are included. The full repository also has the playable HTML, the screen gallery and verified recordings. The compact source download omits those exports. Temporary render frames and signing keys are excluded.
+For the next Claude session (any account). Everything needed is in this repository on the branch
+`claude/exciting-einstein-2vx787`. Read this file first, then go on with "What to do next".
+It is saved to GitHub every few minutes while a session is working.
 
-This compact edition includes the 480 × 848 opening with all 385 frames and stereo audio. The washer scene cuts to the whirlpool at 9.5 seconds. The original high-resolution video is outside this edition.
+**Say to the new session:** "Open the branch `claude/exciting-einstein-2vx787`, read `CONTINUE-HERE.md` and go on."
 
-![Wash, Rinse, Spin and Done](Studio/Rooms.jpg)
+## Rules from the owner (these beat everything else)
 
-## Recording progress
+- The owner's own videos ARE the game. Exact copy, "not inspired by, not similar to". No own ideas, no redesign, nothing rebuilt that
+  is already a video. Same toy, size, place, camera, speed, colours, light, water, trail, rings, bulbs, laundry, bubbles, order, timing.
+- It is still a real game: swipe left and right to steer, swipe up to jump, collect gold buttons that pop into sparkles, big splash at the
+  rainbow rings. Smooth and as fast as the videos, on a real Android phone.
+- The pink toy ALWAYS sits on his bottom with his paw pads in front. Never on his belly, never walking, running, standing. In the ride he is
+  seen from behind, the camera stays close behind him at the same distance.
+- When he steers or jumps, one must never see where he was in the video.
+- Order: opening movie (girl with the laundry, washer) → whirlpool (only while he sits, 6.375 s) → camera moves behind him →
+  ROOM 1 rainbow tunnel → golden doorway → ROOM 2 laundry tube → ending. The purple bubble cavern and the slow gold tunnel are dropped.
+- Every video stays its own file, so it can be swapped later without rebuilding the game.
+- **WAIT for the owner's OK before building ROOM 1.** Then: build Room 1 the same way, join both, take out the four old rooms, new pictures
+  behind Pause and Time's up.
+- Leave the ending as it is. The owner will make a new ending movie with the girl from the opening (same face, hair, pyjamas). Later: he
+  drops into her basket and lies still like a normal toy before she comes back; she just picks up the basket, no hug.
+- Free tools and art only, allowed in a paid app. Spend no money. Leave the KlingAI marks in the opening for now.
+- Own branch only, leave `main` alone (Codex works there too). No pull request unless asked. Keys and passwords stay out of git.
+- Talk in simple words, show pictures, give honest scores out of 10, say what still does not match. Save to GitHub every 5 minutes and
+  say so. The owner reads on a phone.
+- First screen (asked 22 Dec): "a bit better looking, more fitting, and classier". Done, see below.
 
-- The transfer holds 3,600 of 3,600 event records in Studio/work/Rooms/events.jsonl. The timeline can be recovered from the scripted touches before the video images are finished.
-- Frame pairs on the exporting computer at the time of this backup were Wash 900/900, Rinse 900/900, Spin 900/900, Done 900/900. Images stay on that computer.
-- Video checksums on record in Studio/recordings.json cover Wash, Rinse, Spin, Done, Full, Full-HD. An entry identifies an external MP4 and does not put the video in this ZIP.
-- The scripted run uses the same steering and jumping controls as a player. The dial starts at 75 seconds. The clean route reaches the basket after 57 seconds and the lift fits in the remaining three seconds of the video.
+## Where it stands
 
-## Play offline
+| Part | State |
+| --- | --- |
+| First screen | New: he sits in his own picture from the whirlpool video, name above, Play below. Sent, no answer yet |
+| Opening movie | The owner's own film, all 228 pictures untouched, starts right after Play, full width shown |
+| Whirlpool | The owner's own film, pictures 0–152 untouched (cut without re-saving) |
+| Camera round him | 1.75 s, made here (no video shows his side) |
+| ROOM 2 laundry tube | Playable from start to end, 15.5 s |
+| Ending | Still the old one, on purpose |
+| ROOM 1 rainbow tunnel | Not started. Waits for the owner's OK |
 
-From the extracted folder, use Node.js 18 or later. The HTML export needs no extra packages.
+Being worked on right now:
+
+1. The background behind him at the drop (pictures 226–251) was a grey smudge when he jumped or steered there. `room/drop.py` rebuilds it
+   from the rings the video shows a moment later. Results go to `dw/`, then into `cw/`, then pack again.
+2. The strip below the video is blocky in pictures 184–188, 207–210, 243–245, 255 (gold ring passing under the water). Same repair for
+   `ext/` and `cw/`.
+3. Then: pack `tube.mp4` again, record someone playing (`stage/record.cjs`, `stage/mix.cjs`), build the test APK, send both with easy steps.
+4. Then tests, old notes and `SHA256SUMS`, and the closing message with scores. Ask for the OK for Room 1 and wait.
+
+Scores to tell the owner (honest): opening and whirlpool 10; ride without steering 9.9 (0.9 % measured difference, colours exact); ride while
+steering and jumping about 9; camera round him 8.5; ending and Room 1 no score yet; not yet seen on a real phone.
+
+Also tell the owner: the small gold buttons (worth 1) are an addition so that steering has a purpose, `plan.json` can switch them off; the
+three giant buttons are the video's own. The strips above and below the video on tall phones are made here. The clock shows 0:18 and about
+0:03 are left at the end, so Time's up practically never happens. One whirlpool upload arrived empty (0 bytes). The girl film in the project
+is 480×848; if a sharper file exists, it simply replaces `Game/web/art/landing.mp4`.
+
+## Files
+
+- `Game/web/` the game. `story.js` opening films and first screen effects, `room.js` the ride made from a prepared video, `app.js` screens.
+- `Game/web/art/` one file per video: `landing.mp4`, `whirlpool.mp4`, `turn.mp4`, `tube.mp4`.
+- `Studio/originals/` the owner's clean videos. `Studio/video-copy/` all tools that prepare them, with a README.
+- `index.html?old` still opens the four earlier rooms until both new rooms are finished.
+- On the phone a file in `Android/data/com.bubblewashkingdom.ride/files/videos/<name>.mp4` replaces a built-in video.
+
+## Commands
 
 ```sh
-sha256sum --check --quiet SHA256SUMS
-node Game/scripts/export.cjs
-python3 Studio/tests/verify-build.py --web-only Game/Play.html
-for test in ride rooms collectibles glass framing; do node "Game/test/$test.cjs"; done
+bash Studio/video-copy/get-sdk.sh                       # free Android SDK, only on a new machine
+cd Game && ANDROID_SDK_ROOT=/opt/android-sdk bash scripts/build-android.sh ../Bubble-Wash-Kingdom-test.apk
+python3 -m http.server 3000 --bind 127.0.0.1 --directory Game/web      # play in a browser
+bash Studio/video-copy/setup.sh /tmp/bw                 # preparing tools on a new machine
 ```
 
-Open Game/Play.html in a WebGL 2 browser. To package the game and control guide, run `python3 Game/scripts/share.py ../Bubble-Wash-Kingdom.zip`. See START-HERE.md for controls and Status.md for checks.
-
-## Recreate the videos
-
-Use Node.js with Playwright, Chromium, FFmpeg, FFprobe and Python 3. Allow 9 GB for temporary frames. A Linux host with Mesa and surfaceless EGL can set `export BW_GL=mesa` for a faster CPU render. The default uses SwiftShader. Set CHROMIUM if the browser is outside /usr/bin/chromium.
-
-```sh
-W=720 H=1280 node Studio/tests/rooms.cjs 0 3600
-for room in 1 2 3 4; do bash Studio/tests/encode-room.sh "$room"; done
-bash Studio/tests/full-ride.sh
-```
-
-To regenerate a single room, capture from its first frame to the first frame after it. For Rinse use `W=720 H=1280 node Studio/tests/rooms.cjs 900 1800` then `bash Studio/tests/encode-room.sh 2`. The mixer checks the captured events against the saved timeline. Full exports require all four sets of images. The continuous versions have uninterrupted sound. The four smaller recordings are written into Studio/work/compact.
-
-To check or rebuild the sound timeline without capturing images, run `node Studio/tests/replay-log.cjs`. To render just the music and effects, run `TAKE=Studio/work/Rooms FORMAT=png LOG_ONLY=yes ROOM_COUNT=4 node Studio/tests/mix.cjs`. The raw audio is stereo 48 kHz in 32-bit floating point format.
-
-Create a new compact backup with `python3 Studio/checkpoint.py ../Bubble-Wash-Continue.zip`. The optional second argument names a folder of completed recordings.
-
-To carry the game and small videos together, use `python3 Studio/portable.py ../Bubble-Wash-Continue.zip ../Bubble-Wash-Kingdom.zip Studio/work/compact ../Bubble-Wash-Portable.zip`.
-
-# Bubble Wash Kingdom • current ride
-
-The current playable source is in Game/web. All three supplied guide videos were reviewed. Compact contact sheets in Studio/guides show the reference art. The original videos and exported recordings are separate to keep the source file small.
-
-## Keep the story
-
-Play runs 9.5 seconds of the supplied Kling film through Pip's surprised expression. It cuts directly to the whirlpool clip, then hands off to the live camera. There are no slides. Skip and Quick play are available. The opening and camera handoff do not use the 75-second countdown.
-
-Pip is a pink furry toy in a knitted purple hat. He sits on his bottom with his paw pads facing forward, including on jumps. Keep the camera at a fixed distance through Rinse and Spin. He becomes an ordinary motionless toy on touching the clean towels. Mia only returns after this happens. She picks up the basket.
-
-## The four rooms
-
-1. **Wash** keeps the knitted tunnel with glowing stars, two rings, two foam jumps, curved button lines and a floating sock.
-2. **Rinse** follows guide-1-rinse-bubble-cavern.mp4. Ride through a knitted arch and a wall of bubbles into the lavender cavern. Giant rainbow bubbles and foam banks surround clear turquoise water and sparkling curtains of water. Plunge over the falls and through a big splash, then steer through a heart of gold buttons.
-3. **Spin** follows 20261221_125043973(1).mp4. The rider and camera stay inside a fully enclosed glass water tube twisting through a rotating silver washer drum with soft pink and purple light. Eight rainbow boost rings create a rainbow wake. The last six are in a row.
-4. **Done** follows IMG_31609.mp4 through the final approach, then continues the written story beyond the reference. The current slows and turns golden. The glass parts inside the round, gold-bulb washer door under a glowing star. The central line of buttons leads through it. Golden rays and sparkles carry into the drop onto the towels. The landing is at 0.74 seconds after entering the basket scene. Mia is first visible at 1.66 seconds and lifts the basket at 1.88 seconds. The results appear after 3.22 seconds.
-
-## Buttons, controls and recordings
-
-All rooms have central lines plus optional edge and aerial bonuses, including arcs, zigzags, a heart and a spiral. A pickup disappears and leaves a short sparkle at its world position. The score and chime advance once per button. Movement is continuous. Use a horizontal drag to steer and swipe up to jump. Each new boost clears any slowdown.
-
-The clean recorded run uses scripted touches. The room-end scores are 87, 194, 304 and 350. Frames 0, 900, 1800 and 2700 start the rooms. Frame 3420 starts the basket scene. Frame 3465 shows the still toy, 3520 shows Mia and 3599 is the last frame of the minute. All recordings use the actual game canvas, HUD and audio cues. Each separate MP4 is 15 seconds. The continuous copy runs one minute. For current export status, see CONTINUE-HERE.md.
-
-Conversation.md records historical project discussion. The playable build is in Game/web.
+A new machine makes a new test key: the phone then has to remove the old test app before it installs the new one.
