@@ -47,13 +47,13 @@ async function open({w=400,h=867,dpr=2,tube=process.env.TUBE,tunnel=process.env.
       const name=film.v.dataset.file,last=film.info.frames-1,end=film.info.frames/film.info.fps,o={t:0,on:false,shown:-1,fresh:true,now:null,name};cards.push(o);
       Object.defineProperties(film,{time:{get:()=>o.t},ready:{get:()=>!!o.now},stopped:{get:()=>!o.on}});
       film.v={volume:1,currentTime:0,dataset:{file:name}};
-      film.play=()=>{o.on=true;return Promise.resolve()};film.pause=()=>{o.on=false};film.open=()=>Promise.resolve(film);
+      film.play=()=>{if(!o.on&&o.t===0&&trip.films.indexOf(film)>0)o.wait=.05;o.on=true;return Promise.resolve()};film.pause=()=>{o.on=false};film.open=()=>Promise.resolve(film);
       film.rewind=film.close=()=>{o.on=false;o.t=0;o.fresh=true};film.mute=()=>{};
       film.changed=()=>o.fresh&&!!o.now;
       film.upload=gl=>{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,o.now);o.fresh=false};
       const get=async n=>{const r=await fetch('/still/'+name+'/'+String(n).padStart(3,'0')+'.'+(window.STILL||'png'));return createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'})};
       o.load=async()=>{const n=Math.min(last,Math.floor(o.t*film.info.fps+1e-6));if(n!==o.shown&&!window.skim){if(o.now)o.now.close();o.now=await get(n);o.shown=n;o.fresh=true}return n};
-      o.go=async dt=>{if(o.on)o.t=Math.min(end,o.t+dt);return o.load()};
+      o.go=async dt=>{if(o.on){const d=Math.max(0,dt-(o.wait||0));o.wait=Math.max(0,(o.wait||0)-dt);o.t=Math.min(end,o.t+d)}return o.load()};
     }
     // reel(dt): let the videos run on; reel(0,t): put the ride at second t
     window.reel=async(dt=0,force)=>{

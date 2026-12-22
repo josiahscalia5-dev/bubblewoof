@@ -143,7 +143,7 @@
      if(!this.woken&&f.time>1.5){      // while this room plays, let the phone open the next one
        this.woken=true;next.open().then(()=>{next.v.volume=0},()=>{this.woken=false;next.close()});
      }
-     if(!this.called&&left<.075&&next.ready){this.called=true;next.play(this.sound)}
+     if(!this.called&&left<.092&&next.ready){this.called=true;next.play(this.sound)}
      if(this.called&&next.time>.02){this.at++;this.over=0;this.called=this.woken=false}
      else if(this.called&&next.stopped&&left<-.25)next.play(this.sound);
    }
@@ -583,12 +583,29 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      this.painted=same;
      const all={view,zoom,rest};
      if(old&&old.got){                         // two rooms at once, for a few pictures
-       this.scene(g,old,all,null);this.scene(g,now,all,this.second());
-       gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-       gl.useProgram(this.copy.p);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,this.over.page);
-       gl.uniform1i(this.copy.u.P,3);gl.uniform1f(this.copy.u.uSolid,smooth(0,1,trip.over));
-       gl.bindVertexArray(this.empty);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);
+       this.scene(g,old,all,null);this.scene(g,now,all,this.second());this.lay(smooth(0,1,trip.over));
      }else this.scene(g,now,all,null);
+   }
+   lay(solid){                       // the second sheet over the first
+     const gl=this.gl;
+     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+     gl.useProgram(this.copy.p);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,this.over.page);
+     gl.uniform1i(this.copy.u.P,3);gl.uniform1f(this.copy.u.uSolid,solid);
+     gl.bindVertexArray(this.empty);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);
+   }
+   // A graphics chip gets each way of painting ready when it is used for the first
+   // time, and that takes a moment. So all of them are used once before the game starts:
+   // otherwise the ride would stand still where one room goes over into the next.
+   warm(g,aspect){
+     const gl=this.gl,all={view:this.view(aspect),zoom:1,rest:0};
+     for(const room of this.rooms){
+       room.step=STEP;room.past=new Float32Array(28);
+       for(const sheet of [this.second(),null]){
+         this.scene(g,room,all,sheet);
+         gl.bindFramebuffer(gl.FRAMEBUFFER,sheet);this.quad('glow',0,0,9,9,0,1,1,1,1,1);this.quad('coin',0,0,9,9);this.flush(all.view);
+       }
+     }
+     this.lay(.5);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);this.painted='';
    }
    second(){                         // a sheet as large as the screen for the room that is coming
      const gl=this.gl,o=this.over||(this.over={page:this.texture(gl.LINEAR),frame:gl.createFramebuffer(),w:0,h:0});

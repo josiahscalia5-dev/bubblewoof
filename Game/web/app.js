@@ -56,7 +56,7 @@
      this.mode='title';this.buttons=[];this.keys=new Set();
      this.best=Number(local('best'))||0;
      this.elapsed=0;this.now=0;this.last=0;this.motion=0;
-     B.loadStory(this,0);if(film)B.loadStory(this,B.SITS);this.resize();this.bind();el('await').style.display='none';
+     B.loadStory(this,0);if(film)B.loadStory(this,B.SITS);this.resize();if(film)this.paint.warm(this.g,this.W/this.H);this.bind();el('await').style.display='none';
      this.paint.draw(this.g,0,this.W/this.H);this.draw();
      this.loop=this.loop.bind(this);
      requestAnimationFrame(this.loop);
@@ -123,7 +123,7 @@
      });
      window.addEventListener('keyup',ev=>this.keys.delete(ev.code));
      el('water').addEventListener('webglcontextlost',e=>{e.preventDefault();this.pause();});
-     el('water').addEventListener('webglcontextrestored',()=>{this.paint=this.brush();this.resize()});
+     el('water').addEventListener('webglcontextrestored',()=>{this.paint=this.brush();this.resize();if(film)this.paint.warm(this.g,this.W/this.H)});
    }
    toggleSound(){
      this.soundOn=!this.soundOn;
@@ -159,6 +159,7 @@
      this.leaving=null;
      this.sound.reset();this.g.reset();this.motion=0;this.blend=blend;
      if(film&&!this.rolling){film.rewind();film.play(this.soundOn)}
+     if(film)film.now.v.volume=blend?0:1;
      this.rolling=false;this.set('play');this.last=0;this.signal('ride')}
    pause(){
      if(['play','clip','orbit'].includes(this.mode)){
@@ -189,7 +190,10 @@
        film?.step(dt);g.step(dt);this.motion+=dt;
        if(film){
          this.paint.pace(dt*1000);
-         if(this.blend>0&&film.time>.02&&!(this.blend=max(0,this.blend-dt/.16)))this.video.pause();
+         if(this.blend>0&&film.time>.02){    // picture and sound of the camera's way go, those of the ride come
+           this.blend=max(0,this.blend-dt/.16);this.video.volume=this.blend;film.now.v.volume=1-this.blend;
+           if(!this.blend)this.video.pause();
+         }
        }else if(this.soundOn&&g.status==='riding')this.sound.run(g);
        if(g.status!=='riding'){
          this.best=Math.max(this.best,g.score);local('best',this.best);

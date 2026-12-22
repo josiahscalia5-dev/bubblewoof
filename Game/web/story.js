@@ -6,6 +6,7 @@
  // the girl and the washer; the whirlpool, which stops while he still sits;
  // and the camera's way round him, until it is behind him where the ride begins.
  const REEL=['landing','whirlpool','turn'],SITS=2;
+ const LEAD=10/24;                     // so much of the ride's beginning the camera's file shows at its end
  const resultsAt=3.22;
  function plate(c,image,w,h,panel=0,cols=1,fy=.50){
    const sw=(image.videoWidth||image.naturalWidth)/cols,sh=image.videoHeight||image.naturalHeight;
@@ -63,7 +64,7 @@
  }
  function playMovie(app){
    const v=app.video;
-   app.stall=0;app.position=-1;
+   app.stall=0;app.position=-1;v.volume=1;
    if(app.rolling)app.film.play(app.soundOn);
    v.play().catch(()=>{
      if(app.mode!=='clip'||app.video!==v)return;
@@ -89,9 +90,9 @@
      app.stall=v.currentTime===app.position?app.stall+dt:0;
      app.position=v.currentTime;
      if(app.reel===SITS&&app.film){
-       // The room needs a moment to start. Set it off just before the camera
-       // arrives, and change over as soon as it moves.
-       if(!app.rolling&&v.duration-v.currentTime<.13){app.rolling=true;app.film.play(app.soundOn)}
+       // The room needs a moment to start. Set it off when the camera
+       // arrives, and change over as soon as it moves: both show the same.
+       if(!app.rolling&&v.duration-v.currentTime<LEAD+.01){app.rolling=true;app.film.now.v.volume=0;app.film.play(app.soundOn)}
        if(app.rolling&&app.film.time>.02){app.ride(1);return}
      }
      if(v.ended)follow(app,true);
@@ -134,10 +135,12 @@
    if(!app.film){plate(c,v,w,h);return}
    const to=app.paint.view(w/h),s=min(1,FW/to[2]),from=[max(0,to[0]),to[1]+to[3]*(1-s)*.55,to[2]*s,to[3]*s];
    if(abs(vw/vh-WIDE)<.004){
-     const k=vw/576,t=v.currentTime||0,p=smooth(.06,.94,t/(v.duration||1)),[x,y,a,b]=from.map((q,i)=>mix(q,to[i],p)),z=w/a,film=[OX*k,OY*k,FW*k,FH*k];
+     const k=vw/576,t=v.currentTime||0,p=smooth(.06,.94,t/((v.duration||1)-LEAD)),[x,y,a,b]=from.map((q,i)=>mix(q,to[i],p)),z=w/a,film=[OX*k,OY*k,FW*k,FH*k];
      c.drawImage(v,(x+OX)*k,(y+OY)*k,a*k,b*k,0,0,w,h);
-     runOn(c,v,film,-y,-y*z,w,z,true,1-smooth(.22,.70,t));
-     runOn(c,v,film,y+b-FH,(FH-y)*z,w,z,false,1-smooth(.03,.24,t));
+     // It has its own wall and water above and below: the soft edges of the film before it go at once.
+     const last=1-smooth(0,.21,t);
+     runOn(c,v,film,-y,-y*z,w,z,true,last);
+     runOn(c,v,film,y+b-FH,(FH-y)*z,w,z,false,last);
      return;
    }
    const [x,y,a,b]=from,z=w/a,H=FW*vh/vw,top=(FH-H)/2-y;

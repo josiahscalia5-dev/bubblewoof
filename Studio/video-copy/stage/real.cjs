@@ -1,7 +1,7 @@
 // real.cjs : the game in real time with the real video player (a copy of the room file this browser can open)
 'use strict';const {open}=require('./stage.cjs');const C='/tmp/claude-0/s/518830892029/scratchpad/cut/';
 (async()=>{
-  const w=+(process.env.VW||200),S=await open({w,h:Math.round(w*2.1675),dpr:1,tube:process.env.TUBE,movies:{landing:C+'landing.webm',whirlpool:C+'whirlpool.webm',turn:C+'turn.webm'},real:true,query:process.env.Q||''});const p=S.page;
+  const w=+(process.env.VW||200),S=await open({w,h:Math.round(w*2.1675),dpr:1,tube:process.env.TUBE,tunnel:process.env.TUNNEL,movies:{landing:C+'landing.webm',whirlpool:C+'whirlpool.webm',turn:C+'turn.webm'},real:true,query:process.env.Q||''});const p=S.page;
   await p.evaluate(()=>{
     window.rec=[];const a=BW.app;let last=performance.now();
     const tick=()=>{const n=performance.now();rec.push([+(n-last).toFixed(1),a.mode,+a.g.t.toFixed(3),a.film?+a.film.now.v.currentTime.toFixed(3):-1,a.g.score,a.paint&&a.paint.scale?+a.paint.scale.toFixed(2):0]);last=n;requestAnimationFrame(tick)};requestAnimationFrame(tick);

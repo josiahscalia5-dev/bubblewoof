@@ -85,5 +85,5 @@ def shot(g):
     return O.clip(0,1)
 if __name__=='__main__':
     os.makedirs('out',exist_ok=True);a,n=int(sys.argv[1]),int(sys.argv[2])
-    for g in [int(v) for v in sys.argv[3:]] or range(154,208):
+    for g in [int(v) for v in sys.argv[3:]] or range(154,218):
         if g%n==a: cv2.imwrite(f'out/{g}.png',(shot(g)*255+.5).astype(np.uint8),[cv2.IMWRITE_PNG_COMPRESSION,2]);print(g,flush=True)
