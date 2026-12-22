@@ -21,15 +21,16 @@ def sprite():
         a=samp(im,x+u*r,y+v*r,K,-MX,-MT);g=a[...,2]-a[...,0];m=((g>.22)&(np.hypot(u/1.12,(v-.02)/.86)<1)).astype(np.uint8);m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,E(6));k,l,s,_=cv2.connectedComponentsWithStats(m);m=(l==1+s[1:,4].argmax()).astype(np.uint8)
         c=cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0];m=cv2.drawContours(m*0,[cv2.convexHull(max(c,key=len))],-1,1,-1);SPR=(a,cv2.GaussianBlur(cv2.erode(m,E(1)).astype(np.float32),(0,0),1.2))
     return SPR
+import btnfit
+BF=None
 def draw_buttons(P,f):
-    """the line of gold buttons goes on behind him until it reaches him"""
-    a,m=sprite()
-    for k,t in tracks().items():
-        if f not in t or f>=(44 if k=='B' else ARR.get(k,999)): continue                 # B is already glowing in picture 44
-        x,y=t[f]
-        if y<372: continue
-        r=float(y-HZ)*.29;u=(((xx-x)/r+1.5)/3*192-.5).astype(np.float32);v=(((yy-y)/r+1.5)/3*192-.5).astype(np.float32);q=cv2.remap(m,u,v,cv2.INTER_AREA if r<40 else cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT)[...,None]*float(ss(372,392,y))
-        c=cv2.remap(a,u,v,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE);P=P*(1-q)+c*q
+    """the line of gold buttons goes on behind him until it reaches him, each exactly where the real one is (btnfit.py)"""
+    global BF,SPR
+    if BF is None: BF={(chr(65+int(r[0])),int(r[1])):r[2:5] for r in np.load('btnfit.npy')};SPR=btnfit.sprite()
+    a,m,ray=SPR
+    for (k,g),(x,y,r) in sorted(BF.items(),key=lambda e:e[1][1]):
+        if g!=f or (k=='B' and f>=44) or f>=ARR.get(k,999)+(6 if k=='A' else 0): continue       # B is already glowing in picture 44; A never meets him
+        c,q=btnfit.lay(a,m,x,y,r,xx,yy);l,_=btnfit.lay(ray,m,x,y,r,xx,yy);w=float(ss(345,362,y)) if k!='K' else 1.;P=P*(1-(q*w)[...,None])+c*(q*w)[...,None]+l*w
     return P
 def clouds(f,O,A):
     """the foam clouds and big bubbles that lie on the water near the camera at the start: they stay where they are when he moves"""
