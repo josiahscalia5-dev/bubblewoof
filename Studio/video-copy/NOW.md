@@ -2,6 +2,25 @@
 
 Newest branch: `claude/brave-shannon-cvbxn9` (since 23 Dec, 04:00 UTC; it carries on from `claude/admiring-mayer-phhjfr`). The counts at the bottom of `STATE.txt` are written by every save.
 
+## NEWEST ORDER (23 Dec, 11:30 UTC): A REAL, LONG LEVEL. Start here
+
+The owner sent a new KLING film (`Studio/originals/new-film-rainbow-to-blue-drop.mp4`, 15 s, 480x848, 24 a second: rainbow world, through the blue wave ring, the drop, the blue whirlpool world with the golden whirlpool) and a written plan
+(`Studio/originals/the-owners-plan-23-dec.txt`, read it whole). A few minutes later, word for word:
+
+> Okay, so the problem is, I do like what you just built me, but problem is, for some reason I feel like it should be longer for some of the worlds, or it's kind of quick. I don't know. Like, there's something to it where each time the pink character goes to a new world, it just feels too quick, or maybe it's blah, or maybe there needs to be more something to it. I don't know. It just seems like a very quick game, and it seems like there's not really much to my game, my first level.
+
+**What that means:** they like the look of what is in the game now (app 1.4), but it is too short and there is too little to do. The plan asks for a ride of 100 to 110 seconds (34 to 36 a world) that is REALLY played: "A recorded video can be the optional story, never the playable course."
+This is newer than the older rule "the videos ARE the game" and beats it for the ride. The films stay for the opening; their look, their toy, their towels, socks, coins and colours are the measure for the ride.
+
+**Told the owner at 11:40 UTC what I build** (they can say stop any time): 1. rainbow world: curves, hop over rolled towels, star hoops that speed him up. 2. blue world: the drop from the film, then down the giant whirlpool, side currents push him. 3. purple world: the drum spins, laundry flies, gaps between
+moving rolls, one last huge jump through an arc of coins, round door, home. World 1 comes first and is shown as soon as it can be played.
+**Asked:** "Your plan says keep it private, but anyone can see your project on GitHub. Should I switch it to private?" (the repository is public; do it only after a yes).
+
+**How it is built:** a real 3D ride in WebGL2 (new files in `Game/web/`), the toy and the laundry cut out of the owner's films. Progress: see "State of the 3D ride" right below.
+
+### State of the 3D ride
+- 11:40 UTC: started.
+
 ## THE OWNER SAID YES (23 Dec, 05:34 UTC), word for word
 
 > That was amazing, yes. But obviously we had to work on the very ending of the game. You know how the very, very ending of the last world, he goes through the pink character? I want to make it a little bit longer with more stuff to it. But we'll work on that tomorrow. Or later on. But that was really good.

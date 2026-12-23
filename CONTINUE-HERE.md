@@ -8,7 +8,8 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
 
 ## Rules from the owner (these beat everything else)
 
-- **NEWEST (23 Dec, 05:34 UTC): the approved picture of the gameplay is `Studio/originals/approved-new-worlds-whole-ride.mp4`** (three new worlds, "That was amazing, yes."). It is built into the game. The two old rooms (pink tunnel, laundry tube) are out of the game, kept in `Studio/old-rooms/`.
+- **NEWEST ORDER (23 Dec, 11:30 UTC): a real, long level** (100 to 110 seconds, about 35 a world, real things to do), after the owner's plan `Studio/originals/the-owners-plan-23-dec.txt` and new film `Studio/originals/new-film-rainbow-to-blue-drop.mp4`. The ride itself is no longer a film but really played 3D that looks like the films. Everything about it: top of `Studio/video-copy/NOW.md`.
+- Before that (23 Dec, 05:34 UTC): the approved picture of the gameplay is `Studio/originals/approved-new-worlds-whole-ride.mp4`** (three new worlds, "That was amazing, yes."). It is built into the game. The two old rooms (pink tunnel, laundry tube) are out of the game, kept in `Studio/old-rooms/`.
 - Before that (22 Dec, 19:43 UTC): the approved picture of the gameplay was `Studio/originals/approved-gameplay-clean-run.mp4`. Order word for word at the top of `Studio/video-copy/NOW.md`: one connected world from the first picture, nothing
   changes, flashes or pops in 0:00 to 0:04; the change into the blue world at 0:14 stays as in that video; no enemies; Pinky, opening, menus, controls and music unchanged.
 - The owner's own videos ARE the game. Exact copy, "not inspired by, not similar to". No own ideas, no redesign, nothing rebuilt that

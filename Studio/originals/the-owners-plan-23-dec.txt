@@ -1,0 +1,26 @@
+PROMPT TO PASTE INTO CLAUDE OR CLAUDE CODE
+
+I’m building Bubble Wash Kingdom, my portrait mobile game. Use my attached video and seated character images as visual references. Inspect the project I attach first. Improve the playable ride, with working touch controls, pickups, jumps, camera, scoring and complete transitions. Keep my game's title, character, opening and basket homecoming. Make an actual build that I can open and play.
+
+My main problem is the three worlds go by too fast and the camera loses the toy entering the next world. Preserve the emotional beginning and ending, give me a Quick Play shortcut and a way to practice each world separately. Extend the ride to about 100–110 seconds of real play, around 34–36 seconds per world. Give each section its own skill and let the player see the next one coming.
+
+CHARACTER AND CAMERA
+One full-bleed portrait screen. Same small round shaggy pink plush, one purple ribbed pompom beanie with a yellow button, short pink paws. He sits upright ON HIS BOTTOM, feet forward away from us and arms out for balance. From directly behind we see the round back and the outside edges of the feet. Never make him swim face down, walk, grow legs or stand up. On a jump he remains tucked in the seated pose. Keep the seat near 73% of screen height and the full rider about 20–24% of screen height. The chase camera is behind and slightly above. The track ahead is always readable with room to steer on both sides. Tilt him into a turn around the point where his bottom touches the water. Give the arms independent balance, a springy lag to the pompom and a curved rainbow wake that traces the actual path. On landing his fur compresses and two fans of water spread outward.
+
+WORLD 1  •  RAINBOW RAPIDS
+A huge reflective silver drum with regularly punched holes, polished paddles, warm bulbs, towels at the edges, crossed sparkling jets overhead, pastel socks, and a brilliant curving rainbow river. First draw the player into a gentle S turn with a trail of collectable gold star coins. Teach a small seated hop over a red-and-cream rolled towel using an arc of coins. Weave under the jets and accelerate through star hoops. Finish by showing a blue waterfall THROUGH the blue gate.
+
+WORLD 2  •  WHIRLPOOL DROP
+As he passes the electric-blue rim, the water drops beneath his seat. Pitch the camera down smoothly so we can see where he is going. Make this a thrilling controlled descent, then bank along the inside of a giant spiral funnel. Strong blue light shafts through the steel holes, silver bubbles rising and towels floating weightlessly. Show side currents with bubbles and spray before they push the character. Let players lean against them, follow curving coins and jump the rolls. A gold whirlpool below him leads into the spinning world. Let the pink reflections start on his fur and in the water before he crosses.
+
+WORLD 3  •  STARLIGHT SPIN
+Sparkling star holes, neon violet, rose and gold bands with laundry orbiting around the round wall. Spin the environment around a stable follow camera. Keep the water and collision positions aligned to the player. Add moving striped rolls, readable gaps and one rewarding final jump into a coin arc. Gradually slow the outer drum. Reveal the big round open door with the original warm room through it. Ride through the rim into the basket landing, then show earned coins, stars, best and Play again.
+
+TRANSITIONS ARE GAMEPLAY
+Keep control live as the first two rings pass. Show the next real environment through each opening at least three seconds before arrival. It should grow in perspective, cast its color on the current water, then fill the screen as the rim passes around him and past the camera. Carry lateral position, momentum, active touch, jump phase and wake through the crossing. No flash hiding a cut. No black frame, teleportation, duplicated or disappearing toy. Make direction and speed feel continuous. Each world should include changing terrain and a distinct midpoint, not just recoloring the same stretch.
+
+INPUT AND GOALS
+Use continuous horizontal drag anywhere on the river. Swipe up for a forgiving seated jump, even mid-turn. Tap to reposition. Also support arrows and Space. Keep a coin count, countdown, three star slots and pause above the path. Every coin must be a real collectable. Star hoops award two extra seconds and a brief magnetic boost. A roll takes two seconds unless avoided or jumped. A timeout retries that world without losing earlier worlds. Sound toggling, reduced motion, best scores, pause, resume, replay and world choice must work.
+
+DELIVER
+Preserve the existing game engine when practical. Separate art and controls from simulation, use a fixed physics step and responsive rendering, and optimize for a phone browser. A recorded video can be the optional story, never the playable course. Test touch and keyboard, jumping over obstacles, missed pickups, late and early steering, each portal while holding a drag, losing time, retry, pause, saving and the ending. Provide playable files, editable source, a real gameplay recording with sound, what was verified and any limitations. Keep it private. Do not publish to a store without my permission.
