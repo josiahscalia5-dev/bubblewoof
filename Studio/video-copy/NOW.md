@@ -1,8 +1,42 @@
 # Where the work stands right now
 
-Newest branch: `claude/admiring-mayer-phhjfr` (since 23 Dec, 00:51 UTC; it carries on from `claude/hopeful-wright-wubq70`). The counts at the bottom of `STATE.txt` are written by every save.
+Newest branch: `claude/brave-shannon-cvbxn9` (since 23 Dec, 04:00 UTC; it carries on from `claude/admiring-mayer-phhjfr`). The counts at the bottom of `STATE.txt` are written by every save.
 
-## NEWEST (23 Dec, 03:32 UTC): THE OWNER LIKES WORLD 1. This is the look for all new worlds
+## NEWEST (23 Dec, 04:02 UTC): KLING'S FILM OF ALL THREE NEW WORLDS IS HERE, the owner likes it
+
+**`Studio/originals/new-worlds-1-2-3.mp4`** (15.04 s, 480x848, 24 a second, 361 pictures, sound). Word for word:
+
+> Yeah, well, I do like it. But there's obviously some parts to it where, so like obviously when he first, the character, wait, see in the very beginning how the blue water caves in at 0.02, 0.03 and becomes a new world.
+> Obviously, I want to make it where it shows a different approach of how that happens. Obviously, I don't want exactly how the video where the new world approaches the 0.02 and 0.03 with that blue water. I want to make it somehow
+> different how that approaches, like how it like I want the new world of blue water. I just said I want to approach it a different way of how it shows my users that are playing my game. And yes, yeah, 0.07, that other world, that is
+> really cool. I like that. You know, 0.08 when the thing starts to spin around. I wanted to make it, obviously, like I said, a different approach and obviously a little bit longer in a different way. I like how it looks. But obviously,
+> we want the pink character to swim through it more naturally, like a real game. If that makes sense.But even look at more of it too, like, it is beautiful, it is beautiful scenery, but I wanna make sure, like I said, at 0.08, where
+> it's like, obviously it's the video, so it's obviously KLING that made it, that made this video. But obviously I wanna make it where every scene or new world that goes through it, obviously make it a real mobile app game, where it's
+> obviously a little bit longer and a different approach. Like even for the blue water, you know, that blue water at the very beginning in 0.02, you know how it approaches a new world. Obviously I don't want exactly like I like the
+> scenery, I just don't, I want a different approach of how that 0.02, the blue water new world, approaches to users in the pink character.
+
+**What is in it** (picture = second x 24):
+
+| pictures | what | |
+| --- | --- | --- |
+| 0..42 | World 1: rainbow river, purple steel drum, ring of light bulbs, blue swirl at the end | clean |
+| 43..77 | blue water floods in from both sides, the swirl grows, the whole screen is plain blue at 72 | **the owner wants this DIFFERENT** |
+| 78..~165 | World 2: the blue world, beams of light, towels, socks, coins | clean, liked |
+| ~165..185 | steel ring with the golden swirl (0:07 "really cool, I like that"), the screen is plain yellow at 180 | |
+| 186..199 | World 3: purple drum, pink and golden river, still calm | clean |
+| 200..~285 | the drum spins, rings of light | look liked, **start it DIFFERENTLY and make it LONGER** |
+| ~285..360 | it slows down, the round door opens, warm laundry room with the basket | clean |
+
+World 2 has nearly the same layout as World 1 (river, towels, socks, scoops in the same places) and he sits in the same place and size in both, upright. He leans with the river at 0:09 to 0:11.
+In the picture and to be taken out for a real game: the coins, he himself, "KlingAI 4.5 Preview" at the lower right, "AI" at the upper left.
+
+**The idea told to the owner (04:03):** 1. The ring of light bulbs is a DOOR: one sees the blue world through it from far away, it comes nearer, he swims through. No flood, no blank screen. 2. The purple drum is calm at first, then slowly
+starts to turn, gets faster, slows down before the door. 3. Every world longer, and he is steered by the player.
+**In work: a short moving test of both, made only from the pictures of this film (no KLING credits). Nothing goes into `Game/` before the owner's yes.** Workshop folder: `nw/`.
+
+The older open order (scenery jump at the start of the old tunnel, 0:00 to 0:04) waits: these new worlds replace the old tunnel.
+
+## Before that (23 Dec, 03:32 UTC): THE OWNER LIKES WORLD 1. This is the look for all new worlds
 
 The owner sent **`Studio/originals/new-world-1-look-the-owner-likes.png`** (941x1672, made by ChatGPT, 23 Dec 02:45 UTC) and wrote: "Well, the first one I want the main character is him sitting down on his butt. But this is what I'm trying to say. This is what I've been saying all along. **I like this.**" Then: "Save everything too."
 
