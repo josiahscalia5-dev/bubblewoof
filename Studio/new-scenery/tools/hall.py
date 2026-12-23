@@ -1,5 +1,5 @@
 # hall.py wash|rinse|spin out.png : one and the same drum for all three worlds, drawn exactly (machine.py) in the camera of the owner's World 2 (far point in the middle, 37.7 % from the top); only light and colour change. The water path is always in the same place
-import sys;exec(open('/tmp/claude-0/s/518830892029/scratchpad/scene/lay_a.py').read().split("if __name__=='__main__':")[0]);sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/machine')
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/scene');from base import *;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/machine')
 import machine as M
 K=dict(wash=dict(d=(70,58,60),m=(172,150,146),l=(250,240,238),w=(150,215,255),h=(52,38,36),g=(190,220,255),f=(214,205,200)),
  rinse=dict(d=(120,66,12),m=(206,150,62),l=(255,244,205),w=(225,250,255),h=(92,44,6),g=(255,252,225),f=(235,200,110)),

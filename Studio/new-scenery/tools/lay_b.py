@@ -1,5 +1,5 @@
 # lay_b.py : rough layout for the end of World 1 = the start of World 2: the round door of the machine (its real ring from the opening film) between the foam towers (painting "foam"), behind it the drum full of blue water (painting "rinse")
-import sys;exec(open('/tmp/claude-0/s/518830892029/scratchpad/scene/lay_a.py').read().split("if __name__=='__main__':")[0])
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/scene');from base import *
 foam=cv2.imread(sys.argv[1]).astype(np.float32);rinse=cv2.imread(sys.argv[2]).astype(np.float32);out=sys.argv[3]
 DX,DY,RI=.5,.352,.300                                    # the door: middle and inner radius (part of the width)
 p=warp(foam,.519,.349,DX,DY,2.05)

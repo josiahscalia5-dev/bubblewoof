@@ -2,20 +2,28 @@
 
 Newest branch: `claude/admiring-mayer-phhjfr` (since 23 Dec, 00:51 UTC; it carries on from `claude/hopeful-wright-wubq70`). The counts at the bottom of `STATE.txt` are written by every save.
 
-## NEWEST (23 Dec, 01:03 UTC): the owner wants KLING PROMPTS for really new worlds, not a choice of looks first
+## NEWEST (23 Dec, 01:15 UTC): one matching set of KLING prompts and pictures for ALL THREE worlds: "one machine, three lights"
 
-Word for word, 01:01 UTC: "But I'm saying is that, can I have maybe the prompt for kling to make new worlds? [...] Are you [...] listening, or?" and 01:06 UTC: "Should I upload any images to those prompts for kling or not?"
--> Prompts for the new World 1 (wash) and World 2 (rinse) were given in the chat at once (01:03 UTC); answered: yes, a start picture and an end picture for each. **When the owner asks for something, give it first, explain later.**
+The owner, word for word, in this order:
+1. 01:01: "But I'm saying is that, can I have maybe the prompt for kling to make new worlds? [...]" 2. 01:06: "Should I upload any images to those prompts for kling or not?" (answered: yes, a start and an end picture for each)
+3. 01:11: "I want to make the world very creative, and like I said, make it where it manages the laundry machine with the big character. But I want to make it where it looks neat for all 3 worlds. It doesn't look all messy or like all, like I don't want to make one world nice and another one looks like out of the
+   ordinary. It looks like it doesn't really go well with other world."
+4. 01:13: "And please, please make them really nice. Make each world really nice and very, like, friendly, not kiddish, but just very, happy, friendly, upbeat world. But they all can be connected to each other, and they make sense, and it makes sense to the laundry machine and the very beginning of my game too.
+   So everything is connected and makes sense and not messy."
 
-| 5 seconds each, 480p | starts with | ends with | prompt |
+**The answer to that, the rule for everything new:** all three worlds are the SAME washing machine: the same silver drum with rows of holes, the same water path in the middle, the same camera, the same round silver door between the worlds (the real ring of the opening film), the same laundry from the opening (purple blanket,
+blue and white checkered shirt, red and white sock). Only water and light change: World 1 wash = turquoise and white foam, a bright morning; World 2 rinse = clear blue, sunbeams; World 3 spin = happy night, the holes shine like stars; then the door home: the girl's warm room, her basket waits.
+
+| video, 5 seconds, 480p | starts with | ends with | prompt (`Studio/for-kling/`) |
 | --- | --- | --- | --- |
-| **World 1, wash** | `Studio/for-kling/new-world-1-start.png` (he on the turquoise river between giant laundry, the striped sock as a gate) | `new-world-1-end-and-world-2-start.png` (the machine's round door, behind it the drum full of blue water) | `new-world-1-wash-prompt.txt` |
-| **World 2, rinse** | `new-world-1-end-and-world-2-start.png` | `world-3-start-picture.png` (striped T-shirt: the start of World 3, as before) | `new-world-2-rinse-prompt.txt` |
-| World 3, spin | as before | as before | the two prompts below still fit |
+| **World 1, wash** | `new-picture-1.png` | `new-picture-2.png` (silver door, behind it World 2) | `new-world-1-wash-prompt.txt` |
+| **World 2, rinse** | `new-picture-2.png` | `new-picture-3.png` (silver door, behind it World 3) | `new-world-2-rinse-prompt.txt` |
+| **World 3, spin** | `new-picture-3.png` | `new-picture-4.png` (silver door, behind it the girl's room) | `new-world-3-spin-prompt.txt` |
 
-So all videos hang together, and he has exactly the same pixels, place and size in every picture. No gold buttons in the new videos on purpose: the game puts real ones in, which he can collect. How the pictures were made, three painted looks, tools: `Studio/new-scenery/README.md`.
+He has exactly the same pixels, place and size in all four pictures. No gold buttons in the videos on purpose: the game puts real ones in, which he can collect. This replaces the older World 3 pair further down (T-shirt, rainbow drum, golden door); if the owner has already made those videos, look at them first.
+**The first two prompts given in the chat at 01:03 are replaced too** (the owner was told not to use them). How the pictures are made: `Studio/new-scenery/README.md`.
 **When a video comes:** save it in `Studio/originals/`, look at every second (starts and ends on the pictures? upright, in the middle, same size? no cut?), honest score, simple words. Nothing in `Game/` changes before the owner's yes. If the owner likes a world, a second piece of 5 seconds makes it longer.
-**Wrong turn to avoid:** at 00:35 the plan was "paint three looks, the owner picks a number, then prompts". The owner did not want to wait for that.
+**When the owner asks for something, give it first, explain later** (they got angry when I painted looks to choose from instead of giving the prompt).
 
 ## Before that (23 Dec, 00:15 UTC): World 3 is THE DRUM. Everything for KLING is finished and sent; waiting for the owner's videos
 

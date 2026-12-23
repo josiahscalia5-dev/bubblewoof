@@ -1,5 +1,5 @@
 # place.py wash|rinse|spin out.png : the place for the painter: the same drum (hall.py), the owner's own water slide of World 2 in exactly the same spot and only in another colour, the round door far ahead that already glows in the colour of the next world, his exact pixels and rainbow
-import sys;exec(open('/tmp/claude-0/s/518830892029/scratchpad/scene/hall.py').read().split("if __name__=='__main__':")[0])
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/scene');from hall import *
 NEXT=dict(wash=(255,214,120),rinse=(215,95,130),spin=(120,205,255))            # the light behind the far door: blue, then violet, then warm gold
 def slide(kind):
     g=(a@np.array([.114,.587,.299],np.float32));white=np.clip((a[...,2]-55)/150,0,1)                       # how white a point of the water is (blue water has no red)
