@@ -38,12 +38,12 @@ def _far():
 FAR=_far(); go=lambda k:float(np.interp(k,np.arange(len(FAR)),FAR))
 def way(kc,x,h):
     """a coin that he can take at picture kc, x beside the middle, h over the water: for every picture its place, nearness, lean, size"""
-    first=max(0,int(np.ceil(kc-62))); first=max(first,KP-8) if kc>KP else first; w=[]
+    first=max(0,int(np.ceil(kc-(75 if kc<KD else 60)))); first=max(first,KP-8) if kc>KP else first; w=[]
     for k in range(first,int(np.ceil(kc))+26):
         f=1/max(1+(go(kc)-go(k))*560,.12); e=eye(min(k,KEND)); y=e[1]+(SEAT[1]-e[1])*f
         if K4-14<k: n=film4(min(max(k,KG[1]),KEND))[0][0]; s=float(smooth((k-K4+14)/14)); mx=midx(n,y) if f<=1 else SEAT[0]+(SEAT[0]-midx(n,600.))*(f-1)*2.2; m0=e[0]+(SEAT[0]-e[0])*f; cx=m0+(mx-m0)*s
         else: cx=e[0]+(SEAT[0]-e[0])*f
-        w+= [round((cx+x*f)*4),round((y-(SEAT[1]-COINY+h)*f)*4),round(f*1000),0,round(35*f*10)]
+        w+= [round((cx+x*f)*4),round((y-(SEAT[1]-COINY+h)*f)*4),round(f*1000),0,round(71.7*f*10)]
         if f>3.2: break
     return [first,w]
 if __name__=="__main__":

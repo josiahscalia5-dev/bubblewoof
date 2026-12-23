@@ -10,6 +10,26 @@ This answers the whole ride (`3-the-whole-ride.mp4`, 18.8 s) and the question "I
 - **The approved video itself is `Studio/originals/approved-new-worlds-whole-ride.mp4`** (18.8 s, 563 pictures, 30 a second, 480x848, with sound). The game has to look like it.
 - About 05:34 UTC the owner wrote: "Let's save everything too."
 - **NOW: build the three new worlds into the game** (playable: steer, jump, coins). Started 05:35 UTC.
+## BUILDING THE NEW WORLDS INTO THE GAME: exactly where it stands (23 Dec, 06:45 UTC)
+
+**The plan:** ONE room file `Game/web/art/ride.mp4` (563 pictures, 30 a second, timing exactly as in the approved video) replaces `tunnel.mp4` and `tube.mp4` (the two old rooms). The picture is packed like the old rooms (main, low, top, clean, him, mask, slide; `NOTES.md` section 2),
+only the number in the picture has 10 bits + parity. All tools: `Studio/video-copy/nw/g/` (workshop: `nw/g/`), in this order:
+
+| step | tool (in the workshop folder `nw/`) | gives | state |
+| --- | --- | --- | --- |
+| film without him, coins, marks | `g/body um, g/wflow.py, g/all.py, g/again.py, g/cc.py` | `cc/` (312 pictures) | done |
+| wider film pictures (x -48..528, y -104..1016) | `g/edge0.py`, `g/edge1.py` (World 1), `g/edge.py 78 170`, `g/edge.py 184 361`, `g/wall0.py` | `xc/` with him, `xcc/` without him | done |
+| the ride in layers | `P=4 python3 g/big.py L 0 563` (9 minutes) | `L/NNN.png` main, `NNNc.png` without him, `NNNa.png` his cover | done, looks like the approved video; the straight edge in the water at the rings (pictures 322..352) is gone |
+| sharpen the middle part | `g/crop.py 0 563`, `g/srov.py up 864 3 uin bf16 0-563` (OpenVINO from pypi in `pl_ov/`, its folder `openvino_telemetry` renamed, so that it reports nothing) | `up/` | running |
+| masks | `g/pack2.py masks 3` | `M/`, `g/box.json` | running |
+| numbers: coins, far point, water, hold | `g/info.py` (uses `g/river.py`), look with `g/wayview.py OUT.jpg k,k,k` | `g/info.json` | done, 52 coins |
+| sound without the coins' bells | `g/ridesound.py ride.wav` | `ride.wav` | done |
+| pack | `g/pack2.py pics 0 563`, `g/pack2.py video OUT.mp4 ride.wav` | `ride.mp4` | open |
+
+**Then:** `room.js` (11 bits, 30 a second, far point per picture, star coins, held in the middle for the smash 202..308 and for the round door 522..563, burst of stars at 127), `index.html`, `KingdomActivity.java` and tests with the one file, clock 0:23, `turn.mp4` (the camera's way round him) must end in the new World 1:
+the owner's swirl film stays as it is; behind the arch of light bulbs the steel drum begins, the rainbow spreads in the water around him. Then recording, test app, honest scores.
+**Idea to offer the owner, not decided:** leave the landing in the old pink tunnel out: we follow him through the golden ring of the swirl straight into World 1 (quicker, and everything is inside the machine).
+
 - **LATER, only when they say so:** the very ending of the last world (he goes through the round door): longer, with more in it. Tell them ideas first, build nothing of it before that.
 
 ## NEWEST (23 Dec, 04:02 UTC): KLING'S FILM OF ALL THREE NEW WORLDS IS HERE, the owner likes it
