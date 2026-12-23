@@ -11,7 +11,7 @@ def pic(n): return cv2.imread(f"c/{int(n):03d}.png").astype(np.float32)
 def cutmask(n):
     a=cv2.imread(f"s/{int(n):03d}.png",0).astype(np.float32)/255; P=pic(n); b,g,r=P[...,0],P[...,1],P[...,2]; ys=np.flatnonzero((a>.5).any(1))
     if 78<=n<=170 and len(ys):
-        gold=((r>b+45)&(g>b+18)&(yy<ys[0]+34)).astype(np.uint8); gold=cv2.dilate(cv2.morphologyEx(gold,cv2.MORPH_OPEN,np.ones((3,3),np.uint8)),np.ones((5,5),np.uint8)); a=np.where(gold>0,0,a)
+        gold=((r>b+45)&(g>b+18)&(yy<468)).astype(np.uint8); gold=cv2.dilate(cv2.morphologyEx(gold,cv2.MORPH_OPEN,np.ones((3,3),np.uint8)),np.ones((5,5),np.uint8)); a=np.where(gold>0,0,a)
         c,l,st,_=cv2.connectedComponentsWithStats((a>.3).astype(np.uint8),4); k=1+int(np.argmax(st[1:,4])); a=a*cv2.dilate((l==k).astype(np.uint8),np.ones((3,3),np.uint8)); a=cv2.GaussianBlur(a,(0,0),.6)
     return a
 def grab(img,mx,my,border=cv2.BORDER_REFLECT_101): return cv2.remap(img,mx.astype(np.float32),my.astype(np.float32),cv2.INTER_CUBIC,borderMode=border)
