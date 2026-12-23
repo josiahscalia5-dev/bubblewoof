@@ -2,7 +2,7 @@
 
 Newest branch: `claude/dazzling-curie-2jgpty` (since 23 Dec, 13:00 UTC; it carries on from `claude/brave-shannon-cvbxn9`). The counts at the bottom of `STATE.txt` are written by every save.
 
-**The owner, 23 Dec, 15:36 UTC, word for word:** "Save everything to my GitHub resporitory every 5 min". It is a standing order. `Studio/video-copy/autosave.sh` does it by itself (how to start it: `CLAUDE.md`, step 5). The owner has not said yet whether they like the film with the rainbow circles.
+**The owner, 23 Dec, 15:36 UTC, word for word:** "Save everything to my GitHub resporitory every 5 min". It is a standing order, the saver runs since 15:40 UTC. `Studio/video-copy/autosave.sh` does it by itself (how to start it: `CLAUDE.md`, step 5). The owner has not said yet whether they like the film with the rainbow circles.
 
 ## NEWEST ORDER (23 Dec, 13:14 to 13:24 UTC): THE ORIGINAL WORLDS KEEP THEIR LOOK, FLOW ONLY ADDS THINGS, AND THE RAINBOW CIRCLES TAKE HIM TO WORLD 2. Start here
 
