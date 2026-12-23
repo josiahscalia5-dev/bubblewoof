@@ -3,7 +3,7 @@ import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/scene');fr
 NEXT=dict(wash=(255,214,120),rinse=(215,95,130),spin=(120,205,255))            # the light behind the far door: blue, then violet, then warm gold
 def slide(kind):
     g=(a@np.array([.114,.587,.299],np.float32));white=np.clip((a[...,2]-55)/150,0,1)                       # how white a point of the water is (blue water has no red)
-    c={'wash':((168,176,20),(255,252,246)),'rinse':((196,132,14),(255,250,240)),'spin':((205,96,70),(255,240,240))}[kind];lo,hi=(np.array(v,np.float32) for v in c);lum=np.clip(g/118,.62,1.35)[...,None];q=lo*lum*(1-white[...,None])+hi*white[...,None]
+    c={'wash':((168,176,20),(255,252,246)),'rinse':((196,132,14),(255,250,240)),'spin':((246,138,112),(255,248,250))}[kind];lo,hi=(np.array(v,np.float32) for v in c);lum=np.clip(g/118,.62,1.35)[...,None];q=lo*lum*(1-white[...,None])+hi*white[...,None]
     half=.115+.95*(y-.49);m=ss(half+.010,half-.010,np.abs(x-.5))*ss(.500,.520,y)
     top=q[int(.525*H):int(.60*H)].reshape(-1,3).mean(0);z=np.array(NEXT[kind],np.float32);f=ss(.40,.52,y)[...,None];far=(z*(1-f)+top*f)*(1+.06*np.sin(y*H/5.+3*np.sin(x*40)))[...,None];mf=ss(half+.008,half-.008,np.abs(x-.5))*ss(.388,.394,y)
     return q,m[...,None],far,mf[...,None]
