@@ -11,7 +11,7 @@ WAY=[{"A4":(-43,344,166),"A8":(-36,342,161),"A12":(-28,343,155),"A16":(-19,344,1
 # inner edge of the arch in front of each sock: points on it
 RIM=[{"A8":[(300,121),(342,128),(360,135),(378,146),(395,165),(405,182)],"A12":[(300,99),(344,106),(370,115),(392,128),(410,145),(425,165),(440,190)],"A16":[(300,70),(350,73),(380,84),(410,98),(430,115),(450,140)],"A20":[(300,18),(350,20),(400,31),(430,47),(455,68),(475,92)]},
      {"A24":[(300,146),(320,151),(345,163),(360,178)],"A28":[(300,131),(312,133),(330,138),(352,148),(365,160),(380,178)],"A32":[(300,111),(320,113),(345,121),(362,132),(378,148),(390,165)],"A36":[(300,81),(330,83),(360,91),(385,104),(402,120),(418,143),(428,163)],"A40":[(300,19),(340,21),(380,29),(412,46),(435,70),(452,98)]},
-     {"A54":[(300,80),(325,82),(350,92),(375,108),(393,128),(405,150)],"A56":[(300,48),(330,58),(360,72),(390,92),(410,114),(425,140)],"B1":[(320,26),(345,38),(370,51),(395,71),(415,95),(433,125)]}]
+     {"A54":[(300,80),(325,82),(350,92),(375,108),(393,128),(405,150)],"A56":[(300,48),(330,58),(360,72),(390,92),(410,114),(425,140)],"B1":[(320,26),(345,38),(370,51),(395,71),(415,95),(433,125)],"B2":[(363,0),(395,13),(426,28),(455,42),(478,57)],"B3":[(398,0),(420,11),(440,22),(460,33),(476,44)]}]
 # where lumps are cleared away: frame -> boxes
 def pch(x,xs,ys):      # smooth curve through the points, no overshoot; straight on outside
     xs,ys=np.float64(xs),np.float64(ys); h=np.diff(xs); d=np.diff(ys)/h; m=np.r_[d[0],[0 if a*b<=0 else (h1+h0)*3/((2*h1+h0)/a+(h1+2*h0)/b) for a,b,h0,h1 in zip(d[:-1],d[1:],h[:-1],h[1:])],d[-1]]
@@ -47,7 +47,9 @@ def cleared(n):      # what has to go: yellow cloth near the ways of the socks 2
             if st[i,4]<25: continue
             P,_=cv2.findContours((l==i).astype(np.uint8),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE); cv2.fillConvexPoly(c,cv2.convexHull(np.vstack(P)),1)
         M[y0:y1,x0:x1]|=c[20:-20,20:-20]
-    return cv2.dilate(M,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(13,13)))
+    M=cv2.dilate(M,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(13,13)))
+    for x,y_,rx,ry in EXTRA.get(n,[]): cv2.ellipse(M,(x,y_),(rx,ry),0,0,360,1,-1)
+    return M
 def boxes():
     B={}
     def add(a,b,f):
@@ -59,9 +61,11 @@ def boxes():
     add("A38","A50",lambda n:ip(n,{"A38":(308,66,378,130),"A40":(312,50,384,116),"A42":(316,32,396,102),"A44":(320,14,406,86),"A46":(326,0,420,66),"A48":(334,0,428,46),"A49":(338,0,430,40),"A50":(340,0,430,20)}))
     add("A52","B9",lambda n:ip(n,{"A52":(320,86,366,118),"A53":(316,82,372,118),"A54":(314,76,382,118),"A55":(316,64,392,112),"B0":(318,48,398,104),"B1":(320,34,406,96),"B2":(322,20,410,88),"B3":(324,12,414,82),"B4":(328,0,414,74),"B5":(332,0,420,64),"B6":(334,0,430,50),"B7":(336,0,434,40),"B8":(354,0,440,26),"B9":(360,0,440,14)})); return B
 BOX=boxes(); LAST=idx("B10")
+EXTRA={"A7":[(368,166,13,8)],"A8":[(371,163,14,9)],"A9":[(374,161,14,9)],"A10":[(376,160,14,9)],"A11":[(379,158,14,9)],"A12":[(381,156,14,9)],"A51":[(328,122,16,8)],"A52":[(338,112,30,15)],"A53":[(338,106,33,17)],"A54":[(344,98,38,20)],"B1":[(346,48,30,26)],"B2":[(368,40,46,38)],"B3":[(368,34,48,42)],"B4":[(371,24,50,48)],"B5":[(376,14,50,48)],"B6":[(382,4,52,46)],"B7":[(386,-6,52,44)]}
+EXTRA={idx(k):v for k,v in EXTRA.items()}
 def fill(q,n_):
     sys.path.insert(0,S+"bw/pl_ov"); os.environ["OPENVINO_TELEMETRY_OPT_OUT"]="1"; import openvino as ov; c_=ov.Core(); L=c_.compile_model(c_.read_model(S+"bw/dl/m_lama/model.onnx"),"CPU",{"INFERENCE_PRECISION_HINT":"f32","INFERENCE_NUM_THREADS":4//n_,"PERFORMANCE_HINT":"LATENCY"}); os.makedirs(S+"wan/nosock",exist_ok=True)
-    W=os.environ.get("ONLY"); J=[idx(s) for s in W.split(",")] if W else sorted(BOX)
+    W=os.environ.get("ONLY"); J=[idx(s) for s in W.split(",")] if W else sorted(set(BOX)|set(EXTRA))
     for n in J[q::n_]:
         a=raw(n); m=cleared(n); c=cv2.copyMakeBorder(a[0:480],32,0,16,16,cv2.BORDER_REFLECT); mm=cv2.copyMakeBorder(m[0:480],32,0,16,16,cv2.BORDER_REFLECT).astype(np.float32)
         r=np.asarray(L([(c[...,::-1].astype(np.float32)/255).transpose(2,0,1)[None].copy(),mm[None,None]])[L.output(0)])[0].transpose(1,2,0)[...,::-1]; r=r*255 if r.max()<=2 else r; r=r[32:,16:-16]
@@ -73,8 +77,8 @@ def made(n,Q):
         if not k[0]<=n<=k[-1]: continue
         p,l,b=way(q,n); pic,cov=sprite(Q,p,l,b)
         r=[idx(i) for i in RIM[q]]
-        if n<=r[-1]+3: cx,cy,R=rim(q,n); cov=cov*np.clip((R-np.hypot(X-cx,Y-cy))/1.4+.5,0,1)
-        if n==k[0]: cov=cov*.5
+        if n<=r[-1]: cx,cy,R=rim(q,n); cov=cov*np.clip((R-np.hypot(X-cx,Y-cy))/1.4+.5,0,1)
+        if n==k[0]: continue
         cov=cov[...,None]; o=o*(1-cov)+pic*cov
     return o.clip(0,255).round().astype(np.uint8)
 if __name__=="__main__":
