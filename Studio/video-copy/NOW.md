@@ -32,7 +32,26 @@ In the picture and to be taken out for a real game: the coins, he himself, "Klin
 
 **The idea told to the owner (04:03):** 1. The ring of light bulbs is a DOOR: one sees the blue world through it from far away, it comes nearer, he swims through. No flood, no blank screen. 2. The purple drum is calm at first, then slowly
 starts to turn, gets faster, slows down before the door. 3. Every world longer, and he is steered by the player.
-**In work: a short moving test of both, made only from the pictures of this film (no KLING credits). Nothing goes into `Game/` before the owner's yes.** Workshop folder: `nw/`.
+**In work: a moving test, made only from the pictures of this film (no KLING credits). Nothing goes into `Game/` before the owner's yes.** Workshop folder: `nw/`.
+
+**04:22 to 04:30 UTC, the owner again, word for word:** "I want to fix it where every part of the new world in the video, I want to make it like, 0.03 or 0.07, where it goes blue and then yellow. I want to make it where it's more a much better game level, where how the 0.03, the blue scene of the new world, I wanted to show a
+different approach or way [...] than the video. But I do like the scenery of the blue world. [...] and same for the 0.07 and stuff like that." and: "make each of the new world like 0.03 and 0.07. Make it the same scenery, but as a video, but make it a little bit longer because it's too quick in the video, obviously. I want to make it each
+scene like 0.03 or 0.07 a little bit longer in my game."
+So: **no blue screen at 0:03, no yellow screen at 0:07, same scenery, each world longer.**
+
+**04:34 UTC: FIRST LOOK SENT** (6 s, 0:03 only: the blue world waits behind the ring of light bulbs, comes nearer, he swims through; he steers a little and hops over the sill). Asked: "Is this the kind of arrival you want?" WAITING for the answer; meanwhile in work:
+**04:41 UTC, the owner's answer to the first look, word for word:** "Is there any way in the beginning, the blue world, is there any way how the pink character, well, number one, goes a little bit, it goes faster, because obviously I want it to go faster game. So I want speed to go a little bit quicker, and not go so slow. And number two, is there a
+different way where, I don't want to mess it up, is there a different cool, really cool way where he go into the blue world, where it could take him somehow, but in a cool, magical way? That'd be really cool and added to the game, the blue world. And obviously, I don't, at the very ending of that video of the blue world you sent me, that's
+obviously not the end of my game. So we're gonna have to add somehow for the 0.07 that world too. So we're gonna have to add that too. I think maybe it's after the blue world. I'm not really sure. But obviously the blue world is not the end of my game level."
+**Told the owner (yes to all three), IN WORK NOW:** (1) the whole ride faster; (2) the magic way in: a giant soap bubble comes up out of the rainbow river, catches him, lifts him up, the ring of lights pulls him through very fast, in the blue world the bubble pops and he splashes into the water; (3) after the blue world comes the golden swirl of 0:07, then
+the purple world. **They get the whole ride in one video.** The new script is `nw/ride.py` (30 pictures a second), it takes its parts from `nw/door.py`.
+
+The older plan for the parts after the blue world (still right):
+1. 0:07: the golden swirl opens from the middle, the purple world shows up behind it, he swims through the golden ring. No yellow screen.
+2. World 2 and 3 about twice as long. 3. The drum: calm, slowly starts to turn, faster, slower before the round door.
+
+**How the new passages are made (`nw/` in the workshop and in `Studio/video-copy/`):** `cut.py` cuts him out (free model ISNet from the npm package `@imgly/background-removal-node`, put together by `join.py` into `dl/m_isnet/model.onnx`; no huggingface needed), `solid.py` closes holes, `marks.py` lifts KLING's marks off and
+puts them back as one still layer, `ring.py`/`zoom.py`/`speed.py` measure the ring and the camera speed, `geo.py` is the simple 3D shape both worlds share (round drum + flat river), `door.py` puts it all together (`python3 door.py OUTFOLDER FROM TO`, 40 s for 150 pictures). Film pictures: `ffmpeg -i new-worlds-1-2-3.mp4 -start_number 0 nw/n/%03d.png`.
 
 The older open order (scenery jump at the start of the old tunnel, 0:00 to 0:04) waits: these new worlds replace the old tunnel.
 

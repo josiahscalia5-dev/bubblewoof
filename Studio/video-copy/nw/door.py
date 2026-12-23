@@ -31,19 +31,20 @@ def film(m10000):
     B=pic(a+1); d=dis(); fa=d.calc(g8(A),g8(B),None); fb=d.calc(g8(B),g8(A),None)
     P=between(A,B,w,fa,fb); C=between(np.dstack([A,cutmask(a)*255]),np.dstack([B,cutmask(a+1)*255]),w,fa,fb); C[...,3]=np.clip(C[...,3],0,255); return P,C
 def wipe(P,al,strength=1.):
-    """water in his place, mirrored in from left and right of him"""
+    """water in his place: mirrored in from left and right, and from below along his bottom edge"""
     R=cv2.dilate((al>.04).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7))); mx=xx.copy(); mx2=xx.copy(); w=np.zeros((H,W),np.float32)
     for y in np.flatnonzero(R.any(1)):
         q=np.flatnonzero(R[y]); a,b=q[0]-2,q[-1]+2; x=np.arange(a+1,b); mx[y,x]=2*a-x; mx2[y,x]=2*b-x; w[y,x]=smooth((x-a)/(b-a))
-    L=grab(P,np.abs(mx),yy); r=grab(P,(W-1)-np.abs(W-1-mx2),yy); F=lerp(L,r,w[...,None]); s=np.maximum(cv2.GaussianBlur(R.astype(np.float32),(0,0),1.5),cv2.erode(R,np.ones((3,3),np.uint8)))*strength; return lerp(P,F,s[...,None])
+    L=grab(P,np.abs(mx),yy); r=grab(P,(W-1)-np.abs(W-1-mx2),yy); F=lerp(L,r,w[...,None])
+    low=np.where(R.any(0),H-1-np.argmax(R[::-1],0),0).astype(np.float32); low=cv2.GaussianBlur(low[None],(0,0),3)[0]; under=grab(P,xx,2*(low[None]+2)-yy); wv=smooth((yy-(low[None]-30))/16)*(low[None]>560); F=lerp(F,under,wv[...,None])
+    s=np.maximum(cv2.GaussianBlur(R.astype(np.float32),(0,0),1.5),cv2.erode(R,np.ones((3,3),np.uint8)))*strength; return lerp(P,F,s[...,None])
 COIN=[[(0,121,411,43),(20,131,407,42),(40,140,407,42),(44,143,407,42),(48,147,407,44)],[(0,188,360,29),(20,201,358,29),(40,217,360,29),(48,221,362,30)],[(0,245,336.5,20),(20,257,335,20),(40,272.6,335.6,21),(48,277,337,21)]]
 @functools.lru_cache(40)
 def nocoin(n):
     """film picture of World 1 without its hanging coins: the river's own stripes close the gap, along the stripes"""
     P=pic(n)
     for c in COIN:
-        cx,cy,R=[np.interp(n,[k[0] for k in c],[k[i] for k in c]) for i in(1,2,3)]; dx,dy=xx-VP1[0],yy-VP1[1]; s=np.maximum(np.hypot(dx,dy),1e-3); ux,uy=dx/s,dy/s; ex,ey=cx-VP1[0],cy-VP1[1]; b=ux*ex+uy*ey; h=b*b-(ex*ex+ey*ey-R*R); m=h>0; r=np.sqrt(np.maximum(h,0)); sa,sb=np.maximum(b-r,1),b+r; m&=(s>sa)&(s<sb)
-        w=smooth((s-sa)/np.maximum(sb-sa,1)); A=grab(P,VP1[0]+ux*sa*sa/s,VP1[1]+uy*sa*sa/s); B=grab(P,VP1[0]+ux*sb*sb/s,VP1[1]+uy*sb*sb/s); F=lerp(A,B,w[...,None]); P=np.where(m[...,None],F,P); soft=cv2.GaussianBlur(P,(0,0),1.2); edge=(np.abs(np.hypot(xx-cx,yy-cy)-R)<2)[...,None]; P=np.where(edge,soft,P)
+        cx,cy,R=[np.interp(n,[k[0] for k in c],[k[i] for k in c]) for i in(1,2,3)]; k=1+2.25*R/np.hypot(cx-VP1[0],cy-VP1[1]); F=grab(P,VP1[0]+(xx-VP1[0])*k,VP1[1]+(yy-VP1[1])*k); a=1-smooth((np.hypot(xx-cx,yy-cy)-(R-5))/9); P=lerp(P,F,a[...,None])
     return P
 # ---------- where the camera is ----------
 sims=[np.eye(3)]                                                    # ring of picture 0 -> picture 4k
@@ -57,16 +58,16 @@ oc=np.array([(s@inv40@np.array([*OC,1]))[:2] for s in sims[:15]]); orr=OR*sc/sc[
 opening=lambda n:(cubic(kn,oc[:,0],n),cubic(kn,oc[:,1],n),cubic(kn,orr,n))
 mm=np.arange(78,170); vv=np.interp(mm,[p[0]+2 for p in SP["w2"]],[p[1]*1e-6 for p in SP["w2"]]); V2=lambda m:np.interp(m,mm,np.concatenate([[0],np.cumsum((vv[1:]+vv[:-1])/2)]))
 T0,TE=56,116; Q0=1/250.                                              # up to T0 the film's own ring, at TE the blue world is fully there
-A2=.17442
-def m2(t):                                                           # which picture of the blue world
-    if t<=T0: return 78+A2*t
-    u=min(1,(t-T0)/(TE-T0)); m=78+A2*T0+(TE-T0)*(A2*u+(1-A2)*(u*u*u-u**4/2)); return m+max(0,t-TE)
-E56=Qf(T0)-Q0+V2(m2(T0))
-def E(t):                                                            # how much further back we still are than the blue world's own pictures
-    if t<=T0: return Qf(t)-Q0+V2(m2(t))
-    return E56*(1-min(1,(t-T0)/(TE-T0)))**2
+A2=.045
+PW,TP=1.5,None
+E56=Qf(T0)-Q0+V2(78+A2*T0); VT=float(Qf(T0)-Qf(T0-1)); VT=abs(VT); TP=E56*PW/(VT-A2*float(np.interp(80,mm,vv)))                     # how long until we are where the blue world's own pictures begin
+Ef=lambda t:E56*(1-min(1,(t-T0)/TP))**PW if t>T0 else Qf(t)-Q0+V2(78+A2*t)
+MT=[78+A2*T0]
+for k in range(T0,420): MT.append(min(168,MT[-1]+max(0,(VT*1.02-(Ef(k)-Ef(k+1)))/float(np.interp(MT[-1],mm,vv)))))
+def m2(t): return 78+A2*t if t<=T0 else float(np.interp(t,np.arange(T0,T0+len(MT)),MT))
+E=lambda t:float(Ef(t))
 Q=lambda t:Qf(t) if t<=T0 else E(t)+Q0-V2(m2(t))
-vp=lambda t:VP1+(VP2-VP1)*smooth((t-T0)/(TE-T0))
+vp=lambda t:VP1+(VP2-VP1)*smooth((t-T0)/TP)
 # ---------- the river he swims in (rainbow), as long as we like ----------
 LOOP,FADE=34,8; EXT=60
 def river_parts(t):
@@ -97,8 +98,9 @@ def him1(t):
     q=river_parts(t); A=film(int(round(q[0][0]*1e4)))[1]
     if len(q)==1: return A
     C=blendhim(A,film(int(round(q[1][0]*1e4)))[1],q[1][1],q[1][1]); return np.dstack([C[...,:3]*255/np.maximum(C[...,3:],1),C[...,3]])
-TA=lambda t:np.interp(np.arange(H),[430,480,560,680],[40,62,86,102]); TB=lambda t:np.interp(np.arange(H),[430,480,560,680],[72,88,103,112])
-def himshape(t): return smooth((t-TA(t))/(TB(t)-TA(t))).astype(np.float32)[:,None]            # his outline changes over where the water around him changes over
+def himshape(t):
+    z=np.maximum(z_river(238-vp(t)[0],np.arange(H)-vp(t)[1]),60); r=1/max(Q(t),1e-5); return smooth((np.log(r)-np.log(z/1.5))/(np.log(z*1.02)-np.log(z/1.5))).astype(np.float32)[:,None]      # his outline changes over where the water around him changes over
+himcolour=lambda t:float(smooth((np.log(1/max(Q(t),1e-5))-np.log(235))/(np.log(620)-np.log(235))))
 def blendhim(A,B,w,wc):
     """he himself, sliding from one picture of him into another: outline by w, colours by wc. Gives colour (ready multiplied) and cover"""
     pre=lambda C:np.dstack([C[...,:3]*C[...,3:]/255,C[...,3]])
@@ -117,9 +119,9 @@ def wide(P,F=16):
     R=cv2.remap(P,X-EXT-EXT,Y-30,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); o=np.where(X[...,None]>=EXT+W-F,lerp(o,R,w),o); w=smooth((EXT+F-np.arange(W+2*EXT))/F)[None,:,None]
     L=cv2.remap(P,X-EXT+EXT,Y-32,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); return np.where(X[...,None]<=EXT+F,lerp(o,L,w),o)
 def world2(t):
-    P,C=film(int(round(m2(t)*1e4))); e=E(t); src=wipe(P,C[...,3]/255,1-float(smooth((t-98)/10))) if t<108 else P
+    P,C=film(int(round(m2(t)*1e4))); e=E(t); src=wipe(P,C[...,3]/255,1-himcolour(t)) if himcolour(t)<1 else P
     if e<1e-7: return src,C
-    c=vp(t); dx,dy=xx-c[0],yy-c[1]; z=z1(dx,dy); near=smooth((dy-55)/70)*(1-smooth((np.abs(xx-238)-90)/80))*smooth((t-56)/12); ee=e*(1-near); g=1/np.maximum(1-ee*z,.3); ox,oy=VP2[0]+dx*g,VP2[1]+dy*g; ox,oy=lerp(ox,xx,near),lerp(oy,yy,near); return grab(wide(src,max(1.,16*float(smooth(e/4e-4)))),np.clip(ox+EXT,0,W+2*EXT-1),oy),C
+    c=vp(t); dx,dy=xx-c[0],yy-c[1]; z=z1(dx,dy); g=1/np.maximum(1-e*z,.3); ox,oy=VP2[0]+dx*g,VP2[1]+dy*g; return grab(wide(src,max(1.,16*float(smooth(e/4e-4)))),np.clip(ox+EXT,0,W+2*EXT-1),oy),C
 BUB=[(0,177.4,297.4,12.5),(20,167,293.5,13.5),(40,143,287,16.5),(56,107,277,21)]
 MA=np.load("marka.npy")[...,None]; stamp=lambda P:P*(1-MA)+250*MA                 # KLING's standing marks go back on top, standing still
 def path(t):
@@ -133,9 +135,10 @@ def steer(P,t):
     if abs(X)+abs(Y)+abs(A)<.05: return P
     core=np.interp(np.arange(H),[380,430,480,560,620,848],[40,56,74,114,120,125])[:,None]; B=(1-smooth((np.abs(xx-238-X)-core)/88))*smooth((yy-372-min(Y,0))/40)*(1-.75*smooth((yy-720)/128))
     a=np.radians(A)*B; cx,cy=238+X,668.; dx,dy=xx-cx,yy-cy; return cv2.remap(P,(cx-X*B+dx*np.cos(a)+dy*np.sin(a)).astype(np.float32),(cy-Y*B-dx*np.sin(a)+dy*np.cos(a)).astype(np.float32),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT_101)
+TX=next(t for t in range(T0,400) if Q(t)<.00098)
 def compose(t): return stamp(steer(scene(t),t))
 def scene(t):
-    if t>=TE+6: m=m2(t); return pic(int(round(m))) if abs(m-round(m))<1e-3 else film(int(round(m*1e4)))[0]
+    if t>=TX: m=m2(t); return pic(int(round(m))) if abs(m-round(m))<1e-3 else film(int(round(m*1e4)))[0]
     c=vp(t); ox,oy,r=ringplane(t); q=Q(t); w1=world1(t); w2,h2=world2(t); L2=river(t)
     d=np.hypot(xx-ox,yy-oy); inside=cv2.GaussianBlur(np.clip(r-d+.5,0,1),(0,0),.7)
     b=[np.interp(min(t,T0),[p[0] for p in BUB],[p[i] for p in BUB]) for i in(1,2,3)]                                   # the soap bubble floats in front of the door
@@ -144,7 +147,7 @@ def scene(t):
     glow=cv2.GaussianBlur(w2*inside[...,None],(0,0),16)*(1-inside[...,None])*.22; base=255-(255-base)*(255-glow)/255     # blue light from the other world on the ring
     rm=rivermask(t); zr=np.maximum(z_river(xx-c[0],yy-c[1]),1); L=L2.mean(2); n=(cv2.GaussianBlur(L,(0,0),1.5)-cv2.GaussianBlur(L,(0,0),22))/255
     s=np.log(zr*q)-.17+n*.55; k=1-smooth((s+.2)/.4); riv=lerp(L2,w2,k[...,None]); base=lerp(base,riv,rm[...,None])
-    C=blendhim(him1(t),h2,himshape(t),float(smooth((t-70)/36))); return base*(1-C[...,3:]/255)+C[...,:3]
+    C=blendhim(him1(t),h2,himshape(t),himcolour(t)); return base*(1-C[...,3:]/255)+C[...,:3]
 if __name__=="__main__":
     out=sys.argv[1]; import os; os.makedirs(out,exist_ok=True); cv2.setNumThreads(1)
     ts=[float(v) for v in sys.argv[2].split(",")] if "," in sys.argv[2] else list(range(int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]) if len(sys.argv)>4 else 1))
