@@ -14,7 +14,7 @@ def follow(a,b):
     for n in range(a,b,st):
         q,s1,_=cv2.calcOpticalFlowPyrLK(g(n),g(n+st),p,None,**kr); r,s2,_=cv2.calcOpticalFlowPyrLK(g(n+st),g(n),q,None,**kr); ok=(s1.ravel()>0)&(s2.ravel()>0)&(np.abs(r-p).max(2).ravel()<.7); p,p0=q[ok],p0[ok]
     M,inl=cv2.estimateAffinePartial2D(p0,p,method=cv2.RANSAC,ransacReprojThreshold=2.); return M,int(inl.sum()),len(p)
-bad=[n for n in list(range(186,206))+list(range(284,361)) if n not in good]; rep=[]
+bad=[n for n in list(range(186,206))+list(range(284,312))+list(range(316,329)) if n not in good]; rep=[]
 for n in bad:
     o=[]
     for a in([max([v for v in good if v<n],default=None),min([v for v in good if v>n],default=None)]):
