@@ -37,11 +37,11 @@
    c.setLineDash([2.56,2.32]);c.lineCap='round';
    rect(c,x,y,w-6,h-6,r-2,null,'#ffdb9a',.9);c.setLineDash([]);
  }
- // The star coin of the ride, from the sheet of small pictures. It is a little more than half as wide as its field there.
+ // The star coin of the ride.
  function coin(c,x,y,r,twist){
-   const s=r*1.70;
+   const s=r*1.04;
    c.save();c.translate(x,y);c.rotate(twist||0);c.imageSmoothingQuality='high';shadow(c,2,1.7);
-   c.drawImage(B.bits,1416,8,112,112,-s,-s,2*s,2*s);
+   c.drawImage(B.coinPicture,-s,-s,2*s,2*s);
    clearShadow(c);c.restore();
  }
  function dial(c,x,y,r,g){

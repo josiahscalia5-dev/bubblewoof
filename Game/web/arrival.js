@@ -215,6 +215,35 @@
      }
    }
  }
+ // The ending is painted in a frame of its own, with depth and soft edges, on the ride's canvas.
+ const COPY=['#version 300 es\nout vec2 q;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);q=p;gl_Position=vec4(p*2.-1.,0.,1.);}','#version 300 es\nprecision mediump float;uniform sampler2D P;in vec2 q;out vec4 o;void main(){o=vec4(texture(P,q).rgb,1.);}'];
+ Object.assign(B.Painter.prototype,{
+   stage(){
+     const gl=this.gl,w=this.width,h=this.height;let s=this.show;
+     if(!s){
+       const a=this.art,pic=(unit,image,wrap)=>[unit,B.setTexture(gl,unit,image,0,wrap)];
+       s=this.show={gl,pics:[pic(0,a.yarn,true),pic(1,a.return),pic(2,a.nest)],soft:gl.createFramebuffer(),flat:gl.createFramebuffer(),ink:gl.createRenderbuffer(),deep:gl.createRenderbuffer(),copy:this.program('copy',...COPY)};
+     }
+     if(s.w!==w||s.h!==h){
+       s.w=w;s.h=h;const n=Math.min(4,gl.getParameter(gl.MAX_SAMPLES));
+       gl.bindRenderbuffer(gl.RENDERBUFFER,s.ink);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.RGBA8,w,h);
+       gl.bindRenderbuffer(gl.RENDERBUFFER,s.deep);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.DEPTH_COMPONENT24,w,h);gl.bindRenderbuffer(gl.RENDERBUFFER,null);
+       gl.bindFramebuffer(gl.FRAMEBUFFER,s.soft);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,s.ink);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,s.deep);
+       if(s.page)gl.deleteTexture(s.page);s.page=this.texture(8,{mips:false});gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,w,h);
+       gl.bindFramebuffer(gl.FRAMEBUFFER,s.flat);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,s.page,0);
+     }
+     for(const [unit,t] of s.pics){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t)}
+     gl.bindFramebuffer(gl.FRAMEBUFFER,s.soft);gl.viewport(0,0,w,h);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.clearColor(.953,.652,.854,1);
+     return s;
+   },
+   present(){
+     const gl=this.gl,s=this.show,w=s.w,h=s.h;
+     gl.bindFramebuffer(gl.READ_FRAMEBUFFER,s.soft);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,s.flat);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+     gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]);
+     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+     gl.useProgram(s.copy.p);gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,s.page);gl.uniform1i(s.copy.u.P,8);
+     gl.bindVertexArray(this.empty);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);
+   }});
  B.drawLanding=(app,t)=>{
     const rd=app.paint.stage();
     if(!rd.arrival)rd.arrival=new Arrival(rd.gl);

@@ -239,10 +239,10 @@
  const finF=head+paint+`uniform float uHoles;in vec3 vP;in vec3 vN;in vec2 vT;in vec4 vI;in vec3 vO;in vec3 vAx;
  void main(){
    float d=length(vP),w=world(vI.x);vec3 V=vP/d,n=normalize(vN);if(dot(n,V)>0.)n=-n;vec3 r=reflect(V,n);
-   vec3 base=of(w,vec3(.21,.17,.42),vec3(.05,.20,.40),vec3(.40,.13,.35));float br=texture(tSteel,vec2(vT.x*.7,vT.y*2.3)).b;
-   vec3 m=mirror(normalize(r+(br-.5)*.10),w);m=mix(m,vec3(dot(m,vec3(.33))),.45);vec3 c=base*(.30+.55*br)*(.6+.5*sat(dot(n,uUp)*.5+.6))+m*(.42+.55*pow(1.-sat(-dot(V,n)),3.));
+   vec3 base=of(w,vec3(.26,.20,.56),vec3(.05,.24,.52),vec3(.46,.14,.42));float br=texture(tSteel,vec2(vT.x*.7,vT.y*2.3)).b;
+   vec3 m=mirror(normalize(r+(br-.5)*.10),w)*1.5;m=mix(m,vec3(dot(m,vec3(.33))),.25);vec3 c=base*(.30+.55*br)*(.6+.5*sat(dot(n,uUp)*.5+.6))+m*(.42+.55*pow(1.-sat(-dot(V,n)),3.));
    vec2 q=vec2(vT.x*5.,vT.y*4.);vec2 g=fract(q+vec2(.5*mod(floor(q.y),2.),0.))-.5;float h=smoothstep(.27,.21,length(g*vec2(1.,.8)))*step(.18,vT.x)*step(vT.x,.80)*step(.20,vT.y)*step(vT.y,.80)*uHoles;
-   c=mix(c,vec3(.003,.02,.06),h*.9);if(uHoles<.5&&vT.y>1.5){float f1=texture(tFoam,vO.xz*.5+vec2(-uTime*.9,0.)).g;c=mix(vec3(.05,.38,.85),vec3(.7,.92,1.1),f1);}c+=vec3(1.,.62,.32)*pow(sat(dot(r,normalize(uUp+uFace*.4))),24.)*1.3;c+=gleam(vI.x)*.25;
+   c=mix(c,vec3(.003,.02,.06),h*.9);if(uHoles<.5&&vT.y>1.5){float f1=texture(tFoam,vO.xz*.5+vec2(-uTime*.9,0.)).g;c=mix(vec3(.05,.38,.85),vec3(.7,.92,1.1),f1);}c+=vec3(1.,.62,.32)*pow(sat(dot(r,normalize(uUp+uFace*.4))),18.)*1.6;c+=vec3(.75,.80,1.)*(uHoles<.5?smoothstep(.46,.50,vT.y)*smoothstep(1.4,1.2,vT.y)*.55:0.)*(.3+.7*sat(dot(n,uUp)*.5+.5));c+=gleam(vI.x)*.25;
    colour=vec4(far(c,d,vI.x),1.);
  }`;
  // ---- ribbons: water jets, the rainbow behind him, shafts of light, neon ----

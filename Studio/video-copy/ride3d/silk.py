@@ -18,7 +18,7 @@ def strands(width,length,bend,seed):                    # noise drawn out along 
             sx=cv2.remap(np.pad(dx,1,mode="wrap"),(px%n)+1,(py%n)+1,cv2.INTER_LINEAR); sy=cv2.remap(np.pad(dy,1,mode="wrap"),(px%n)+1,(py%n)+1,cv2.INTER_LINEAR); px+=sg*sx; py+=sg*sy
             h=.5+.5*np.cos(np.pi*k*2.5/length); o+=h*cv2.remap(np.pad(f,1,mode="wrap"),(px%n)+1,(py%n)+1,cv2.INTER_LINEAR); w+=h
     return n01(o/w)
-big,mid,fine=strands(34,230,1.5,3),strands(15,170,1.7,11),strands(6,120,1.9,23)
+big,mid,fine=strands(34,230,.95,3),strands(15,170,1.05,11),strands(6,110,1.15,23)
 H=n01(.55*big+.33*mid+.14*fine); hs=blur(H,1.2)
 gx=(np.roll(hs,-1,1)-np.roll(hs,1,1))*.5; gy=(np.roll(hs,-1,0)-np.roll(hs,1,0))*.5; k=.5/np.percentile(np.abs(gx),99.5)
 # lines of light: thin contour lines of the strands, only here and there, brighter on the crests

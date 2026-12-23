@@ -18,6 +18,7 @@
  P.news=function(g){
    const rnd=this.rnd,L=this.light;
    for(const n of g.news.splice(0)){
+     if(g.clock-n.clock>.3)continue;                    // long over: the picture stood still meanwhile
      if(n.name==='coin'){
        const c=C.coins[n.coin];if(!c)continue;this.flash=max(this.flash,.25);const y=g.h+.65;
        for(let k=0;k<9;k++){const a=k/9*TAU+rnd(),v=1.6+2.4*rnd();this.throw_(k%3?'star':'spark',g.s+.2,g.x+cos(a)*.25,y+sin(a)*.25,g.v*.86,cos(a)*v,sin(a)*v+1,.42+.3*rnd(),k%3?.13+.12*rnd():.5,{fall:3,r:1.5,g:1.12,b:.45,glow:true,spin:6*(rnd()-.5)})}
@@ -53,6 +54,7 @@
  // ---- one picture ----
  P.draw=function(g,motion,aspect){
    const gl=this.gl,dt=clamp(motion-this.clock,0,.1),fresh=motion<this.clock-.001;this.clock=motion;if(gl.isContextLost())return;
+   this.intro=max(0,this.intro-dt/1.4);                 // out of the opening film's frame into the ride's
    if(fresh){this.bits=[];this.crown=null;this.shake=0;this.flash=0;this.pom=[0,0];this.arms=[0,0,0,0]}
    this.flash=max(0,(this.flash||0)-dt*2.6);this.shake=max(0,(this.shake||0)-dt*.6);
    const f=this.frame=this.frame||{};f.time=motion;f.g=g;f.rush=(f.rush||0)+(clamp(g.boost,0,1)-(f.rush||0))*(1-exp(-dt*5));if(fresh)f.rush=0;
@@ -141,8 +143,8 @@
    }
    // the film's plush towel stacks on the shelf
    for(const d of this.deco.stacks){
-     if(!this.sees(d.s,-.8)||d.s>f.cs+80)continue;const o=this.at(d.s),z=d.s-f.cs,wall=.9075*o.drum+d.side*o.mid,[,,pw,ph]=B.PIC[d.look],W=min(2.7*d.big,(wall-o.half-.35)*1.25),H=W*ph/pw,q=this.on(o,d.side*mix(o.half+.75+W*.36,max(o.half+.75+W*.36,wall-.30*W),d.n),.42+H*.36),t=tone(d.s,'cloth');
-     this.card(d.look,q,W,H,0,t[0],t[1],t[2],smooth(.8,2.6,z)*(1-smooth(62,80,z)));
+     if(!this.sees(d.s,-.8)||d.s>f.cs+80)continue;const o=this.at(d.s),z=d.s-f.cs,[,,pw,ph]=B.PIC[d.look],free=.9075*o.drum+d.side*o.mid-o.half-.75,H=min(2.15*d.big,free*ph/pw),W=H*pw/ph,y=.42+H*.40,up=y-o.drum*C.LEVEL,wall=sqrt(max(1,o.drum*o.drum-up*up)),t=tone(d.s,'cloth');
+     this.card(d.look,this.on(o,d.side*(wall+.22-W/2)+o.mid,y),W*d.side*(d.look==='stackA'?-1:1),H,0,t[0],t[1],t[2],smooth(.8,2.6,z)*(1-smooth(62,80,z)));
    }
    // laundry, stars that hang in the air
    for(const d of this.deco.float){

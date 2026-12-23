@@ -98,7 +98,7 @@
      this.sharp=gl.getExtension('EXT_texture_filter_anisotropic');
      this.tools={};for(const k in B.shaders)this.tools[k]=this.program(k,...B.shaders[k]);
      this.pictures();this.shapes();this.dress();
-     this.width=this.height=2;this.scale=1;this.slow=this.quick=0;this.painted='';this.bits=[];this.clock=0;this.pom=[0,0];this.arms=[0,0,0,0];this.eye=null;this.spin=[0,0,0];
+     this.width=this.height=2;this.scale=1;this.slow=this.quick=0;this.painted='';this.bits=[];this.clock=0;this.pom=[0,0];this.arms=[0,0,0,0];this.eye=null;this.spin=[0,0,0];this.intro=0;
    }
    program(name,vs,fs){
      const gl=this.gl,p=gl.createProgram();
@@ -204,14 +204,14 @@
 
    // ---- the lens ----
    look(g,aspect){
-     const f=this.frame,calm=this.calm?.35:1,up=g.air&&g.air.great?smooth(0,.35,g.air.t/g.air.time)*(1-smooth(.75,1,g.air.t/g.air.time)):0,away=AWAY+1.3*up,cs=g.s-away,a=C.at(cs),b=C.at(g.s),c=C.at(g.s+12);
+     const f=this.frame,calm=this.calm?.35:1,up=g.air&&g.air.great?smooth(0,.35,g.air.t/g.air.time)*(1-smooth(.75,1,g.air.t/g.air.time)):0,come=smooth(0,1,this.intro),away=AWAY+1.3*up-.52*come,cs=g.s-away,a=C.at(cs),b=C.at(g.s),c=C.at(g.s+12);
      const jump=g.h*(g.air&&g.air.great?.62:.26),cx=.62*g.x,wave=C.swell(cx,cs,f.time)*.35;
      const eye=add(add(a.p,a.r,cx),a.u,OVER+.5*up+jump+wave-.10*g.squash*calm);
      const seat=add(add(b.p,b.r,mix(cx,g.x,.45)),b.u,jump*.9),d=unit(add(seat,eye,-1));
      let tall=unit(blend(b.u,[0,1,0],this.calm?.75:.12)),side=unit(cross(d,tall));tall=cross(side,d);
      const q=add(add(c.p,c.r,g.x*.3),eye,-1),yaw=clamp(atan2(dot(q,side),dot(q,d))*.42,-.17,.17);            // a little into the bend
      const fw=unit(add(times(d,cos(yaw)),side,sin(yaw)));side=unit(cross(fw,tall));
-     const t=Math.atan((SEAT-.5)/LENS),fwd=unit(add(times(fw,cos(t)),tall,sin(t)));tall=cross(side,fwd);
+     const t=Math.atan((SEAT-.03*come-.5)/LENS),fwd=unit(add(times(fw,cos(t)),tall,sin(t)));tall=cross(side,fwd);
      const lens=LENS*(1-.085*(this.calm?.3:1)*smooth(0,1,f.rush)),near=.12,far=260,A=2*lens/aspect,E=2*lens;
      f.eye=eye;f.cam={r:side,u:tall,f:fwd};f.face=b.f;f.up=b.u;f.side=b.r;f.cs=cs;f.here=b;f.lens=lens;
      const z=(far+near)/(near-far),w=2*far*near/(near-far);
@@ -228,6 +228,14 @@
    }
    on(o,x,h){return [o.p[0]+o.r[0]*x+o.u[0]*h,o.p[1]+o.r[1]*x+o.u[1]*h,o.p[2]+o.r[2]*x+o.u[2]*h]}
    sees(s,k=0){return s>this.frame.cs-k&&s<this.frame.way+COUNT*C.STEP-3}
+
+   // which place across the river lies under a finger? u from left to right, v from top to bottom, 0..1
+   where(u,v){
+     const f=this.frame;if(!f||!f.cam)return null;
+     const c=f.cam,d=add(add(c.f,c.r,(u-.5)*this.width/this.height/f.lens),c.u,(.5-v)/f.lens);let last=null;
+     for(let s=f.cs+2.5;s<f.cs+45;s+=.5){const o=this.at(s),n=dot(d,o.f);if(n<=.01)continue;const q=add(times(d,dot(o.p,o.f)/n),o.p,-1);last=dot(q,o.r);if(dot(q,o.u)<=0)break}
+     return last===null?null:clamp(last,-C.reach,C.reach);
+   }
 
    // ---- flat pictures and ribbons ----
    card(pic,p,w,h,turn=0,r=1,g=1,b=1,a=1,near=0){
