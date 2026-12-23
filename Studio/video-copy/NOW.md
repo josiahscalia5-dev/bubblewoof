@@ -12,7 +12,9 @@ pink, sky blue, bubbles, rainbow trail, golden sparkles.
 
 **Given (02:12):** one KLING prompt, `Studio/for-kling/world-1-into-the-machine-prompt.txt`. Start picture = the owner's own picture 1 (he flies to the machine), no end picture, 5 seconds, 480p. One shot: he dives through the door, the camera follows, we are in World 1 (steel tunnel, blue river, arches of water, rings of light, giant socks and towels),
 at the end the electric blue ring = the gate to World 2. This time the toy is in the video, because the start picture is the owner's own and KLING knows how he looks (for the game he is cut out as in the older films).
-**The older prompts of tonight (words only, and the text for ChatGPT) are replaced by this**, their colours do not match the two pictures.
+**NEWEST, 02:16 UTC: "No, I want the prompt for ChatGPT [...] Not kling"** -> given at once: `Studio/for-chatgpt/paste-this-into-chatgpt.txt` (new text, World 1 from their two pictures, "next" makes World 2 and World 3). They upload BOTH pictures in ChatGPT and paste it. The toy is in the picture (seen from behind, sits on the water).
+When they say ChatGPT, give ChatGPT; do not turn it into KLING again. **WAITING for the ChatGPT picture of World 1**: honest look, does it fit the two pictures, is it tall 9:16, water in the middle? KLING comes later, only when they ask (the picture is then the start picture).
+**The older prompts of tonight (words only, and the first text for ChatGPT) are replaced by this**, their colours do not match the two pictures.
 
 - **WAITING NOW for KLING's World 1 video.** Save it in `Studio/originals/`, look at every second, honest score out of 10. Then cut out its last picture and write World 2 (through the blue ring; rinse) in the same look, then World 3 (spin).
 - **Open question to the owner:** in the opening film in the game the machine is GREEN (`landing.mp4`), in these pictures it is SILVER with lights. Should the game start with the silver one too? Nothing in `Game/` changes before the owner's yes.
