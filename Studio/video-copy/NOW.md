@@ -22,6 +22,14 @@ What "like I explained to you before" means (12:40 UTC, after eight pictures and
 
 **About 12:44 UTC, word for word:** "And also make sure you save everything from my other Claude account that has credits, because I'm about to run out of credits right now. And make sure you do it every 5 minutes." So the owner most likely goes on in the OTHER account: "continue" there is enough. If they have no KLING video yet, give them the prompt and the three pictures again and start the 5-minute saving.
 
+**NEWEST, about 13:06 UTC: the first Google Flow film is here** (`Studio/originals/flow-world-1-longer-try-1.mp4`, 720 x 1280, 10 seconds, 24 a second, no marks). The owner, word for word:
+
+> I like how it looks so far, but I do like when the main character goes through I see. I think it's a 0.02 when the rainbow circles come around. But I want something that's not him jumping and then jumping in the sky and ending. Can you give me the prompt to fix this so it continues on, the pink character goes through the world too in a better manner for Google Flow?
+
+What is in it: 0 to 1 s the tunnel of World 1; 1 to 1.6 s he spins once (for a moment two buttons on the hat); 1.7 to 3.5 s rainbow circles come around him (**the owner likes this**), behind them a washing-day world in the clouds; from 2.3 s the way is a ramp that ends in the air, so 3.7 to 7 s he hangs in the sky (**not wanted**); 7.2 to 7.7 s a fade back into the tunnel; it ends exactly on the start picture. A small ball under him that does not belong there. Look 9 of 10, as a level 4 of 10 because of the sky part.
+**Sent to the owner:** `Studio/for-kling/flow-world-1-go-on-prompt.txt` with ONE picture, `flow-world-1-go-on-start-picture.png` = picture 54 (2.25 s) of that film, the last moment before the ramp, ball painted out (`ride3d/flow_start.py`). Start frame only, no end frame: that way there is no fade and he can ride on through the cloud world.
+**Next:** the new film goes on where the first one is at 2.25 s; both parts together are the longer World 1. If the owner likes it, the following piece starts from ITS last picture (this is how the level gets long). At the end of World 1 the ring of light brings the blue world, as in app 1.4.
+
 **About 13:00 UTC: the owner also tries the same prompt and picture in Google Flow** (it asked: use the picture as both start and end frame? Told: yes, the first choice). Told as well: portrait, the longest length, 720p.
 What the web says about Flow (not tried by me): 50 free credits a day; 10 seconds cost about 10 credits at 360p or 30 at 720p; 15 seconds only with a paid Google plan; start and end picture together up to 10 seconds. 720p is more than KLING's 480p, so a good Flow film is fine for the game. Compare both films honestly: is it still the same world and exactly the same toy?
 
