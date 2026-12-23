@@ -23,6 +23,7 @@
    await Promise.all(names.map(name=>{
      const image=art[name.split('.')[0]]=new Image();image.src=media(name);return image.decode();
    }));
+   B.bits=art.bits;
    try{await document.fonts.load('900 17px Pillow')}catch(e){}
  }
  function local(k,value){

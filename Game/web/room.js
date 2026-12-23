@@ -1,22 +1,21 @@
 'use strict';
-// A room made from one of the owner's videos.
+// The ride through the owner's worlds.
 //
-// One room = one video file (art/tunnel.mp4, art/tube.mp4). The file holds the video itself
-// and, beside it in the same picture, him cut out and the water without him,
-// so the layers can never drift apart. Its numbers (where he sits, how he
-// leans, when things happen) travel inside the file too. Nothing in this
-// program knows which video it is playing: put in another file and it plays.
-// The rooms follow each other without a gap: see Journey.
+// One room = one video file (art/ride.mp4 holds the three new worlds). The file holds the
+// picture itself and, beside it, him cut out and the water without him, so the layers can
+// never drift apart. Its numbers (where he sits, where everything comes from, the coins)
+// travel inside the file too. Nothing in this program knows which video it is playing: put
+// in another file and it plays. Several rooms can follow each other without a gap: see Journey.
 ((B)=>{
  const {clamp,mix,smooth,TAU,PI}=B;
  const {min,max,abs,sin,cos,exp,round,ceil,hypot,sqrt}=Math;
- const W=480,H=848;                  // the owner's video, in its own pixels
+ const W=480,H=848;                  // the picture as approved, in its own pixels
  const PW=1920,PH=1088;              // the room file's picture
  const REACH=80;                     // how far he can steer to each side
  const LEAP=.60,HIGH=112;            // a jump: seconds, and pixels at its top
  const FOLLOW=.34;                   // how much the camera goes along with him
  const OUTRO=.42;                    // golden light after the last picture
- const SMALL=1,GIANT=10;             // what a gold button is worth
+ const SMALL=1,GIANT=10;             // what a coin is worth, and the shower of coins in the film
  const lift=t=>t<=0||t>=LEAP?0:HIGH*4*(t/LEAP)*(1-t/LEAP);
 
  // ---- setting a film off in time ----------------------------------------
@@ -219,19 +218,25 @@
      this.lastLaunch=this.lastLand=this.lastButton=-10;this.squash=0;
      this.score=this.combo=0;this.perfect=0;this.orbit=0;this.steered=this.leapt=0;
      this.past=[{t:0,x:0,on:1}];this.fx=[];this.spray=0;
-     // giants: the video's own big buttons, [picture, worth, x, y, half width]. With a place they are a line on the water.
-     // Half width 0: the video shows its burst by itself, also when he steers.
+     // giants: coins that belong to the film itself, [picture, worth, x, y, half width]. Half width 0: the film shows how he takes them.
      this.giants=f.list('giants',(g,r)=>{const [n,worth,x,y,half]=[g].flat();return {t:r.from+n/r.info.fps,worth:worth||GIANT,at:y?[x,y,half===undefined?84:half]:null,taken:false}});
      this.rings=f.list('rings',(q,r)=>{const [n,power]=[q].flat();return {t:r.from+n/r.info.fps,power:power||0,taken:false}});
-     this.buttons=f.list('buttons',([t,x,high,way],r)=>({t:r.from+t,x,high:high||0,room:r,way:way||null,far:r.info.far||1.65,taken:false,gone:false}));
+     this.buttons=f.list('buttons',([t,x,high,way],r)=>({t:r.from+t,x,high:high||0,room:r,way,far:r.info.far||2.6,taken:false,gone:false}));
+     // hold: [first picture, by then he is in the middle, free again]: here the film shows what he does (the smash, the door).
+     this.holds=f.list('hold',(q,r)=>{const [t,by,until]=q.map(n=>r.from+n/r.info.fps);return {t,by,until}});
+     this.magic=f.list('magic',(n,r)=>({t:r.from+n/r.info.fps,taken:false}));      // the ring of light sweeps over him
      this.end=f.length;
+   }
+   get free(){                      // 1: the player steers him, 0: the film holds him in the middle
+     const t=this.t,h=this.holds.find(h=>t>=h.t&&t<h.until);
+     return h?1-smooth(h.t,h.by,t):1;
    }
    steer(d){
      if(this.status!=='riding')return;
      this.target=clamp(this.target+d*REACH/1.72,-REACH,REACH);this.steered+=abs(d);
    }
    leap(){
-     if(this.status!=='riding'||this.t>this.end-.1)return;
+     if(this.status!=='riding'||this.t>this.end-.1||this.free<1)return;
      if(this.air>=0){if(this.air>LEAP-.17)this.jumpBuffer=.18;return}
      this.air=0;this.lastLaunch=this.real;this.leapt++;
      this.fx.push({type:'launch',at:this.real,x:this.x,seed:this.leapt});
@@ -260,6 +265,8 @@
      const x0=this.x,ease=1-exp(-dt*15);
      if(this.t>this.end-.25)this.target*=exp(-dt*6);
      this.x+=clamp((this.target-this.x)*ease,-dt*470,dt*470);
+     const free=this.free*REACH;
+     if(free<REACH){this.target=clamp(this.target,-free,free);this.x=clamp(this.x,-free,free)}
      this.vx=mix(this.vx,(this.x-x0)/dt,1-exp(-dt*14));
      this.tilt=mix(this.tilt,clamp(this.vx*.00052,-.15,.15),1-exp(-dt*12));
      if(this.air>=0){
@@ -275,7 +282,7 @@
      const since=this.real-this.lastLand;
      this.squash=since<.34?exp(-since*13)*cos(since*22)*.075:0;
      const a=this.past;a.push({t:this.real,x:this.x,on:this.air>=0?0:1});
-     while(a.length>2&&a[1].t<this.real-.75)a.shift();
+     while(a.length>2&&a[1].t<this.real-1.3)a.shift();
      // Water thrown up by a quick swerve.
      if(this.air<0&&abs(this.vx)>150){
        this.spray+=dt*abs(this.vx)*.20;
@@ -298,6 +305,7 @@
          this.emit('button',this.combo++);
        }else this.emit('clear');
      }
+     for(const m of this.magic)if(!m.taken&&t>=m.t){m.taken=true;this.fx.push({type:'magic',at:this.real,x:this.x,seed:7})}
      // The rings splash in the video itself. Where he steers, water flies too.
      for(const r of this.rings)if(!r.taken&&t>=r.t){
        r.taken=true;this.emit('splash');
@@ -307,8 +315,8 @@
        if(b.taken||b.gone||t<b.t-.035)continue;
        if(abs(this.x-b.x)<TOUCH&&(b.high?this.jump>40:this.jump<78)){
          b.taken=true;this.score+=SMALL;this.lastButton=this.t;
-         const p=b.way?along(b,(b.t-b.room.from)*b.room.info.fps):null;
-         this.fx.push({type:'gold',at:this.real,x:b.x,high:b.high,at_:p&&[p.x,p.y],seed:this.score});
+         const p=along(b,(b.t-b.room.from)*b.room.info.fps);
+         this.fx.push({type:'gold',at:this.real,x:b.x,high:b.high,at_:[p.x,p.y,p.r],turn:spin(b,this.t),seed:this.score});
          this.emit('button',this.combo++);
        }else if(t>b.t+.05){b.gone=true;this.combo=0}
      }
@@ -318,15 +326,14 @@
  // ---- drawing -----------------------------------------------------------
  const COMMON=`#version 300 es
 precision highp float;precision highp int;
-uniform sampler2D V;uniform highp sampler2D D;uniform vec4 uView;uniform vec4 uBox;uniform float uFrame;uniform vec3 uCam;
-const vec2 FAR=vec2(240.,320.);const float LINE=303.;
+uniform sampler2D V;uniform highp sampler2D D;uniform vec4 uView;uniform vec4 uBox;uniform float uFrame;uniform vec3 uCam;uniform float uSeat;
 vec3 px(vec2 q){return textureLod(V,q/vec2(1920.,1088.),0.).rgb;}`;
  const DECODE=`
 int code(){                                    // the picture says which one it is
   int n=0,odd=0;
-  for(int i=0;i<10;i++){
+  for(int i=0;i<11;i++){
     float b=texelFetch(V,ivec2(1712+16*i,1048),0).g;
-    if(b>.5){odd^=1;if(i<9)n+=1<<i;}
+    if(b>.5){odd^=1;if(i<10)n+=1<<i;}
   }
   int last=textureSize(D,0).x-1;
   return odd==0&&n<=last?n:clamp(int(uFrame),0,last);
@@ -340,7 +347,7 @@ vec3 crisp(vec2 q){                            // smooth enlarging that keeps ed
          vec4(px(o),1.)*m.x*m.y+vec4(px(vec2(i.x+2.,o.y)),1.)*d.x*m.y+vec4(px(vec2(o.x,i.y+2.)),1.)*m.x*d.y;
   return clamp(r.rgb/r.a,0.,1.);
 }
-vec3 film(vec2 p){                             // the owner's video, with what lies just above and below it
+vec3 film(vec2 p){                             // the picture as approved, with what lies just above and below it
   p.x=clamp(p.x,-47.4,527.4);
   float up=1.-smoothstep(1.,7.,p.y),lo=smoothstep(840.5,846.5,p.y);
   vec3 c=vec3(0.);
@@ -358,30 +365,12 @@ float tile(vec2 p,vec2 at){
   if(q.y<.5)return 0.;
   return clamp((px(at+clamp(q,vec2(.6),vec2(143.4,178.4))).g-.03)*1.06,0.,1.);
 }
-float changed(vec2 p){return tile(p,vec2(1704.,662.))*smoothstep(300.,306.,p.y);}
-float his(vec2 p){                             // how much of what is different there is his wave: less where the mask lacks red (round the big button he hops over)
-  vec2 q=(p-vec2(-48.,300.))*.25;
-  if(q.y<.5)return 0.;
-  vec3 k=px(vec2(1704.,662.)+clamp(q,vec2(.6),vec2(143.4,178.4)));
-  return clamp((k.g-.03)*1.06,0.,1.)*(1.-smoothstep(.12,.5,k.g-k.r))*smoothstep(300.,306.,p.y);
-}
+float changed(vec2 p){return tile(p,vec2(1704.,662.))*smoothstep(300.,306.,p.y);}   // what is he and his wave
 float slide(vec2 p){return p.y<304.?0.:tile(p,vec2(1704.,849.));}
 float him(vec2 p){
   vec2 q=(p-uBox.xy)/uBox.zw;
   if(q.x<.002||q.y<.002||q.x>.998||q.y>.998)return 0.;
   return clamp((px(vec2(1288.,662.)+q*vec2(405.,418.)).g-.035)*1.075,0.,1.);
-}
-float gold(vec3 c){return c.r-c.b;}
-// The water under his wave and at his edge. A gold button that hides behind him there
-// is not part of it: then the water further down is taken.
-vec3 under(vec2 s,vec3 o,float seen){
-  vec3 k=clean(s);
-  vec2 e=vec2(6.,0.);
-  float g=max(gold(k),max(max(gold(clean(s+e)),gold(clean(s-e))),max(gold(clean(s+e.yx)),gold(clean(s-e.yx)))));
-  if(g<.02)return k;
-  vec3 v=abs(o-k);
-  float h=smoothstep(.02,.16,g)*(1.-smoothstep(.10,.30,max(gold(o),seen)))*smoothstep(.03,.12,max(v.r,max(v.g,v.b)));
-  return h>0.?mix(k,clean(s+vec2(0.,120.)),h):k;
 }
 vec3 world(vec2 p){
   float m=changed(p);
@@ -390,34 +379,35 @@ vec3 world(vec2 p){
   return mix(film(p),clean(p),m);
 }`;
  const WORLD_V=COMMON+DECODE+`
-out vec2 p;flat out vec4 a,b,e;flat out float near;uniform vec3 uFlow;
+out vec2 p;flat out vec4 a,b;flat out float near;uniform vec3 uFlow;
 void main(){
   vec2 q=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
   gl_Position=vec4(q*2.-1.,0.,1.);
   p=uView.xy+vec2(q.x,1.-q.y)*uView.zw;
-  int f=code();a=texelFetch(D,ivec2(f,0),0);b=texelFetch(D,ivec2(f,1),0);e=texelFetch(D,ivec2(f,2),0);
+  int f=code();a=texelFetch(D,ivec2(f,0),0);b=texelFetch(D,ivec2(f,1),0);
   near=pow(uFlow.x,clamp(uFlow.y-float(f),-2.,2.)*uFlow.z);    // how much closer everything has come since this picture
 }`;
  const WORLD_F=COMMON+LOOK+`
-in vec2 p;flat in vec4 a,b,e;flat in float near;out vec4 color;
-uniform vec2 uPast[14],uWake;uniform float uRest,uStep,uTilt,uMirror,uFade;
+in vec2 p;flat in vec4 a,b;flat in float near;out vec4 color;
+uniform vec2 uPast[14],uWake;uniform float uRest,uStep,uTilt;
 vec2 past(float n){float k=clamp(n/uStep,0.,12.999);int i=int(k);return mix(uPast[i],uPast[i+1],fract(k));}
 float on_(float n,float soft){                  // was he on the water then? with soft, round ends
   return .25*(past(n-soft).y+past(n-soft*.35).y+past(n+soft*.35).y+past(n+soft).y);
 }
 vec4 foam(vec2 s,float m,float gild){            // his wave there: its light, and how much of the water under it it takes away
-  vec3 o=film(s),k=mix(o,under(s,o,0.),m),q=(o+.02)/(k+.02),dif=abs(o-k);
+  vec3 o=film(s),k=mix(o,clean(s),m),q=(o+.02)/(k+.02),dif=abs(o-k);
   float t=clamp(1.-min(q.r,min(q.g,q.b)),0.,1.);
-  // On a gold button and on light his foam lies on top. Added to the gold it would turn orange.
+  // On gold water and on light his foam lies on top. Added to the gold it would turn orange.
   t=mix(t,clamp((o.r-k.r)/max(.94-k.r,.1),0.,1.),gild);
   return vec4(max(o-k*(1.-t),0.),t)*mix(1.,smoothstep(.04,.16,max(dif.r,max(dif.g,dif.b))),gild);
 }
 void main(){
+  vec2 FAR=b.zw;float LINE=uSeat-FAR.y;            // where everything comes from in this picture, and how far below it he sits
   vec2 u=FAR+(p-FAR)/uCam.z,w=FAR+(u-FAR)/near;
-  w.x+=uCam.x*min(max(u.y-320.,.9*length(u-FAR))/LINE,1.75);
-  if(uRest>.999){color=vec4(film(w),1.);return;}  // nobody steers: the owner's video, untouched
+  w.x+=uCam.x*min(max(u.y-FAR.y,.9*length(u-FAR))/LINE,1.75);
+  if(uRest>.999){color=vec4(film(w),1.);return;}  // nobody steers: the picture as approved, untouched
   vec3 c=world(w);
-  u.x+=uCam.x*clamp((u.y-320.)/LINE,1.,1.75);      // he and his trail move as one piece
+  u.x+=uCam.x*clamp((u.y-FAR.y)/LINE,1.,1.75);      // he and his trail move as one piece
   vec2 seat=a.xy,side=vec2(cos(a.z),sin(a.z)),ax=b.xy,ap=b.zw;
   float d=dot(u-seat,ax);
   if(d>uWake.x-34.){                               // a.w: how fast the water runs away behind him
@@ -428,44 +418,20 @@ void main(){
     vec2 s=u-side*h.x*(1.+max(d-36.,0.)/LINE);
     float lean=uTilt*(1.-smoothstep(6.,70.,d));                 // it leans with him where it starts
     vec2 v=s-seat;s=seat+vec2(cos(lean)*v.x+sin(lean)*v.y,cos(lean)*v.y-sin(lean)*v.x);
-    float far=max(s.x-524.,-44.-s.x);
-    if(uMirror>0.){                                // a wide wave goes on down beyond the edge of the picture
-      s.y-=uMirror*(max(s.x-524.,0.)+max(-44.-s.x,0.));
-      if(s.x>524.)s.x=1048.-s.x;else if(s.x<-44.)s.x=-88.-s.x;
-      if(s.y>1010.)s.y=2020.-s.y;
-    }else{                                         // a narrow trail runs along its own lines
-      float l=1.;
-      if(s.x>524.)l=(524.-ap.x)/max(s.x-ap.x,1.);else if(s.x<-44.)l=(-44.-ap.x)/min(s.x-ap.x,-1.);
-      if(s.y>1010.)l=min(l,(1010.-ap.y)/max(s.y-ap.y,1.));
-      s=ap+(s-ap)*l;
-    }
-    float m=his(s),on=smoothstep(uWake.x,uWake.y,dot(s-seat,ax))*h.y*(1.-smoothstep(.004,.03,him(s)));
-    on*=1.-uFade*smoothstep(-44.,0.,far);          // where the wave has no line yet that could go on, it runs out softly
-    // A button bursts beside him and its light lies over his wave there: his other side, mirrored, has the same foam without it.
-    float lit=e.w>0.?e.w*(1.-smoothstep(.72,1.,length(s-e.xy)/e.z)):0.;
-    vec2 z=vec2(480.-s.x,s.y);
-    float there=lit>.004?his(z):0.;
-    if(max(m,there)*on>.004){
-      float gild=max(smoothstep(.12,.34,gold(c)),smoothstep(.45,.75,c.r));
+    // Beyond the edge of the picture the trail goes on along its own lines.
+    float l=1.;
+    if(s.x>524.)l=(524.-ap.x)/max(s.x-ap.x,1.);else if(s.x<-44.)l=(-44.-ap.x)/min(s.x-ap.x,-1.);
+    if(s.y>1010.)l=min(l,(1010.-ap.y)/max(s.y-ap.y,1.));
+    s=ap+(s-ap)*l;
+    float m=changed(s),on=smoothstep(uWake.x,uWake.y,dot(s-seat,ax))*h.y*(1.-smoothstep(.004,.03,him(s)));
+    if(m*on>.004){
+      float gild=max(smoothstep(.12,.34,c.r-c.b),smoothstep(.45,.75,c.r));
       vec4 lay=foam(s,m,gild);
-      if(lit>.004){
-        float arm=smoothstep(.004,.03,him(z));
-        vec4 other=foam(z,there,gild);
-        if(arm>0.){z+=vec2(44.,40.);other=mix(other,foam(z,his(z),gild)*(1.-smoothstep(.004,.03,him(z))),arm);}     // behind his arm: the foam a little further on
-        lay=mix(lay,other,lit);
-      }
-      if(e.w<0.)lay=mix(lay,vec4(film(s),1.)*m,-e.w);  // a rainbow ring stands behind his wave: the wave covers it
       vec2 r=u-seat-side*h.x;
       float close=1.-smoothstep(.9,1.25,length(vec2(dot(r,side)/140.,(dot(r,vec2(-side.y,side.x))+18.)/66.)));
       on*=max(slide(w),close);
       c=c*(1.-lay.a*on)+lay.rgb*on;
     }
-  }
-  if(e.w<0.&&d>uWake.x){                           // where the ring meets his wave it ends in white light, as in the video
-    vec2 q=vec2(abs(u.x-240.),u.y);
-    float l=(q.y-max(425.+.9*q.x,505.))/1.345;     // how far below the line of his wave
-    vec3 k=world(w);float top=max(k.r,max(k.g,k.b)),ring=smoothstep(.62,.9,top)*smoothstep(.18,.5,top-min(k.r,min(k.g,k.b)));
-    c=mix(c,vec3(1.),-e.w*ring*exp(-l*l/(l<0.?700.:900.)));
   }
   if(uRest>0.)c=mix(c,film(w),uRest);
   color=vec4(c,1.);
@@ -482,7 +448,7 @@ void main(){
   float c=cos(uHim.z),s=sin(uHim.z);
   r=vec2(c*r.x-s*r.y,s*r.x+c*r.y);                              // a little lean into the swerve
   r+=a.xy+side*uHim.x+up*uHim.y;r.x-=uCam.x;
-  r=FAR+(r-FAR)*uCam.z;
+  r=b.zw+(r-b.zw)*uCam.z;
   vec2 v=(r-uView.xy)/uView.zw;
   gl_Position=vec4(v.x*2.-1.,1.-v.y*2.,0.,1.);
 }`;
@@ -492,14 +458,7 @@ void main(){
   float m=him(p);
   if(m<.004)discard;
   vec3 o=film(p),w=o;
-  if(m<.996){
-    float n=changed(p);
-    if(n>.004){                                  // is the button beside him to be seen in the video, or does it hide?
-      vec2 e=vec2(9.,0.);
-      float seen=max(max(gold(film(p+e)),gold(film(p-e))),max(gold(film(p+e.yx)),gold(film(p-e.yx))));
-      w=mix(o,under(p,o,seen),n);
-    }
-  }
+  if(m<.996)w=mix(o,clean(p),changed(p));
   vec3 q=(o+.02)/(w+.02);
   // Right under him his soft edge and the start of his rainbow are one piece.
   float joined=smoothstep(uWake.x,uWake.y,dot(p-a.xy,b.xy))*uHim.w;
@@ -523,9 +482,11 @@ void main(){t=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=v
 precision mediump float;in vec2 t;out vec4 color;uniform sampler2D P;uniform float uSolid;
 void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
 
- // Small pictures cut from the same video: gold button, foam, sparks.
+ // Small pictures: the star coin while it turns (14 pictures), the sparkle, foam, sparks.
+ const TURNS=14;
  const BIT={ // x,y,w,h in art/bits.webp
-   coin:[0,0,256,256],rim:[256,0,256,256],glow:[512,0,128,128],shade:[768,0,256,128],drop:[640,64,64,64],lit:[1024,0,256,192],star:[1280,0,128,128]};
+   glow:[512,0,128,128],shade:[768,0,256,128],drop:[640,64,64,64],lit:[1024,0,256,192],star:[1280,0,128,128],spark:[1416,136,112,112]};
+ [[0,0],[128,0],[256,0],[384,0],[0,128],[128,128],[256,128],[384,128],[512,128],[640,128],[768,128],[896,128],[1280,128],[1408,0]].forEach(([x,y],i)=>{BIT['turn'+i]=[x+8,y+8,112,112]});
  for(let i=0;i<6;i++)BIT['crown'+i]=[2+444*(i%3),258+376*(i/3|0),440,370];   // water he throws up, six pictures
  const BW_=1536,BH_=1024;
 
@@ -542,14 +503,12 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      this.rooms=film.films.map(f=>{
        const video=this.texture(gl.LINEAR);
        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
-       const data=this.texture(gl.NEAREST),n=f.info.frames,a=new Float32Array(n*12),p=f.info.pose,flash=f.info.flash,solid=f.info.solid||[];
+       const data=this.texture(gl.NEAREST),n=f.info.frames,a=new Float32Array(n*8),p=f.info.pose;
        for(let i=0;i<n;i++){
-         a.set([p.x[i]/10,p.y[i]/10,p.lean[i]/1000,p.w?p.w[i]*1e-6:RUN],i*4);
-         if(solid.length)a[(2*n+i)*4+3]=-solid.reduce((m,q)=>max(m,smooth(q[0],q[1],i)*(1-smooth(q[2],q[3],i))),0);
-         a.set([p.ax[i]/1000,p.ay[i]/1000,p.ex[i],p.ey[i]],(n+i)*4);
+         a.set([p.x[i]/10,p.y[i]/10,p.lean[i]/1000,p.w[i]*1e-6],i*4);
+         a.set([p.ax[i]/1000,p.ay[i]/1000,p.ex[i]/10,p.ey[i]/10],(n+i)*4);
        }
-       if(flash)flash.at.forEach((v,i)=>{const k=flash.from+i;if(k>=0&&k<n)a.set(v,(2*n+k)*4)});     // light over his wave: [x, y, radius, how strong]. Less than 0: how solid his wave is while a ring goes by behind it
-       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,n,3,0,gl.RGBA,gl.FLOAT,a);
+       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,n,2,0,gl.RGBA,gl.FLOAT,a);
        return {film:f,video,data,got:false};
      });
      this.atlas=this.texture(gl.LINEAR);
@@ -646,7 +605,8 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
    pose(g,film){                     // where he sits in the video right now, between two pictures
      const p=film.info.pose,n=film.info.frames,q=clamp((g.t-film.from)*film.info.fps-.5,0,n-1.001),i=q|0,k=q-i;
      const at=a=>mix(a[i],a[i+1],k);
-     return {x:at(p.x)/10,y:at(p.y)/10,lean:at(p.lean)/1000,ax:at(p.ax)/1000,ay:at(p.ay)/1000,run:p.w?at(p.w)*1e-6:RUN};
+     const ex=at(p.ex)/10,ey=at(p.ey)/10;
+     return {x:at(p.x)/10,y:at(p.y)/10,lean:at(p.lean)/1000,ax:at(p.ax)/1000,ay:at(p.ay)/1000,run:at(p.w)*1e-6,ex,ey,line:film.info.seat-ey};
    }
    quad(name,x,y,rx,ry,turn=0,r=1,g=1,b=1,a=1,glow=0){
      if(a<=.003||this.count>=900)return;
@@ -668,12 +628,7 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
      gl.drawArrays(gl.TRIANGLES,0,this.count*6);this.count=0;
    }
-   coin(x,y,r,turn,light,a,lean=0){  // one gold button, spinning about its upright axis
-     const c=cos(turn),s=sin(turn),w=max(abs(c),.10),e=.15*s*r,lx=cos(lean),ly=sin(lean);
-     const k=light*(.72+.28*abs(c));
-     for(let i=3;i>0;i--)this.quad('rim',x-e*i/3*lx,y-e*i/3*ly,r*w,r,lean,k*.80,k*.80,k*.80,a);
-     this.quad('coin',x+e*.05*lx,y+e*.05*ly,r*w,r,lean,k,k,k,a);
-   }
+   coin(x,y,r,turn,a){this.quad('turn'+(turn|0),x,y,r,r,0,1,1,1,a)}
    // A film nobody sees yet only goes on to its next picture when it is asked for it.
    ask(film){
      const gl=this.gl,r=this.rooms.find(r=>r.film===film);
@@ -695,7 +650,7 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      // His last places, as far back as the water behind him can still be seen.
      for(const r of old?[old,now]:[now]){
        r.step=STEP*RUN/this.pose(g,r.film).run;r.past=new Float32Array(28);
-       if(g.ago)for(let i=0;i<14;i++){const q=g.ago(i*r.step/24);r.past.set([q.x,q.on],i*2);if(q.on<.999||abs(q.x)>.4)rest=min(rest,1-smooth(.2,3,max((1-q.on)*4,abs(q.x)*.5)))}
+       if(g.ago)for(let i=0;i<14;i++){const q=g.ago(i*r.step/r.film.info.fps);r.past.set([q.x,q.on],i*2);if(q.on<.999||abs(q.x)>.4)rest=min(rest,1-smooth(.2,3,max((1-q.on)*4,abs(q.x)*.5)))}
      }
      // Shortly before and after a room goes over into the next he is drawn by himself.
      const next=trip.films[trip.at+1],since=g.t-now.film.from-OVER;
@@ -730,7 +685,7 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
        room.step=STEP;room.past=new Float32Array(28);
        for(const sheet of [this.second(),null]){
          this.scene(g,room,all,sheet);
-         gl.bindFramebuffer(gl.FRAMEBUFFER,sheet);this.quad('glow',0,0,9,9,0,1,1,1,1,1);this.quad('coin',0,0,9,9);this.flush(all.view);
+         gl.bindFramebuffer(gl.FRAMEBUFFER,sheet);this.quad('glow',0,0,9,9,0,1,1,1,1,1);this.quad('turn0',0,0,9,9);this.flush(all.view);
        }
      }
      this.lay(.5);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);this.painted='';
@@ -751,11 +706,10 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      const shared=({p,u})=>{
        gl.useProgram(p);gl.uniform1i(u.V,0);gl.uniform1i(u.D,1);gl.uniform4fv(u.uView,view);
        gl.uniform4fv(u.uBox,film.info.box);gl.uniform1f(u.uFrame,min(film.info.frames-1,(g.t-film.from)*film.info.fps));
-       gl.uniform3f(u.uCam,cam,0,zoom);gl.uniform1f(u.uRest,rest);gl.uniform2fv(u.uWake,wake);
+       gl.uniform3f(u.uCam,cam,0,zoom);gl.uniform1f(u.uSeat,film.info.seat);gl.uniform1f(u.uRest,rest);gl.uniform2fv(u.uWake,wake);
      };
      shared(this.world);
-     gl.uniform2fv(this.world.u.uPast,room.past);gl.uniform1f(this.world.u.uStep,room.step);gl.uniform1f(this.world.u.uTilt,g.tilt);gl.uniform1f(this.world.u.uMirror,film.info.mirror||0);gl.uniform3fv(this.world.u.uFlow,flow);
-     const fade=film.info.fade;gl.uniform1f(this.world.u.uFade,fade?1-smooth(fade[0],fade[1],(g.t-film.from)*film.info.fps):0);
+     gl.uniform2fv(this.world.u.uPast,room.past);gl.uniform1f(this.world.u.uStep,room.step);gl.uniform1f(this.world.u.uTilt,g.tilt);gl.uniform3fv(this.world.u.uFlow,flow);
      gl.bindVertexArray(this.empty);gl.drawArrays(gl.TRIANGLES,0,3);
      this.behind(g,o,cam,sx,sy);this.flush(view);
      shared(this.him);
@@ -770,15 +724,10 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
    live(g){
      return g.fx.length>0||g.buttons.some(b=>!b.taken&&!b.gone&&b.t-g.t<b.far+.05&&b.t-g.t>-AWAY);
    }
-   place(b,t,cam){                   // a gold button on its way: from the far point, straight at him
-     if(b.way){                      // or along the bends of the slide, as the file says
-       const p=along(b,(t-b.room.from)*b.room.info.fps);
-       if(p){p.x-=cam*min(p.k,1.75);if(b.high)p.y-=ABOVE*max(0,p.k-1)}
-       return p;
-     }
-     const n=(b.t-t)*24,d=1/max(1/LINE_+n*5.6e-4,1/2400),k=d/LINE_;
-     const y=b.high?FAR_Y+(LINE_-b.high)*k-ABOVE*max(0,k-1):FAR_Y+(LINE_-34)*k;
-     return {x:FAR_X-2*k+b.x*k-cam*min(k,1.75),y,r:31*k,k,n};
+   place(b,t,cam){                   // a coin on its way along the river, as the file says
+     const p=along(b,(t-b.room.from)*b.room.info.fps);
+     if(p){p.x-=cam*min(p.k,1.75);if(b.high)p.y-=ABOVE*max(0,p.k-1)}
+     return p;
    }
    each(g,cam,front,fn){
      for(let i=g.buttons.length-1;i>=0;i--){
@@ -790,18 +739,13 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      }
    }
    behind(g,o,cam,sx,sy){
-     this.each(g,cam,false,(q,b,i)=>{
-       const a=b.way?q.a:smooth(1.62,1.35,b.t-g.t),turn=.62*sin((g.t-b.t)*5.2+i*1.1);
-       this.coin(q.x,q.y,q.r,turn,mix(.86,1.06,smooth(.1,1,q.k)),a,q.lean);
-       const glint=max(0,sin(g.t*4.6+i*1.7))**12;
-       this.quad('glow',q.x-q.r*.32,q.y-q.r*.36,q.r*.75,q.r*.75,0,1,.95,.7,.55*glint*a,1);
-     });
+     this.each(g,cam,false,(q,b)=>this.coin(q.x,q.y,q.r,spin(b,g.t),q.a));
      // In the air: a soft shade on the water under him, wider and fainter the higher he is.
-     if(g.jump>1){const k=smooth(0,HIGH,g.jump);this.quad('shade',o.x+g.x*sx-cam,o.y+g.x*sy+5,mix(84,104,k),mix(17,24,k),o.lean,.0,.13,.27,smooth(1,30,g.jump)*mix(.58,.40,k))}
+     if(g.jump>1){const k=smooth(0,HIGH,g.jump);this.quad('shade',o.x+g.x*sx-cam,o.y+g.x*sy+5,mix(84,104,k),mix(17,24,k),o.lean,.07,.05,.20,smooth(1,30,g.jump)*mix(.58,.40,k))}
      // Water from the video, thrown up all round him: he sits in the middle of it.
      for(const e of g.fx){
        const t=g.real-e.at,kind=SPLASH[e.type];
-       if(e.type==='gold')this.burst(g,e,t,cam,false);
+       if(e.type==='gold')this.burst(g,e,t,cam,o,false);
        if(!kind)continue;
        const power=kind.power*(e.type==='ring'?e.power:1),p=t/kind.life;
        if(power<=.01||p>=1)continue;
@@ -809,50 +753,59 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
        const a=power*smooth(0,.035,t)*(1-smooth(.55,1,p)),x=o.x+e.x*sx-cam,y=o.y+e.x*sy+kind.low;
        const put=(n,v)=>this.quad('crown'+n,x-sy*-55*big,y-55*big,220*big,185*big,o.lean,1,1,1,v);
        put(i,a*(1-k*k));if(k>0)put(i+1,a*(1-(1-k)*(1-k)));
-       this.drops(e,t,x,o.y+e.x*sy,kind,power,false);
+       this.drops(e,t,x,o.y+e.x*sy,kind,power,o,false);
      }
    }
    // One drop: thrown up beside him, then left behind by the ride, so it rushes past the camera.
-   drop(x,y,vx,vy,t,size,a){
+   drop(x,y,vx,vy,t,size,a,o){
      if(a<=.01)return;
-     const at=t=>{const k=1/max(.16,1-LINE_*6e-4*24*t*.36);return [FAR_X+(x+vx*t-FAR_X)*k,FAR_Y+(y+vy*t+430*t*t-FAR_Y)*k,k]};
+     const at=t=>{const k=1/max(.16,1-1.57*t);return [o.ex+(x+vx*t-o.ex)*k,o.ey+(y+vy*t+430*t*t-o.ey)*k,k]};
      const p=at(t),q=at(t+.014),dx=q[0]-p[0],dy=q[1]-p[1],l=hypot(dx,dy);
      this.quad('drop',p[0],p[1],size*p[2]+l*.55,size*p[2],Math.atan2(dy,dx),.92,.97,1,a);
    }
-   drops(e,t,x,y,kind,power,front){
+   drops(e,t,x,y,kind,power,o,front){
      if(t>.62)return;
      for(let i=front?1:0;i<kind.drops;i+=2){
        const h=B.hash(i*31+e.seed*17),h2=B.hash(i*7+e.seed*5+3),h3=B.hash(i*3+e.seed*29+7),dir=h3>.5?1:-1,out=front?66:24;
-       this.drop(x+dir*(out+34*h2),y-6-34*h3,dir*(40+230*h)*kind.force,-(70+250*h2)*kind.force,t,1.2+3*h*h3,(1-smooth(.20,.40+.2*h,t))*smooth(0,.03,t)*.85*power);
+       this.drop(x+dir*(out+34*h2),y-6-34*h3,dir*(40+230*h)*kind.force,-(70+250*h2)*kind.force,t,1.2+3*h*h3,(1-smooth(.20,.40+.2*h,t))*smooth(0,.03,t)*.85*power,o);
      }
    }
    front(g,o,cam,sx,sy){
-     this.each(g,cam,true,(q,b,i)=>{
-       this.coin(q.x,q.y,q.r,.62*sin((g.t-b.t)*5.2+i*1.1),1.05,1,q.lean);      // solid until it has left the picture
-     });
+     this.each(g,cam,true,(q,b)=>this.coin(q.x,q.y,q.r,spin(b,g.t),1));      // solid until it has left the picture
      const now=g.real;
      for(const e of g.fx){
        const t=now-e.at,x0=o.x+e.x*sx-cam,y0=o.y+e.x*sy;
-       if(SPLASH[e.type])this.drops(e,t,x0,y0,SPLASH[e.type],e.type==='ring'?e.power:1,true);
+       if(SPLASH[e.type])this.drops(e,t,x0,y0,SPLASH[e.type],e.type==='ring'?e.power:1,o,true);
        else if(e.type==='drop'){
          const h=e.seed,h2=B.hash(floor_(e.seed*9973)),h3=B.hash(floor_(e.seed*7919)+3);
-         this.drop(x0+e.side*(62+30*h3),y0-4-22*h2,e.side*(90+210*h),-(60+190*h2),t,1.3+2.6*h3*h3,(1-smooth(.16,.40+.2*h,t))*.75);
-       }else if(e.type==='gold')this.burst(g,e,t,cam,true);
+         this.drop(x0+e.side*(62+30*h3),y0-4-22*h2,e.side*(90+210*h),-(60+190*h2),t,1.3+2.6*h3*h3,(1-smooth(.16,.40+.2*h,t))*.75,o);
+       }else if(e.type==='gold')this.burst(g,e,t,cam,o,true);
+       else if(e.type==='magic')this.shower(e,t,x0,o.y);
      }
    }
-   // A taken button lights up and bursts into golden sparkles. Both are cut from the video, the light in the button and the sparkle,
-   // and as in the video it happens behind him; only a few sparkles fly in front of him.
-   burst(g,e,t,cam,front){
+   // The ring of blue light sweeps over him: white, blue, gold and violet sparkles fly off, as approved.
+   shower(e,t,x,y){
+     const n=t*30;
+     for(let i=0;i<95;i++){
+       const r=j=>B.hash(i*61+j*7+e.seed*331),late=r(0)*4,life=12+18*r(1),a=n-late,u=a/life;
+       if(a<0||u>=1)continue;
+       const an=TAU*r(2),v=2.5+9.5*r(3),s=r(4),big=(s<.25?13:s<.55?19:s<.80?27:s<.95?39:55)*(1-.35*u)*.56,[R,G,L]=GLITTER[r(5)*4|0];
+       const px=x+cos(an)*(40+60*r(6))+cos(an)*v*a,py=y-120+sin(an)*(50+70*r(7))+(sin(an)*v-2.2)*a+.14*a*a;
+       this.quad('spark',px,py,big,big,0,R,G,L,min(1,a/2+.35)*(1-u)**.8*(.72+.28*sin(a*1.9+6*r(8))),1);
+     }
+   }
+   // A taken coin lights up and bursts into golden sparkles behind him; only a few sparkles fly in front of him.
+   burst(g,e,t,cam,o,front){
      if(t>=BURST)return;
      if(e.big)e.show=max(e.show,smooth(4,16,abs(g.x)));               // where he sits the video itself shows it
      const v=e.big?e.show:1;
      if(v<.01)return;
-     const [bx,by]=e.at_?[e.at_[0]-cam,e.at_[1]]:[FAR_X-2+e.x-cam,FAR_Y+LINE_-(e.high||34)],r=e.big?e.at_[2]:31,flat=e.big?.74:1,n=e.big?72:26,k=1+1.6*t;
+     const bx=e.at_[0]-cam,by=e.at_[1],r=e.big?e.at_[2]:e.at_[2]*.62,flat=e.big?.74:1,n=e.big?72:26,k=1+1.6*t;
      if(!front){
        const haze=smooth(0,.04,t)*(1-smooth(.09,.34,t)),lit=1-smooth(.045,.13,t),white=smooth(.015,.05,t)*(1-smooth(.075,.18,t));
        this.quad('glow',bx,by,r*2.3*k,r*2.3*flat*k,0,1,.80,.36,.85*haze*v);
        if(e.big)this.quad('lit',bx,by,r*1.4*k,r*1.05*k,0,1,1,1,lit*v);
-       else{this.quad('coin',bx,by,r*k,r*k,0,1.25,1.25,1.25,lit);this.quad('glow',bx,by,r*1.7*k,r*1.7*k,0,1,.96,.66,lit)}
+       else{this.coin(bx,by,e.at_[2]*k,e.turn,lit);this.quad('glow',bx,by,r*1.7*k,r*1.7*k,0,1,.96,.66,lit)}
        if(white*v>.01)for(let i=0;i<9;i++){                            // a cloud of light for a moment
          const an=TAU*i/8,d=i<8?r*(.55+.22*B.hash(i+e.seed*19)):0,l=r*(i<8?.80:1.25)*k;
          this.quad('glow',bx+cos(an)*d*k,by+sin(an)*d*flat*k,l,l,0,1,.95,.60,white*v);
@@ -864,7 +817,7 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
        const a=smooth(.01,.06,t)*(1-smooth(.15+.20*h3,.28+.44*h3,t))*v;
        if(a<=.01)continue;
        const d=r*Math.sqrt(h2)*(1+(e.big?1.0:1.7)*(1-exp(-t*7))*(.5+h4)),go=1/max(.3,1-1.1*t*(.45+.8*h4));     // outwards, then past the camera with the stream
-       const px=FAR_X+(bx+cos(an)*d-FAR_X)*go,py=FAR_Y+(by+sin(an)*d*flat-FAR_Y)*go;
+       const px=o.ex+(bx+cos(an)*d-o.ex)*go,py=o.ey+(by+sin(an)*d*flat-o.ey)*go;
        const l=mix(r*(e.big?.30:.5),(e.big?7.5:6.5)+(e.big?10:7)*h3*h3,smooth(.03,.16,t))*go*(.88+.20*sin(t*38+i*2.1));
        this.quad('star',px,py,l,l,(h4-.5)*.7,1,1,1,a);
      }
@@ -872,20 +825,20 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
  }
  // jump, landing, rainbow ring: how big and how long the water flies
  const SPLASH={launch:{power:.55,size:.50,life:.22,low:26,drops:14,force:.7},land:{power:1,size:.80,life:.40,low:22,drops:40,force:1},ring:{power:1,size:1.04,life:.46,low:8,drops:64,force:1.35}};
- // STEP: pictures between two of his last places. RUN: how fast the water runs, if the file does not say it.
- // ABOVE: how a button in the air rises over the camera when he has passed under it. TOUCH: so near he takes it (then a button never slides through him untaken). AWAY: seconds until a missed button has surely left the picture. BURST: how long the sparkles of a taken one can be seen.
- const ABOVE=430,AWAY=.9,TOUCH=84,BURST=.76,STEP=.32,RUN=6.0e-4,LINE_=303,FAR_X=240,FAR_Y=320,floor_=Math.floor;
- // Where the slide bends, a button's way stands in the file: its first
- // picture, then x*4, y*4, nearness*1000, lean*1000, radius*10 per picture.
+ // GLITTER: the four colours of the shower of sparkles. STEP: pictures between two of his last places when the water runs as fast as RUN.
+ // ABOVE: how a coin in the air rises over the camera when he has passed under it. TOUCH: so near he takes it (then a coin never slides through him untaken). AWAY: seconds until a missed coin has surely left the picture. BURST: how long the sparkles of a taken one can be seen.
+ const GLITTER=[[.47,.88,1],[.98,1,1],[1,.84,.47],[1,.67,.92]],ABOVE=430,AWAY=.9,TOUCH=84,BURST=.76,STEP=.32,RUN=6.0e-4,floor_=Math.floor;
+ const spin=(b,t)=>(t*16.5+b.t*6.3)%TURNS;       // how far a coin has turned
+ // A coin's way stands in the file: its first picture, then x*4, y*4, nearness*1000, lean*1000, half its size*10 per picture.
  function along(b,f){
    const [first,w]=b.way,n=w.length/5,q=f-.5-first;
    if(q<0)return null;
    if(q>n-1.001){                  // past the last picture in the file: straight on, past the camera
      const e=n*5-5,k1=w[e-3]/1000,k2=w[e+2]/1000,k=1/max(.12,1/k2-(1/k1-1/k2)*(q-n+1)),on=(j,m)=>(w[e+j]+(w[e+j]-w[e+j-5])*(k-k2)/(k2-k1))/m;
-     return {x:on(0,4),y:on(1,4),k,lean:w[e+3]/1000,r:on(4,10),a:1};
+     return {x:on(0,4),y:on(1,4),k,r:on(4,10),a:1};
    }
    const i=(q|0)*5,k=q%1,at=(j,m)=>mix(w[i+j],w[i+j+5],k)/m;
-   return {x:at(0,4),y:at(1,4),k:at(2,1000),lean:at(3,1000),r:at(4,10),a:smooth(0,4,q)};
+   return {x:at(0,4),y:at(1,4),k:at(2,1000),r:at(4,10),a:smooth(0,14,q)};
  }
 
  // ---- score, clock, pause and the two hints ------------------------------

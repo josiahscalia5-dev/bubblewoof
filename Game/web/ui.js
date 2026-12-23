@@ -37,18 +37,12 @@
    c.setLineDash([2.56,2.32]);c.lineCap='round';
    rect(c,x,y,w-6,h-6,r-2,null,'#ffdb9a',.9);c.setLineDash([]);
  }
+ // The star coin of the ride, from the sheet of small pictures. It is a little more than half as wide as its field there.
  function coin(c,x,y,r,twist){
-   c.save();c.translate(x,y);c.rotate(twist||0);c.scale(r/12,r/12);
-   shadow(c,2,1.7);
-   circle(c,0,.96,12,'#c56509','#762612',.88);clearShadow(c);
-   circle(c,0,0,12,shine(c,0,0,15,19),'#ffdf59',.8);
-   circle(c,0,0,9.55,gradient(c,0,-9,0,10,['#de6c04','#fff549','#faaf0a']),'#b3430b',.85);
-   circle(c,0,.5,8.77,null,'#fff595',.79);
-   for(let k of [-1,1])for(let j of [-1,1]){
-     circle(c,2.92*k,2.9*j+.59,2.26,'#fff6a1');circle(c,2.92*k,2.90*j,2.02,'#73260b','#ad3c04',.44);
-     circle(c,2.92*k,2.90*j-.49,1.41,'#491e11');
-   }
-   circle(c,-7.4,-7.84,1.14,'#ffffee');c.restore();
+   const s=r*1.70;
+   c.save();c.translate(x,y);c.rotate(twist||0);c.imageSmoothingQuality='high';shadow(c,2,1.7);
+   c.drawImage(B.bits,1416,8,112,112,-s,-s,2*s,2*s);
+   clearShadow(c);c.restore();
  }
  function dial(c,x,y,r,g){
    const fraction=clamp(g.time/g.limit),urgent=g.time<3.5;
