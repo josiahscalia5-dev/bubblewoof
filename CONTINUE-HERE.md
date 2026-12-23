@@ -1,7 +1,7 @@
 # Continue here
 
 For the next Claude session (any account). Everything needed is in this repository on the branch
-`claude/dazzling-curie-2jgpty` (it carries on from `claude/brave-shannon-cvbxn9`). Where the work stands right now and the next
+`claude/intelligent-dijkstra-awkz9d` (it carries on from `claude/dazzling-curie-2jgpty`). Where the work stands right now and the next
 step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a session is working.
 
 **The owner only has to say "continue" in the other account.**

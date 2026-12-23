@@ -1,6 +1,6 @@
 # Where the work stands right now
 
-Newest branch: `claude/dazzling-curie-2jgpty` (since 23 Dec, 13:00 UTC; it carries on from `claude/brave-shannon-cvbxn9`). The counts at the bottom of `STATE.txt` are written by every save.
+Newest branch: `claude/intelligent-dijkstra-awkz9d` (since 23 Dec, 16:15 UTC; it carries on from `claude/dazzling-curie-2jgpty`). The counts at the bottom of `STATE.txt` are written by every save.
 
 **The owner, 23 Dec, 15:36 UTC, word for word:** "Save everything to my GitHub resporitory every 5 min". It is a standing order, the saver runs since 15:38 UTC (tested: it saves by itself and notices changes). `Studio/video-copy/autosave.sh` does it by itself (how to start it: `CLAUDE.md`, step 5). The owner has not said yet whether they like the film with the rainbow circles.
 
