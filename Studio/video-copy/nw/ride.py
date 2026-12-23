@@ -175,7 +175,7 @@ def frame(k):
     P=streaks(steer(P,k),k,c,.20+.30*float(smooth((k-TC)/20))); P=coins(P.copy(),k,c); P=over(P,np.clip(steer(C,k),0,255)); P=SP.draw(P,k); return stamp(P)
 if __name__=="__main__" and len(sys.argv)>2:
     out=sys.argv[1]; import os; os.makedirs(out,exist_ok=True); cv2.setNumThreads(1)
-    ks=[int(v) for v in sys.argv[2].split(",")] if "," in sys.argv[2] else list(range(int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]) if len(sys.argv)>4 else 1))
+    ks=[int(v) for v in sys.argv[2].split(",") if v] if "," in sys.argv[2] else list(range(int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]) if len(sys.argv)>4 else 1))
     from multiprocessing import Pool
     src1(); blue(pic(100))
     def one(k): cv2.imwrite(f"{out}/{k:03d}.png",np.clip(frame(k),0,255).round().astype(np.uint8)); return k
