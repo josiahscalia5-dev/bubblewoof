@@ -1,7 +1,7 @@
 'use strict';
 ((B)=>{
- const {clamp,ink,cream,white,shadow,clearShadow,gradient,rect,felt,text}=B;
- const {min,max,round,abs}=Math;
+ const {clamp,ink,cream,white,coin,shadow,clearShadow,gradient,rect,felt,text,clockText}=B;
+ const {min,max,round}=Math;
  const media=name=>('art/'+name);
  const el=s=>document.getElementById(s);
  const art={};
@@ -14,17 +14,16 @@
  window.gameBack=()=>{
    const app=B.app;
    if(!app||app.mode==='title')return false;
-   if(['pause','home','late','done','worlds'].includes(app.mode))app.set('title');
+   if(['pause','home','late'].includes(app.mode))app.set('title');
    else app.pause();
    return true;
  };
  async function loadArt(){
-   const names=['moonlit.png','around.webp','sits.webp','wall.webp','return.webp','nest.webp','yarn.webp','coin.webp','world1.webp','world2.webp','world3.webp',
-     'wave.webp','foam.webp','steel.webp','neon.webp','goods.webp','laundry.webp','spray.webp','pip.webp'];
+   const names=['moonlit.png','around.webp','sits.webp','wall.webp','return.webp','nest.webp','yarn.webp','bits.webp'];
    await Promise.all(names.map(name=>{
      const image=art[name.split('.')[0]]=new Image();image.src=media(name);return image.decode();
    }));
-   B.coinPicture=art.coin;
+   B.bits=art.bits;
    try{await document.fonts.load('900 17px Pillow')}catch(e){}
  }
  function local(k,value){
@@ -32,43 +31,43 @@
        localStorage.setItem('bubble_wash.'+k,value)}catch(e){}
  }
  B.keep=local;
+ // The ride is the owner's own videos, one file for each room.
+ let film=null;
+ function loadRooms(){
+   film=new B.Journey([...document.querySelectorAll('.room')].map(v=>new B.Film(v,media(v.dataset.file+'.mp4'))));
+   return film.load();
+ }
  class Application {
    constructor(){
      this.root=el('game');this.canvas=el('menu');
-     this.movies=[...document.querySelectorAll('.movie')];this.video=this.movies[0];this.reel=0;this.ahead=false;
+     this.movies=[...document.querySelectorAll('.movie')];this.video=this.movies[0];this.reel=0;this.rolling=this.ahead=false;this.fade=1;
      this.movies.forEach(v=>B.watch(v));
      try{Object.assign(B.waits,JSON.parse(local('waits')||'{}'))}catch(e){}
      this.art=art;this.url=media;this.sound=new B.Sound();this.soundOn=local('sound')!=='off';
      this.ctx=this.canvas.getContext('2d',{alpha:true});
-     this.blend=0;this.hudKey='';this.best=this.remember();this.show_=B.newShow(0);
-     this.quiet=matchMedia('(prefers-reduced-motion: reduce)');
+     const tell=(name,value)=>this.signal(name,value);
+     this.film=film;this.blend=0;this.hudKey='';
      this.paint=this.brush();
      B.drawLanding(this);                  // get the ending ready now, so it does not stutter later
-     this.g=new B.Ride((name,value)=>this.signal(name,value));
-     this.drag=new B.Drag(this.g,(x,y)=>{const to=this.paint.where(x,y);if(to!==null)this.g.goto(to)});
+     this.g=new B.FilmRide(tell,film);
+     this.drag=new B.Drag(this.g);
      this.front=new B.Front(this);
      this.mode='title';this.buttons=[];this.keys=new Set();
+     this.best=Number(local('best'))||0;
      this.elapsed=0;this.now=0;this.last=0;this.motion=0;
      B.loadStory(this,0);B.loadStory(this,B.SITS);this.resize();this.paint.warm(this.g,this.W/this.H);this.warmHud();this.bind();el('await').style.display='none';
-     this.draw();
+     this.paint.draw(this.g,0,this.W/this.H);this.draw();
      this.loop=this.loop.bind(this);
      requestAnimationFrame(this.loop);
    }
-   brush(){const p=new B.Painter(el('water'),art,{samples:4});p.calm=this.quiet.matches;this.quiet.onchange=()=>{this.paint.calm=this.quiet.matches};return p}
-   // What he has won so far: the best number of coins, and for each world its best coins and its star.
-   remember(){let b={};try{b=JSON.parse(local('ride')||'{}')||{}}catch(e){}return {total:Number(b.total)||0,coins:[0,1,2].map(i=>Number(b.coins?.[i])||0),stars:[0,1,2].map(i=>!!b.stars?.[i])}}
-   record(){
-     const g=this.g,b=this.best;for(let w=0;w<3;w++){if(g.only?w!==g.first:w>g.world)continue;b.coins[w]=max(b.coins[w],g.keep[w]);b.stars[w]=b.stars[w]||g.stars[w]}
-     if(!g.only&&g.score>b.total){this.newBest=b.total>0;b.total=g.score}
-     local('ride',JSON.stringify(b));
-   }
+   brush(){return new B.FilmPaint(el('water'),film,art)}
    // The clock, the buttons and both hints once on a sheet nobody sees. Without it the
    // phone prepares their shadows and letters when Room 1 begins, and the ride stands still.
    warmHud(){
      const page=document.createElement('canvas');page.width=this.canvas.width;page.height=this.canvas.height;
-     const ctx=page.getContext('2d',{alpha:true}),show=B.newShow(0),like=(t,more)=>Object.assign(Object.create(this.g),{t,...more});
-     show.word='Nice!';show.wordAt=.7;show.star=[.6,.6,.6];show.times=[{t:.6,v:2},{t:.6,v:-2}];
-     for(const g of [like(1,{}),like(2,{steered:2,s:B.course.rolls[0].s-20}),like(2,{steered:2,leapt:1,push:1}),like(2,{steered:2,leapt:1,push:-1,stars:[true,true,true]})])B.hud({...this,ctx,blend:0,hudKey:'',show_:{...show},g});
+     const ctx=page.getContext('2d',{alpha:true}),g=this.g,high=g.buttons.find(b=>b.high);
+     for(const t of [.25,.8,high?high.t-.4:3])
+       B.filmHud({...this,ctx,blend:0,hudKey:'',g:Object.assign(Object.create(g),{t,lastButton:t-.1})});
      ctx.getImageData(0,0,1,1);            // so that it is really drawn now
      page.width=page.height=0;
    }
@@ -101,7 +100,8 @@
        for(const b of this.buttons)if(Math.abs(x-b.x)<b.w/2&&Math.abs(y-b.y)<b.h/2){
          this.pressed={id:ev.pointerId,b};return;
        }
-       if(this.mode==='play')drag.down(ev.pointerId,ev.clientX,ev.clientY,box.width,box.height,ev.timeStamp,box.left,box.top);
+       if(this.mode==='play'&&film.stopped&&this.g.t<this.g.end-.05)film.play(this.soundOn);
+       if(this.mode==='play')drag.down(ev.pointerId,ev.clientX,ev.clientY,box.width,box.height,ev.timeStamp);
      });
      field.addEventListener('pointermove',ev=>{if(this.mode==='play')drag.move(ev.pointerId,ev.clientX,ev.clientY,ev.timeStamp)});
      field.addEventListener('pointerup',ev=>{
@@ -123,16 +123,11 @@
        if(this.mode==='play'){
          if(key==='Space'||key==='ArrowUp'||key==='KeyW')this.g.leap();
          else if(key==='Escape'||key==='KeyP')this.pause();
-       }else if(this.mode==='worlds'){
-         const n=['Digit1','Digit2','Digit3'].indexOf(key);if(n>=0)this.begin(n,true);else if(key==='Escape')this.set('title');
        }else if(key==='Enter'||key==='Space'||key==='Escape'){
          if(this.mode==='pause')this.resume();
          else if(this.mode==='title')B.launchStory(this);
-         else if(key==='Escape'){if(this.mode==='clip')this.start();else this.set('title')}
-         else if(this.mode==='clip')this.start();
-         else if(this.mode==='late')this.again();
-         else if(this.mode==='done')this.g.first<2?this.begin(this.g.first+1,true):this.again();
-         else if(this.elapsed>=B.resultsAt)this.g.only?this.again():this.start();
+         else if(this.mode==='clip'&&this.reel===B.SITS){if(key==='Escape')this.pause()}
+         else if(this.mode!=='home'||this.elapsed>=B.resultsAt)this.start();
        }
      });
      window.addEventListener('keyup',ev=>this.keys.delete(ev.code));
@@ -143,6 +138,7 @@
      this.soundOn=!this.soundOn;
      local('sound',this.soundOn?'on':'off');
      for(const v of this.movies)v.muted=!this.soundOn;
+     film.mute(!this.soundOn);
      if(!this.soundOn){this.sound.sleep();this.sound.reset()}
      else if(this.mode!=='pause'){this.sound.unlock();this.sound.event('button',0)}
    }
@@ -159,28 +155,26 @@
      }
      c.restore();
    }
-   signal(name,value){B.hudNews(this,name,value);if(this.soundOn)this.sound.event(name,value)}
-   set(mode){
-     if(['title','worlds','home'].includes(mode)){this.sound.reset();this.keys.clear()}
-     // Wind the films back early, so the next one starts at once.
-     if(['title','home','late','done'].includes(mode))B.rewindStory(this,mode==='title');
-     this.drag.cancel();this.pressed=null;this.elapsed=0;this.mode=mode;this.buttons=[];this.hudKey='';this.paint.painted='';this.front.show(mode==='title');
-   }
-   // The whole ride from the first world, at once.
-   start(){this.begin(0,false)}
-   // The same world once more. What he won in the worlds before it stays.
-   again(){this.begin(this.g.only?this.g.first:this.g.world,this.g.only)}
-   // world: where it begins. only: practise just this one. blend: the camera's way round him goes over into the ride.
-   begin(world=0,only=false,blend=0){
+   signal(name,value){if(this.soundOn)this.sound.event(name,value)}
+   set(mode){if(mode==='title'){this.sound.reset();this.keys.clear()}
+     // Wind everything back early, so the next ride starts at once.
+     if(['title','home','late'].includes(mode))B.rewindStory(this,mode==='title');
+     if(mode==='late')film.pause();           // the place where the time ran out stays behind the panel
+     else if(['title','home','clip'].includes(mode)&&!this.rolling)film.rewind();
+     this.drag.cancel();this.pressed=null;this.elapsed=0;this.mode=mode;this.buttons=[];this.hudKey='';this.paint.painted='';this.front.show(mode==='title')}
+   // Every ride begins with him sitting there, and the camera going round behind him.
+   start(){B.launchStory(this,B.SITS)}
+   ride(blend=0){
      if(!blend)this.video.pause();         // else it runs on while the ride appears
-     this.leaving=null;this.newBest=false;
-     this.sound.reset();this.g.reset(world,only);this.show_=B.newShow(world);this.motion=0;this.blend=blend;this.paint.intro=blend;
-     this.set('play');this.last=0;this.signal('ride',world);
-   }
+     this.leaving=null;
+     this.sound.reset();this.g.reset();this.motion=0;this.blend=blend;
+     if(!this.rolling){film.rewind();film.play(this.soundOn)}
+     if(!blend){film.now.v.volume=1;this.fade=1}
+     this.rolling=false;this.set('play');this.last=0;this.signal('ride')}
    pause(){
      if(['play','clip'].includes(this.mode)){
        this.previous={mode:this.mode,time:this.elapsed};
-       for(const v of this.movies)v.pause();this.sound.sleep();this.set('pause');this.keys.clear();this.draw();
+       for(const v of this.movies)v.pause();film.pause();this.sound.sleep();this.set('pause');this.keys.clear();this.draw();
      }
    }
    resume(){
@@ -188,6 +182,7 @@
      if(this.soundOn)this.sound.unlock();
      this.set(this.previous.mode);this.elapsed=this.previous.time;this.last=0;
      if(this.mode==='clip')B.playMovie(this);
+     else if(this.mode==='play'&&this.g.t<this.g.end-.05)film.play(this.soundOn);
    }
    advance(dt){
      this.elapsed+=dt;this.now+=dt;
@@ -202,15 +197,18 @@
        const k=this.keys,g=this.g;
        let turn=Number(k.has('ArrowRight')||k.has('KeyD'))-Number(k.has('ArrowLeft')||k.has('KeyA'));
        if(turn)g.steer(turn*5.41*dt);
-       if(this.show_.push*turn<0||abs(g.push)>.3&&g.aim*g.push<-.8)this.show_.leaned=true;
-       g.step(dt);this.motion+=dt;this.paint.pace(dt*1000);
-       if(this.blend>0){                   // the camera's way goes, the ride comes
-         this.blend=max(0,this.blend-dt/.42);this.video.volume=max(0,this.blend);
+       film.step(dt);g.step(dt);this.motion+=dt;
+       this.paint.pace(dt*1000);
+       if(this.fade<1)B.fadeStory(this,dt);
+       if(this.blend>0&&film.time>.02){      // the camera's way goes, the ride comes. If the two films are not at the same moment, much faster: else one sees him double
+         this.blend=max(0,this.blend-dt/(B.apart(this)>.045?.05:.16));
          if(!this.blend)this.video.pause();
        }
        if(g.t>1)B.closeStory(this);
-       if(this.soundOn)this.sound.follow(g,this.motion);
-       if(g.status!=='riding'){this.record();this.set(g.status)}
+       if(g.status!=='riding'){
+         this.best=Math.max(this.best,g.score);local('best',this.best);
+         this.set(g.status);
+       }
      }
    }
    loop(t){
@@ -237,22 +235,35 @@
      let c=this.ctx,w=this.W,h=this.H,g=this.g,a=this.safe;
      this.buttons=[];
      if(this.mode==='play'){
-       this.paint.draw(g,this.motion,w/h);B.hud(this);
+       this.paint.draw(g,this.motion,w/h);B.filmHud(this);
        this.buttons.push({x:w-38-a.right,y:a.top+30,w:58,h:61,fn:()=>this.pause()});
        return;
      }
      c.setTransform(this.k,0,0,this.k,0,0);c.clearRect(0,0,w,h);
-     if(this.mode==='title'){this.front.draw(c);return}
+     if(this.mode==='title'){
+       this.front.draw(c);
+       return;
+     }
      if(this.mode==='clip'){B.drawStory(this);return}
      if(this.mode==='home'){B.home(this);return}
-     if(this.mode==='worlds'){B.worlds(this);return}
-     // Behind the panel: the film he was in, or the place where he was riding. It stands still, so it is painted once.
-     if(this.mode==='pause'&&this.previous.mode==='clip')B.drawStory({...this,elapsed:this.previous.time,buttons:[]});
-     else{const key=[w,h,this.paint.width].join();if(this.paint.painted!==key){this.paint.draw(g,this.motion,w/h);this.paint.painted=key}}
-     B.panel(this);
+     // Behind the panel: the film he was in, or the room he was riding through.
+     if(this.mode==='pause'&&this.previous.mode==='clip'){
+       B.drawStory({...this,elapsed:this.previous.time,buttons:[]});
+     }else this.paint.draw(g,this.motion,w/h);
+     const pause=this.mode==='pause';
+     c.fillStyle='#1d0d39a1';c.fillRect(0,0,w,h);
+     const cy=h*.5;
+     felt(c,w/2,cy,304,308,46);
+     text(c,w/2,cy-101,pause?'Wash paused':'Time’s up!',31,cream);
+     coin(c,w/2-41,cy-39,14);
+     text(c,w/2+13,cy-38,String(g.score),25,white);
+     text(c,w/2,cy+2,pause?clockText(g.time)+' left':'Best  '+this.best,17,cream);
+     this.button(w/2,cy+57,177,48,pause?'Resume':'Play again',()=>pause?this.resume():this.start(),true);
+     this.button(w/2,cy+114,127,35,'Main menu',()=>this.set('title'));
+     this.soundButton(w/2+108,cy+110);
    }
  }
- loadArt().then(()=>{B.app=new Application()}).catch(e=>{
+ Promise.all([loadArt(),loadRooms()]).then(()=>{B.app=new Application()}).catch(e=>{
    console.error(e);
    const box=el('await');box.textContent=(e.message||'The washer could not start.')+'\nTap to try again.';
    box.style.pointerEvents='auto';box.onclick=()=>location.reload();

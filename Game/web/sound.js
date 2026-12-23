@@ -107,7 +107,6 @@
      if(!this.mix)return;
      this.mix.close();this.mix=new Mix(this.ctx);
    }
-   follow(g,time){}
    event(name,value){
      if(!this.mix)return;
      this.mix.cue(this.ctx.currentTime+.01,name,value);

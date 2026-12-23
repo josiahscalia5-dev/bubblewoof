@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#191f63">
+<title>Bubble Wash Kingdom</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Pillow;font-style:normal;font-weight:900;font-display:swap;src:url(art/nunito.ttf) format("truetype")}
+:root{--top:env(safe-area-inset-top,0px);--right:env(safe-area-inset-right,0px);--bottom:env(safe-area-inset-bottom,0px);--left:env(safe-area-inset-left,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-touch-callout:none}
+html,body{margin:0;position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 15%,#552052,#23102f 77%);overscroll-behavior:none}
+body{color:#fff5e0;font:900 1rem Pillow,sans-serif;display:flex;align-items:center;justify-content:center}
+main{position:relative;overflow:hidden;width:min(100%,76vh);height:100%;isolation:isolate;box-shadow:0 0 4rem #1f081f}
+canvas,video,#await{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+video{pointer-events:none;display:none}
+#await{pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;white-space:pre-line;padding:8%;background:#191f63;font-size:1.2rem;color:#0000;animation:slow .4s 1.4s forwards}
+#await::before{content:'';width:44px;height:44px;border-radius:50%;border:4px solid #ffdd9f;border-bottom-color:#a83b7a;box-shadow:0 0 20px #db599966;opacity:0;animation:spin 1.3s infinite linear,show .4s 1.4s forwards}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slow{to{color:#fff5e0}}
+@keyframes show{to{opacity:1}}
+#front{position:absolute;inset:0;pointer-events:none}
+#front[hidden]{display:none}
+#front button{position:absolute;margin:0;padding:0;border:0;border-radius:999px;background:none;outline:0;cursor:pointer;pointer-events:auto}
+#front button:focus-visible{outline:3px solid #fff6df;box-shadow:0 0 0 6px #3a1560}
+#safe{position:absolute;pointer-events:none;visibility:hidden;inset:var(--top) var(--right) var(--bottom) var(--left)}
+</style>
+</head><body>
+<main id="game" role="application" aria-label="Bubble Wash Kingdom. Swipe sideways to steer and up to jump.">
+<canvas id="water" aria-hidden="true"></canvas>
+<video playsinline preload="auto" webkit-playsinline class="movie" disablepictureinpicture aria-hidden="true"></video>
+<video playsinline preload="auto" webkit-playsinline class="movie" disablepictureinpicture aria-hidden="true"></video>
+<video playsinline preload="auto" webkit-playsinline class="movie" disablepictureinpicture aria-hidden="true"></video>
+<canvas id="menu" aria-hidden="true"></canvas>
+<div id="front" hidden>
+<button type="button" id="play" aria-label="Play"></button>
+<button type="button" id="quick" aria-label="Quick play"></button>
+<button type="button" id="hear" role="switch" aria-checked="true" aria-label="Sound"></button>
+</div>
+<div id="safe"></div>
+<div id="await">Filling the washer…</div>
+</main>
+<script>
+// Written so that even a very old web view understands it: say what helps if the game cannot start at all.
+setTimeout(function(){
+  var started=typeof BW!=='undefined'&&BW.begun,box=document.getElementById('await');
+  if(!started&&/^Filling/.test(box.textContent))box.textContent='The game needs a newer web view. Please update “Android System WebView” and “Chrome” in the Play Store, then open the game again.';
+},30000);
+</script>
+<script src="base.js"></script><script src="swipe.js"></script><script src="gl.js"></script><script src="sound.js"></script><script src="ui.js"></script>
+<script src="course.js"></script><script src="ride.js"></script><script src="glsl.js"></script><script src="painter.js"></script><script src="scene.js"></script>
+<script src="arrival.js"></script><script src="story.js"></script><script src="front.js"></script><script src="hud.js"></script><script src="app.js"></script>
+</body></html>
