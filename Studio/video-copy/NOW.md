@@ -2,7 +2,19 @@
 
 Newest branch: `claude/admiring-mayer-phhjfr` (since 23 Dec, 00:51 UTC; it carries on from `claude/hopeful-wright-wubq70`). The counts at the bottom of `STATE.txt` are written by every save.
 
-## NEWEST (23 Dec, 02:12 UTC): THE LOOK IS CLEAR. World 1 = the inside of the machine in the owner's own two pictures
+## NEWEST (23 Dec, 03:15 UTC): THE OWNER LIKES WORLD 1. This is the look for all new worlds
+
+ChatGPT made World 1 from the owner's two pictures and the text in `Studio/for-chatgpt/paste-this-into-chatgpt.txt`: **`Studio/originals/new-world-1-look-the-owner-likes.png`** (941x1672). The owner: "Well, the first one I want the main character is him sitting down on his butt. But this is what I'm trying to say. This is what I've been saying all along. **I like this.**"
+
+**What is in it (the measure for World 2 and 3):** round steel drum with rows of holes in violet and blue light, a wide RAINBOW river that bends to the far end, steel gutters with white foam at the sides, big steel paddles that pour water, rings with warm round bulbs, a blue swirl as the gate at the end, towers of folded fluffy towels, socks and glowing stars
+in the air, bubbles, gold star coins on the river.
+**Only one change wanted:** he must sit on his butt (in the picture he looks as if he lies on his belly). Given at once: `Studio/for-chatgpt/fix-he-sits.txt` for the same ChatGPT chat, to upload with it `Studio/for-chatgpt/how-he-sits.png` (his exact pixels out of the owner's own film, on a plain background).
+
+- **Next:** the owner gets World 1 with him sitting, then writes "next" for World 2 and World 3. Look at each picture: the same look? does he sit? Then KLING makes each one move (only when the owner asks for KLING again): the picture is the start picture.
+- **For the film the gold coins must be out of the picture** (the game puts real ones in, which he can collect), and best also he himself, or he is cut out as before. Tell the owner when it comes to KLING, not before.
+- Open question, not urgent: in the opening film the machine is green, in the owner's pictures silver with lights.
+
+## Before that (23 Dec, 02:12 UTC): THE LOOK IS CLEAR. World 1 = the inside of the machine in the owner's own two pictures
 
 The owner sent two pictures (`Studio/originals/machine-look-1-he-flies-in.jpg`, `machine-look-2-blue-ring.jpg`) and wrote: "See how it's like this? See how like the laundry machine? So obviously, if the pink character goes in the [...] laundry machine and he starts to go in there and he starts to go into a new world, I want the new world to be
 obviously connected to the [...] washer machine. So obviously, I want them the first world to be where like if the pink character goes through it, the new world, it looks like it would be in a laundry machine and it looks really cool. And it also makes sense [...] and it's very unique and also cool and attractive looking and eye-catching".
@@ -12,11 +24,11 @@ pink, sky blue, bubbles, rainbow trail, golden sparkles.
 
 **Given (02:12):** one KLING prompt, `Studio/for-kling/world-1-into-the-machine-prompt.txt`. Start picture = the owner's own picture 1 (he flies to the machine), no end picture, 5 seconds, 480p. One shot: he dives through the door, the camera follows, we are in World 1 (steel tunnel, blue river, arches of water, rings of light, giant socks and towels),
 at the end the electric blue ring = the gate to World 2. This time the toy is in the video, because the start picture is the owner's own and KLING knows how he looks (for the game he is cut out as in the older films).
-**NEWEST, 02:16 UTC: "No, I want the prompt for ChatGPT [...] Not kling"** -> given at once: `Studio/for-chatgpt/paste-this-into-chatgpt.txt` (new text, World 1 from their two pictures, "next" makes World 2 and World 3). They upload BOTH pictures in ChatGPT and paste it. The toy is in the picture (seen from behind, sits on the water).
+**02:16 UTC: "No, I want the prompt for ChatGPT [...] Not kling"** -> given at once: `Studio/for-chatgpt/paste-this-into-chatgpt.txt` (new text, World 1 from their two pictures, "next" makes World 2 and World 3). They upload BOTH pictures in ChatGPT and paste it. The toy is in the picture (seen from behind, sits on the water).
 When they say ChatGPT, give ChatGPT; do not turn it into KLING again. **WAITING for the ChatGPT picture of World 1**: honest look, does it fit the two pictures, is it tall 9:16, water in the middle? KLING comes later, only when they ask (the picture is then the start picture).
 **The older prompts of tonight (words only, and the first text for ChatGPT) are replaced by this**, their colours do not match the two pictures.
 
-- **WAITING NOW for KLING's World 1 video.** Save it in `Studio/originals/`, look at every second, honest score out of 10. Then cut out its last picture and write World 2 (through the blue ring; rinse) in the same look, then World 3 (spin).
+- When a KLING video comes: save it in `Studio/originals/`, look at every second, honest score out of 10. Then cut out its last picture and write World 2 (through the blue ring; rinse) in the same look, then World 3 (spin).
 - **Open question to the owner:** in the opening film in the game the machine is GREEN (`landing.mp4`), in these pictures it is SILVER with lights. Should the game start with the silver one too? Nothing in `Game/` changes before the owner's yes.
 
 ## Before that (23 Dec, 01:45 UTC): KLING makes the worlds BRAND NEW, from words only, no pictures
