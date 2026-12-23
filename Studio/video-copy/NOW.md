@@ -8,7 +8,7 @@ Newest branch: `claude/brave-shannon-cvbxn9` (since 23 Dec, 04:00 UTC; it carrie
 
 This answers the whole ride (`3-the-whole-ride.mp4`, 18.8 s) and the question "Is the smash the way you want it? If yes, I'll build these worlds into the game, so you can steer him and catch the coins yourself."
 - **The approved video itself is `Studio/originals/approved-new-worlds-whole-ride.mp4`** (18.8 s, 563 pictures, 30 a second, 480x848, with sound). The game has to look like it.
-- About 05:38 UTC the owner wrote: "Let's save everything too."
+- About 05:34 UTC the owner wrote: "Let's save everything too."
 - **NOW: build the three new worlds into the game** (playable: steer, jump, coins). Started 05:35 UTC.
 - **LATER, only when they say so:** the very ending of the last world (he goes through the round door): longer, with more in it. Tell them ideas first, build nothing of it before that.
 
