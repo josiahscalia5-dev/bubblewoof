@@ -2,6 +2,8 @@
 
 Newest branch: `claude/intelligent-dijkstra-awkz9d` (since 23 Dec, 16:15 UTC; it carries on from `claude/dazzling-curie-2jgpty`). The counts at the bottom of `STATE.txt` are written by every save.
 
+**IN WORK SINCE 23 DEC, 16:15 UTC (the owner said "continue" in the other account, nothing about the film):** the three small flaws of the new part are being repaired, nothing in `Game/` is touched. (1) yellow lump: the lumps are cleared and the owner's own polka-dot sock from ride picture 11 is put in their place (`free/sockfix.py`, helpers `lumps.py`, `socks.py`, `phase.py`); (2) his head nods far back at about 2.2 s (raw pictures A9 to A18): in-between pictures of him from A8 to A19 (`free/him.py` cuts him out); (3) paws hidden in the big splash (raw pictures B44 to B53): in-betweens from B43 to B54. After that `smooth.py`, `sharp.py`, `join.py` again, then send the film with ONE question: do you like it? This account has no Hugging Face connection, so the free film tool cannot be used from here until the owner adds it (its free time starts again about 22:15 UTC anyway).
+
 **The owner, 23 Dec, 15:36 UTC, word for word:** "Save everything to my GitHub resporitory every 5 min". It is a standing order, the saver runs since 15:38 UTC (tested: it saves by itself and notices changes). `Studio/video-copy/autosave.sh` does it by itself (how to start it: `CLAUDE.md`, step 5). The owner has not said yet whether they like the film with the rainbow circles.
 
 ## NEWEST ORDER (23 Dec, 13:14 to 13:24 UTC): THE ORIGINAL WORLDS KEEP THEIR LOOK, FLOW ONLY ADDS THINGS, AND THE RAINBOW CIRCLES TAKE HIM TO WORLD 2. Start here
