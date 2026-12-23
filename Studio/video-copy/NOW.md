@@ -18,11 +18,14 @@ Word for word, three messages, together with the second Google Flow film (`Studi
 
 **Why Flow did not understand: it was my texts, not the owner.** Text 1 asked for things "I have never seen before" and for a flight through the air. Text 2 asked for "a huge washing-day world in the clouds". Flow did both. It never got a picture of World 2, so it could not know where the ride should end.
 
-**The new way (sent to the owner at 13:28 UTC):** TWO pictures and one short text with seconds.
-- START picture = `Studio/for-kling/longer-world-1.png` (the owner's World 1), END picture = `Studio/for-kling/longer-world-2.png` (the owner's World 2). They are pictures 0 and 148 of the ride, so the new film fits into the game without a jump: it takes the place of pictures 0 to 148.
-- Text = `Studio/for-kling/flow-world-1-to-world-2-prompt.txt`: 0 to 3 s fast ride, 3 to 5 s the light arches become big rainbow circles, 5 to 8 s the magic moment (into the glowing blue ring, the circles spin round him like a washing machine, the rainbow water turns blue), 8 to 10 s splash into World 2.
-- In Flow (browser): Video, Frames, start picture, end picture, portrait 9:16, 10 seconds (start and end picture together go up to 10 seconds, not more), 720p. Costs 30 Flow credits.
-- If the owner likes it: the same recipe for World 2 to World 3 (`longer-world-2.png` to `longer-world-3.png`), then World 3 to the door.
+**THE NEW PART IS MADE, FREE, WITHOUT FLOW (13:33 to 13:50 UTC).** Everything about how: `Studio/video-copy/free/README.md`. The films as they came out: `Studio/free-films/`. The whole ride with the new part: `Studio/free-films/ride-with-the-rainbow-circles.mp4`.
+- Start picture = the owner's World 1 (ride picture 0), middle picture = the rainbow circles the owner likes, in the tunnel of World 1 (picture 12 of the second Flow film, last bits of the cloud world painted out), end picture = the owner's World 2 (ride picture 148). So it is the owner's look from the first to the last picture.
+- What happens: the original World 1 (1.6 s, unchanged), he races on and leans into the curves, big rainbow circles come and he shoots through them, the glowing blue ring opens and shows World 2, huge splash, he is in World 2, then the approved ride goes on unchanged. World 1 was 4.9 s, now 8.2 s. Whole ride 22.1 s instead of 18.8 s. No cut, he sits all the time, seen from behind.
+- Small flaws: at about 2.2 s his head nods far back for a moment; a yellow sock turns into a yellow lump; in the big splash one hardly sees his paws for a third of a second. No coins in it yet (the game puts them in).
+- **Free time of the tool is used up for 23 Dec; it starts again about 22:15 UTC.**
+- **NEXT, after the owner's yes:** the same for World 2 (its own magic moment, then World 3): start = `longer-world-2.png`, end = `longer-world-3.png`, tell the idea first. Then World 3 to the door. Then build it all into the game like app 1.4 (him cut out, world without him, coins on top).
+
+**Also sent at 13:28 UTC, in case the owner wants to try it in Flow (not needed any more):** the same start and end picture with `Studio/for-kling/flow-world-1-to-world-2-prompt.txt`. In Flow (browser): Video, Frames, start picture, end picture, portrait 9:16, 10 seconds (start and end picture together go up to 10 seconds, not more), 720p, 30 Flow credits.
 - **Lesson for every text: say exactly which place it is and that nothing leaves it, name every exciting thing, give the seconds, one thing at a time. "Surprise me" alone makes a new world.**
 - The connected paid service fal has the same Google model (about 27 cents for a 10 second test at 360p, about 82 cents at 720p). NOTHING was ordered. Only after the owner's clear yes and with a limit.
 
@@ -57,7 +60,7 @@ What is in it: 0 to 1 s the tunnel of World 1; 1 to 1.6 s he spins once (for a m
 **About 13:00 UTC: the owner also tries the same prompt and picture in Google Flow** (it asked: use the picture as both start and end frame? Told: yes, the first choice). Told as well: portrait, the longest length, 720p.
 What the web says about Flow (not tried by me): 50 free credits a day; 10 seconds cost about 10 credits at 360p or 30 at 720p; 15 seconds only with a paid Google plan; start and end picture together up to 10 seconds. 720p is more than KLING's 480p, so a good Flow film is fine for the game. Compare both films honestly: is it still the same world and exactly the same toy?
 
-**WAITING for the new Flow video (World 1 to World 2).** Build nothing until then. When it comes:
+**If a new Flow video comes anyway:**
 1. Save it in `Studio/originals/`, look at every second, give an honest score. One shot without a cut? He sits, from behind, about the same size, in the middle, camera steady? Still the same world? First and last picture like the start picture? Enough new things and a really amazing moment for him?
 2. Good: the owner makes Worlds 2 and 3 with the same prompt. Not good: change the prompt first (what was wrong), so that no credits are wasted.
 3. After the owner's yes: him cut out, world without him, coins of the game on top, the way app 1.4 was made (`NOTES.md`).
