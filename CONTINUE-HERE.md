@@ -109,6 +109,10 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
   Done at 03:32 UTC: the same picture with his real toy sitting on his butt (`Studio/for-chatgpt/world-1-he-sits.png`), and the text for World 2 and 3 in the same look (`Studio/for-chatgpt/next-worlds-2-and-3.txt`).
   -> KLING builds, never me. Everything new looks like those two pictures. World 1 prompt: `Studio/for-kling/world-1-into-the-machine-prompt.txt`, start picture = their picture 1; see the top of `Studio/video-copy/NOW.md`. My part: prompts, honest checks, putting the finished videos and the real toy into the game.
 
+- **YES to the new worlds as one ride (23 Dec, 05:34 UTC), word for word: "That was amazing, yes. But obviously we had to work on the very ending of the game. You know how the very, very ending of the last world, he goes through the pink character? I want to make it a
+  little bit longer with more stuff to it. But we'll work on that tomorrow. Or later on. But that was really good."** -> The three new worlds (ring of blue light, smash through the golden swirl, purple drum, round door) are now being built into the game. The longer
+  ending waits until the owner wants to work on it. No giant soap bubbles, ever ("I don't want any like bubbles").
+
 ## Where it stands
 
 | Part | State |

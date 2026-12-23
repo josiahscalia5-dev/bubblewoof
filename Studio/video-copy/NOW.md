@@ -2,6 +2,14 @@
 
 Newest branch: `claude/brave-shannon-cvbxn9` (since 23 Dec, 04:00 UTC; it carries on from `claude/admiring-mayer-phhjfr`). The counts at the bottom of `STATE.txt` are written by every save.
 
+## THE OWNER SAID YES (23 Dec, 05:34 UTC), word for word
+
+> That was amazing, yes. But obviously we had to work on the very ending of the game. You know how the very, very ending of the last world, he goes through the pink character? I want to make it a little bit longer with more stuff to it. But we'll work on that tomorrow. Or later on. But that was really good.
+
+This answers the whole ride (`3-the-whole-ride.mp4`, 18.8 s) and the question "Is the smash the way you want it? If yes, I'll build these worlds into the game, so you can steer him and catch the coins yourself."
+- **NOW: build the three new worlds into the game** (playable: steer, jump, coins). Started 05:35 UTC.
+- **LATER, only when they say so:** the very ending of the last world (he goes through the round door): longer, with more in it. Tell them ideas first, build nothing of it before that.
+
 ## NEWEST (23 Dec, 04:02 UTC): KLING'S FILM OF ALL THREE NEW WORLDS IS HERE, the owner likes it
 
 **`Studio/originals/new-worlds-1-2-3.mp4`** (15.04 s, 480x848, 24 a second, 361 pictures, sound). Word for word:
