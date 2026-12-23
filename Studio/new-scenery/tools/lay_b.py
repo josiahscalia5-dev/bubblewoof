@@ -11,7 +11,10 @@ o=np.exp(-(np.clip(R-RI*700/528,0,9)/.03)**2)[...,None]*.5*(1-inn);p=p*(1-o)    
 rg=cv2.imread(S+'paint/refs/ring.png',-1).astype(np.float32);m=RI*W/528;rg[...,:3]*=rg[...,3:]/255;A=np.array([[m,0,DX*W-750*m],[0,m,DY*H-750*m]],np.float32);z=cv2.warpAffine(rg,A,(W,H),flags=cv2.INTER_LINEAR if m>1 else cv2.INTER_AREA);al=z[...,3:]/255;steel=z[...,:3];gs=(steel@np.array([.114,.587,.299],np.float32))[...,None];steel=steel*.55+gs*np.array([1.10,1.0,.98],np.float32)*.45*1.12
 p=p*(1-al)+steel
 # the water: turquoise in front of the door, running through it into the blue slide
-ln=.515;ax=np.abs(x-.5);riv=(ss(ln-.004,ln+.012,y+.010*np.sin(x*31)*0)*ss(RI*.62+1.15*np.clip(y-ln,0,1)+.03,RI*.62+1.15*np.clip(y-ln,0,1)-.02,ax))[...,None]
-f2=warp(foam,.52,.60,.5,.60,1.3);wat=np.array([200,205,58],np.float32)*(.80+.45*cv2.resize(np.random.default_rng(3).random((H//8,W//60)).astype(np.float32),(W,H),interpolation=cv2.INTER_CUBIC))[...,None];p=p*(1-riv)+wat*riv
+ln=.500;ax=np.abs(x-.5);n8=cv2.resize(np.random.default_rng(3).random((H//10,W//50)).astype(np.float32),(W,H),interpolation=cv2.INTER_CUBIC);hw=.150+.62*np.clip(y-ln,0,1)**.9+.018*np.sin(y*41)+.010*np.sin(y*88+2)
+riv=(ss(ln-.003,ln+.008,y)*ss(hw+.02,hw-.02,ax))[...,None];wat=np.stack([200+0*y,205+0*y,62+0*y],2)*(.84+.34*n8)[...,None];deep=ss(ln,ln+.10,y)[...,None];wat=wat*deep+np.array([225,195,95],np.float32)*(.9+.2*n8[...,None])*(1-deep);p=p*(1-riv)+wat*riv
+rng=np.random.default_rng(8)                                                          # soft foam banks along both edges, nearer = bigger
+for t in np.sort(rng.random(150)):
+    yy=ln+.02+t*(1-ln);side=rng.choice([-1,1]);hwy=.150+.62*(yy-ln)**.9;xx=.5+side*(hwy+.020+rng.random()*(.05+.10*t));r=(.016+.085*t)*(.6+.7*rng.random());b0=np.clip(1-((x-xx)**2+((y-yy)*H/W)**2)/r**2,0,1);m0=ss(0,.22,b0)[...,None];lit=(.80+.20*np.clip(((yy-y)*H/W+(xx-x)*.4)/r,-1,1))[...,None];p=p*(1-m0)+np.array([255,247,243],np.float32)*lit*m0
 v=.215+.70*np.clip(y-.665,0,1);wob=.012*np.sin(y*46)+.008*np.sin(y*97+1);m2=(ss(v+.045,v-.02,ax+wob)*ss(.655,.72,y))[...,None];p=p*(1-m2)+turq(a)*m2
 c=him(p);cv2.imwrite(out,c.clip(0,255).astype(np.uint8));cv2.imwrite(S+'look/lay_b.jpg',cv2.resize(c.clip(0,255).astype(np.uint8),(540,960),interpolation=cv2.INTER_AREA),[1,90]);print('layout',out)

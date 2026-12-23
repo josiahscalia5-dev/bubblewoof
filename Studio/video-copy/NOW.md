@@ -2,7 +2,22 @@
 
 Newest branch: `claude/admiring-mayer-phhjfr` (since 23 Dec, 00:51 UTC; it carries on from `claude/hopeful-wright-wubq70`). The counts at the bottom of `STATE.txt` are written by every save.
 
-## NEWEST (23 Dec, 00:15 UTC): World 3 is THE DRUM. Everything for KLING is finished and sent; waiting for the owner's videos
+## NEWEST (23 Dec, 01:03 UTC): the owner wants KLING PROMPTS for really new worlds, not a choice of looks first
+
+Word for word, 01:01 UTC: "But I'm saying is that, can I have maybe the prompt for kling to make new worlds? [...] Are you [...] listening, or?" and 01:06 UTC: "Should I upload any images to those prompts for kling or not?"
+-> Prompts for the new World 1 (wash) and World 2 (rinse) were given in the chat at once (01:03 UTC); answered: yes, a start picture and an end picture for each. **When the owner asks for something, give it first, explain later.**
+
+| 5 seconds each, 480p | starts with | ends with | prompt |
+| --- | --- | --- | --- |
+| **World 1, wash** | `Studio/for-kling/new-world-1-start.png` (he on the turquoise river between giant laundry, the striped sock as a gate) | `new-world-1-end-and-world-2-start.png` (the machine's round door, behind it the drum full of blue water) | `new-world-1-wash-prompt.txt` |
+| **World 2, rinse** | `new-world-1-end-and-world-2-start.png` | `world-3-start-picture.png` (striped T-shirt: the start of World 3, as before) | `new-world-2-rinse-prompt.txt` |
+| World 3, spin | as before | as before | the two prompts below still fit |
+
+So all videos hang together, and he has exactly the same pixels, place and size in every picture. No gold buttons in the new videos on purpose: the game puts real ones in, which he can collect. How the pictures were made, three painted looks, tools: `Studio/new-scenery/README.md`.
+**When a video comes:** save it in `Studio/originals/`, look at every second (starts and ends on the pictures? upright, in the middle, same size? no cut?), honest score, simple words. Nothing in `Game/` changes before the owner's yes. If the owner likes a world, a second piece of 5 seconds makes it longer.
+**Wrong turn to avoid:** at 00:35 the plan was "paint three looks, the owner picks a number, then prompts". The owner did not want to wait for that.
+
+## Before that (23 Dec, 00:15 UTC): World 3 is THE DRUM. Everything for KLING is finished and sent; waiting for the owner's videos
 
 What the owner wrote, word for word, in this order:
 1. 22 Dec, 22:56: "I'm just trying to figure out what the third world should be on the next one. I don't know what it should look like, and I'm having difficulty trying to figure out what it should be." Then: "Let's do the next world look like".

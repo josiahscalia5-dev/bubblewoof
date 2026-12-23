@@ -99,6 +99,9 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
   Two things in the older plan above were wrong for the KLING version the owner uses (4.5 Preview, checked 22 Dec, 23:00 UTC): there is **no 720p**, only 480p ("Draft Mode", about a third of the price or less) and 1080p. World 1, World 2 and the
   whirlpool film are 480x848 themselves, so 480p is the right setting. And there is **no negative prompt field**: what must not happen has to stand in the prompt itself. New and useful: this version takes a **start picture and an end picture** together.
 
+- **NEWEST (23 Dec, 00:16 to 01:06 UTC): new worlds that look like the inside of the washing machine.** Word for word: "I want to make the 3 worlds looks like the scenery that would look like if the pink character inside the laundry machine." After the test with new walls: "I don't really like part 1, and I like
+  part 2 or World 2, but just so-so." Then: "can I have maybe the prompt for kling to make new worlds?" and "Should I upload any images to those prompts for kling or not?" -> Prompts and start / end pictures for a new World 1 and World 2: table at the top of `Studio/video-copy/NOW.md`.
+
 ## Where it stands
 
 | Part | State |
