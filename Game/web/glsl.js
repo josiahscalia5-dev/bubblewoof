@@ -157,7 +157,7 @@
    float front=smoothstep(.10,.16,vQ.w)*smoothstep(.90,.84,vQ.w)*step(vQ.z,-.40);
    // the band with the bulbs lies a little deeper and is darker
    c=mix(c,uTint*.42+mirror(r,w)*.18,front*.8);
-   float k=vQ.x*uRing.x+uRing.w,q=(fract(k)-.5)*TAU*uFace.x*0.+(fract(k)-.5);
+   float k=vQ.x*uRing.x+uRing.w,q=fract(k)-.5;
    float wide=length(dFdx(vP))+length(dFdy(vP));vec2 e=vec2(q*uRing.y,(vQ.w-.5)*2.);float m=length(e);
    float lamp=smoothstep(.40,.30,m)*step(vQ.z,-.40),halo=exp(-m*m*1.6)*step(vQ.z,-.30);
    c+=vec3(1.,.60,.28)*halo*.85*(.5+front);c=mix(c,vec3(2.9,2.25,1.35),lamp);
@@ -165,20 +165,23 @@
    vec3 neon=mix(uTube,uTube.zxy*.9+.1*hue(run),.5+.5*sin(run*TAU));c+=neon*line*uRing.z;
    colour=vec4(far(c,d,vS)+vec3(1.,.62,.3)*lamp*.8*exp(-d*.02),1.);
  }`;
- const railV=head+`layout(location=0) in vec3 V;uniform vec2 uRows;out vec3 vP;out vec3 vN;out vec2 vQ;
- void main(){ // V: side, angle of the half round profile, along
-   float s=uRows.x+uRows.y*pow(V.z,1.75);vec4 a,b,c;way(s,a,b,c);float f=V.y*PI,x=V.x*(b.w+.62+.17*cos(f)*1.);
-   vec3 p=a.xyz+b.xyz*x+c.xyz*(.14+.30*sin(f));vP=p;vN=b.xyz*V.x*cos(f)+c.xyz*sin(f);vQ=vec2(V.y,s);gl_Position=uView*vec4(p,1.);
+ const railV=head+`layout(location=0) in vec3 V;layout(location=1) in vec4 Q;uniform vec2 uRows;out vec3 vP;out vec3 vN;out vec3 vQ;
+ // V: side, how far out from the river's edge, height; Q: normal outwards, normal up, along, place in the profile
+ void main(){
+   float s=uRows.x+uRows.y*pow(Q.z,1.75);vec4 a,b,c;way(s,a,b,c);float y=.42*a.w-V.z,wall=sqrt(max(1.,a.w*a.w-y*y)),x=V.x*(V.y>50.?wall+.05:min(b.w+V.y,wall-.02));
+   vec3 p=a.xyz+b.xyz*x+c.xyz*V.z;vP=p;vN=b.xyz*V.x*Q.x+c.xyz*Q.y;vQ=vec3(Q.w,s,x);gl_Position=uView*vec4(p,1.);
  }`;
- const railF=head+paint+`in vec3 vP;in vec3 vN;in vec2 vQ;
- void main(){float d=length(vP),w=world(vQ.y);vec3 V=vP/d,n=normalize(vN),r=reflect(V,n);
-   vec3 c=of(w,vec3(.20,.17,.42),vec3(.05,.20,.36),vec3(.34,.13,.32))*.5+mirror(r,w)*(.62+.5*pow(1.-sat(-dot(V,n)),3.));
-   float l=exp(-pow((vQ.x-.36)/.05,2.))+exp(-pow((vQ.x-.70)/.04,2.));c+=of(w,mix(vec3(.2,.75,1.2),vec3(1.1,.35,1.1),.5+.5*sin(vQ.y*.21)),vec3(.25,.9,1.1),vec3(1.2,.5,.65))*l*.55;
-   c+=gleam(vQ.y)*.35;colour=vec4(far(c,d,vQ.y),1.);}`;
+ const railF=head+paint+`in vec3 vP;in vec3 vN;in vec3 vQ;
+ void main(){float d=length(vP),s=vQ.y,w=world(s);vec3 V=vP/d,n=normalize(vN),r=reflect(V,n);float fres=pow(1.-sat(-dot(V,n)),3.);
+   float br=texture(tSteel,vec2(vQ.z*.31,s*.11)).b,shelf=smoothstep(.80,.88,vQ.x);
+   vec3 c=of(w,vec3(.15,.11,.36),vec3(.02,.14,.30),vec3(.30,.09,.29))*(.45+.55*br)+mirror(normalize(r+(br-.5)*.12),w)*mix(.72,.42,shelf)*(.7+.5*fres);
+   float l=exp(-pow((vQ.x-.42)/.045,2.))+.8*exp(-pow((vQ.x-.66)/.04,2.));c+=of(w,mix(vec3(.25,.75,1.25),vec3(1.15,.40,1.15),.5+.5*sin(s*.21)),vec3(.30,.95,1.15),vec3(1.25,.55,.70))*l*.50;
+   float every=of1(w,23.,21.,20.),base=of1(w,9.,uGate.x+16.,uGate.y+16.),e=(s-base)/every;e=abs(e-floor(e+.5))*every;c+=vec3(1.,.58,.28)*exp(-e*.55)*(.10+.6*pow(sat(dot(r,uUp)),6.))*(.6+.6*br);
+   c*=1.-.55*shelf*smoothstep(.98,1.,vQ.x);c+=gleam(s)*.35;colour=vec4(far(c,d,s),1.);}`;
  // ---- things with a shape of their own: coins, towel rolls, star hoops, paddles ----
  const thingV=head+`layout(location=0) in vec3 V;layout(location=1) in vec3 N;layout(location=2) in vec2 T;layout(location=3) in vec4 I0;layout(location=4) in vec4 I1;layout(location=5) in vec4 I2;layout(location=6) in vec4 I3;
- out vec3 vP;out vec3 vN;out vec2 vT;out vec4 vI;out vec3 vO;out vec3 vAx;
- void main(){vec3 p=I0.xyz+I1.xyz*V.x+I2.xyz*V.y+I3.xyz*V.z;vP=p;vN=I1.xyz*N.x+I2.xyz*N.y+I3.xyz*N.z;vT=T;vI=vec4(I0.w,I1.w,I2.w,I3.w);vO=V;vAx=I1.xyz;gl_Position=uView*vec4(p,1.);}`;
+ uniform float uPuff;out vec3 vP;out vec3 vN;out vec2 vT;out vec4 vI;out vec3 vO;out vec3 vAx;
+ void main(){vec3 p=I0.xyz+I1.xyz*V.x+I2.xyz*V.y+I3.xyz*V.z+(I2.xyz*N.y+I3.xyz*N.z+normalize(I1.xyz)*N.x)*uPuff;vP=p;vN=I1.xyz*N.x+I2.xyz*N.y+I3.xyz*N.z;vT=T;vI=vec4(I0.w,I1.w,I2.w,I3.w);vO=V;vAx=I1.xyz;gl_Position=uView*vec4(p,1.);}`;
  const coinF=head+paint+`in vec3 vP;in vec3 vN;in vec2 vT;in vec4 vI;in vec3 vO;in vec3 vAx;
  void main(){
    float d=length(vP),w=world(vI.x);vec3 V=vP/d,n=normalize(vN);vec3 r=reflect(V,n);
@@ -197,7 +200,7 @@
    float d=length(vP),w=world(vI.x);vec3 V=vP/d,n=normalize(vN);bool end=vT.y>1.5;
    vec3 red=lin(vec3(.93,.16,.24)),cream=lin(vec3(1.,.93,.80));vec3 c;float loops,nap;
    if(end){float m=length(vO.yz)/.44,an=atan(vO.z,vO.y)/TAU,sp=m*4.6-an;float fr=fract(sp);c=mix(cream,red,smoothstep(.06,.14,fr)*smoothstep(.52,.44,fr));loops=texture(tFoam,vO.yz*1.4).r;nap=loops;c*=.55+.45*smoothstep(0.,.12,fr)*smoothstep(1.,.88,fr);}
-   else{vec2 q=vec2(vT.x,vT.y*2.76);float st=sin(vT.x*TAU/.92+.25);loops=texture(tFoam,q*.62).r;nap=texture(tFoam,q*1.31+.37).r;c=mix(cream,red,smoothstep(-.12,.12,st+(loops-.5)*.25));}
+   else{vec2 q=vec2(vT.x*vI.z,vT.y*2.76);float st=sin(q.x*TAU/.92+.25);loops=texture(tFoam,q*.62).r;nap=texture(tFoam,q*1.31+.37).r;c=mix(cream,red,smoothstep(-.12,.12,st+(loops-.5)*.25));}
    if(uShell>0.&&nap*.62+loops*.5<uShell*1.02)discard;
    float light=.46+.52*sat(dot(n,uUp)*.62+.46)+.20*sat(-dot(n,V));float ao=mix(.62+.5*loops,.86+.35*uShell,step(.001,uShell));
    c*=light*ao*1.22;c+=c*pow(1.-sat(-dot(V,n)),2.5)*.9;
@@ -214,14 +217,25 @@
    else{float k=fract(vT.x*3.-uTime*.55);c+=vec3(1.1,.75,.30)*pow(k,5.)*1.6;}
    c*=1.+vI.y*2.2;colour=vec4(far(c,d*.75,vI.x),1.);
  }`;
- const finF=head+paint+`in vec3 vP;in vec3 vN;in vec2 vT;in vec4 vI;in vec3 vO;in vec3 vAx;
+ const finF=head+paint+`uniform float uHoles;in vec3 vP;in vec3 vN;in vec2 vT;in vec4 vI;in vec3 vO;in vec3 vAx;
  void main(){
    float d=length(vP),w=world(vI.x);vec3 V=vP/d,n=normalize(vN);if(dot(n,V)>0.)n=-n;vec3 r=reflect(V,n);
    vec3 base=of(w,vec3(.24,.17,.36),vec3(.07,.24,.42),vec3(.42,.14,.34));float br=texture(tSteel,vec2(vT.x*.7,vT.y*2.3)).b;
    vec3 c=base*(.32+.5*br)+mirror(normalize(r+(br-.5)*.10),w)*(.62+.5*pow(1.-sat(-dot(V,n)),3.));
-   vec2 q=vec2(vT.x*5.,vT.y*4.);vec2 g=fract(q+vec2(.5*mod(floor(q.y),2.),0.))-.5;float h=smoothstep(.27,.21,length(g*vec2(1.,.8)))*step(.18,vT.x)*step(vT.x,.80)*step(.20,vT.y)*step(vT.y,.80)*step(.5,w);
-   c=mix(c,vec3(.003,.02,.06),h*.9);c+=vec3(1.,.62,.32)*pow(sat(dot(r,normalize(uUp+uFace*.4))),24.)*1.3;c+=gleam(vI.x)*.25;
+   vec2 q=vec2(vT.x*5.,vT.y*4.);vec2 g=fract(q+vec2(.5*mod(floor(q.y),2.),0.))-.5;float h=smoothstep(.27,.21,length(g*vec2(1.,.8)))*step(.18,vT.x)*step(vT.x,.80)*step(.20,vT.y)*step(vT.y,.80)*uHoles;
+   c=mix(c,vec3(.003,.02,.06),h*.9);if(uHoles<.5&&vT.y>1.5){float f1=texture(tFoam,vO.xz*.5+vec2(-uTime*.9,0.)).g;c=mix(vec3(.05,.38,.85),vec3(.7,.92,1.1),f1);}c+=vec3(1.,.62,.32)*pow(sat(dot(r,normalize(uUp+uFace*.4))),24.)*1.3;c+=gleam(vI.x)*.25;
    colour=vec4(far(c,d,vI.x),1.);
+ }`;
+ const stackF=head+paint+`in vec3 vP;in vec3 vN;in vec2 vT;in vec4 vI;in vec3 vO;in vec3 vAx;
+ vec3 tone(float k){k=mod(k,5.);return k<.5?vec3(.96,.56,.05):k<1.5?vec3(.05,.27,.86):k<2.5?vec3(.95,.15,.38):k<3.5?vec3(.40,.17,.88):vec3(.10,.70,.42);}
+ void main(){
+   float d=length(vP),w=world(vI.x);vec3 V=vP/d,n=normalize(vN);float part=floor(vT.y),q=fract(vT.y);
+   vec2 m=vec2(vT.x*4.4,q*1.5);vec4 a=texture(tFoam,m*.55),b=texture(tFoam,m*1.7+.3);float loops=a.r*.65+b.r*.45;
+   vec3 c=tone(vI.y+part);c*=.50+.75*loops;
+   float fold=smoothstep(.06,.0,abs(q-.5)-.02)*step(vO.z,.1);c*=1.-.55*fold;
+   float light=.40+.62*sat(dot(n,uUp)*.55+.45)+.18*sat(-dot(n,V));float gap=smoothstep(.0,.16,q)*smoothstep(1.,.84,q);c*=light*mix(.50,1.,gap)*1.25;
+   c+=tone(vI.y+part)*pow(1.-sat(-dot(V,n)),2.2)*.55;c*=of(w,vec3(1.02,.92,1.12),vec3(.62,.92,1.12),vec3(1.1,.85,1.));
+   c+=gleam(vI.x)*.08;colour=vec4(far(c,d,vI.x),1.);
  }`;
  // ---- ribbons: water jets, the rainbow behind him, shafts of light, neon ----
  const ribbonV=head+`layout(location=0) in vec3 V;layout(location=1) in vec4 T;layout(location=2) in vec4 C;out vec4 vT;out vec4 vC;out float vD;void main(){vT=T;vC=C;vD=length(V);gl_Position=uView*vec4(V,1.);}`;
@@ -302,6 +316,6 @@
    vec3 k=max(c-.60,0.);c=min(c,vec3(.60))+.40*(1.-exp(-k/.40));                      // up to .6 untouched, then a soft shoulder
    colour=vec4(sqrt(max(c,0.)),1.);
  }`;
- B.shaders={wall:[wallV,wallF],water:[waterV,waterF],ring:[ringV,ringF],rail:[railV,railF],coin:[thingV,coinF],roll:[thingV,rollF],hoop:[thingV,hoopF],fin:[thingV,finF],ribbon:[ribbonV,ribbonF],card:[cardV,cardF],toy:[toyV,toyF],
+ B.shaders={wall:[wallV,wallF],water:[waterV,waterF],ring:[ringV,ringF],rail:[railV,railF],coin:[thingV,coinF],roll:[thingV,rollF],hoop:[thingV,hoopF],fin:[thingV,finF],stack:[thingV,stackF],ribbon:[ribbonV,ribbonF],card:[cardV,cardF],toy:[toyV,toyF],
    bright:[fullV,brightF],down:[fullV,downF],up:[fullV,upF],last:[fullV,lastF]};
 })(BW);
