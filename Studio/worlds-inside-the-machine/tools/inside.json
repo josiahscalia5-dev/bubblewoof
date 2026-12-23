@@ -1,0 +1,82 @@
+{
+ "title": "Inside the washing machine",
+ "sub": "The same drum in all three worlds",
+ "top": 176,
+ "ts": 66,
+ "bottom": 20,
+ "rows": [
+  {
+   "head": 124,
+   "headtext": "WORLD 1: WASH",
+   "note": "your pink tunnel, now with the walls of the drum",
+   "hs": 50,
+   "arrow": 1,
+   "ratio": 1.36,
+   "foot": 76,
+   "pics": [
+    {
+     "file": "mach/r1_224.png",
+     "t": "before",
+     "z": 38,
+     "up": 0.16
+    },
+    {
+     "file": "mach/w1_rough.png",
+     "t": "new look",
+     "z": 38,
+     "up": 0.16,
+     "star": 1
+    }
+   ]
+  },
+  {
+   "head": 124,
+   "headtext": "WORLD 2: RINSE",
+   "note": "the same drum, full of clear blue water",
+   "hs": 50,
+   "arrow": 1,
+   "ratio": 1.36,
+   "foot": 76,
+   "pics": [
+    {
+     "file": "mach/r2_60.png",
+     "t": "before",
+     "z": 38,
+     "up": 0.1
+    },
+    {
+     "file": "mach/w2_rough.png",
+     "t": "new look",
+     "z": 38,
+     "up": 0.1,
+     "star": 1
+    }
+   ]
+  },
+  {
+   "head": 124,
+   "headtext": "WORLD 3: SPIN",
+   "note": "the drum spins, the holes shine like stars, then the door opens",
+   "hs": 50,
+   "arrow": 1,
+   "ratio": 1.36,
+   "foot": 76,
+   "pics": [
+    {
+     "file": "out/w3-drum.png",
+     "t": "the drum",
+     "z": 38,
+     "up": 0.2,
+     "star": 1
+    },
+    {
+     "file": "out/w3-door.png",
+     "t": "the way home",
+     "z": 38,
+     "up": 0.06,
+     "star": 1
+    }
+   ]
+  }
+ ]
+}
