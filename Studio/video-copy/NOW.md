@@ -11,6 +11,10 @@ What the owner wrote, word for word, in this order:
 4. 00:00: "And plus, how does the first world match the world 2 and world 3, if that makes sense? I just want to make sure that the first world goes well with the world 2 and world 3."
 5. 00:05, after the drum picture: "Is that the end of level 3 or world 3? I'm confused." Answered: it is the MIDDLE of World 3. Level and world are the same. **From now on say "first half" and "second half" of World 3.**
 
+6. **00:16, NEWEST ORDER, about ALL THREE worlds:** "But I want to make the 3 worlds better. Like, I want to make it where it looks like it's more worlds or more connected to the laundry machine. So when the pink character first goes inside the laundry machine, I want to make the 3 worlds looks like the scenery that would look like if the pink character inside the laundry machine."
+   So Worlds 1 and 2 may change too: all three should look like the inside of the same washing machine. IN PROGRESS: one picture of each world like that (drum walls with holes in all three; pink wash with foam and his blanket, blue rinse, spin with star lights; the round door is seen at the far end and comes nearer in every world). Show them, get the owner's yes,
+   then KLING prompts. Nothing in `Game/` is changed before that yes.
+
 **The plan:** World 1 = wash, World 2 = rinse, World 3 = spin (the drum with lights like stars and rainbow rings), then the round golden door opens, he comes home. Two KLING videos of 5 seconds (480p). Everything (why, pictures, tools): `Studio/world-3-ideas/README.md`.
 
 | | starts with | ends with | prompt |
