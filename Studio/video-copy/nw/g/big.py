@@ -14,7 +14,7 @@ exec(fix(rd("door.py").split("\nif __name__")[0],
     ('cv2.imread(f"c/{int(n):03d}.png")','cv2.imread(f"xc/{int(n):03d}.png")',1),
     ("return cv2.remap(img,mx.astype(np.float32),my.astype(np.float32),cv2.INTER_CUBIC,borderMode=border)","return cv2.remap(img,(mx+OX).astype(np.float32),(my+OY).astype(np.float32),cv2.INTER_CUBIC,borderMode=border)",1),
     ("cv2.remap(I,mx.astype(np.float32),my.astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT)","cv2.remap(I,(mx+OX).astype(np.float32),(my+OY).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT)",1),
-    ('MA=np.load("marka.npy")[...,None]','MA=np.zeros((H,W,1),np.float32); MA[OY:OY+848,OX:OX+480,0]=np.load("marka.npy")',1),
+    ('MA=np.load("marka.npy")[...,None]','MA=np.zeros((H,W,1),np.float32); ',1),
     ("np.interp(np.arange(H),[380,","np.interp(yy[:,0],[380,",1),
     ("(cx-X*B+dx*np.cos(a)+dy*np.sin(a)).astype(np.float32),(cy-Y*B-dx*np.sin(a)+dy*np.cos(a)).astype(np.float32)","(OX+cx-X*B+dx*np.cos(a)+dy*np.sin(a)).astype(np.float32),(OY+cy-Y*B-dx*np.sin(a)+dy*np.cos(a)).astype(np.float32)",1)))
 exec(fix(rd("magic.py"),
@@ -29,7 +29,7 @@ picS=lambda n:cv2.imread(f"c/{int(n):03d}.png").astype(np.float32)
 def picc(n): return cv2.imread(f"xcc/{int(n):03d}.png").astype(np.float32)
 nocoin=pic
 def cutS(n):
-    a=cv2.imread(f"s/{int(n):03d}.png",0).astype(np.float32)/255; P=picS(n); b,g,r=P[...,0],P[...,1],P[...,2]; ys=np.flatnonzero((a>.5).any(1)); Y=yy[OY:OY+848,OX:OX+480]
+    a=cv2.imread(f"s2/{int(n):03d}.png",0).astype(np.float32)/255; P=picS(n); b,g,r=P[...,0],P[...,1],P[...,2]; ys=np.flatnonzero((a>.5).any(1)); Y=yy[OY:OY+848,OX:OX+480]
     if 78<=n<=170 and len(ys):
         gold=((r>b+45)&(g>b+18)&(Y<468)).astype(np.uint8); gold=cv2.dilate(cv2.morphologyEx(gold,cv2.MORPH_OPEN,np.ones((3,3),np.uint8)),np.ones((5,5),np.uint8)); a=np.where(gold>0,0,a)
         c,l,st,_=cv2.connectedComponentsWithStats((a>.3).astype(np.uint8),4); k=1+int(np.argmax(st[1:,4])); a=a*cv2.dilate((l==k).astype(np.uint8),np.ones((3,3),np.uint8)); a=cv2.GaussianBlur(a,(0,0),.6)
