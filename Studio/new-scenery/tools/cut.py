@@ -1,0 +1,16 @@
+# cut.py : cuts the laundry of World 2 and 3 (blanket, sock, shirt) out of the paintings, once, so that all worlds have exactly the same three pieces: scene/cloth/*.png with see-through edges
+from base import *
+import os;os.makedirs(S+'scene/cloth',exist_ok=True)
+def out(n,im,z,x0,y0,e=5,soft=1.5):
+    z=cv2.erode(z,np.ones((e,e)));al=cv2.GaussianBlur(z.astype(np.float32),(0,0),soft);q=im[y0:y0+z.shape[0],x0:x0+z.shape[1]].astype(np.float32)
+    m=(cv2.erode(z,np.ones((9,9)))>0).astype(np.float32)[...,None];f=cv2.GaussianBlur(q*m,(0,0),5)/np.maximum(cv2.GaussianBlur(m,(0,0),5),1e-3)[...,None];q=q*m+f*(1-m)*(1)            # the edge takes the colour of the cloth, not of the wall behind it
+    cv2.imwrite(S+f'scene/cloth/{n}.png',np.dstack([q,al]).clip(0,255).astype(np.uint8));v=90*(1-al[...,None]/255)+q*al[...,None]/255;return cv2.resize(v.clip(0,255).astype(np.uint8),(int(420*z.shape[1]/z.shape[0]),420))
+def mask(im,m,box):
+    x0,x1,y0,y1=[int(v) for v in(box[0]*W,box[1]*W,box[2]*H,box[3]*H)];m=m[y0:y1,x0:x1].astype(np.uint8);m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((19,19),np.uint8));m=cv2.morphologyEx(m,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(25,25)));c,_=cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE);c=max(c,key=cv2.contourArea);z=np.zeros_like(m);cv2.drawContours(z,[c],-1,255,-1);return z,x0,y0
+w2=cv2.imread(S+'paint/fin/w2.png').astype(np.float32);w3=cv2.imread(S+'paint/fin/w3raw.png').astype(np.float32);o=[]
+b,g,r=cv2.split(w2);z,x0,y0=mask(w2,((np.minimum(b,r)-g>8)&(r>28))*255,(0,.34,0,.32));z[:,:8]=np.maximum(z[:,:8],0);o.append(out('blanket',w2,z,x0,y0))
+Q=[(272,90),(285,75),(305,58),(330,45),(355,35),(375,31),(388,36),(397,55),(402,68),(412,78),(424,90),(430,105),(440,122),(446,137),(458,148),(470,162),(480,176),(494,188),(508,206),(528,226),(545,248),(558,268),(569,292),(574,318),(570,342),(558,364),(540,380),(515,386),(490,378),(466,366),(446,350),(436,332),(428,320),(412,306),(400,294),(392,278),(378,266),(370,250),(358,236),(345,224),(326,222),(310,212),(302,194),(300,170),(298,150),(290,137),(281,117)]
+z=np.zeros((403,324),np.uint8);q=(np.array(Q,np.float32)-(251,0))/1.042;cv2.fillPoly(z,[np.round(q*16).astype(np.int32)],255,cv2.LINE_AA,4);x0,y0=21,643;z=np.where(z>127,255,0).astype(np.uint8);ws=w2.copy();ws[...,0]=np.minimum(b,r*.97);ws[...,1]=np.where(b-r>4,np.minimum(g,r*.99),g);o.append(out('sock',ws,z,x0,y0,9))
+P=[(165,34),(150,40),(130,55),(112,70),(95,83),(80,97),(65,112),(50,125),(35,138),(23,150),(28,160),(35,172),(45,178),(55,175),(72,165),(85,156),(103,146),(98,163),(85,183),(70,202),(58,220),(66,235),(80,253),(97,271),(117,287),(140,296),(165,301),(192,302),(205,302),(220,297),(226,278),(235,250),(245,225),(250,210),(257,190),(265,172),(266,190),(268,208),(264,222),(267,238),(274,245),(285,238),(300,234),(312,235),(318,222),(316,208),(314,180),(312,150),(308,125),(306,105),(300,92),(288,75),(274,62),(277,50),(273,41),(262,41),(255,46),(240,38),(224,30),(223,20),(217,20),(210,30),(200,35)]
+z=np.zeros((340,330),np.uint8);q=cv2.GaussianBlur(np.array(P,np.float32).reshape(-1,1,2),(1,3),.6).reshape(-1,2);cv2.fillPoly(z,[np.round(q*16).astype(np.int32)],255,cv2.LINE_AA,4);z=np.where(z>127,255,0).astype(np.uint8);o.append(out('shirt',w3,z,750,640,3))
+cv2.imwrite(S+'look/cloth.jpg',np.hstack(o),[1,92]);print('cut')
