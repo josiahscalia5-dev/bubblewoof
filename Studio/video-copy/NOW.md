@@ -2,7 +2,17 @@
 
 Newest branch: `claude/admiring-mayer-phhjfr` (since 23 Dec, 00:51 UTC; it carries on from `claude/hopeful-wright-wubq70`). The counts at the bottom of `STATE.txt` are written by every save.
 
-## NEWEST (23 Dec, 01:35 UTC): one matching set of KLING prompts and pictures for ALL THREE worlds: "one machine, three lights"
+## NEWEST (23 Dec, 01:45 UTC): KLING makes the worlds BRAND NEW, from words only, no pictures
+
+The owner, after getting the prompts with start and end pictures: **"No, I want KLNG to start brand new. Like, brand new. Officially brand new."** (before that: "I don't like what you're building me. That's why I want kling to build it.")
+-> No start picture, no end picture, nothing painted by me, nothing out of the old worlds. KLING invents the look. Prompts: `Studio/for-kling/brand-new-world-1-wash.txt`, `brand-new-world-2-rinse.txt`, `brand-new-world-3-spin.txt` (5 seconds, 480p, 9:16, no upload).
+
+- **The toy is left out of these prompts on purpose:** from words alone KLING would make a different toy. The game puts the owner's real toy in (the same cut-out of him as now), and nothing has to be cut out of the film. The owner was told so.
+- **So that the worlds connect:** World 1 from words only. World 2 starts on the last picture of KLING's own World 1 video, World 3 on the last picture of World 2. Cut that picture out for the owner as soon as a video comes (that is KLING's picture, not mine).
+- **WAITING NOW for KLING's World 1 video.** Save it in `Studio/originals/`, look at every second (one shot? water in the middle, straight ahead? neat? door at the end?), honest score out of 10, then send the last picture for World 2 at once. Nothing in `Game/` changes before the owner's yes.
+- Everything in the next section (pictures 0 to 4, their prompts) is finished but NOT wanted. Keep it, do not offer it again.
+
+## Before that, NOT wanted by the owner (23 Dec, 01:35 UTC): one matching set of KLING prompts and pictures for ALL THREE worlds: "one machine, three lights"
 
 The owner, word for word, in this order:
 1. 01:01: "But I'm saying is that, can I have maybe the prompt for kling to make new worlds? [...]" 2. 01:06: "Should I upload any images to those prompts for kling or not?" (answered: yes, a start and an end picture for each)
@@ -13,7 +23,7 @@ The owner, word for word, in this order:
 
 5. **01:35, NEWEST: "Okay, do you understand? I don't like what you're building me. That's why I want kling to build it."** -> KLING builds the worlds, never me. My part: the prompts, pictures to upload if the owner wants them, and putting the finished KLING videos into the game. Do not talk about "painting worlds" any more, that sounded as if I built them.
    Given at once (01:37): the three prompts (they work with both pictures, or with only the start picture) and pictures 1 to 4. Not sent yet: the prompt and picture for the way in (picture 0), promised for after World 1.
-   **WAITING NOW for the owner's KLING video of World 1.** The next step is "When a video comes" below.
+   (Replaced by the section above.)
 
 **The answer to that, the rule for everything new:** all three worlds are the SAME washing machine: the same silver drum with rows of holes, the same water path in the middle, the same camera, the same round silver door between the worlds (the real ring of the opening film), the same laundry from the opening (purple blanket,
 blue and white checkered shirt, red and white sock). Only water and light change: World 1 wash = turquoise water, white foam, silver steel; World 2 rinse = clear blue, soft beams of light; World 3 spin = bright violet, every hole a small warm light, a rainbow ring; then the door home: a cozy laundry room, the basket waits.

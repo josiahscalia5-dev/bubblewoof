@@ -102,7 +102,8 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
 - **NEWEST (23 Dec, 00:16 to 01:13 UTC): new worlds that look like the inside of the washing machine, all three matching.** Word for word: "I want to make the 3 worlds looks like the scenery that would look like if the pink character inside the laundry machine." After the test with new walls: "I don't really like part 1, and I like
   part 2 or World 2, but just so-so." Then: "can I have maybe the prompt for kling to make new worlds?" and "Should I upload any images to those prompts for kling or not?" Then: "I want to make it where it looks neat for all 3 worlds. It doesn't look all messy [...] I don't want to make one world nice and another one looks like out of the
   ordinary." And: "Make each world really nice and very, like, friendly, not kiddish, but just very, happy, friendly, upbeat world. But they all can be connected to each other, and they make sense, and it makes sense to the laundry machine and the very beginning of my game too. So everything is connected and makes sense and not messy."
-  -> "One machine, three lights": four KLING prompts (the way in, wash, rinse, spin), five pictures, each video starts on the picture the one before ends on: table at the top of `Studio/video-copy/NOW.md`.
+  Then: "I don't like what you're building me. That's why I want kling to build it." And: "No, I want KLNG to start brand new. Like, brand new. Officially brand new."
+  -> KLING invents the worlds from words only, no pictures from me: three prompts `Studio/for-kling/brand-new-world-*.txt`, see the top of `Studio/video-copy/NOW.md`. My part: prompts, honest checks, putting the finished videos and the real toy into the game.
 
 ## Where it stands
 
