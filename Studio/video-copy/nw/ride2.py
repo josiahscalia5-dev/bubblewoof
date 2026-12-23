@@ -109,9 +109,61 @@ SRC3=[None]
 def src3():
     if SRC3[0] is None: SRC3[0]=water0(pic(N3),VP3,col=True)
     return SRC3[0]
-def W3(D,c):
-    dx,dy=xx-c[0],yy-c[1]; zw,zr=zpur(dx,dy); g=1/np.maximum(1+D*np.maximum(zw,zr),.24); return grab(src3(),VP3[0]+dx*g,VP3[1]+dy*g)
+def bank(dx,dy,z,P):
+    """1 = river and foam (stand still), 0 = wall (turns)"""
+    ph=np.degrees(np.arctan2(dy/z-A3[1],dx/z-A3[0])); up=np.abs(ph-90); foam=smooth((P.min(2)-108)/46); return np.maximum(1-smooth((up-50)/7),(1-smooth((up-73)/7))*foam)
+def srcbank():
+    if len(SRC3)<2: P=src3(); dx,dy=xx-VP3[0],yy-VP3[1]; zw,_=zpur(dx,dy); SRC3.append(cv2.GaussianBlur(bank(dx,dy,zw,cv2.GaussianBlur(P,(0,0),2)).astype(np.float32),(0,0),2.5))
+    return SRC3[1]
+def W3(D,c,A=0.,P=None):
+    """D further on than film picture 189, the drum turned by A (radians, minus = over the top to the left)"""
+    own=P is None; P=src3() if own else P; dx,dy=xx-c[0],yy-c[1]; zw,zr=zpur(dx,dy); g=1/np.maximum(1+D*np.maximum(zw,zr),.24); sx,sy=VP3[0]+dx*g,VP3[1]+dy*g; B=grab(P,sx,sy)
+    if abs(A)<1e-4 or not own: return B
+    z0=zw/np.maximum(1+D*zw,.24); ph=np.arctan2(dy/zw-A3[1],dx/zw-A3[0])-A; ph=(ph+np.pi/2)%(2*np.pi)-np.pi/2; lo,hi=np.radians(12),np.radians(168); f1=np.where(ph>lo,2*lo-ph,ph); f2=np.where(ph<hi,2*hi-ph,ph); w=smooth((np.degrees(ph)-80)/20)
+    look=lambda f:grab(P,VP3[0]+z0*(np.cos(f)+A3[0]),VP3[1]+z0*(np.sin(f)+A3[1])); f1=np.where(ph>hi,ph,f1); f2=np.where(ph<lo,ph,f2); R=lerp(look(f1),look(f2),w[...,None])
+    m=cv2.remap(srcbank(),sx.astype(np.float32),sy.astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); return lerp(R,B,np.maximum(m,smooth((zr/zw-1)/.06))[...,None])
 Dp=lambda k:1/ZG3-qg(k)
+IN3=1/235.; GL1=.0108; LS=.0100-IN3                                   # first ring of light; way from one ring to the next
+KG=[next(k for k in range(KR,900) if Dp(k)>=GL1+i*LS) for i in range(3)]        # pictures at which he goes through the three rings of light
+K4=KG[2]                                                             # behind the third ring the film's own spinning drum begins
+_rate=[0.]
+for k in range(KR,K4+400): _rate.append(_rate[-1]+np.radians(spl(k,[(KT+6,0.),(KG[0]+4,.35),(KG[0]+20,1.3),(KG[1],3.0),(KG[1]+18,5.0),(K4,6.6),(K4+60,6.6)])) if k>KT+6 else 0.)
+turnA=lambda k:-float(np.interp(k,np.arange(KR,KR+len(_rate)),_rate))
+if __name__=="__main__": print("rings of light",KG)
+# the film's spin: pictures 206.. slowly inside the third ring, then on, two times round again, then the round door
+def _spin():
+    n=[]; x=206.
+    for k in range(KG[1],K4+400): n.append(x); x+=spl(k,[(KG[1],.35),(K4-8,.65),(K4+4,1.),(K4+30,1.)])
+    return n
+_ns=_spin(); LOOPS=[(239,224),(238,222),(239,224)]; F4=8
+def film4(k):
+    """which film pictures (with weights) in the spinning world and at the round door"""
+    x=_ns[min(k-KG[1],len(_ns)-1)]
+    for a,b in LOOPS:
+        if x<=a-F4: return [(x,1.)]
+        if x<a: w=float(smooth((x-a+F4)/F4)); return [(x,1-w),(x-(a-b),w)]
+        x-=a-b
+    return [(min(x,360.),1.)]
+KEND=next(k for k in range(K4,K4+399) if film4(k)[0][0]>=360)
+if __name__=="__main__": print("film picture at the third ring",round(_ns[K4-KG[1]],1),"last picture",KEND,"=",round((KEND+1)/30,1),"s")
+def ringlight(P,z,q,A,ph,s):
+    """a ring of golden and violet light on the drum's wall"""
+    if s<=0 or q<=9e-4: return P
+    L=np.log(np.maximum(z,1)*q); b=np.clip(.5+.75*np.cos(ph-A*1.35+.9),0,1)[...,None]; w=.62+.38*np.cos(3*(ph-A*1.8))*np.cos(5*ph+1.); a=(np.exp(-(L/.016)**2)*.95+.40*np.exp(-np.abs(L+.045)/.020)*w)[...,None]; h=np.exp(-np.abs(L)/.13)[...,None]; gold,vio=np.array([95,195,255],np.float32),np.array([255,120,190],np.float32); return screen(P,s*(a*(gold*b+vio*(1-b)+30)+.40*h*(np.array([30,120,235],np.float32)*b+np.array([235,60,150],np.float32)*(1-b))))
+def purplewalls(k,c):
+    """walls, far river, rings of light. No him"""
+    D=Dp(k); A=turnA(k); dx,dy=xx-c[0],yy-c[1]; zw,zr=zpur(dx,dy); z=np.maximum(zw,zr); ph=np.arctan2(dy/zw-A3[1],dx/zw-A3[0]); on=float(smooth((k-KR-5)/9))
+    if on<=0: return W3(D,c)
+    i=0
+    while i<3 and D-i*LS>=(GL1 if i==0 else GL1)-1.05e-3: i+=1
+    def stretch(i):
+        if i<3: return W3(D-(0 if i==0 else (GL1-IN3)+(i-1)*LS),c,A)
+        o=[(water0(between_n(pic,rnd(x)),VP3,col=True),w) for x,w in film4(max(k,KG[1]))]; F=o[0][0] if len(o)==1 else lerp(o[0][0],o[1][0],o[1][1]); return W3(min(0.,D-(GL1+2*LS)+1/255.),c,0.,F)
+    if i>=3: return stretch(3)
+    P=stretch(i); q=GL1+i*LS-D; N=stretch(i+1)
+    if i==0 and on>=1: q2=q+LS; N2=stretch(2); m=smooth((-np.log(z*q2))/.03); N=ringlight(lerp(N,N2,m[...,None]),zw,q2,A,ph,.8*float(smooth((k-KT-6)/14)))
+    elif i==1: q2=q+LS; N2=stretch(3); m=smooth((-np.log(z*q2))/.03)*float(smooth((k-KG[0]-4)/12)); N=ringlight(lerp(N,N2,m[...,None]),zw,q2,A,ph,.8)
+    m=smooth((-np.log(z*q))/.03)*on; P=lerp(P,N,m[...,None]); return ringlight(P,zw,q,A,ph,on)
 # ---------- golden side with the steel ring at size r ----------
 WALLW=water0(WALL,VPg)
 def goldside(r,c,full=False):
@@ -263,11 +315,11 @@ def nearblue(k):
     if w>0: q=play(u,[(139,169),(150,169)]); q=[(rnd(x),v) for x,v in q]; Ps=[between_n(pic,x) for x,_ in q]; F=Ps[0] if len(q)==1 else between(Ps[0],Ps[1],q[1][1]); N=lerp(N,F,w)
     return water0(N,VPg)
 def nearpink(k,s):
-    N,_=near3(k); w=float(smooth((s-.74)/.26)); return N if w>=1 else lerp(water0(N,VP3,col=True),N,w)
+    return water0(near3(k)[0],VP3,col=True)
 turn=lambda k:-7*float(smooth((k-KZ)/7))+13*float(smooth((k-KI)/(KR-KI)))-6*float(smooth((k-KR-2)/14)) if k>KZ else -3*np.sin(np.clip((k-KD)/17,0,1)*np.pi)
 def head(k): w=float(smooth((k-KR+4)/(KT-KR+22))); return VPg+(VP3-VPg)*w
 def hepos(k,c):
-    s=sh(k); x=c[0]+(238-c[0])*s if k>=KZ else VPg[0]+(238-VPg[0])*s; y0=287+13*float(smooth((k-KR)/20)); y=y0+(640-y0)*s-lift(k)*s; return x,y,s
+    s=sh(k); x=c[0]+(238-c[0])*s if k>=KZ else VPg[0]+(238-VPg[0])*s; y0=287+13*float(smooth((k-KR)/20)); y=y0+(640-y0)*s-lift(k)*s; p=path(k); return x+p[0]*s,y+p[1]*s,s
 S2=Sparks()
 for i in range(230):                                                 # golden sparks of the burst (time runs like the pieces)
     a=_r.uniform(0,2*np.pi); v=6+40*_r.rand()**1.7; S2.add(.5+_r.uniform(0,1.2),239+np.cos(a)*8,287+np.sin(a)*8,np.cos(a)*v,np.sin(a)*v,_r.uniform(5,17),_r.choice([13,19,27,39,55],p=[.2,.3,.28,.17,.05]),[GOLD,(170,240,255),WH,(235,170,255)][_r.randint(4)],-np.cos(a)*v*.035,-np.sin(a)*v*.035+.35,_r.uniform(0,6))
@@ -282,14 +334,14 @@ def rim(C,s,col):
 def flashat(P,x,y,r,s,col=(200,240,255)):
     if s<=0: return P
     d=np.hypot(xx-x,yy-y)/r; a=np.exp(-(d*1.6)**2)+.45*np.exp(-d*1.5); th=np.arctan2(yy-y,xx-x); a=a+.55*np.exp(-d*1.1)*(np.abs(np.cos(th*3+.5))**14+np.abs(np.cos(th*4+1.9))**22); return screen(P,s*a[...,None]*np.array(col,np.float32))
-def purple(k,c,s): return lerp(W3(Dp(k),c),nearpink(k,s),NEAR)
+def purple(k,c,s): return lerp(purplewalls(k,c),nearpink(k,s),NEAR)
 def frame2(k):
     """k from KD on, until the steel ring is behind us"""
     c=head(k); hP,hC=himpic(k); hx,hy,hs=hepos(k,c)
     if k<KZ:
-        m=mk(k); P,C=film(int(round(rnd(m)*1e4))); w=float(smooth((k-KD)/6)); P=water0(P,VPg,np.maximum(sil(C),0) if w<1 else np.maximum(sil(C),BIG)); N=nearblue(k); P=lerp(P,N,NEAR); P=rblur(P,VPg,.045*float(smooth((k-KD)/7))); P=streaks(P,k,VPg,.5+.45*float(smooth((k-KD)/6)))
-        if k<KD+9: s=np.exp(-((k-KD-2)/2.6)**2); P=flashat(P,238,470,190,.85*s,(120,215,255))
-        he=himat(hP,hC,hs,hx,hy,turn(k)); he=np.dstack([he[...,:3],he[...,3]]); return SP.draw(shake(over(P,rim(he,.55*float(smooth((k-KD-4)/8)),(110,215,255))),k),k)
+        m=mk(k); P,C=film(int(round(rnd(m)*1e4))); w=float(smooth((k-KD)/6)); w0=float(smooth((k-KD+1)/5)); N0_=near(2,k)[0]; P=lerp(P,water0(P,VPg,np.maximum(sil(C),0) if w<1 else np.maximum(sil(C),BIG)),w0) if k>KD+4 else water0(P,VPg,sil(C)); N=nearblue(k); N=lerp(N0_,N,w0) if w0<1 else N; P=steer(lerp(P,N,NEAR),k); P=rblur(P,VPg,.045*float(smooth((k-KD)/7))); P=streaks(P,k,VPg,.5+.45*float(smooth((k-KD)/6)))
+        if k<KD+11: s=float(smooth((k-KD+1.2)/3.6))*np.exp(-max(0,k-KD-2)/3.); P=flashat(P,238,470,190,.85*s,(120,215,255))
+        he=himat(hP,hC,hs,hx,hy,turn(k)+path(k)[2]); return SP.draw(shake(over(P,rim(he,.55*float(smooth((k-KD-4)/8)),(110,215,255))),k),k)
     q=qg(k); r=1/max(q,2.5e-4); G,d=goldside(r,c); dy=yy-c[1]; t=tau(k); near_=NEAR if k<KB else NEAR
     inside=np.clip(r-d+.5,0,1)*(1-smooth((1.96*dy/r-1)/.05)); G=lerp(G,nearblue(k),near_)
     if k<KI:                                                          # he leaps at the swirl
@@ -305,11 +357,14 @@ def frame2(k):
     qh=1/(700*hs); fl=[]; Ls=glass(TQ,c,qh,k,fl); free=float(smooth((t-.8)/1.6)); B=rblur(B,c,.12*far*(1-float(smooth((k-KT-4)/10))))
     L_=(cv2.GaussianBlur(G.mean(2),(0,0),2)-cv2.GaussianBlur(G.mean(2),(0,0),18))/255; NZ=noise((xx-c[0])/r*7,(yy-c[1])/r*9,k*.35); lz=np.log(np.maximum(1.96*dy,1)/r)+.05*NZ+.22*L_; riv=smooth((lz+.035)/.07); inside=np.clip(r-d+.5,0,1)*(1-riv); m=inside[...,None]; P=lerp(G,B,m)
     if q>2.6e-4: e=(np.exp(-(lz/.035)**2)+.35*np.exp(-np.abs(lz)/.12))*(1-smooth((d/r-.98)/.08))*(dy>4); P=screen(P,(.80*e)[...,None]*np.array([240,215,255],np.float32))
-    P=over(P,Ls[0]*m); vis=np.clip(1-(Ls[1][...,3]+Ls[2][...,3])/255,0,1); hole=lerp(B,Ls[0][...,:3],Ls[0][...,3:]/255)*m*vis[...,None]; sm=cv2.resize(np.clip(hole-70,0,255),(W//4,H//4),interpolation=cv2.INTER_AREA); R_=cv2.resize(rays(sm,c),(W,H),interpolation=cv2.INTER_LINEAR); rs_=2.3*np.exp(-((k-KB-3)/11.)**2) if k>KB+3 else 2.3
-    tintr=np.array([1.15,.80,1.10],np.float32); P=screen(P,R_*tintr*rs_*.6); he=rim(himat(hP,hC,hs,hx,hy,turn(k),foam=float(smooth((k-KL+1)/3))),.85*(1-float(smooth((k-KT-2)/12))),(255,205,255)); P=over(P,he)
-    P=over(P,Ls[1]*m); P=over(P,Ls[2]*lerp(m,np.float32(1.),free)); P=screen(P,R_*tintr*rs_*.55)
+    P=over(P,Ls[0]*m); ref=float(smooth((k-KB+1)/5)*(1-smooth((k-KR-6)/8))); y0_=c[1]+r/1.96
+    if ref>0:
+        full=over(over(P,Ls[1]*m),Ls[2]*lerp(m,np.float32(1.),free)); M_=grab(full,xx+3.5*noise(xx*.05,yy*.09,k*.4),np.maximum(y0_-(yy-y0_)*.80,0)); M_=cv2.GaussianBlur(M_,(0,0),2.2,sigmaY=9); wr=ref*.52*np.exp(-np.maximum(yy-y0_,0)/190)*smooth((yy-y0_-2)/16)*smooth((1.30*dy-np.abs(xx-c[0]))/30); P=lerp(P,np.maximum(P*.55+M_*.62,P*.8),wr[...,None])
+    vis=np.clip(1-(Ls[1][...,3]+Ls[2][...,3])/255,0,1); hole=lerp(B,Ls[0][...,:3],Ls[0][...,3:]/255)*m*vis[...,None]; sm=cv2.resize(np.clip(hole-70,0,255),(W//4,H//4),interpolation=cv2.INTER_AREA); R_=cv2.resize(rays(sm,c),(W,H),interpolation=cv2.INTER_LINEAR); rs_=2.3*np.exp(-((k-KB-3)/11.)**2) if k>KB+3 else 2.3
+    tintr=np.array([1.15,.80,1.10],np.float32); P=screen(P,R_*tintr*rs_*.6); P=flashat(P,c[0],c[1],170,.6*np.exp(-(k-KB)/1.5),(255,215,255)) if k<KB+6 else P; he=rim(himat(hP,hC,hs,hx,hy,turn(k),foam=float(smooth((k-KL+1)/3))),.85*(1-float(smooth((k-KT-2)/12))),(255,205,255)); P=over(P,he)
+    P=over(P,Ls[1]*m); P=over(P,Ls[2]*lerp(m,np.float32(1.),free)); P=screen(P,R_*tintr*rs_*.55*(1-.75*np.exp(-(k-KB)/3.)*np.exp(-((xx-hx)**2+(yy-hy+118*hs)**2)/(90*hs)**2/2))[...,None])
     for (x,y),sp_,sz in fl: P=addstar(P,x,y,min(79,max(19,sz*1.1)),sp_)
-    if k<KB+6: P=flashat(P,c[0],c[1],200,.55*np.exp(-(k-KB)/1.5),(255,215,255)); P=wave(P,c,40+95*(t-.6),1-(k-KB)/6)
+    if k<KB+6: P=wave(P,c,40+95*(t-.6),1-(k-KB)/6)
     P=S2.draw(P,t); 
     if k>=KR: P=streaks(P,k,c,.95*far*(1-.6*float(smooth((k-KT-4)/14))))
     return SP.draw(shake(P,k),k)
@@ -327,3 +382,37 @@ def spin(P,k,cx,cy,R,ph,r,c):
     S_=COIN_[int((k*.5+ph)%14)]; n=max(5,int(112*s)); T=cv2.resize(S_,(n,n),interpolation=cv2.INTER_AREA if s<1 else cv2.INTER_CUBIC); x0,y0=int(x-n/2),int(y-n/2); xa,xb,ya,yb=max(0,x0),min(W,x0+n),max(0,y0),min(H,y0+n)
     if xa<xb and ya<yb: P=P.copy(); Q_=T[ya-y0:yb-y0,xa-x0:xb-x0]; P[ya:yb,xa:xb]=P[ya:yb,xa:xb]*(1-Q_[...,3:]/255)+Q_[...,:3]
     return P
+
+# ---------- purple world: he swims again ----------
+_path1=path
+def path(k):
+    if k<KT+18: e=1-float(smooth((k-KD)/9)); return tuple(v*e for v in _path1(k)) if k>=KD else _path1(k)
+    f=lambda u:np.interp(u,[0,KT+20,KG[0]+6,KG[0]+26,KG[1]+8,KG[1]+30,K4+14,K4+38,K4+62,K4+84,900],[0,0,24,-32,34,-30,26,-22,14,0,0]); j=np.arange(-14,15); g=np.exp(-(j/6.)**2/2); g/=g.sum(); x=sum(f(k+a)*b for a,b in zip(j,g)); v=sum((f(k+a+1)-f(k+a-1))/2*b for a,b in zip(j,g)); e=float(smooth((k-KT-18)/10)*(1-smooth((k-KEND+45)/30))); return x*e,3.2*np.sin(k*2*np.pi/22)*e,float(np.clip(v*2.6,-9,9))*e
+COINS3=[]
+def take3(kc,h=0):
+    COINS3.append((kc,h)); x=path(kc)[0]
+    for i in range(16): th=_r.uniform(0,2*np.pi); v=_r.uniform(2,8); SP.add(kc+_r.randint(0,2),238+x+np.cos(th)*24,520-h+np.sin(th)*22,np.cos(th)*v,np.sin(th)*v-1.8,_r.uniform(9,20),_r.choice([13,19,27,39]),[GOLD,(170,240,255),WH][_r.randint(3)],0,.22,_r.uniform(0,6))
+for kc in(KG[0]+12,KG[0]+24,KG[1]+10,KG[1]+22): take3(kc)
+def coins3(P,k,c):
+    for kc,h in COINS3:
+        if not(0<kc-k<46): continue
+        f=1/(1+(Dp(kc)-Dp(k))*560); x=c[0]+(238+path(kc)[0]-c[0])*f; y=c[1]+(545-h-c[1])*f; s=1.28*f; a=min(1,(46-(kc-k))/10)
+        if s<.05: continue
+        S_=COIN_[int((k*.55+kc*.21)%14)]; n=max(5,int(112*s)); T=cv2.resize(S_,(n,n),interpolation=cv2.INTER_AREA if s<1 else cv2.INTER_CUBIC)*a; x0,y0=int(x-n/2),int(y-n/2); xa,xb,ya,yb=max(0,x0),min(W,x0+n),max(0,y0),min(H,y0+n)
+        if xa<xb and ya<yb: Q_=T[ya-y0:yb-y0,xa-x0:xb-x0]; P[ya:yb,xa:xb]=P[ya:yb,xa:xb]*(1-Q_[...,3:]/255)+Q_[...,:3]
+    return P
+KP=next(k for k in range(KT,900) if sh(k)>=.999 and qg(k)<0)           # he is back at his place
+def filmhim(k):
+    q=[(rnd(x),w) for x,w in film4(k)]; Ps=[between_n(pic,x) for x,_ in q]; return Ps[0] if len(q)==1 else between(Ps[0],Ps[1],q[1][1])
+def frame3(k):
+    """k from KP on"""
+    c=head(k); w4=float(smooth((k-K4+9)/9))
+    if k>=K4:                                                       # the film's own spin and round door, he steers in it
+        P=steer(filmhim(k),k); P=streaks(P,k,VP3,.55*(1-float(smooth((k-KEND+70)/30)))); return SP.draw(P,k)
+    P=purplewalls(k,c); N,hm=near3(k); wn=float(smooth((k-KP)/9)); N=lerp(water0(N,VP3,col=True),N,wn) if wn<1 else N
+    if w4>0: N4=filmhim(k); q=film4(k); h4=film(int(round(rnd(q[0][0])*1e4)))[1]; C=blendhim(crisp(hm),crisp(h4),w4,w4); N=between(N,N4,w4)
+    else: C=pre(crisp(hm))
+    P=lerp(P,N,NEAR); far=float(1-smooth((k-KT-10)/14)); P=rblur(P,c,.045*far+.018); P=streaks(steer(P,k),k,c,.62); P=coins3(P.copy(),k,c); P=over(P,np.clip(steer(C,k),0,255)); return SP.draw(shake(P,k),k)
+_frame2=frame2
+def frame2(k): return _frame2(k) if k<KP else frame3(k)
+if __name__=="__main__": print("he is back at his place",KP)

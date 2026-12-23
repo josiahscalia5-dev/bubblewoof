@@ -5,5 +5,5 @@ def one(k):
 if __name__=="__main__":
     os.makedirs(args[1],exist_ok=True); cv2.setNumThreads(1); ks=[int(v) for v in args[2].split(",") if v] if "," in args[2] else list(range(int(args[2]),int(args[3]),int(args[4]) if len(args)>4 else 1))
     from multiprocessing import Pool
-    src3(); blue(pic(100))
+    src3(); srcbank(); blue(pic(100))
     with Pool(int(os.environ.get("P","4"))) as p: list(p.imap_unordered(one,ks,chunksize=max(1,min(4,len(ks)//12))))
