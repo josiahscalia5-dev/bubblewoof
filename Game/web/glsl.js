@@ -35,16 +35,16 @@
    vec3 l=vec3(0.);float a=uGate.x-s,b=uGate.y-s,c=uGate.z-s;
    if(a>-6.)l+=vec3(.02,.42,.72)*exp(-max(a,0.)*.052);if(b>-6.)l+=vec3(.95,.42,.12)*exp(-max(b,0.)*.055);if(c>-6.)l+=vec3(1.,.58,.22)*exp(-max(c,0.)*.030);return l;
  }
- vec3 far(vec3 c,float d,float s){float k=1.-exp(-max(d-6.,0.)*.0125);return mix(c,haze(s)+gleam(s)*.55,k*k*(3.-2.*k)*.9);}
+ vec3 far(vec3 c,float d,float s){float k=1.-exp(-max(d-9.,0.)*.0115),w=world(s);vec3 h=mix(haze(s),of(w,vec3(.03,.50,.98),vec3(.05,.62,.95),vec3(1.,.42,.55)),smoothstep(38.,120.,d)*.8);return mix(c,h+gleam(s)*.45,max(k*k*(3.-2.*k)*.92,smoothstep(105.,150.,d)));}
  // what shiny steel mirrors: the river's colours from below, the lamps and the light of the world from above and ahead
  vec3 mirror(vec3 r,float w){
    float up=dot(r,uUp),go=dot(r,uFace),side=dot(r,uSide);
-   vec3 low=of(w,rainbow(.5+side*.6)*.75,vec3(.02,.33,.62),mix(vec3(.75,.20,.42),vec3(.9,.45,.22),sat(side+.5)))*.9;
-   vec3 high=of(w,vec3(.13,.075,.42),vec3(.015,.17,.36),vec3(.33,.06,.36));
-   vec3 c=mix(low,high,smoothstep(-.35,.25,up));
-   c+=of(w,vec3(.12,.55,.9),vec3(.10,.62,.85),vec3(.95,.48,.70))*pow(sat(go),7.)*1.1;
-   float lamp=pow(sat(1.-abs(go-.28)*3.2),3.)+.7*pow(sat(1.-abs(go+.35)*3.4),3.);
-   c+=vec3(1.,.66,.36)*lamp*smoothstep(-.2,.35,up)*.85;return c;
+   vec3 low=of(w,mix(vec3(.20,.16,.42),rainbow(.5+side*.6),.45)*.8,vec3(.02,.30,.58),mix(vec3(.62,.16,.40),vec3(.85,.42,.22),sat(side+.5)))*.85;
+   vec3 high=of(w,vec3(.115,.085,.30),vec3(.012,.13,.30),vec3(.27,.06,.30));
+   vec3 c=mix(low,high,smoothstep(-.40,.20,up));
+   c+=of(w,vec3(.12,.42,.80),vec3(.10,.58,.82),vec3(.90,.42,.62))*pow(sat(go),9.)*.9;
+   float lamp=pow(sat(1.-abs(go-.28)*3.6),3.)+.7*pow(sat(1.-abs(go+.35)*3.8),3.);
+   c+=vec3(1.,.62,.36)*lamp*smoothstep(-.2,.35,up)*.75+vec3(.8,.78,1.)*pow(sat(1.-abs(side-.42)*5.),3.)*smoothstep(.0,.6,up)*.35;return c;
  }
  `;
  const paint=`layout(location=0) out vec4 colour;
@@ -63,32 +63,33 @@
    vec4 st=texture(tSteel,vec2(turn*8.,s/4.2));
    vec4 ne=texture(tNeon,vec2(turn-uTime*.012,s/52.-uTime*.016)),n2=texture(tNeon,vec2(-turn+.37+uTime*.02,s/37.+.31));
    float hole=st.r,rough=st.b;
-   vec3 n=normalize(n0+L*(st.a-.5)*1.5+L*(rough-.5)*.16+T*(ne.a-.5)*.22);
+   vec3 n=normalize(n0+L*(st.a-.5)*1.5+L*(rough-.5)*.12+T*(ne.a-.5)*.30);
    vec3 r=reflect(V,n);
    // distance to the lamps of this world's rings
    float every=of1(w,uEvery.x,uEvery.y,uEvery.z),base=of1(w,9.,uGate.x+16.,uGate.y+16.),e=(s-base)/every;e=abs(e-floor(e+.5))*every;
-   float warm=exp(-e*.42),beads=pow(.5+.5*cos(vQ.x*TAU*24.),7.);
-   vec3 steel=of(w,vec3(.105,.075,.335),vec3(.006,.088,.235),vec3(.235,.045,.265));
-   vec3 c=steel*(.50+.95*rough)*(.72+.55*ne.a);
-   c+=mirror(r,w)*(.10+.34*rough*rough)*(.55+.45*pow(1.-sat(-dot(V,n)),2.));
-   c+=vec3(1.,.55,.25)*warm*(.10+.75*beads*(.35+.9*rough))*of1(w,.75,.62,.8);
+   float warm=exp(-e*.36),beads=pow(.5+.5*cos(vQ.x*TAU*13.),9.);
+   vec3 steel=of(w,vec3(.098,.072,.300),vec3(.005,.078,.215),vec3(.215,.042,.245));
+   float cloud=ne.a,grain=.62+.76*rough;
+   vec3 c=steel*grain*(.40+1.05*cloud);
+   c+=mirror(r,w)*(.05+.26*rough*rough+.22*cloud*cloud)*(.45+.55*pow(1.-sat(-dot(V,n)),2.));
+   c+=vec3(1.,.55,.25)*warm*(.045+.62*beads*(.25+.9*rough))*of1(w,.85,.62,.8);
    // light of the river on the lower walls
    float low=sat(1.-(sin(vQ.x*TAU)+.42)*1.35),side=cos(vQ.x*TAU);
-   c+=of(w,rainbow(.5+.5*side)*.62,vec3(.01,.22,.40),vec3(.62,.20,.30))*low*low*(.5+.7*rough);
+   c+=of(w,rainbow(.5+.5*side)*.26,vec3(.01,.20,.36),vec3(.52,.16,.26))*low*low*(.4+.7*rough);
    // holes: deep and dark, a fine bright lip
-   vec3 deep=of(w,vec3(.008,.006,.045),vec3(.001,.014,.055),vec3(.032,.004,.042));
+   vec3 deep=of(w,vec3(.006,.005,.030),vec3(.001,.012,.045),vec3(.028,.004,.036));
    if(w>1.5){ // the starlight world: some of the holes twinkle
      vec2 id=floor(vec2(turn*32.+.5*mod(floor(s/1.05),2.),s/1.05));float k=fract(sin(dot(id,vec2(12.99,78.23)))*43758.5),tw=pow(.5+.5*sin(uTime*(1.2+3.*k)+k*40.),6.);
      deep+=mix(vec3(1.4,.75,.95),vec3(1.5,1.15,.6),fract(k*7.))*step(.62,k)*(.25+1.6*tw);
    }
-   c=mix(c,deep,hole*.94);
-   c+=of(w,vec3(.42,.34,.80),vec3(.16,.52,.78),vec3(.95,.45,.72))*st.g*(.16+.40*warm+.35*ne.a);
-   // long streaks of light, two colours
+   c=mix(c,deep,hole*.95);
+   c+=of(w,vec3(.46,.36,.78),vec3(.16,.52,.78),vec3(.95,.45,.72))*st.g*(.13+.42*warm+.30*cloud);
+   // long streaks of light, two colours, and small warm lights
    float dim=1.-.62*hole;
-   vec3 one=of(w,vec3(.03,.62,1.),vec3(.12,.72,.95),vec3(1.,.34,.70)),two=of(w,vec3(.78,.16,1.),vec3(.35,.80,1.),vec3(1.,.66,.24));
+   vec3 one=of(w,vec3(.03,.62,1.),vec3(.12,.72,.95),vec3(1.,.34,.70)),two=of(w,vec3(.70,.14,1.),vec3(.35,.80,1.),vec3(1.,.66,.24));
    float amount=of1(w,1.,.34,1.15);
-   c+=(one*(ne.r*2.5+ne.r*ne.r*2.)+two*(ne.g*2.3+n2.g*1.5+ne.g*ne.g*2.))*dim*amount;
-   c+=vec3(1.,.62,.24)*ne.b*of1(w,1.9,.35,1.6);
+   c+=(one*(ne.r*2.2+ne.r*ne.r*2.)+two*(ne.g*2.0+n2.g*1.2+ne.g*ne.g*2.))*dim*amount;
+   c+=vec3(1.,.62,.24)*ne.b*of1(w,2.2,.35,1.8);
    c+=gleam(s)*(.10+.34*rough+.5*st.g);
    colour=vec4(far(c,d,s),1.);
  }`;
@@ -105,41 +106,43 @@
  void main(){
    float x=vQ.x,s=vQ.y,w=world(s),d=length(vP);vec3 V=vP/d;
    vec2 q=vec2(x,s-uFlow);
-   vec4 a=texture(tWave,q*vec2(.128,.094)),b=texture(tWave,q*vec2(.205,-.137)+vec2(.3,uTime*.041)),f=texture(tFoam,vec2(x*.115,(s-uFlow*1.5)*.034));
-   vec2 g=(a.xy-.5)*1.25+(b.xy-.5)*1.05;
-   float fade=1./(1.+d*.035);
-   vec3 R=normalize(vR),U=normalize(vU),F=cross(U,R),n=normalize(U-R*g.x*.95*fade-F*g.y*.95*fade);
+   // two nets of waves, drawn out along the current; f: bubbles, long silky lines, soft noise, drops
+   vec4 a=texture(tWave,q*vec2(.150,.058)),b=texture(tWave,q*vec2(.262,-.090)+vec2(.3,uTime*.031)),f=texture(tFoam,vec2(x*.125,(s-uFlow*1.5)*.026)),f2=texture(tFoam,vec2(x*.31+.4,(s-uFlow*1.25)*.045));
+   vec4 a2=texture(tWave,q*vec2(.40,.155)+vec2(uTime*.013,.2)),b2=texture(tWave,q*vec2(.57,-.235)+vec2(.7,uTime*.05));float close=smoothstep(26.,5.,d);
+   vec2 g=(a.xy-.5)*vec2(.9,.42)+(b.xy-.5)*vec2(.7,.34)+((a2.xy-.5)*vec2(.6,.3)+(b2.xy-.5)*vec2(.4,.2))*close;
+   float fade=1./(1.+d*.030);
+   vec3 R=normalize(vR),U=normalize(vU),F=cross(U,R),n=normalize(U-R*g.x*.80*fade-F*g.y*.80*fade);
    float t=texture(tFoam,vec2(x*.05,s*.017-uTime*.02)).b-.5;
-   // where the rainbow runs: a broad band that swings a little from side to side
-   float run=.55*sin(s*.047+1.)+.35*sin(s*.021),u=(x-run)/(vW.x*1.02)+g.x*.10+t*.18+(f.g-.3)*.05;
-   vec3 bow=rainbow(u*.5+.5),pool=lin(vec3(.05,.44,.88));
-   float band=smoothstep(1.28,.92,abs(u));
+   // where the rainbow runs: a broad band that swings a little from side to side, blue water beside it
+   float run=.55*sin(s*.047+1.)+.35*sin(s*.021),u=(x-run)/(vW.x*1.02)+g.x*.12+t*.16+(f.g-.25)*.07;
+   vec3 bow=rainbow(u*.5+.5),pool=lin(vec3(.03,.42,.88));
+   float band=smoothstep(1.22,.96,abs(u));
    vec3 c0=mix(pool,bow,band);
-   vec3 c1=mix(lin(vec3(.02,.42,.74)),lin(vec3(.02,.66,.92)),sat(.5+g.y*.7+t));
-   vec3 c2=mix(lin(vec3(.98,.42,.66)),lin(vec3(1.,.72,.48)),smoothstep(-.5,.6,u+t*1.6+.25*sin(s*.09)));c2=mix(c2,lin(vec3(.74,.36,.96)),smoothstep(.45,1.1,abs(u-.1)));
+   vec3 c1=mix(lin(vec3(.01,.38,.72)),lin(vec3(.02,.66,.93)),sat(.45+g.y*.9+t*1.2));
+   vec3 c2=mix(lin(vec3(.98,.40,.66)),lin(vec3(1.,.72,.46)),smoothstep(-.5,.6,u+t*1.6+.25*sin(s*.09)));c2=mix(c2,lin(vec3(.70,.32,.96)),smoothstep(.45,1.1,abs(u-.1)));
    float blue=uGate.x-s,rose=uGate.y-s,gold=uGate.z-s;
    vec3 c=of(w,mix(c0,c1,smoothstep(58.,6.,blue)*.85),mix(c1,c2,smoothstep(64.,4.,rose)*.9),mix(c2,lin(vec3(1.,.74,.42)),smoothstep(70.,8.,gold)*.75));
-   // silky lines along the current, soft light and shade of the waves
-   c*=.74+.30*(a.z+b.z)*.9+.42*(f.g-.28);
-   c+=c*c*.35*f.g;
-   // light nets, thin and white, brighter where the water rises
-   float net=a.w*b.z*1.5+b.w*a.z*1.2;net*=smoothstep(.15,.85,f.b+.25);
-   vec3 shine=of(w,vec3(1.,.97,.90),vec3(.72,.98,1.),vec3(1.,.90,.80));
-   c+=shine*net*of1(w,.72,.80,.62)*(.35+.65*fade);
-   // the sky of the drum on the water
-   vec3 r=reflect(V,n);r=normalize(r+U*max(0.,.02-dot(r,U)));float fr=.035+.50*pow(1.-sat(-dot(V,n)),4.);
-   c=mix(c,mirror(r,w)*1.15,fr*.75);
-   vec3 H=normalize(uFace*.72+U*.72);float sp=pow(sat(dot(r,H)),70.);c+=shine*sp*1.5;
-   c+=shine*f.a*smoothstep(.55,.9,a.z)*1.1*fade;
-   c+=gleam(s)*(.22+.5*fr);
+   // soft light and shade of the waves, silky lines along the current
+   float lift=a.z*.6+b.z*.4;
+   c*=.86+.62*(lift-.5)+.42*(a2.z-.5)*close+.50*(f.g-.20)+.35*(f2.g-.2);
+   vec3 shine=of(w,vec3(1.,.97,.92),vec3(.75,.98,1.),vec3(1.,.90,.80));
+   // light nets, thin and white, only where the water rises
+   float net=(a.w*smoothstep(.30,.80,b.z)+.8*b.w*smoothstep(.40,.85,a.z))*(1.-.75*close)+(a2.w*smoothstep(.34,.75,b2.z+.25*(a.z-.5))+.75*b2.w*smoothstep(.45,.85,a2.z))*close;net*=smoothstep(.22,.70,f.b+.10);
+   c+=shine*net*net*of1(w,.85,.90,.75)*(.25+.75*fade)+shine*pow(sat(f.g*1.1),4.)*.50*fade;
+   // the drum mirrors itself on the water, most of all far ahead
+   vec3 r=reflect(V,n);r=normalize(r+U*max(0.,.02-dot(r,U)));float fr=.02+.42*pow(1.-sat(-dot(V,n)),5.);
+   c=mix(c,mirror(r,w),fr*.55);
+   vec3 H=normalize(uFace*.72+U*.72);float sp=pow(sat(dot(r,H)),90.);c+=shine*sp*.7*fade;
+   c+=shine*f2.a*smoothstep(.55,.9,a.z)*.9*fade;
+   c+=gleam(s)*(.20+.5*fr);
    // foam at the edge of the river
    float edge=abs(x)-vW.x,wob=(texture(tFoam,vec2(x*.09,s*.045)).b-.5)*1.5;
-   float foam=smoothstep(-.42,.34,edge+wob*.55);vec4 fo=texture(tFoam,vec2(x*.21,(s-uFlow*.35)*.21));
-   float lace=smoothstep(.62,.95,fo.r+foam*.75-.12)*foam;
-   vec3 white=mix(vec3(.42,.56,.92),vec3(.93,.97,1.),fo.r)*of(w,vec3(1.),vec3(.80,.97,1.),vec3(1.,.88,.92));
-   c=mix(c,white*.92,sat(lace)*.93);
+   float foam=smoothstep(-.34,.26,edge+wob*.42);vec4 fo=texture(tFoam,vec2(x*.30,(s-uFlow*.25)*.30)),fp=texture(tFoam,vec2(x*.83+.2,(s-uFlow*.25)*.83));
+   float puff=fo.r*.65+fp.r*.45,lace=smoothstep(.70,1.02,puff+foam*.62-.10)*foam;
+   vec3 white=mix(vec3(.24,.38,.82),vec3(.90,.95,1.),smoothstep(.45,1.,puff))*of(w,vec3(1.),vec3(.78,.96,1.),vec3(1.,.86,.92));
+   c=mix(c,white*.95,sat(lace)*.95);
    // his shadow
-   vec2 k=vec2(x-uSeat.x,s-uSeat.y)/vec2(.62+.10*uSeat.z,.50+.08*uSeat.z);c*=1.-.46*exp(-dot(k,k)*1.2)*uSeat.w;
+   vec2 k=vec2(x-uSeat.x,s-uSeat.y)/vec2(.62+.10*uSeat.z,.50+.08*uSeat.z);c*=1.-.50*exp(-dot(k,k)*1.2)*uSeat.w;
    colour=vec4(far(c,d,s),1.);
  }`;
  // ---- steel rings with bulbs, the rail along the river ----
@@ -153,17 +156,23 @@
  // uRing: number of bulbs, brightness, how much the neon line glows, turn
  void main(){
    float d=length(vP),w=world(vS-.4);vec3 V=vP/d,n=normalize(vN);if(dot(n,V)>0.)n=-n;
-   vec3 r=reflect(V,n);vec3 c=uTint*(.30+.35*sat(dot(n,uUp)*.5+.5))+mirror(r,w)*(.55+.45*pow(1.-sat(-dot(V,n)),3.));
-   float front=smoothstep(.10,.16,vQ.w)*smoothstep(.90,.84,vQ.w)*step(vQ.z,-.40);
-   // the band with the bulbs lies a little deeper and is darker
-   c=mix(c,uTint*.42+mirror(r,w)*.18,front*.8);
-   float k=vQ.x*uRing.x+uRing.w,q=fract(k)-.5;
-   float wide=length(dFdx(vP))+length(dFdy(vP));vec2 e=vec2(q*uRing.y,(vQ.w-.5)*2.);float m=length(e);
-   float lamp=smoothstep(.40,.30,m)*step(vQ.z,-.40),halo=exp(-m*m*1.6)*step(vQ.z,-.30);
-   c+=vec3(1.,.60,.28)*halo*.85*(.5+front);c=mix(c,vec3(2.9,2.25,1.35),lamp);
-   float line=exp(-pow((vQ.w-.95)/.045,2.))+exp(-pow((vQ.w-.06)/.045,2.)),run=vQ.x*2.+uTime*.05;
-   vec3 neon=mix(uTube,uTube.zxy*.9+.1*hue(run),.5+.5*sin(run*TAU));c+=neon*line*uRing.z;
-   colour=vec4(far(c,d,vS)+vec3(1.,.62,.3)*lamp*.8*exp(-d*.02),1.);
+   bool face=vQ.z<-.44;float up=vQ.w,fres=pow(1.-sat(-dot(V,n)),3.),br=texture(tSteel,vec2(vQ.x*9.,face?up*.4:vQ.z*.6)).b;
+   vec3 r=reflect(V,normalize(n+(br-.5)*.10));
+   vec3 c=uTint*(.22+.55*br)*(.7+.5*sat(dot(n,uUp)*.5+.5))+mirror(r,w)*(.34+.45*fres);
+   if(face){
+     // the band with the bulbs lies a little deeper; bright thin lines along its edges
+     float in1=smoothstep(.20,.24,up)*smoothstep(.93,.88,up);c=mix(c*1.25,uTint*(.24+.42*br)+mirror(r,w)*.16,in1);
+     c*=1.-.55*(exp(-pow((up-.215)/.018,2.))+exp(-pow((up-.915)/.018,2.)));
+     float k=vQ.x*uRing.x+uRing.w,q=fract(k)-.5;vec2 e=vec2(q*uRing.y,(up-.565)*2.);float m=length(e);
+     float lamp=smoothstep(.30,.23,m),halo=exp(-m*m*7.),wide=exp(-m*m*1.5);
+     c+=vec3(1.,.46,.13)*(halo*1.25+wide*.26);
+     c=mix(c,vec3(4.2,2.9,1.45),lamp);
+   }else c+=vec3(1.,.55,.25)*.10*br;
+   // neon lines: blue, white and rose close together on the outer edge, a warm one inside
+   float run=vQ.x*2.+uTime*.05,l1=face?exp(-pow((up-.055)/.020,2.)):0.,l2=face?exp(-pow((up-.110)/.012,2.)):0.,l3=face?exp(-pow((up-.160)/.014,2.)):0.,l4=face?0.:exp(-pow((vQ.z+.20)/.03,2.))+exp(-pow((vQ.z-.22)/.03,2.));
+   vec3 neon=mix(uTube,uTube.zxy*.9+.1*hue(run),.5+.5*sin(run*TAU));
+   c+=(neon*l1*1.1+vec3(.9,.88,1.)*l2*.55+uTube.zxy*l3*.9+neon*l4*.42)*uRing.z;
+   colour=vec4(far(c,d,vS)+vec3(1.,.55,.2)*(face?.25*exp(-pow(up-.565,2.)*9.):0.)*exp(-d*.03),1.);
  }`;
  const railV=head+`layout(location=0) in vec3 V;layout(location=1) in vec4 Q;uniform vec2 uRows;out vec3 vP;out vec3 vN;out vec3 vQ;
  // V: side, how far out from the river's edge, height; Q: normal outwards, normal up, along, place in the profile
@@ -202,8 +211,8 @@
    if(end){float m=length(vO.yz)/.44,an=atan(vO.z,vO.y)/TAU,sp=m*4.6-an;float fr=fract(sp);c=mix(cream,red,smoothstep(.06,.14,fr)*smoothstep(.52,.44,fr));loops=texture(tFoam,vO.yz*1.4).r;nap=loops;c*=.55+.45*smoothstep(0.,.12,fr)*smoothstep(1.,.88,fr);}
    else{vec2 q=vec2(vT.x*vI.z,vT.y*2.76);float st=sin(q.x*TAU/.92+.25);loops=texture(tFoam,q*.62).r;nap=texture(tFoam,q*1.31+.37).r;c=mix(cream,red,smoothstep(-.12,.12,st+(loops-.5)*.25));}
    if(uShell>0.&&nap*.62+loops*.5<uShell*1.02)discard;
-   float light=.46+.52*sat(dot(n,uUp)*.62+.46)+.20*sat(-dot(n,V));float ao=mix(.62+.5*loops,.86+.35*uShell,step(.001,uShell));
-   c*=light*ao*1.22;c+=c*pow(1.-sat(-dot(V,n)),2.5)*.9;
+   float up=dot(n,uUp),light=.20+.66*smoothstep(-.75,.95,up)+.10*sat(-dot(n,V));float ao=mix(.50+.45*loops,.62+.50*uShell,step(.001,uShell));
+   c*=light*ao*1.28*vec3(1.,.97+.03*up,1.02-.02*up);c+=c*pow(1.-sat(-dot(V,n)),2.5)*.8;
    vec3 bounce=of(w,vec3(.25,.35,.75),vec3(.02,.32,.62),vec3(.75,.28,.42));c+=bounce*.20*sat(-dot(n,uUp)+.25);
    c+=gleam(vI.x)*.10*light;c=mix(c,vec3(1.,.4,.4),vI.y);
    colour=vec4(far(c,d*.8,vI.x),1.);
@@ -220,8 +229,8 @@
  const finF=head+paint+`uniform float uHoles;in vec3 vP;in vec3 vN;in vec2 vT;in vec4 vI;in vec3 vO;in vec3 vAx;
  void main(){
    float d=length(vP),w=world(vI.x);vec3 V=vP/d,n=normalize(vN);if(dot(n,V)>0.)n=-n;vec3 r=reflect(V,n);
-   vec3 base=of(w,vec3(.24,.17,.36),vec3(.07,.24,.42),vec3(.42,.14,.34));float br=texture(tSteel,vec2(vT.x*.7,vT.y*2.3)).b;
-   vec3 c=base*(.32+.5*br)+mirror(normalize(r+(br-.5)*.10),w)*(.62+.5*pow(1.-sat(-dot(V,n)),3.));
+   vec3 base=of(w,vec3(.21,.17,.42),vec3(.05,.20,.40),vec3(.40,.13,.35));float br=texture(tSteel,vec2(vT.x*.7,vT.y*2.3)).b;
+   vec3 m=mirror(normalize(r+(br-.5)*.10),w);m=mix(m,vec3(dot(m,vec3(.33))),.45);vec3 c=base*(.30+.55*br)*(.6+.5*sat(dot(n,uUp)*.5+.6))+m*(.42+.55*pow(1.-sat(-dot(V,n)),3.));
    vec2 q=vec2(vT.x*5.,vT.y*4.);vec2 g=fract(q+vec2(.5*mod(floor(q.y),2.),0.))-.5;float h=smoothstep(.27,.21,length(g*vec2(1.,.8)))*step(.18,vT.x)*step(vT.x,.80)*step(.20,vT.y)*step(vT.y,.80)*uHoles;
    c=mix(c,vec3(.003,.02,.06),h*.9);if(uHoles<.5&&vT.y>1.5){float f1=texture(tFoam,vO.xz*.5+vec2(-uTime*.9,0.)).g;c=mix(vec3(.05,.38,.85),vec3(.7,.92,1.1),f1);}c+=vec3(1.,.62,.32)*pow(sat(dot(r,normalize(uUp+uFace*.4))),24.)*1.3;c+=gleam(vI.x)*.25;
    colour=vec4(far(c,d,vI.x),1.);
@@ -249,9 +258,10 @@
      o=vec4(c,1.)*body*sat(.62+.5*a)*e;
    }else if(k<1.5){ // the rainbow behind him, foam on both sides
      float q=abs(u),n=texture(tFoam,vec2(u*.35,v*.16+uTime*.5)).b,l=texture(tFoam,vec2(u*.42,v*.050)).g,s2=texture(tFoam,vec2(u*.9+.4,v*.10+.3)).g;
-     float in1=smoothstep(.70,.56,q+(n-.5)*.16);vec3 c=rainbow(u/.62*.5+.5);c=c*(.80+.75*l)+vec3(1.)*pow(s2,3.)*.75;
-     vec4 fo=texture(tFoam,vec2(u*.62,v*.33));float side=smoothstep(.48,.72,q+(n-.5)*.22)*smoothstep(1.,.74,q+(n-.5)*.30),lace=sat(side*(.25+1.05*fo.r)*1.05);
-     vec3 wh=mix(vec3(.50,.70,1.),vec3(1.),fo.r);float a1=in1*.90,al=max(a1,lace);o=vec4(mix(c*a1,wh*lace,sat(lace*1.3)),al)*e;
+     float in1=smoothstep(.60,.42,q+(n-.5)*.10);vec3 c=rainbow(u/.52*.5+.5);c=c*(.72+1.0*l)+vec3(1.)*pow(s2,3.)*.80;
+     vec4 fo=texture(tFoam,vec2(u*.55,v*.42)),fp=texture(tFoam,vec2(u*1.3+.3,v*.95));float ray=texture(tFoam,vec2(u*1.5+.2,v*.07)).g;
+     float puff=fo.r*.6+fp.r*.5,side=smoothstep(.34,.60,q+(n-.5)*.12)*smoothstep(1.,.62,q+(n-.5)*.34),lace=sat(side*(.30+.60*smoothstep(.45,1.05,puff)+.70*ray)*(1.15-.35*q));
+     vec3 wh=mix(vec3(.36,.58,1.),vec3(.98,.99,1.),smoothstep(.40,1.,puff+ray*.4));float a1=in1*.94,al=max(a1,lace*.96);o=vec4(mix(c*a1,wh*lace*.96,sat(lace*1.25-a1*.25)),al)*e;
    }else if(k<2.5){ // a shaft of light, only adds
      float m=exp(-u*u*3.2),n=.65+.5*texture(tFoam,vec2(u*.08+v*.01,v*.012+uTime*.02)).b;o=vec4(vC.rgb*m*n*e,0.);
    }else{ // a band of light, only adds
@@ -297,7 +307,7 @@
  out vec2 vT;void main(){vec2 p=vec2(gl_VertexID%2*4-1,gl_VertexID/2*4-1);vT=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
  const brightF=`#version 300 es
  precision highp float;uniform sampler2D tPic;uniform vec2 uPx;in vec2 vT;layout(location=0) out vec4 colour;
- vec3 g(vec2 o){vec3 c=min(texture(tPic,vT+o*uPx).rgb,vec3(6.));float m=max(c.r,max(c.g,c.b));return c*smoothstep(.62,1.5,m);}
+ vec3 g(vec2 o){vec3 c=min(texture(tPic,vT+o*uPx).rgb,vec3(6.));float m=max(c.r,max(c.g,c.b));return c*smoothstep(.80,1.9,m);}
  void main(){colour=vec4((g(vec2(-1.,-1.))+g(vec2(1.,-1.))+g(vec2(-1.,1.))+g(vec2(1.,1.)))*.25,1.);}`;
  const downF=`#version 300 es
  precision highp float;uniform sampler2D tPic;uniform vec2 uPx;in vec2 vT;layout(location=0) out vec4 colour;

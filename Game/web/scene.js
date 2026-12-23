@@ -66,7 +66,7 @@
    const o=this.prepare(),W=this.width,H=this.height;
    this.units.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)});
    gl.bindFramebuffer(gl.FRAMEBUFFER,this.soft);gl.viewport(0,0,W,H);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);
-   gl.clearColor(.02,.03,.12,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   gl.clearColor(...[[.036,.41,.83],[.04,.52,.81],[.83,.34,.48]][C.world(min(C.END-1,this.frame.way+COUNT*C.STEP-20))],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    this.solid(g);this.clear_(g);
    gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);
    // from the soft sheet to a flat one, then the glow, then the glass
@@ -115,7 +115,7 @@
    // the rings with the bulbs, and the great rings between the worlds
    u=this.use('ring');
    for(const r of C.rings){if(r.s<f.cs-.5||!this.sees(r.s))continue;const o=this.at(r.s),big=o.drum>7;gl.uniform4f(u.uPlace,r.s,o.drum+.10,0,0);gl.uniform2f(u.uSize,big?.95:.78,.85);
-     const n=big?40:r.world===1?26:28,space=TAU*(o.drum-.3)/n;gl.uniform4f(u.uRing,n,space*2/(big?.95:.78),r.world===1?.75:1,r.s*.13);gl.uniform3f(u.uTint,...[[.20,.13,.34],[.015,.10,.21],[.34,.10,.30]][r.world]);gl.uniform3f(u.uTube,...[[.10,.85,1.3],[.15,.75,1.2],[1.3,.45,.75]][r.world]);this.ring.draw()}
+     const n=big?40:r.world===1?26:28,space=TAU*(o.drum-.3)/n;gl.uniform4f(u.uRing,n,space*2/(big?.95:.78),r.world===1?.75:1,r.s*.13);gl.uniform3f(u.uTint,...[[.185,.135,.235],[.015,.10,.21],[.34,.10,.30]][r.world]);gl.uniform3f(u.uTube,...[[.10,.85,1.3],[.15,.75,1.2],[1.3,.45,.75]][r.world]);this.ring.draw()}
    C.gates.forEach((s,k)=>{if(s<f.cs-1||!this.sees(s)||k>1)return;const o=this.at(s);gl.uniform4f(u.uPlace,s,o.drum+.12,0,0);gl.uniform2f(u.uSize,1.25,2.2);const n=34;gl.uniform4f(u.uRing,n,TAU*(o.drum-.5)/n*2/1.25,3.2,0);gl.uniform3f(u.uTint,...[[.03,.16,.42],[.55,.26,.10]][k]);gl.uniform3f(u.uTube,...[[.10,.95,1.9],[2.0,1.05,.35]][k]);this.ring.draw()});
    u=this.use('rail');gl.uniform2f(u.uRows,...rows);this.rail.draw();
    u=this.use('water');gl.uniform2f(u.uRows,...rows);gl.uniform1f(u.uFlow,flow);gl.uniform4f(u.uSeat,g.x,g.s+.02+.10*g.h,g.h,1-.55*smooth(0,3,g.h));this.water.draw();
@@ -134,7 +134,7 @@
    const L=LIGHT.map(l=>l),tone=(s,k)=>L[C.world(s)][k];
    // foam clouds along both edges
    for(const d of this.deco.clouds){
-     if(!this.sees(d.s,-.2)||d.s>f.cs+62)continue;const o=this.at(d.s),z=d.s-f.cs,pic='cloud'+d.k,[,,w,h]=B.PIC[pic],W=1.25*d.big,x=d.side*(o.half+.02+d.out),q=this.on(o,x,.06+.16*d.big+C.swell(x,d.s,time)),t=tone(d.s,'foam'),a=smooth(.6,2.2,z)*(1-smooth(44,62,z));
+     if(!this.sees(d.s,-.2)||d.s>f.cs+62)continue;const o=this.at(d.s),z=d.s-f.cs,pic='cloud'+d.k,[,,w,h]=B.PIC[pic],W=.95*d.big,x=d.side*(o.half+.02+d.out),q=this.on(o,x,.06+.16*d.big+C.swell(x,d.s,time)),t=tone(d.s,'foam'),a=smooth(.6,2.2,z)*(1-smooth(44,62,z));
      this.card(pic,q,(d.flip?-1:1)*W,W*h/w,0,t[0],t[1],t[2],a);
    }
    // laundry, stars that hang in the air
@@ -160,10 +160,10 @@
    const jetEnd=this.ribbon.k;
    // his way through the water: the rainbow, white foam on both sides
    const seat=this.at(g.s),tr=g.trail,pts=[],across=[],flow=time*3.2;
-   if(g.h<.1){pts.push([this.on(seat,g.x,.030+C.swell(g.x,g.s,time)),.36,g.s-flow,1]);across.push(seat.r)}
+   if(g.h<.1){pts.push([this.on(seat,g.x,.030+C.swell(g.x,g.s,time)),.40,g.s-flow,1]);across.push(seat.r)}
    for(let i=tr.length-3;i>=0;i-=3){
      const s=tr[i],x=tr[i+1],on=tr[i+2],d=g.s-s;if(d<.05)continue;if(d>AWAY+1.2||s<f.way+.6)break;const o=this.at(s);
-     pts.push([this.on(o,x,.03+C.swell(x,s,time)),.36+.27*d,s-flow,on*(1-.25*smooth(2,6,d))]);across.push(o.r);
+     pts.push([this.on(o,x,.03+C.swell(x,s,time)),.40+.40*d,s-flow,on*(1-.25*smooth(2,6,d))]);across.push(o.r);
    }
    this.strip(pts,1,[1,1,1],across,8);const wakeEnd=this.ribbon.k;
    // light falls through the holes of the blue world

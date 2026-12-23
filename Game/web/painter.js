@@ -6,7 +6,7 @@
  const LAUNDRY={yellow168:[4,4,300,248],yellow184:[310,4,300,256],pink232:[616,4,300,214],blue:[4,266,300,248],lilac:[310,266,300,248],mint:[616,266,290,248],rose:[4,520,290,248],sockp:[300,520,119,230],sockb:[425,520,137,230],
    socko:[568,520,158,210],sockr:[732,520,200,160],sockd:[4,774,190,156],stary:[200,774,169,170],starp:[375,774,160,152]};
  const SPRAY={glow:[0,0,128,128],spark:[132,0,128,128],bubble:[264,0,128,128],drop:[396,0,64,64],ripple:[464,0,128,128],mist:[596,0,128,128],star:[728,0,128,128],line:[860,0,128,32],shade:[860,40,128,88],
-   cloud0:[4,136,177,150],cloud1:[300,136,230,140],cloud2:[560,136,283,150],cloud3:[4,296,218,120],crown0:[4,440,330,278],crown1:[340,440,330,278],crown2:[676,440,330,278],crown3:[4,724,330,278]};
+   cloud0:[4,136,220,130],cloud1:[232,136,220,130],cloud2:[460,136,220,130],cloud3:[688,136,220,130],cloud4:[4,274,220,130],cloud5:[232,274,220,130],crown0:[4,440,330,278],crown1:[340,440,330,278],crown2:[676,440,330,278],crown3:[4,724,330,278]};
  const PIC={};for(const k in LAUNDRY)PIC[k]=LAUNDRY[k];for(const k in SPRAY){const [x,y,w,h]=SPRAY[k];PIC[k]=[x+1024,y,w,h]}
  const COUNT=400,BACK=9;                   // the chip knows so many half metres of river at a time, and so many metres of them lie behind the lens
  const LENS=.80,SEAT=.73,AWAY=4.30,OVER=2.36,TALL=1.52;   // lens (heights of the screen), where he sits on the screen, how far the lens is behind and above him, height of his picture in metres
@@ -46,7 +46,7 @@
  }
  // a steel ladle: water comes over its lip. x: towards the river, y: up, z: along
  function ladleMesh(){
-   const L=1.0,W=.56,D=.50,o=[];
+   const L=1.0,W=.58,D=.66,o=[];
    const body=grid(36,10,(a,b)=>{const f=a*TAU,g=b*PI/2,c=cos(g),d=sin(g),tip=1+.16*max(0,cos(f));return [cos(f)*L*c*tip,-d*D+.10*cos(f)*c,sin(f)*W*c,cos(f)*c/L,-d/D,sin(f)*c/W,a,b*.5]});body.size=8;o.push(body);
    const lip=grid(36,6,(a,b)=>{const f=a*TAU,g=b*TAU,r=.055,tip=1+.16*max(0,cos(f));return [cos(f)*(L*tip+r*cos(g)),.10*cos(f)+r*sin(g),sin(f)*(W+r*cos(g)),cos(f)*cos(g),sin(g),sin(f)*cos(g),a,.6]});lip.size=8;o.push(lip);
    const water=grid(24,3,(a,b)=>{const f=a*TAU,tip=1+.16*max(0,cos(f));return [cos(f)*L*tip*b*.97,.10*cos(f)*b-.05,sin(f)*W*b*.97,0,1,0,a,2+b]});water.size=8;o.push(water);
@@ -177,7 +177,7 @@
        const w=C.world(s),k=r(),kind=w===0?(k<.55?pick(socks):k<.86?pick(['stary','starp']):pick(towels)):w===1?(k<.62?pick(towels):pick(socks)):(k<.45?pick(towels):k<.8?pick(socks):pick(['stary','starp']));
        d.float.push({s,kind,f:.12+.76*r(),deep:.62+.22*r(),big:(towels.includes(kind)?1.35:kind[0]==='s'&&kind[1]==='t'?.78:.95)*(.85+.4*r()),t:r()*TAU,turn:(r()-.5)*1.1,w,q:r()});
      }
-     for(let s=-8;s<C.END;s+=1.05+1.1*r())for(const side of [-1,1])if(r()<.80)d.clouds.push({s:s+r(),side,k:floor(r()*4),big:.55+.75*r()*r(),out:(r()-.5)*.35,flip:r()<.5});
+     for(let s=-8;s<C.END;s+=.42+.5*r())for(const side of [-1,1])if(r()<.72)d.clouds.push({s:s+r(),side,k:floor(r()*6),big:.60+.70*r()*r(),out:(r()-.5)*.35,flip:r()<.5});
      for(let s=a2+58;s<a3-20;s+=19+6*r())d.paddles.push({s:tight(s,1.9)?s+3.4:s,f:pick([.09,.41,.13,.37])});
    }
 
