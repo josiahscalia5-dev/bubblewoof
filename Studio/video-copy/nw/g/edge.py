@@ -24,9 +24,13 @@ def put(P,E):
     """film picture P into the wide picture E, with a soft edge"""
     I=cv2.copyMakeBorder(P,OY,OY,OX,OX,cv2.BORDER_REPLICATE)[:CH] if False else np.pad(P,((OY,CH-OY-H),(OX,CW-OX-W),(0,0)),mode="edge"); return E+(I-E)*inside
 def carry(E,F): return cv2.remap(E,GX+OX+F[...,0],GY+OY+F[...,1],cv2.INTER_LANCZOS4,borderMode=cv2.BORDER_REPLICATE)
-def low1(E,P):
-    """World 1 below and beside the picture: its slow water does not get there by itself, so the lowest strip comes once more, larger: all stripes run on along their own lines"""
-    s=.80; S=cv2.remap(P,(VP1[0]+(GX-VP1[0])*s).astype(np.float32),(VP1[1]+(GY-VP1[1])*s).astype(np.float32),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT_101); side=np.maximum(smooth((GX-W+2)/18),smooth((-GX+2)/18))*smooth((GY-560)/60); return lerp(E,S,np.maximum(smooth((GY-838)/30),side)[...,None])
+def larger(P,vp,s): return cv2.remap(P,(vp[0]+(GX-vp[0])*s).astype(np.float32),(vp[1]+(GY-vp[1])*s).astype(np.float32),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT_101)      # the picture once more, larger: every line and ring runs on along its own way
+def drawn(E,F):
+    """drawn out along the movement, one step long: no trace of the single pictures is left"""
+    o=0
+    for j in range(6): u=(j-2.5)/6; o=o+cv2.remap(E,GX+OX+F[...,0]*u,GY+OY+F[...,1]*u,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+    return o/6
+VPX=np.array([354.,283.]) if A<184 else np.array([193.2,300.1])
 if __name__=="__main__":
     from concurrent.futures import ThreadPoolExecutor
     for d in("xc","xcc"): os.makedirs(d,exist_ok=True)
@@ -34,17 +38,20 @@ if __name__=="__main__":
     else:
         with ThreadPoolExecutor(int(os.environ.get("P","2"))) as ex: Fb=list(ex.map(lambda n:flow(n-1,n),range(A+1,B))); Ff=list(ex.map(lambda n:flow(n+1,n),range(A,B-1))) if A>=184 else list(Fb)
         sm=lambda L:[sum(L[min(max(i+j,0),len(L)-1)]*w for j,w in((-2,.12),(-1,.23),(0,.30),(1,.23),(2,.12))) for i in range(len(L))]; Fb,Ff=sm(Fb),sm(Ff); np.savez(f"g/edge_{A}.npz",b=np.stack(Fb).astype(np.float32),f=np.stack(Ff).astype(np.float32))
-    E0=cv2.imread(f"x0/{A:03d}.png").astype(np.float32); N=B-A; C=lambda n:cv2.imread(f"cc/{n:03d}.png").astype(np.float32); fw=[]; e=(put(C(A),E0),put(base(A),E0))
-    fw.append(e)
-    for n in range(A+1,B): F=full(Fb[n-A-1]); e=(put(C(n),carry(e[0],F)),put(base(n),carry(e[1],F))); fw.append(tuple(np.clip(v,0,255).astype(np.uint8) for v in e))
-    if A>=184:                                                       # the turning drum: on some sides things come in from outside; there the pictures after it know better
-        e=fw[-1]; e=tuple(v.astype(np.float32) for v in e); bw=[e]
-        for n in range(B-2,A-1,-1): F=full(Ff[n-A]); e=(put(C(n),carry(e[0],F)),put(base(n),carry(e[1],F))); bw.append(tuple(np.clip(v,0,255).astype(np.uint8) for v in e))
-        bw=bw[::-1]
-    qx,qy=GX-np.clip(GX,0,W-1),GY-np.clip(GY,0,H-1); ql=np.hypot(qx,qy)+1e-3
+    N=B-A; C=lambda n:cv2.imread(f"cc/{n:03d}.png").astype(np.float32); u8=lambda v:np.clip(v,0,255).round().astype(np.uint8); I1=inside[...,0]
+    def run(ns,Fl,first):
+        """from picture to picture: what lies outside is carried along; last layer: is it really known (1) or has nothing from the film ever been there (0)"""
+        E0=cv2.imread(first).astype(np.float32); e=[put(C(ns[0]),E0),put(base(ns[0]),E0),np.ones((CH,CW),np.float32)]; o=[tuple(u8(v) for v in e[:2])+(u8(e[2]*255),)]
+        for n in ns[1:]:
+            F=full(Fl(n)); k=cv2.remap(e[2],GX+OX+F[...,0],GY+OY+F[...,1],cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT); e=[put(C(n),carry(e[0],F)),put(base(n),carry(e[1],F)),np.maximum(np.minimum(k,1),I1)]; o.append((u8(e[0]),u8(e[1]),u8(e[2]*255)))
+        return o
+    fw=run(list(range(A,B)),lambda n:Fb[n-A-1],f"x0/{A:03d}.png"); two=A>=184
+    if two: bw=run(list(range(B-1,A-1,-1)),lambda n:Ff[n-A],f"x0/{B-1:03d}.png")[::-1]      # the turning drum: on some sides things come in from outside; there the pictures after it know better
+    qx,qy=GX-np.clip(GX,0,W-1),GY-np.clip(GY,0,H-1); ql=np.hypot(qx,qy)+1e-3; far=cv2.GaussianBlur((I1<=0).astype(np.float32),(0,0),14)
     for n in range(A,B):
-        o=[v.astype(np.float32) for v in fw[n-A]]
-        if A>=184 and 0<n-A<N-1:
-            F=full(Fb[n-A-1]); go=-(F[...,0]*qx+F[...,1]*qy)/ql; go=cv2.GaussianBlur(np.where(inside[...,0]>0,0,go),(0,0),14)/np.maximum(cv2.GaussianBlur((inside[...,0]<=0).astype(np.float32),(0,0),14),.05); w=smooth((go+1.0)/3.0)[...,None].astype(np.float32); o=[lerp(b.astype(np.float32),a,w) for a,b in zip(o,bw[n-A])]
-        if n<=42: o=[low1(o[0],C(n)),low1(o[1],base(n))]
-        for d,v in zip(("xcc","xc"),o): cv2.imwrite(f"{d}/{n:03d}.png",v.clip(0,255).round().astype(np.uint8),[cv2.IMWRITE_PNG_COMPRESSION,1])
+        i=n-A; F=full(Fb[max(i-1,0)]); f=[v.astype(np.float32) for v in fw[i]]; kf=cv2.GaussianBlur(smooth((f[2]/255-.5)/.5),(0,0),5)
+        if two:
+            b=[v.astype(np.float32) for v in bw[i]]; kb=cv2.GaussianBlur(smooth((b[2]/255-.5)/.5),(0,0),5); go=-(F[...,0]*qx+F[...,1]*qy)/ql; go=cv2.GaussianBlur(np.where(I1>0,0,go),(0,0),14)/np.maximum(far,.05); w=smooth((go+1.0)/3.0); w=np.where(kf+kb>.02,w*kf/np.maximum(w*kf+(1-w)*kb,1e-3),w); w=cv2.GaussianBlur(w.astype(np.float32),(0,0),3)[...,None]; o=[lerp(q,p,w) for p,q in zip(f[:2],b[:2])]; kn=np.maximum(kf*w[...,0],kb*(1-w[...,0]))
+        else: o=f[:2]; kn=kf
+        for d,v,P in(("xcc",o[0],C(n)),("xc",o[1],base(n))):
+            v=lerp(drawn(v,F),v,np.maximum(inside,1-smooth((np.hypot(F[...,0],F[...,1])-3)/4)[...,None])); v=lerp(larger(P,VPX,.74),v,np.maximum(np.clip(kn,0,1)[...,None],inside)); cv2.imwrite(f"{d}/{n:03d}.png",u8(v),[cv2.IMWRITE_PNG_COMPRESSION,1])

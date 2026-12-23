@@ -9,7 +9,7 @@ def outpaint(P):
     E=np.zeros((CH,CW,3),np.float32); E[OY:OY+848,OX:OX+480]=P; M=np.ones((CH,CW),np.uint8); M[OY+3:OY+845,OX+3:OX+477]=0; a=lm(E[:576],M[:576]); b=lm(E[CH-576:],M[CH-576:]); F=np.zeros_like(E); F[:576]=a; F[CH-576:]=b; h=np.clip((np.arange(CH)-(CH-576))/(576*2-CH),0,1)[:,None,None]; F[CH-576:576]=(a[CH-576:]*(1-h[CH-576:576])+b[:576-(CH-576)]*h[CH-576:576]); w=cv2.GaussianBlur(M.astype(np.float32),(0,0),1.2)[...,None]; return lerp(E,F,w)
 if __name__=="__main__":
     os.makedirs("x0",exist_ok=True); o=[]
-    for n in(0,78,184): P=cv2.imread(f"cc/{n:03d}.png") if os.path.exists(f"cc/{n:03d}.png") else cv2.imread(f"lm/{n:03d}.png"); Q=outpaint(P.astype(np.float32)); cv2.imwrite(f"x0/{n:03d}.png",Q.clip(0,255).round().astype(np.uint8)); o.append(Q)
+    for n in(20,78,184,360): P=cv2.imread(f"cc/{n:03d}.png") if os.path.exists(f"cc/{n:03d}.png") else cv2.imread(f"lm/{n:03d}.png"); Q=outpaint(P.astype(np.float32)); cv2.imwrite(f"x0/{n:03d}.png",Q.clip(0,255).round().astype(np.uint8)); o.append(Q)
     V=np.hstack(o).clip(0,255).astype(np.uint8).copy()
-    for i in range(3): cv2.rectangle(V,(i*576+OX,OY),(i*576+OX+480,OY+848),(255,255,255),1)
+    for i in range(4): cv2.rectangle(V,(i*576+OX,OY),(i*576+OX+480,OY+848),(255,255,255),1)
     cv2.imwrite("g/x0.jpg",V,[1,88])
