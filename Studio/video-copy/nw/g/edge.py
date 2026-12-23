@@ -19,7 +19,7 @@ def flow(a,b):
 def up(F): return cv2.resize(F,(F.shape[1]*NS,F.shape[0]*NS),interpolation=cv2.INTER_LINEAR)
 def full(F):
     M=np.float32([[1/NS,0,OX/NS],[0,1/NS,OY/NS]]); return cv2.remap(F,(GX+OX)/NS,(GY+OY)/NS,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
-inside=np.clip(np.minimum(np.minimum(GX-1,W-2-GX),np.minimum(GY-1,H-2-GY))/5,0,1)[...,None].astype(np.float32)
+_fs=5+27*smooth((GY-540)/70); inside=np.minimum(np.minimum(smooth((GX-1)/_fs),smooth((W-2-GX)/_fs)),np.minimum(smooth((GY-1)/5),smooth((H-2-GY)/46)))[...,None].astype(np.float32)      # running water changes over softly, walls quickly
 def put(P,E):
     """film picture P into the wide picture E, with a soft edge"""
     I=cv2.copyMakeBorder(P,OY,OY,OX,OX,cv2.BORDER_REPLICATE)[:CH] if False else np.pad(P,((OY,CH-OY-H),(OX,CW-OX-W),(0,0)),mode="edge"); return E+(I-E)*inside
@@ -30,8 +30,10 @@ def low1(E,P):
 if __name__=="__main__":
     from concurrent.futures import ThreadPoolExecutor
     for d in("xc","xcc"): os.makedirs(d,exist_ok=True)
-    with ThreadPoolExecutor(int(os.environ.get("P","2"))) as ex: Fb=list(ex.map(lambda n:flow(n-1,n),range(A+1,B))); Ff=list(ex.map(lambda n:flow(n+1,n),range(A,B-1))) if A>=184 else list(Fb)
-    sm=lambda L:[sum(L[min(max(i+j,0),len(L)-1)]*w for j,w in((-2,.12),(-1,.23),(0,.30),(1,.23),(2,.12))) for i in range(len(L))]; Fb,Ff=sm(Fb),sm(Ff); np.savez(f"g/edge_{A}.npz",b=np.stack(Fb).astype(np.float32),f=np.stack(Ff).astype(np.float32))
+    if os.path.exists(f"g/edge_{A}.npz") and os.environ.get("AGAIN"): q=np.load(f"g/edge_{A}.npz"); Fb,Ff=list(q["b"]),list(q["f"])
+    else:
+        with ThreadPoolExecutor(int(os.environ.get("P","2"))) as ex: Fb=list(ex.map(lambda n:flow(n-1,n),range(A+1,B))); Ff=list(ex.map(lambda n:flow(n+1,n),range(A,B-1))) if A>=184 else list(Fb)
+        sm=lambda L:[sum(L[min(max(i+j,0),len(L)-1)]*w for j,w in((-2,.12),(-1,.23),(0,.30),(1,.23),(2,.12))) for i in range(len(L))]; Fb,Ff=sm(Fb),sm(Ff); np.savez(f"g/edge_{A}.npz",b=np.stack(Fb).astype(np.float32),f=np.stack(Ff).astype(np.float32))
     E0=cv2.imread(f"x0/{A:03d}.png").astype(np.float32); N=B-A; C=lambda n:cv2.imread(f"cc/{n:03d}.png").astype(np.float32); fw=[]; e=(put(C(A),E0),put(base(A),E0))
     fw.append(e)
     for n in range(A+1,B): F=full(Fb[n-A-1]); e=(put(C(n),carry(e[0],F)),put(base(n),carry(e[1],F))); fw.append(tuple(np.clip(v,0,255).astype(np.uint8) for v in e))
