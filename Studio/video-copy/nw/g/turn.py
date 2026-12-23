@@ -7,7 +7,7 @@ exec(_c)
 from tway import s,old,N0,N9,N1
 from morph import morph
 sys.path.insert(0,SC+"nw"); _d=os.getcwd(); os.chdir(SC+"nw"); import geo; os.chdir(_d)
-CUTX=360.; VP=np.array([331.,265.]); V1=72e-6; LIFE=7; FAR=.75                  # film px at which the new world begins in picture 184; its heading point; its speed; so many pictures before the rest its water begins to run; FAR: it is farther away than the wall, so it goes past more slowly
+CUTX=360.; VP=np.array([331.,265.]); V1=72e-6; LIFE=6; FAR=.75                  # film px at which the new world begins in picture 184; its heading point; its speed; so many pictures before the rest its water begins to run; FAR: it is farther away than the wall, so it goes past more slowly
 A=np.load(T+"arch.npz"); AL,AR=[np.interp(yy[:,0],A["y"],A[k])[:,None].astype(np.float32) for k in("left","right")]; ARCH=cv2.imread(T+"arch.png",-1).astype(np.float32)/255; ARCH[...,:3]*=ARCH[...,3:]
 GLOW=cv2.GaussianBlur(ARCH[...,:3]*(ss(.75,.98,ARCH[...,:3].min(2))[...,None]),(0,0),26)*3.2
 F184=rd("ext/184.png")
@@ -52,7 +52,9 @@ def blurx(P,w):
 def newworld(n,wave):
     """the new world in picture n: swung aside by s, a little further back as long as the ride has not begun"""
     X=xx-FAR*s(n)*LAW; Y=yy; u=max(0,N9-n); k=-1.25*u*(1-u/(2*LIFE)) if u<LIFE else -1.25*LIFE/2; D=V1*k; P=CLEAN*(1-wave[...,None])+NOHIM*wave[...,None]
-    dx,dy=X-VP[0],Y-VP[1]; g=1/np.maximum(1+D*geo.z1(dx,dy),.5); X=VP[0]+dx*g; Y=VP[1]+dy*g; X=np.where(X<-20,-20+(-20-X)*.6,X); return at(P,X,Y)
+    dx,dy=X-VP[0],Y-VP[1]; g=1/np.maximum(1+D*geo.z1(dx,dy),.5); X=VP[0]+dx*g; Y=VP[1]+dy*g; X=np.where(X<-20,-20+(-20-X)*.6,X); far=at(P,X,np.where(Y<-98,-196-Y,Y))
+    if n>=N9: return far
+    a=ss(200.2,205.6,n)*(1-ss(955,1008,Y)); a=np.maximum(a,1-ss(455,545,yy))[...,None]; q=max(n,184); B=cv2.resize(rd(T+f"near/{q}.png"),(864,1680),interpolation=cv2.INTER_CUBIC); w=np.clip((1272-np.arange(1272))/10.,0,1)[:,None,None]; B[156:1428]=B[156:1428]*(1-w)+rd(T+f"up/{q}.png")*w; x=xx-FAR*s(n)*LAW; return far*a+at(B,np.where(x<-44,-88-x,np.where(x>524,1048-x,x)),yy)*(1-a)          # near him: the film's own flowing water
 def line(n): return -188+528/408.*s(n)                                # left edge of the doorway (film px); it is nearer than the world behind it, so it goes past faster
 def shot(n):
     if n>=N9:
@@ -63,7 +65,7 @@ def shot(n):
     # where the new world is seen: through the doorway; its water comes out of it to him and spreads round him
     c=line(n)-80; mid=(AL+AR)/2+c; foot=float(np.interp(415,yy[:,0],mid[:,0])); w1=noi(2,xx*1.1+n*3,yy*1.3)*1.0+noi(1,xx*1.6,yy*1.5+n*4)*.6
     xb=np.where(yy<415,mid,foot+(XN-foot)*np.clip((yy-415)/(640-415),0,1)); soft=np.where(yy<405,2.,2+np.clip(yy-405,0,200)*.30); m1=ss(-soft,soft,xx-xb+w1*soft*.5)
-    yl=430+620*max(0.,(n-183)/19.)**1.15; m1=m1*(1-ss(yl-60,yl+60,yy+w1*16)); rad=-70+520*max(0.,n-185)/18.; r=np.sqrt(((xx-XN)/1.25)**2+((yy-636)*np.where(yy>636,.62,1.))**2); m2=(1-ss(rad-75,rad+75,r+w1*18))*ss(400,470,yy); m=1-(1-m1)*(1-m2); m=np.maximum(m,ss(201,205,n))[...,None]
+    yl=440+600*max(0.,(n-184)/6.)**1.2; m1=m1*(1-ss(yl-60,yl+60,yy+w1*16)); rad=-70+520*max(0.,n-185)/18.; r=np.sqrt(((xx-XN)/1.25)**2+((yy-636)*np.where(yy>636,.62,1.))**2); m2=(1-ss(rad-75,rad+75,r+w1*18))*ss(400,470,yy); m=1-(1-m1)*(1-m2); m=np.maximum(m,ss(201,205,n))[...,None]
     wv=(1-ss(-90+430*ss(193,205,n)-70,-90+430*ss(193,205,n)+70,np.hypot(xx-XN,(yy-600)*1.1))) if n>193 else np.zeros_like(xx); E=blurx(newworld(n,wv.astype(np.float32)),v); O=B*(1-m)+E*m
     G=blurx(at(ARCH,xx-c,yy,b=cv2.BORDER_CONSTANT),v*1.25); gl=at(GLOW,xx-c,yy,b=cv2.BORDER_CONSTANT)*(1-ss(380,470,yy))[...,None]; O=O*(1-G[...,3:])+G[...,:3]; O=1-(1-O.clip(0,1))*(1-(gl*.55).clip(0,1))
     F=him2(n); e=float(ss(198.6,205.2,n)); O=ground2(O,F,n)

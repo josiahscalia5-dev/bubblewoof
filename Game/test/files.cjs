@@ -6,7 +6,7 @@ const scripts=[...page.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1
 assert.deepEqual([...scripts].sort(),fs.readdirSync(web).filter(f=>f.endsWith('.js')).sort(),'The page loads exactly the scripts that are there');
 const code=scripts.map(read).join('\n');for(const f of scripts)new Function(read(f));                       // each can be read
 const rooms=[...page.matchAll(/class="room" data-file="(\w+)"/g)].map(m=>m[1]+'.mp4'),films=code.match(/REEL=\[([^\]]+)\]/)[1].match(/\w+/g).map(n=>n+'.mp4');
-assert.deepEqual(rooms,['tunnel.mp4','tube.mp4']);assert.deepEqual(films,['landing.mp4','whirlpool.mp4','turn.mp4']);
+assert.deepEqual(rooms,['ride.mp4']);assert.deepEqual(films,['landing.mp4','whirlpool.mp4','turn.mp4']);
 const pictures=code.match(/names=\[([^\]]+)\]/)[1].match(/[\w.]+/g),font=['nunito.ttf'];
 const wanted=[...rooms,...films,...pictures,...font],there=fs.readdirSync(web+'/art');
 for(const f of wanted)assert(there.includes(f),f+' is missing');

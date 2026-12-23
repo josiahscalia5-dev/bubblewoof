@@ -1,5 +1,5 @@
 // Plays the game's rules without a browser: node Game/test/ride.cjs. No packages needed.
-// The numbers of both rooms come from the two room files themselves.
+// The numbers of the ride come from the ride's own file.
 'use strict';
 const path=require('node:path'),vm=require('node:vm'),fs=require('node:fs');
 const assert=require('node:assert/strict');
@@ -30,7 +30,7 @@ class Tape{
   }
 }
 async function journey(delay){
-  const films=['tunnel.mp4','tube.mp4'].map(name=>{
+  const films=['ride.mp4'].map(name=>{
     const info=numbers(name),f=new Film(new Tape(info.frames/info.fps,delay),name);
     f.read=async()=>{f.info=info};return f;
   });
@@ -39,20 +39,39 @@ async function journey(delay){
 const list=async()=>(await journey()).list('buttons',([t,x,high],r)=>({t:r.from+t,x,high}));
 
 async function testRooms(){
-  const trip=await journey(),[a,b]=trip.films;
-  assert.equal(a.from,0);assert.equal(b.from,a.info.next/a.info.fps);
-  assert(a.info.next<a.info.frames,'Room 1 still shows pictures while Room 2 takes over');
-  const g=new FilmRide(null,trip);
-  assert(g.limit>g.end+3,'The clock gives enough time for both rooms');
-  for(const key of ['buttons','giants','rings']){
+  const trip=await journey(),f=trip.films[0],fps=f.info.fps,g=new FilmRide(null,trip);
+  assert.equal(trip.films.length,1);assert.equal(f.from,0);
+  assert(g.limit>g.end+3,'The clock gives enough time for the whole ride');
+  for(const key of ['buttons','giants','magic']){
     assert(g[key].length>0);
     g[key].forEach((q,i)=>assert(q.t>0&&q.t<g.end&&(!i||q.t>g[key][i-1].t),key+' in order'));
   }
-  // There is always something to do: left, right and up high, in both rooms.
-  let gap=0,last=0;for(const q of [...g.buttons,...g.giants,...g.rings].map(q=>q.t).sort((x,y)=>x-y)){gap=Math.max(gap,q-last);last=q}
-  assert(gap<1.8,'Longest wait '+gap);
-  for(const f of trip.films){const l=g.buttons.filter(q=>q.room===f);assert(l.some(q=>q.x<0)&&l.some(q=>q.x>0)&&l.some(q=>q.high))}
-  console.log('Rooms',trip.films.map(f=>(f.frames/f.info.fps).toFixed(2)+' s'),'clock',g.limit,'s,',g.buttons.length,'small and',g.giants.length,'big buttons,',g.rings.length,'rings, longest wait',gap.toFixed(2),'s');
+  // Three worlds: rainbow, blue, purple. In each there are coins on the left, on the right and up high, and never a long wait.
+  // Only the smash through the golden swirl belongs to the film: there he is held in the middle, and no coin lies there.
+  const [smash,door]=g.holds;let gap=0,last=0;
+  assert.equal(g.holds.length,2);assert(smash.t<g.giants[0].t&&g.giants[0].t<smash.until,'The big coins of the film come in the smash');
+  assert(g.buttons.every(b=>b.t<smash.t-.2||b.t>smash.until),'No coin during the smash');assert(g.buttons.every(b=>b.t<door.by),'No coin in the last door');
+  for(const q of [...g.buttons,...g.giants].map(q=>q.t).sort((x,y)=>x-y)){if(!(last<smash.until&&q>smash.until))gap=Math.max(gap,q-last);last=q}
+  assert(gap<1.8,'Longest wait '+gap);assert(smash.until-g.giants[0].t<2.6,'The smash is not long');
+  for(const [name,from,to] of [['rainbow',0,127],['blue',127,255],['purple',308,563]]){
+    const l=g.buttons.filter(q=>q.t*fps>=from&&q.t*fps<to);assert(l.some(q=>q.x<0)&&l.some(q=>q.x>0)&&l.some(q=>q.high),'Left, right and up high in the '+name+' world');
+  }
+  // The coins lie on their way long before he comes, and they come nearer all the time.
+  for(const b of g.buttons){
+    const [first,way]=b.way,n=way.length/5,near=[...Array(n)].map((_,i)=>way[i*5+2]),seen=b.t*fps-first,new_=first<1||Math.abs(first-300)<1;   // 0 and 300: a world begins
+    assert(seen>59.9||new_&&seen>(Math.abs(b.x)>50?28:17),'A coin is seen two seconds before he reaches it, or as soon as a world begins');
+    assert(near.every((v,i)=>!i||v>=near[i-1]),'It only comes nearer');
+  }
+  console.log('Ride',(f.frames/fps).toFixed(2),'s, clock',g.limit,'s,',g.buttons.length,'coins and',g.giants.reduce((s,q)=>s+q.worth,0),'more in the smash, longest wait',gap.toFixed(2),'s');
+}
+async function testHold(){
+  // In the smash the film shows what he does: he comes back to the middle softly, cannot be steered or jump, and is free again right after it.
+  const g=new FilmRide(null,await journey()),[smash]=g.holds,at=t=>{g.t=t;for(let i=0;i<24;i++){g.steer(.5);g.move(1/120)}};
+  at(smash.t-.5);assert(g.x>60);assert.equal(g.free,1);
+  at((smash.t+smash.by)/2);assert(g.x>5&&g.x<=80*g.free+.001,'On his way to the middle');
+  at(smash.by);assert(Math.abs(g.x)<.01,'He sits in the middle');g.leap();assert.equal(g.air,-1,'No jump in the smash');
+  at(smash.until-.05);assert(Math.abs(g.x)<.01);at(smash.until+.01);assert(g.x>5,'Free again at once');g.leap();assert.equal(g.air,0);
+  console.log('Smash: he is held in the middle and free again right after it.');
 }
 async function testGestures(){
   const g=new FilmRide(null,await journey()),p=new Drag(g),run=s=>{for(let i=0;i<s*120;i++)g.move(1/120)};
@@ -69,7 +88,7 @@ async function testGestures(){
 async function ride(hz,{play=true,delay=.05,hang=0}={}){
   const trip=await journey(delay),marks=[],g=new FilmRide((name,n)=>marks.push([name,n]),trip),dt=1/hz;
   BW.waits.on=[.22];                                         // a new phone: the game does not know it yet
-  trip.play(true);let old=0,step=0,changes=0,was=0,both=0,n=0;const jumps=new Set();
+  trip.play(true);let old=0,step=0,changes=0,was=0,n=0;const jumps=new Set();
   while(g.status==='riding'&&n++<hz*60){
     now+=dt*1000;await null;                                // let the players answer
     const stuck=hang&&g.t>5&&g.t<5.02&&hang-->0;            // the phone is busy: nothing moves
@@ -78,8 +97,6 @@ async function ride(hz,{play=true,delay=.05,hang=0}={}){
     trip.step(dt);g.step(dt);
     assert(g.t>=old,'The clock never runs back');if(!stuck)step=Math.max(step,g.t-old);old=g.t;
     if(trip.at!==was){changes++;was=trip.at}
-    const loud=trip.films.reduce((s,f)=>s+(f.v.paused?0:f.v.volume),0);
-    if(trip.past){both+=dt;assert(Math.abs(loud-1)<.001,'Sound goes over evenly')}
     if(play){
       const q=g.buttons.find(b=>!b.taken&&!b.gone&&b.t>g.t-.03);
       if(q&&q.t-g.t<.42)g.steer((q.x*.62-g.target)/80*1.72);       // those up high hang in the middle
@@ -87,12 +104,11 @@ async function ride(hz,{play=true,delay=.05,hang=0}={}){
     }
     assert(Math.abs(g.x)<=80.001);
   }
-  assert.equal(g.status,'home');assert.equal(changes,1);assert(step<dt+.05,'Largest step '+step);assert(both<.25);
+  assert.equal(g.status,'home');assert.equal(changes,0);assert(step<dt+.05,'Largest step '+step);
   const small=g.buttons.filter(b=>b.taken).length;
   assert.equal(g.score,small+g.giants.reduce((s,b)=>s+b.worth,0));
-  assert.equal(marks.filter(m=>m[0]==='splash').length>=g.rings.length,true);
   if(play)assert.equal(small,g.buttons.length,'Every button can be reached');
-  console.log(hz+' Hz,',play?'steering':'hands off','- score',g.score,'('+small+' of '+g.buttons.length+' small ones), time left',g.time.toFixed(1),'s, largest step of the clock',Math.round(step*1000),'ms, both rooms for',both.toFixed(2),'s');
+  console.log(hz+' Hz,',play?'steering':'hands off','- score',g.score,'('+small+' of '+g.buttons.length+' small ones), time left',g.time.toFixed(1),'s, largest step of the clock',Math.round(step*1000),'ms');
   g.reset();trip.rewind();assert.equal(g.score,0);assert.equal(g.time,g.limit);assert(g.buttons.every(b=>!b.taken&&!b.gone));assert.equal(trip.at,0);
   return g;
 }
@@ -109,7 +125,7 @@ async function testLate(){
 async function testStory(){
   const {launchStory,advanceStory,SITS}=BW,trip=await journey();let modes=[],rides=[];
   const app={sound:{reset(){}},soundOn:true,mode:'title',front:{last:()=>null},g:{reset(){}},film:trip,url:n=>n,
-    movies:[9.5,170/24,72/24].map(n=>Object.assign(new Tape(n),{duration:n,src:''})),
+    movies:[9.5,170/24,62/24].map(n=>Object.assign(new Tape(n),{duration:n,src:''})),
     set(mode){this.mode=mode;this.elapsed=0;modes.push(mode+(mode==='clip'?this.reel:''))},ride(blend){rides.push(blend);this.mode='play'}};
   launchStory(app);
   assert.deepEqual(modes,['clip0']);assert.equal(app.video.src,'landing.mp4');assert.equal(app.movies[1].src,'whirlpool.mp4','The next film is already being opened');
@@ -121,17 +137,17 @@ async function testStory(){
     open=Math.max(open,app.movies.filter(v=>v.src).length);assert(app.video.src,'The film that plays is open');
   }
   assert.deepEqual(app.movies.map(v=>v.src),['','','turn.mp4'],'Films that are over are closed');assert(open<=3);
-  assert.deepEqual(modes,['clip0','clip1','clip2']);assert.equal(app.reel,SITS);assert.deepEqual(rides,[1],'The camera goes over into Room 1');
-  assert(Math.abs(lasted[0]-9.5)<.15&&Math.abs(lasted[1]-170/24)<.12&&lasted[2]>2.5&&lasted[2]<2.85,lasted.join());
-  assert(trip.now.time>.02&&trip.now.time<.1,'Room 1 runs already when it takes over');
-  assert(app.video.currentTime+.001<72/24,'and the camera film still has pictures then');
+  assert.deepEqual(modes,['clip0','clip1','clip2']);assert.equal(app.reel,SITS);assert.deepEqual(rides,[1],'The camera goes over into the rainbow world');
+  assert(Math.abs(lasted[0]-9.5)<.15&&Math.abs(lasted[1]-170/24)<.12&&lasted[2]>2.08&&lasted[2]<2.43,lasted.join());
+  assert(trip.now.time>.02&&trip.now.time<.1,'The ride runs already when it takes over');
+  assert(app.video.currentTime+.001<62/24,'and the camera film still has pictures then');
   BW.closeStory(app);assert(app.movies.every(v=>!v.src),'None of them is open during the ride');
   BW.rewindStory(app);assert.deepEqual(app.movies.map(v=>v.src),['','','turn.mp4'],'Ready for Play again');
   BW.rewindStory(app,true);assert.deepEqual(app.movies.map(v=>v.src),['landing.mp4','','turn.mp4'],'Ready for the start screen');
   // A film that cannot be played is passed over.
   modes=[];launchStory(app);app.video.error={};advanceStory(app,1/60);assert.deepEqual(modes,['clip0','clip1']);
   modes=[];launchStory(app,SITS);assert.deepEqual(modes,['clip2'],'Quick play starts with the camera');
-  console.log('Opening films: order, waiting, change into Room 1 and Quick play passed.');
+  console.log('Opening films: order, waiting, change into the ride and Quick play passed.');
 }
 function testEnding(){
   const frames=[],app={paint:{stage:()=>app.st,present(){}},st:{arrival:{draw(t,mode){frames.push(mode)}}}};
@@ -140,7 +156,7 @@ function testEnding(){
   console.log('Ending: one pose at a time.');
 }
 (async()=>{
-  await testRooms();await testGestures();await testStory();
+  await testRooms();await testHold();await testGestures();await testStory();
   for(const hz of [24,30,60,90,120])await ride(hz);
   await ride(60,{delay:.18});await ride(60,{hang:40});await ride(60,{play:false});
   await testLate();testEnding();
