@@ -1,11 +1,12 @@
-// record.cjs folder first last : someone playing the whole game: title, girl, whirlpool, camera move, ride, ending. Times are pictures at 48 a second.
+// record.cjs folder first last : someone playing the whole game: title, girl, whirlpool, camera move, ride, ending. Times are pictures at 60 a second, as a phone shows them.
+// RIDE=quick.webm (carries the numbers) STILLS=ride=folder (pictures of the ride's file, STILL=png|jpg) MOVIE=folder (landing/ whirlpool/ turn/ as 0001.jpg ...) DRY=1: only the times, without pictures
 'use strict';const {open}=require('./stage.cjs'),fs=require('fs'),path=require('path');
-const [out,a_,b_]=process.argv.slice(2),first=+a_,last=+b_,FPS=48,W=720,H=1560;
+const [out,a_,b_]=process.argv.slice(2),first=+a_,last=+b_,FPS=60,W=720,H=1560;
 const PLAN=JSON.parse(fs.readFileSync(process.env.PLAN||path.join(__dirname,'plan-play.json')));
 (async()=>{
   fs.mkdirSync(out,{recursive:true});
-  const S=await open({w:400,h:867,dpr:+(process.env.DPR||2),tube:process.env.TUBE,tunnel:process.env.TUNNEL,stills:process.env.STILLS,movie:process.env.MOVIE});
-  const p=S.page;await p.evaluate(()=>{window.STILL='jpg'});await p.addScriptTag({path:path.join(__dirname,'hands.js')});
+  const S=await open({w:400,h:867,dpr:+(process.env.DPR||2),ride:process.env.RIDE,stills:process.env.STILLS,movie:process.env.MOVIE});
+  const p=S.page;await p.evaluate(s=>{window.STILL=s},process.env.STILL||'png');await p.addScriptTag({path:path.join(__dirname,'hands.js')});
   await p.evaluate(async([FPS,PLAN,W,H])=>{
     const app=BW.app;window.log=[];window.modes=[];window.stepNo=0;app.soundOn=true;
     const note=(name,v)=>window.log.push([window.stepNo,name,v]);

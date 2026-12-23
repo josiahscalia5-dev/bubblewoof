@@ -76,6 +76,8 @@
    if(app.reel<SITS)show(app,app.reel+1);
    else app.ride(played?1:0);
  }
+ // So many seconds lie between the two films while the camera's one goes over into the ride.
+ function apart(app){const v=app.video;return abs(v.currentTime-(v.duration-LEAD)-app.film.now.time)}
  // From the camera's film to the ride: the sound goes over as soon as the ride's film
  // is set off, because a phone's loudspeaker is as late as the film's first picture.
  function fadeStory(app,dt){
@@ -205,5 +207,5 @@
    app.buttons.push({x,y:y2,w:151,h:28,fn:()=>app.set('title')});
    c.restore();
  }
- Object.assign(B,{resultsAt,playMovie,fadeStory,rewindStory,closeStory,loadStory:load,storyFrame:frame,SITS,launchStory,advanceStory,drawStory,home});
+ Object.assign(B,{resultsAt,playMovie,fadeStory,apart,rewindStory,closeStory,loadStory:load,storyFrame:frame,SITS,launchStory,advanceStory,drawStory,home});
 })(BW);

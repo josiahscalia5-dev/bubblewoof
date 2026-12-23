@@ -1,13 +1,13 @@
 // mix.cjs folder pictures out.wav : the sound that belongs to a recording: the films' own sound where they ran and as loud as the game had them, and the game's cues where they happened
 'use strict';const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 (async()=>{
-  const [dir,count,out]=process.argv.slice(2),FPS=48,total=+count/FPS,seen=new Set(),log=[];
+  const [dir,count,out]=process.argv.slice(2),FPS=60,total=+count/FPS,seen=new Set(),log=[];
   for(const f of fs.readdirSync(dir).filter(f=>/^log-\d+\.json$/.test(f)).sort((a,b)=>+a.match(/\d+/)[0]-+b.match(/\d+/)[0]))
     for(const e of JSON.parse(fs.readFileSync(path.join(dir,f)))[0]){const k=e.join();if(!seen.has(k)){seen.add(k);log.push(e)}}
   log.sort((a,b)=>a[0]-b[0]);
   const b=await chromium.launch(),p=await b.newPage();await p.goto('about:blank');
   for(const f of ['base.js','sound.js'])await p.addScriptTag({path:'/home/user/bubblewoof/Game/web/'+f});
-  const wav={};for(const n of ['landing','whirlpool','turn','tunnel','tube'])wav[n]=fs.readFileSync(path.join(__dirname,'aud',n+'.wav')).toString('base64');
+  const wav={};for(const n of ['landing','whirlpool','turn','ride'])wav[n]=fs.readFileSync(path.join(process.env.AUD||path.join(__dirname,'aud'),n+'.wav')).toString('base64');
   const r=await p.evaluate(async([log,wav,total,FPS])=>{
     const C=new OfflineAudioContext(2,Math.ceil(total*48000),48000),mix=new BW.Mix(C),used=[];
     for(const [n,name,v] of log){

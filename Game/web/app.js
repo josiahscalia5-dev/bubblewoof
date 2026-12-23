@@ -200,8 +200,8 @@
        film.step(dt);g.step(dt);this.motion+=dt;
        this.paint.pace(dt*1000);
        if(this.fade<1)B.fadeStory(this,dt);
-       if(this.blend>0&&film.time>.02){      // the camera's way goes, the ride comes
-         this.blend=max(0,this.blend-dt/.16);
+       if(this.blend>0&&film.time>.02){      // the camera's way goes, the ride comes. If the two films are not at the same moment, much faster: else one sees him double
+         this.blend=max(0,this.blend-dt/(B.apart(this)>.045?.05:.16));
          if(!this.blend)this.video.pause();
        }
        if(g.t>1)B.closeStory(this);

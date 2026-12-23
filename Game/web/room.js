@@ -25,7 +25,7 @@
  // It must never begin silent and get its sound later: then it waits on the way.
  const HUSH=.001;                    // as good as silent, but the loudspeaker is on
  const waits={on:[.22],off:[.04]};   // how long the last three films took on this phone, with and without sound
- const early=sound=>{const a=waits[sound?'on':'off'];return a.slice().sort((x,y)=>x-y)[a.length-1>>1]||.2};
+ const early=sound=>{const a=waits[sound?'on':'off'];return max(.02,a.slice().sort((x,y)=>x-y)[a.length-1>>1]??.2)};
  function setOff(v,sound){
    v.muted=!sound;v.seen=-1;v.start={at:performance.now(),from:v.currentTime,new:true};
    return v.play();
@@ -745,7 +745,8 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      this.each(g,cam,false,(q,b)=>this.coin(q.x,q.y,q.r,spin(b,g.t),q.a));
      // In the air: a soft shade on the water under him, wider and fainter the higher he is.
      if(g.jump>1){const k=smooth(0,HIGH,g.jump);this.quad('shade',o.x+g.x*sx-cam,o.y+g.x*sy+5,mix(84,104,k),mix(17,24,k),o.lean,.07,.05,.20,smooth(1,30,g.jump)*mix(.58,.40,k))}
-     // Water from the video, thrown up all round him: he sits in the middle of it.
+     // Water from the video, thrown up all round him: he sits in the middle of it. splash: [from this picture on, red, green, blue]: its colour in each world.
+     this.wet=[1,1,1];for(const [n,...rgb] of this.film.now.info.splash||[])if((g.t-this.film.now.from)*this.film.now.info.fps>=n)this.wet=rgb;
      for(const e of g.fx){
        const t=g.real-e.at,kind=SPLASH[e.type];
        if(e.type==='gold')this.burst(g,e,t,cam,o,false);
@@ -754,7 +755,7 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
        if(power<=.01||p>=1)continue;
        const q=clamp(p*6-.35,0,5),i=min(4,q|0),k=q-i,big=kind.size*(.80+.20*smooth(0,.07,t)+.16*p);
        const a=power*smooth(0,.035,t)*(1-smooth(.55,1,p)),x=o.x+e.x*sx-cam,y=o.y+e.x*sy+kind.low;
-       const put=(n,v)=>this.quad('crown'+n,x-sy*-55*big,y-55*big,220*big,185*big,o.lean,1,1,1,v);
+       const put=(n,v)=>this.quad('crown'+n,x-sy*-55*big,y-55*big,220*big,185*big,o.lean,...this.wet,v);
        put(i,a*(1-k*k));if(k>0)put(i+1,a*(1-(1-k)*(1-k)));
        this.drops(e,t,x,o.y+e.x*sy,kind,power,o,false);
      }
@@ -764,7 +765,7 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      if(a<=.01)return;
      const at=t=>{const k=1/max(.16,1-1.57*t);return [o.ex+(x+vx*t-o.ex)*k,o.ey+(y+vy*t+430*t*t-o.ey)*k,k]};
      const p=at(t),q=at(t+.014),dx=q[0]-p[0],dy=q[1]-p[1],l=hypot(dx,dy);
-     this.quad('drop',p[0],p[1],size*p[2]+l*.55,size*p[2],Math.atan2(dy,dx),.92,.97,1,a);
+     this.quad('drop',p[0],p[1],size*p[2]+l*.55,size*p[2],Math.atan2(dy,dx),.92*this.wet[0],.97*this.wet[1],this.wet[2],a);
    }
    drops(e,t,x,y,kind,power,o,front){
      if(t>.62)return;
