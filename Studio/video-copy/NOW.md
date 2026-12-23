@@ -19,7 +19,20 @@ moving rolls, one last huge jump through an arc of coins, round door, home. Worl
 **How it is built:** a real 3D ride in WebGL2 (new files in `Game/web/`), the toy and the laundry cut out of the owner's films. Progress: see "State of the 3D ride" right below.
 
 ### State of the 3D ride
-- 11:40 UTC: started.
+**PAUSED BY THE OWNER, 23 Dec 2026, 12:26 UTC, word for word:** "Wait, pause everything and show me what you're building so far, because I want to make sure you're building the right thing."
+- Sent at 12:29 UTC: one page with eight pictures (their film, World 1 now, jump, star hoop, the rough Worlds 2 and 3, choice of worlds, pause). Sent at 12:32 UTC: `world1-being-played.mp4` (11 s, the real game played by a test player, no sound yet).
+- Asked: "Is this the right thing?" **Build nothing more until they answer.** Then: what they say about the pictures comes first. Still unanswered from before: may the GitHub project be switched to private?
+
+**What is there** (all in `Game/web/`, saved on this branch, not in any app file yet; the last app sent is 1.4 with the film ride):
+- `course.js` (the river as numbers), `ride.js` (rules, fixed step 1/120 s), `glsl.js` (surfaces), `painter.js` + `scene.js` (pictures), `hud.js` (clock, coins, three star places, hints, panels, choice of worlds); joined to `app.js`, `story.js`, `arrival.js`, `swipe.js` (a tap moves him there), `index.html`. New art about 1 MB: `wave foam steel neon goods laundry spray pip coin world1 world2 world3`.
+- The film ride's `room.js` lies in `Studio/old-rooms/film-ride/`; `art/ride.mp4` (42 MB) and `art/bits.webp` are still in `Game/web/art/` although nothing uses them any more: move them there too.
+- **World 1** can be played from start to end and looks close to the owner's film (colours measured: equal). **Worlds 2 and 3 are only rough:** river, coins, rolls and colours are there; missing: the drop with the falling water, a true whirlpool funnel (the piece `[170,-560,...]` in `course.js` is a placeholder, its tube runs through itself), light shafts, currents one can see, the spinning wall, the big door with the warm room.
+- **Missing everywhere:** music and sounds for the new ride, a button "Worlds" on the start picture, the hand-over from the camera film into the ride looked at with real films, `Game/test/*` for the new ride, app 1.5, one-file web version.
+- A test player who plays well is home after 94 s (wanted: 100 to 110), so the worlds have to become a little longer or the river a little slower.
+
+**How to look at it** (tools in `Studio/video-copy/ride3d/`, their paths point to a work folder `v3/` in the scratch folder): `node py/app.cjs NAME "js step" ...` = pictures of the whole game with its glass, `node py/shot.cjs NAME 405x877 24,72,300` = the ride alone at these metres, `node py/film.cjs OUT.mp4 150 338 24 400 867 1.2` = a film of it being played (12 s take about 3 minutes), `python3 py/grade.py` = colours against the film.
+Order in which the art is made: `bake.py`, `silk.py`, `art.py`, `scoop.py`, `spray.py` (needs `foam.py`), `stacks.py`, `pack.py`, `icons.py`. `setup.sh` does not bring this folder back yet.
+**Look list still open for World 1:** foam at the river's edge is too hard and too beady next to the film; thin white lines on the near water still look a little like scratches; the spray beside his wake looks like torn paper.
 
 ## THE OWNER SAID YES (23 Dec, 05:34 UTC), word for word
 
