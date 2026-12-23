@@ -8,8 +8,7 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
 
 ## Rules from the owner (these beat everything else)
 
-- **NEWEST ORDER (23 Dec, 12:40 UTC): the original game (app 1.4, the three film worlds) is back; the long 3D ride I built is out ("No, I don't like it").** KLING alone decides how the new worlds look: "I want KLING to surprise me." Prompts for KLING say who he is, what one does and how it should feel, never what the world looks like. Everything: top of `Studio/video-copy/NOW.md`.
-- Still wanted (23 Dec, 11:36 UTC): the worlds go by too quickly and there is not enough to do; the next worlds have to be longer.
+- **NEWEST ORDER (23 Dec, about 12:50 UTC): "I want to use the same world as the world 1, world 2 and stuff. I just want more stuff added to it, like a little bit longer. For each world, I want the main character to go through an amazing animation."** KLING makes it, one film per world, and surprises the owner with what appears; prompts say who he is, how he moves and how it feels, never what the new things look like. The original game (app 1.4, the three film worlds) is back; the long 3D ride I built is out ("No, I don't like it"). Everything: top of `Studio/video-copy/NOW.md`.
 - Before that (23 Dec, 05:34 UTC): the approved picture of the gameplay is `Studio/originals/approved-new-worlds-whole-ride.mp4` (three new worlds, "That was amazing, yes."). It is built into the game. The two old rooms (pink tunnel, laundry tube) are out of the game, kept in `Studio/old-rooms/`.
 - Before that (22 Dec, 19:43 UTC): the approved picture of the gameplay was `Studio/originals/approved-gameplay-clean-run.mp4`. Order word for word at the top of `Studio/video-copy/NOW.md`: one connected world from the first picture, nothing
   changes, flashes or pops in 0:00 to 0:04; the change into the blue world at 0:14 stays as in that video; no enemies; Pinky, opening, menus, controls and music unchanged.

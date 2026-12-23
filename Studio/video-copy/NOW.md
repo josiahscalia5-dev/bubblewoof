@@ -2,25 +2,32 @@
 
 Newest branch: `claude/brave-shannon-cvbxn9` (since 23 Dec, 04:00 UTC; it carries on from `claude/admiring-mayer-phhjfr`). The counts at the bottom of `STATE.txt` are written by every save.
 
-## NEWEST ORDER (23 Dec, 12:40 UTC): THE ORIGINAL IS BACK, KLING DECIDES THE NEW LOOK. Start here
+## NEWEST ORDER (23 Dec, about 12:50 UTC): THE SAME THREE WORLDS, LONGER, WITH MORE IN THEM, BUILT BY KLING. Start here
 
-After eight pictures and an 11-second clip of the long 3D ride, word for word:
+Word for word, after I had sent a prompt for a completely new world and a start picture without any world:
+
+> I just want to let you know that I want to use the same world as the world 1, world 2 and stuff. I just want more stuff added to it, like a little bit longer. For each world, I want the main character to go through an amazing animation, like I explained to you before. You gave me the prompt for kling
+
+What "like I explained to you before" means (12:40 UTC, after eight pictures and a clip of the long 3D ride):
 
 > No, I don't like it. Can you bring back the original I had before this new one? And also, can you give me... I want KLING to decide what it should look like, but I don't know how to tell KLING to make it, like, better. I mean, like, but I don't want to tell them what it should look like. I guess maybe the description of how I see my vision of how I want my game, like maybe, like I want it to be clean looking, fun looking, something related to my game, the features, make it where the layout structure in the game of the world when the character's going through with cool animation and cool, more exciting, thrilling, attractive, appealing, magical, fantastic looking game. And also the scenery and the look and the appearance and it's everything. But I don't want, like I said, I don't want you to tell me in the prompt for KLING what it should look like. I want KLING to surprise me.
 
 **Done:**
 1. `Game/` is app 1.4 again (commit `b3c9e1d`), compared file for file with the app the owner has: the same. `files.cjs` and `ride.cjs` pass. The 3D ride lies in `Studio/old-rooms/long-3d-ride/` (README there), it is out of the game and nobody works on it.
-2. For KLING: `Studio/for-kling/surprise-me-prompt.txt` (only the character, what one does in the game, how it should feel, the camera; NOTHING about how the world looks) and `Studio/for-kling/surprise-me-start-picture.png` (only him, from behind, in an empty light room; made by `Studio/video-copy/ride3d/kling_start.py`).
-   Settings told to the owner: KLING 4.5 Preview, this start picture, no end picture, 480p, 15 seconds like their last two films (5 to save credits), none of the older pictures.
+2. For KLING, in `Studio/for-kling/`: **`longer-worlds-prompt.txt`** (ONE prompt for all three worlds) and **`longer-world-1.png`, `longer-world-2.png`, `longer-world-3.png`** (1080 x 1908, he sits in the middle, no coins, no speed lines, no marks).
+   The pictures are pictures **0, 148 and 318 of the ride** (`approved-new-worlds-whole-ride.mp4`, 24 a second). Made by `ride3d/kling_clean.py` (the ride's own recipe `g/big.py`, without speed lines and sparkles), `ride3d/kling_fix.py` (last coins out) and `g/srov.py` (sharpened).
+   The owner was told: KLING 4.5 Preview, the SAME picture as start picture and as end picture, 480p, 15 seconds, World 1 first, send it, then the other two. Do NOT use the empty picture from before (deleted).
 
-**About 12:44 UTC, word for word:** "And also make sure you save everything from my other Claude account that has credits, because I'm about to run out of credits right now. And make sure you do it every 5 minutes." So the owner most likely goes on in the OTHER account now: everything is on this branch, "continue" there is enough. If they have no KLING video yet, give them the prompt and the start picture again (both files above) and start the 5-minute saving.
+**The plan behind it:** the ride of app 1.4 stays exactly as it is ("That was amazing, yes"). Each new film starts and ends on a picture that is in the ride, so it goes into the middle of its world without a jump: World 1 at picture 0, World 2 at 148, World 3 at 318. Every world gets up to 15 seconds longer; the ring of light, the golden smash and the round door stay.
 
-**WAITING for the KLING video.** Build nothing until then. When it comes:
-1. Save it in `Studio/originals/`, look at every second, give an honest score. Can it be a level? One shot without a cut, he sits, from behind, in the middle, always the same size, camera steady.
-2. It is one world per video. The next world starts from its last picture; prompts for it again WITHOUT describing the look.
-3. It becomes the ride the way app 1.4 was made (`NOTES.md`): the owner's film IS the world. Still true from 11:36 UTC: every world is too quick, "it seems like there's not really much to my game, my first level". So each world longer, with more to do.
+**About 12:44 UTC, word for word:** "And also make sure you save everything from my other Claude account that has credits, because I'm about to run out of credits right now. And make sure you do it every 5 minutes." So the owner most likely goes on in the OTHER account: "continue" there is enough. If they have no KLING video yet, give them the prompt and the three pictures again and start the 5-minute saving.
 
-**Lesson: never design a look myself, in a build or in a prompt.** Told KLING: feeling and rules. KLING shows: the look. The owner decides.
+**WAITING for the KLING video of World 1.** Build nothing until then. When it comes:
+1. Save it in `Studio/originals/`, look at every second, give an honest score. One shot without a cut? He sits, from behind, about the same size, in the middle, camera steady? Still the same world? First and last picture like the start picture? Enough new things and a really amazing moment for him?
+2. Good: the owner makes Worlds 2 and 3 with the same prompt. Not good: change the prompt first (what was wrong), so that no credits are wasted.
+3. After the owner's yes: him cut out, world without him, coins of the game on top, the way app 1.4 was made (`NOTES.md`).
+
+**Lesson: never design a look myself, in a build or in a prompt.** Told KLING: feeling, movement and rules. KLING shows: the look. The owner decides.
 **Still unanswered (asked 11:56 and 12:32 UTC):** may the GitHub project be switched to private? It is public. Only after a yes.
 
 ## THE OWNER SAID YES (23 Dec, 05:34 UTC), word for word
