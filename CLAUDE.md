@@ -15,8 +15,10 @@ Do not ask what to do, do not start over, do not explain the project back.** Do 
 3. Build the workshop again: `bash Studio/video-copy/setup.sh <your own scratch folder>/bw` (2 to 5 minutes, finished steps come back by
    themselves, all paths in the tools are set to that folder). Read on while it runs.
 4. Tell the owner in one or two simple sentences what you are doing now, and go on with the first open step in `NOW.md`.
-5. Save to GitHub every 5 minutes and say so: `bash <workshop>/save.sh "what changed"` (run it in a loop with a monitor; it saves to the branch
-   that is checked out, never to `main`). Keep `NOW.md` true at every step, because the next switch can come at any moment.
+5. Save to GitHub every 5 minutes and say so. As soon as the workshop stands, start the automatic saver once (it runs by itself, costs no credits,
+   log: `<workshop>/autosave.log`): `setsid nohup bash Studio/video-copy/autosave.sh <workshop> >/dev/null 2>&1 &`. After every finished step also
+   save by hand: `bash <workshop>/save.sh "what changed"`. Both go to the branch that is checked out, never to `main`. Keep `NOW.md` true at every
+   step, because the next switch can come at any moment.
 
 `main` holds an old version with four other rooms. Do not work from its notes.
 
