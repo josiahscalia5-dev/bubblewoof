@@ -109,7 +109,7 @@
  const waterV=head+swell+`layout(location=0) in vec2 V;uniform vec2 uRows;out vec3 vP;out vec2 vQ;out vec4 vW;out vec3 vR;out vec3 vU;
  void main(){
    float s=uRows.x+uRows.y*pow(V.y,1.75);vec4 a,b,c;way(s,a,b,c);float wide=b.w+.42,x=V.x*wide;
-   float h=swell(x,s,uTime)+.34*smoothstep(b.w-.2,wide,abs(x));
+   float h=swell(x,s,uTime)*mix(1.,.22,smoothstep(5.,22.,s-uRows.x-2.))+.34*smoothstep(b.w-.2,wide,abs(x));
    vec3 p=a.xyz+b.xyz*x+c.xyz*h;vP=p;vQ=vec2(x,s);vW=vec4(b.w,wide,a.w,c.w);vR=b.xyz;vU=c.xyz;gl_Position=uView*vec4(p,1.);
  }`;
  const waterF=head+drum+paint+`in vec3 vP;in vec2 vQ;in vec4 vW;in vec3 vR;in vec3 vU;uniform float uFlow;uniform vec4 uSeat;
@@ -252,9 +252,10 @@
  void main(){
    float u=vT.x,v=vT.y,k=vT.z,e=vT.w;vec4 o=vec4(0.);
    if(k<.5){ // a jet of water
-     float a=texture(tFoam,vec2(u*.10+.3,v*.055-uTime*.62)).g,b=texture(tFoam,vec2(u*.22+.7,v*.13-uTime*1.05)).g,m=sqrt(max(0.,1.-u*u));
-     float body=smoothstep(0.,.35,m);vec3 c=mix(vec3(.08,.42,.95),vec3(.45,.82,1.2),sat(a*.8+b*.5));c+=vec3(1.)*pow(sat(a+b*.7-.35),2.)*1.5+vec3(.7,.9,1.)*exp(-pow((u+.45)/.16,2.))*.55;
-     o=vec4(c,1.)*body*sat(.62+.5*a)*e;
+     float a=texture(tFoam,vec2(u*.10+.3,v*.055-uTime*.62)).g,b=texture(tFoam,vec2(u*.22+.7,v*.13-uTime*1.05)).g,m=sqrt(max(0.,1.-u*u)),x=u+(a-.5)*.5;
+     float body=smoothstep(.10,.42,m),rope=exp(-pow((x+.62)/.13,2.))+.8*exp(-pow((x-.70)/.12,2.))+.75*exp(-pow((x-.12)/.09,2.))*smoothstep(.25,.7,b);
+     vec3 c=mix(vec3(.03,.34,.92),vec3(.22,.74,1.15),sat(a*.9+b*.4));c+=vec3(.85,.95,1.)*rope*1.05+vec3(1.)*pow(sat(a+b*.7-.42),2.)*.9;
+     o=vec4(c,1.)*body*sat(.70+.4*a)*e;
    }else if(k<1.5){ // the rainbow behind him, foam on both sides
      float q=abs(u),n=texture(tFoam,vec2(u*.35,v*.16)).b,l=texture(tWave,vec2(u*.19+.2,v*.046)).z,li=texture(tWave,vec2(u*.23+.6,v*.050)).w;
      float in1=smoothstep(.56,.43,q+(n-.5)*.09);vec3 c=rainbow(mix(.07,.99,sat(u/.50*.5+.5)));c=c*(.70+.62*l)+vec3(1.)*(smoothstep(.60,1.,l)*.20+li*li*.22);

@@ -4,9 +4,9 @@
  const {PI,TAU,clamp,mix,smooth,hash}=B,{sin,cos,min,max,abs,floor,ceil,round,sqrt,hypot,exp,atan2}=Math,C=B.course;
  // where every small picture stands on its sheet: x,y,w,h. The laundry has the left half of the common sheet, the spray the right half.
  const LAUNDRY={yellow168:[4,4,300,248],yellow184:[310,4,300,256],pink232:[616,4,300,214],blue:[4,266,300,248],lilac:[310,266,300,248],mint:[616,266,290,248],rose:[4,520,290,248],sockp:[300,520,119,230],sockb:[425,520,137,230],
-   socko:[568,520,158,210],sockr:[732,520,200,160],sockd:[4,774,190,156],stary:[200,774,169,170],starp:[375,774,160,152]};
+   socko:[568,520,158,210],sockr:[732,520,200,160],sockd:[4,774,190,156],stary:[200,774,169,170],starp:[375,774,160,152],scoop:[545,774,290,247]};
  const SPRAY={glow:[0,0,128,128],spark:[132,0,128,128],bubble:[264,0,128,128],drop:[396,0,64,64],ripple:[464,0,128,128],mist:[596,0,128,128],star:[728,0,128,128],line:[860,0,128,32],shade:[860,40,128,88],
-   cloud0:[4,136,220,130],cloud1:[232,136,220,130],cloud2:[460,136,220,130],cloud3:[688,136,220,130],cloud4:[4,274,220,130],cloud5:[232,274,220,130],crown0:[4,440,330,278],crown1:[340,440,330,278],crown2:[676,440,330,278],crown3:[4,724,330,278],stackA:[340,724,330,183],stackB:[676,724,330,215]};
+   cloud0:[4,136,220,130],cloud1:[232,136,220,130],cloud2:[460,136,220,130],cloud3:[688,136,220,130],cloud4:[4,274,220,130],cloud5:[232,274,220,130],crown0:[4,440,330,278],crown1:[340,440,330,278],crown2:[676,440,330,278],crown3:[4,724,330,278],stackA:[340,724,258,287],stackB:[676,724,220,286]};
  const PIC={};for(const k in LAUNDRY)PIC[k]=LAUNDRY[k];for(const k in SPRAY){const [x,y,w,h]=SPRAY[k];PIC[k]=[x+1024,y,w,h]}
  const COUNT=400,BACK=9;                   // the chip knows so many half metres of river at a time, and so many metres of them lie behind the lens
  const LENS=.80,SEAT=.73,AWAY=4.30,OVER=2.36,TALL=1.52;   // lens (heights of the screen), where he sits on the screen, how far the lens is behind and above him, height of his picture in metres
@@ -43,14 +43,6 @@
    const R=1.5,r=.105,t=grid(60,12,(a,b)=>{const f=a*TAU,g=b*TAU;return [cos(f)*(R+r*cos(g)),sin(f)*(R+r*cos(g)),r*sin(g)*1.25,cos(f)*cos(g),sin(f)*cos(g),sin(g),a,b]});t.size=8;
    const s=[];for(let k=0;k<9;k++){const f=PI/2+k/9*TAU,big=k===0?1.75:1;s.push(puffyStar(.27*big,.125*big,.11*big,cos(f)*R,sin(f)*R+(k===0?.12:0),-.05,0))}
    return join(t,...s);
- }
- // a steel ladle: water comes over its lip. x: towards the river, y: up, z: along
- function ladleMesh(){
-   const L=1.0,W=.58,D=.66,o=[];
-   const body=grid(36,10,(a,b)=>{const f=a*TAU,g=b*PI/2,c=cos(g),d=sin(g),tip=1+.16*max(0,cos(f));return [cos(f)*L*c*tip,-d*D+.10*cos(f)*c,sin(f)*W*c,cos(f)*c/L,-d/D,sin(f)*c/W,a,b*.5]});body.size=8;o.push(body);
-   const lip=grid(36,6,(a,b)=>{const f=a*TAU,g=b*TAU,r=.055,tip=1+.16*max(0,cos(f));return [cos(f)*(L*tip+r*cos(g)),.10*cos(f)+r*sin(g),sin(f)*(W+r*cos(g)),cos(f)*cos(g),sin(g),sin(f)*cos(g),a,.6]});lip.size=8;o.push(lip);
-   const water=grid(24,3,(a,b)=>{const f=a*TAU,tip=1+.16*max(0,cos(f));return [cos(f)*L*tip*b*.97,.10*cos(f)*b-.05,sin(f)*W*b*.97,0,1,0,a,2+b]});water.size=8;o.push(water);
-   return join(...o);
  }
  // a rounded steel paddle with holes, standing out from the wall. x: from the wall inwards 0..1, y: thickness and bend, z: along -.5...5
  function paddleMesh(){
@@ -149,7 +141,7 @@
      const p=[[-.5,0,-1,0],[-.5,.93,-1,0],[-.43,1,-.7,.7],[-.30,1.03,0,1],[.30,1.03,0,1],[.43,1,.7,.7],[.5,.93,1,0],[.5,0,1,0]],rv=[],ri=[],K=112;
      for(let a=0;a<=K;a++)for(let k=0;k<p.length;k++){rv.push(a/K,k,...p[k]);if(a&&k){const q=a*p.length+k,n=p.length;ri.push(q-n-1,q-1,q,q-n-1,q,q-n)}}
      this.ring=new Shape(gl,[2,4],{v:rv,i:ri});
-     const thing=[3,3,2];this.coin=new Shape(gl,thing,coinMesh(),90);this.roll=new Shape(gl,thing,rollMesh(),12);this.hoop=new Shape(gl,thing,hoopMesh(),6);this.ladle=new Shape(gl,thing,ladleMesh(),24);this.paddle=new Shape(gl,thing,paddleMesh(),24);
+     const thing=[3,3,2];this.coin=new Shape(gl,thing,coinMesh(),90);this.roll=new Shape(gl,thing,rollMesh(),12);this.hoop=new Shape(gl,thing,hoopMesh(),6);this.paddle=new Shape(gl,thing,paddleMesh(),24);
      this.ribbon=new Loose(gl,[3,4,4],6000);this.cards=new Loose(gl,[3,3,4],4000);
      // him: a net of points, each with four numbers: how much pompom, left arm, right arm and hat move it
      const X=x=>x/1040,Y=y=>y/1120;
@@ -226,6 +218,8 @@
      const W=this.win,q=clamp((s-this.frame.way)/C.STEP,0,COUNT-1.001),i=q|0,k=q-i,g=(o,j)=>{const a=W[o+i*4+j];return a+(W[o+i*4+4+j]-a)*k},m=COUNT*4,n=COUNT*8;
      const r=[g(m,0),g(m,1),g(m,2)],u=[g(n,0),g(n,1),g(n,2)];return {p:[g(0,0),g(0,1),g(0,2)],drum:g(0,3),r,u,f:cross(u,r),half:g(m,3),mid:g(n,3)};
    }
+   // the water's waves as the picture shows them: far ahead they lie down, so that no wave hides the river behind it
+   wave(x,s,t=this.frame.time){return C.swell(x,s,t)*mix(1,.22,smooth(5,22,s-this.frame.cs))}
    on(o,x,h){return [o.p[0]+o.r[0]*x+o.u[0]*h,o.p[1]+o.r[1]*x+o.u[1]*h,o.p[2]+o.r[2]*x+o.u[2]*h]}
    sees(s,k=0){return s>this.frame.cs-k&&s<this.frame.way+COUNT*C.STEP-3}
 
