@@ -2,16 +2,21 @@
 
 Newest branch: `claude/admiring-mayer-phhjfr` (since 23 Dec, 00:51 UTC; it carries on from `claude/hopeful-wright-wubq70`). The counts at the bottom of `STATE.txt` are written by every save.
 
-## NEWEST (23 Dec, 03:15 UTC): THE OWNER LIKES WORLD 1. This is the look for all new worlds
+## NEWEST (23 Dec, 03:40 UTC): THE OWNER LIKES WORLD 1. This is the look for all new worlds
 
-ChatGPT made World 1 from the owner's two pictures and the text in `Studio/for-chatgpt/paste-this-into-chatgpt.txt`: **`Studio/originals/new-world-1-look-the-owner-likes.png`** (941x1672). The owner: "Well, the first one I want the main character is him sitting down on his butt. But this is what I'm trying to say. This is what I've been saying all along. **I like this.**"
+The owner sent **`Studio/originals/new-world-1-look-the-owner-likes.png`** (941x1672, made by ChatGPT, 23 Dec 02:45 UTC) and wrote: "Well, the first one I want the main character is him sitting down on his butt. But this is what I'm trying to say. This is what I've been saying all along. **I like this.**" Then: "Save everything too."
 
 **What is in it (the measure for World 2 and 3):** round steel drum with rows of holes in violet and blue light, a wide RAINBOW river that bends to the far end, steel gutters with white foam at the sides, big steel paddles that pour water, rings with warm round bulbs, a blue swirl as the gate at the end, towers of folded fluffy towels, socks and glowing stars
-in the air, bubbles, gold star coins on the river.
-**Only one change wanted:** he must sit on his butt (in the picture he looks as if he lies on his belly). Given at once: `Studio/for-chatgpt/fix-he-sits.txt` for the same ChatGPT chat, to upload with it `Studio/for-chatgpt/how-he-sits.png` (his exact pixels out of the owner's own film, on a plain background).
+in the air, bubbles, gold star coins on the river. (More colourful than the text in `paste-this-into-chatgpt.txt`, which asks for a blue river and no coins. The picture counts, not that text.)
+**Only one change wanted:** he must sit on his butt (in the picture he looks as if he lies on his belly).
 
-- **Next:** the owner gets World 1 with him sitting, then writes "next" for World 2 and World 3. Look at each picture: the same look? does he sit? Then KLING makes each one move (only when the owner asks for KLING again): the picture is the start picture.
-- **For the film the gold coins must be out of the picture** (the game puts real ones in, which he can collect), and best also he himself, or he is cut out as before. Tell the owner when it comes to KLING, not before.
+**Given, two ways:**
+1. `Studio/for-chatgpt/world-1-he-sits.png`: the owner's picture with his real toy out of the game film, sitting. 82.5 % of the picture is pixel for pixel the owner's, only the toy and the water around him are new (box x 172..741, y 784..1390). Honest: his fur is a little smoother than the rest of the picture.
+2. `Studio/for-chatgpt/fix-he-sits.txt` + `how-he-sits.png`: lets ChatGPT itself do it.
+
+- **Next:** the owner says whether he sits right. For World 2 and 3: `Studio/for-chatgpt/next-worlds-2-and-3.txt`, uploaded together with `world-1-he-sits.png` ("next" makes World 3). WAITING for the owner or for ChatGPT's World 2. Look at each picture: the same look? does he sit? tall? neat? Score out of 10, and one short sentence they can paste to put it right.
+- **Then KLING makes the pictures move, only when the owner asks for KLING.** For the film the gold coins must be out of the picture (the game puts real ones in, which he can collect), and best also he himself, or he is cut out as before. `Studio/new-scenery/tools/sit2.py` takes things out of the picture. Tell the owner when it comes to KLING, not before.
+- **Idea, not yet told or asked:** the owner's two pictures are the beginning and the end of the same story: a hand presses the button and he flies in (`machine-look-1-he-flies-in.jpg`) -> World 1, 2, 3 -> out of the open door onto the warm towels (`machine-look-2-blue-ring.jpg`).
 - Open question, not urgent: in the opening film the machine is green, in the owner's pictures silver with lights.
 
 ## Before that (23 Dec, 02:12 UTC): THE LOOK IS CLEAR. World 1 = the inside of the machine in the owner's own two pictures

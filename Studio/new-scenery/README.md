@@ -33,3 +33,8 @@ Prompts and pictures for KLING: `Studio/for-kling/new-world-*-prompt.txt`, `new-
 Dark blue plus contrast looks like a disco, not friendly: keep World 3 as bright as the others.
 
 `tools/lay_a.py`, `lay_b.py`, `wake.py`: the first try (a landscape of giant laundry, `first-try-laundry-land.jpg`): very pretty, but fuller, and it does not match the other two worlds as well.
+
+## His real toy in the owner's World 1 picture (23 Dec 2026)
+
+`him.png` is the toy sitting, seen from behind, cut out of the owner's own film (1080x1920, see-through around him). In `tools/`: `himsharp.py` makes him as crisp as the new pictures, `sit2.py` takes the lying toy out of the river with LaMa (free, Apache-2.0, `bw/dl/m_lama` in the workshop, 10 seconds),
+`sit3.py` puts him in and lays foam of the same picture around him. Result: `Studio/for-chatgpt/world-1-he-sits.png`. Run them in this order; the same three steps work for World 2 and World 3 (change the outline in `sit2.py` and the place `SC,CX,BOT` in `sit3.py`).
