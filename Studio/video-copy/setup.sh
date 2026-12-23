@@ -36,4 +36,5 @@ room tube r2; room tunnel r1
 mkdir -p "$W"/r2/stage/aud; for n in landing whirlpool turn tunnel tube; do [ -e "$W"/r2/stage/aud/$n.wav ] || ffmpeg -v error -y -i $A/$n.mp4 -vn -ac 2 -ar 48000 "$W"/r2/stage/aud/$n.wav & done
 wait; ln -sfn sn "$W"/r1/stage/sg; [ -e "$W"/r1/stage/quick.webm ] || ln -sfn tunnel.webm "$W"/r1/stage/quick.webm; say "test copies of the films ready"
 say "for the free painter (only when something must be painted anew): cd $W/sd && bash install.sh && nohup ./env/bin/python -I serve.py 4 > serve.log 2>&1 &"
+say "for the three new worlds (the whole ride): bash $W/nw/build.sh $W   (about 6 minutes)"
 echo "Ready in $W. Read Studio/video-copy/NOW.md and go on there."
