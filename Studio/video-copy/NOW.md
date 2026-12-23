@@ -23,7 +23,7 @@ golden arch of light bulbs of the owner's swirl film into the rainbow world, its
 4. New Android test app (`Game/scripts/build-android.sh`), send it with easy steps.
 5. Notes that still speak of the old rooms: `NOTES.md` (new section 12), `CONTINUE-HERE.md`, `START-HERE.md`, `Status.md`, `README.md`.
 
-**How it is made** (workshop folder `nw/`, copies in `Studio/video-copy/nw/`; the scripts carry the path of this session's scratch folder, put your own in: `grep -rl 874436207331 | xargs sed -i ...`), in this order:
+**How it is made** (workshop folder `nw/`, copies in `Studio/video-copy/nw/`, paths are set by `setup.sh` as for all tools), in this order:
 
 | step | tool | gives |
 | --- | --- | --- |
