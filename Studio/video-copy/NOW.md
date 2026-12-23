@@ -12,7 +12,8 @@ The owner, word for word, in this order:
    So everything is connected and makes sense and not messy."
 
 5. **01:35, NEWEST: "Okay, do you understand? I don't like what you're building me. That's why I want kling to build it."** -> KLING builds the worlds, never me. My part: the prompts, pictures to upload if the owner wants them, and putting the finished KLING videos into the game. Do not talk about "painting worlds" any more, that sounded as if I built them.
-   Given at once: the three prompts (they work with both pictures, or with only the start picture) and pictures 1 to 3; picture 4 follows as soon as it is painted.
+   Given at once (01:37): the three prompts (they work with both pictures, or with only the start picture) and pictures 1 to 4. Not sent yet: the prompt and picture for the way in (picture 0), promised for after World 1.
+   **WAITING NOW for the owner's KLING video of World 1.** The next step is "When a video comes" below.
 
 **The answer to that, the rule for everything new:** all three worlds are the SAME washing machine: the same silver drum with rows of holes, the same water path in the middle, the same camera, the same round silver door between the worlds (the real ring of the opening film), the same laundry from the opening (purple blanket,
 blue and white checkered shirt, red and white sock). Only water and light change: World 1 wash = turquoise water, white foam, silver steel; World 2 rinse = clear blue, soft beams of light; World 3 spin = bright violet, every hole a small warm light, a rainbow ring; then the door home: a cozy laundry room, the basket waits.
