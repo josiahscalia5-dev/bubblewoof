@@ -1,8 +1,32 @@
 # Where the work stands right now
 
-Newest branch: `claude/brave-shannon-cvbxn9` (since 23 Dec, 04:00 UTC; it carries on from `claude/admiring-mayer-phhjfr`). The counts at the bottom of `STATE.txt` are written by every save.
+Newest branch: `claude/dazzling-curie-2jgpty` (since 23 Dec, 13:00 UTC; it carries on from `claude/brave-shannon-cvbxn9`). The counts at the bottom of `STATE.txt` are written by every save.
 
-## NEWEST ORDER (23 Dec, about 12:50 UTC): THE SAME THREE WORLDS, LONGER, WITH MORE IN THEM, BUILT BY KLING. Start here
+## NEWEST ORDER (23 Dec, 13:14 to 13:24 UTC): THE ORIGINAL WORLDS KEEP THEIR LOOK, FLOW ONLY ADDS THINGS, AND THE RAINBOW CIRCLES TAKE HIM TO WORLD 2. Start here
+
+Word for word, three messages, together with the second Google Flow film (`Studio/originals/flow-world-1-longer-try-2.mp4`):
+
+> Google Flow is still not understanding what I'm saying. I don't understand what else I could say. I just don't understand. I don't know what else to do because I keep telling Google Flow and you keep giving me prompts to tell Google Flow, but it's just like it's not understanding for some reason.
+
+> I just don't like how the world is looking. I just want it to be where the very first world and then the second world. I liked how my original looked. I just wanted the Google Flow to add stuff to it while the pink characters swimming through each world. I liked how it looked in the beginning, how I had it. I just want to add stuff to it to make it longer and better for each world. Like add stuff to it, make it more spicier and better.
+
+> like when the pink character goes through the rainbow thing, maybe something really cool happens, but then takes him to World 2. But maybe the magical background and magical thing feature happens, or animation. I just want to make all my worlds, when pink characters going through each one, exciting and thrilling, but also clean looking and not messy.
+
+**What that means:** no cloud world, no new place. World 1 and World 2 look exactly like the original. New things and one magic moment are added on the way, and the magic moment brings him into World 2.
+
+**What was in the second Flow film** (720 x 1280, 15 seconds, 24 a second, with sound): 0 to 1.5 s the tunnel with the rainbow circles (good); 0.75 to 1.3 s he turns round, for a moment two buttons on the hat; 1.3 to 1.75 s two pictures overlap; from 2 s on a pale cloud world with washing lines (**not wanted**); 3 to 5.5 s he stands and kicks; paw pads gone at 1.5 to 2.7 s and from 5.9 s to the end; from 10 s on almost nothing new happens. The colours fade from strong to pale (measured: 100 at the start, 22 at the end).
+
+**Why Flow did not understand: it was my texts, not the owner.** Text 1 asked for things "I have never seen before" and for a flight through the air. Text 2 asked for "a huge washing-day world in the clouds". Flow did both. It never got a picture of World 2, so it could not know where the ride should end.
+
+**The new way (sent to the owner at 13:28 UTC):** TWO pictures and one short text with seconds.
+- START picture = `Studio/for-kling/longer-world-1.png` (the owner's World 1), END picture = `Studio/for-kling/longer-world-2.png` (the owner's World 2). They are pictures 0 and 148 of the ride, so the new film fits into the game without a jump: it takes the place of pictures 0 to 148.
+- Text = `Studio/for-kling/flow-world-1-to-world-2-prompt.txt`: 0 to 3 s fast ride, 3 to 5 s the light arches become big rainbow circles, 5 to 8 s the magic moment (into the glowing blue ring, the circles spin round him like a washing machine, the rainbow water turns blue), 8 to 10 s splash into World 2.
+- In Flow (browser): Video, Frames, start picture, end picture, portrait 9:16, 10 seconds (start and end picture together go up to 10 seconds, not more), 720p. Costs 30 Flow credits.
+- If the owner likes it: the same recipe for World 2 to World 3 (`longer-world-2.png` to `longer-world-3.png`), then World 3 to the door.
+- **Lesson for every text: say exactly which place it is and that nothing leaves it, name every exciting thing, give the seconds, one thing at a time. "Surprise me" alone makes a new world.**
+- The connected paid service fal has the same Google model (about 27 cents for a 10 second test at 360p, about 82 cents at 720p). NOTHING was ordered. Only after the owner's clear yes and with a limit.
+
+## Before that (23 Dec, about 12:50 UTC): THE SAME THREE WORLDS, LONGER, WITH MORE IN THEM, BUILT BY KLING
 
 Word for word, after I had sent a prompt for a completely new world and a start picture without any world:
 
@@ -22,7 +46,7 @@ What "like I explained to you before" means (12:40 UTC, after eight pictures and
 
 **About 12:44 UTC, word for word:** "And also make sure you save everything from my other Claude account that has credits, because I'm about to run out of credits right now. And make sure you do it every 5 minutes." So the owner most likely goes on in the OTHER account: "continue" there is enough. If they have no KLING video yet, give them the prompt and the three pictures again and start the 5-minute saving.
 
-**NEWEST, about 13:06 UTC: the first Google Flow film is here** (`Studio/originals/flow-world-1-longer-try-1.mp4`, 720 x 1280, 10 seconds, 24 a second, no marks). The owner, word for word:
+**About 13:06 UTC: the first Google Flow film** (`Studio/originals/flow-world-1-longer-try-1.mp4`, 720 x 1280, 10 seconds, 24 a second, no marks). The owner, word for word:
 
 > I like how it looks so far, but I do like when the main character goes through I see. I think it's a 0.02 when the rainbow circles come around. But I want something that's not him jumping and then jumping in the sky and ending. Can you give me the prompt to fix this so it continues on, the pink character goes through the world too in a better manner for Google Flow?
 
@@ -33,7 +57,7 @@ What is in it: 0 to 1 s the tunnel of World 1; 1 to 1.6 s he spins once (for a m
 **About 13:00 UTC: the owner also tries the same prompt and picture in Google Flow** (it asked: use the picture as both start and end frame? Told: yes, the first choice). Told as well: portrait, the longest length, 720p.
 What the web says about Flow (not tried by me): 50 free credits a day; 10 seconds cost about 10 credits at 360p or 30 at 720p; 15 seconds only with a paid Google plan; start and end picture together up to 10 seconds. 720p is more than KLING's 480p, so a good Flow film is fine for the game. Compare both films honestly: is it still the same world and exactly the same toy?
 
-**WAITING for the KLING (or Flow) video of World 1.** Build nothing until then. When it comes:
+**WAITING for the new Flow video (World 1 to World 2).** Build nothing until then. When it comes:
 1. Save it in `Studio/originals/`, look at every second, give an honest score. One shot without a cut? He sits, from behind, about the same size, in the middle, camera steady? Still the same world? First and last picture like the start picture? Enough new things and a really amazing moment for him?
 2. Good: the owner makes Worlds 2 and 3 with the same prompt. Not good: change the prompt first (what was wrong), so that no credits are wasted.
 3. After the owner's yes: him cut out, world without him, coins of the game on top, the way app 1.4 was made (`NOTES.md`).

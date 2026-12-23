@@ -1,14 +1,15 @@
 # Continue here
 
 For the next Claude session (any account). Everything needed is in this repository on the branch
-`claude/brave-shannon-cvbxn9` (it carries on from `claude/admiring-mayer-phhjfr`). Where the work stands right now and the next
+`claude/dazzling-curie-2jgpty` (it carries on from `claude/brave-shannon-cvbxn9`). Where the work stands right now and the next
 step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a session is working.
 
 **The owner only has to say "continue" in the other account.**
 
 ## Rules from the owner (these beat everything else)
 
-- **NEWEST ORDER (23 Dec, about 12:50 UTC): "I want to use the same world as the world 1, world 2 and stuff. I just want more stuff added to it, like a little bit longer. For each world, I want the main character to go through an amazing animation."** KLING makes it, one film per world, and surprises the owner with what appears; prompts say who he is, how he moves and how it feels, never what the new things look like. The original game (app 1.4, the three film worlds) is back; the long 3D ride I built is out ("No, I don't like it"). Everything: top of `Studio/video-copy/NOW.md`.
+- **NEWEST ORDER (23 Dec, 13:20 UTC): "I liked how my original looked. I just wanted the Google Flow to add stuff to it while the pink characters swimming through each world."** World 1 and World 2 keep exactly the look of the original (KLING film, approved ride); no cloud world, no new place. He goes through the rainbow circles, something really cool and magical happens there, and that takes him to World 2. "Exciting and thrilling, but also clean looking and not messy." How: start picture = the owner's World 1, end picture = the owner's World 2, one short text with seconds. Everything: top of `Studio/video-copy/NOW.md`.
+- Before that (23 Dec, about 12:50 UTC): "I want to use the same world as the world 1, world 2 and stuff. I just want more stuff added to it, like a little bit longer. For each world, I want the main character to go through an amazing animation." KLING makes it, one film per world, and surprises the owner with what appears; prompts say who he is, how he moves and how it feels, never what the new things look like. The original game (app 1.4, the three film worlds) is back; the long 3D ride I built is out ("No, I don't like it"). Everything: top of `Studio/video-copy/NOW.md`.
 - Before that (23 Dec, 05:34 UTC): the approved picture of the gameplay is `Studio/originals/approved-new-worlds-whole-ride.mp4` (three new worlds, "That was amazing, yes."). It is built into the game. The two old rooms (pink tunnel, laundry tube) are out of the game, kept in `Studio/old-rooms/`.
 - Before that (22 Dec, 19:43 UTC): the approved picture of the gameplay was `Studio/originals/approved-gameplay-clean-run.mp4`. Order word for word at the top of `Studio/video-copy/NOW.md`: one connected world from the first picture, nothing
   changes, flashes or pops in 0:00 to 0:04; the change into the blue world at 0:14 stays as in that video; no enemies; Pinky, opening, menus, controls and music unchanged.
