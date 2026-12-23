@@ -1,0 +1,71 @@
+{
+ "title": "One wash, one adventure",
+ "sub": "In through the round door, out through the round door",
+ "top": 176,
+ "ts": 68,
+ "bottom": 16,
+ "rows": [
+  {
+   "arrow": 1,
+   "foot": 150,
+   "pics": [
+    {
+     "file": "journey/in.png",
+     "t": "In he goes",
+     "s": [
+      "the girl starts",
+      "the machine"
+     ]
+    },
+    {
+     "file": "journey/whirl.png",
+     "t": "The whirl",
+     "s": [
+      "the water spins",
+      "him around"
+     ]
+    },
+    {
+     "file": "../ref/w1.png",
+     "t": "World 1: Wash",
+     "s": [
+      "pink wool and",
+      "soap foam"
+     ]
+    }
+   ]
+  },
+  {
+   "arrow": 1,
+   "foot": 140,
+   "pics": [
+    {
+     "file": "../ref/w2.png",
+     "t": "World 2: Rinse",
+     "s": [
+      "clear blue water",
+      "and socks"
+     ]
+    },
+    {
+     "file": "W3SPIN",
+     "t": "World 3: Spin",
+     "s": [
+      "inside the drum,",
+      "lights like stars"
+     ],
+     "star": 1
+    },
+    {
+     "file": "W3DOOR",
+     "t": "The door opens",
+     "s": [
+      "warm golden light,",
+      "home to the basket"
+     ],
+     "star": 1
+    }
+   ]
+  }
+ ]
+}

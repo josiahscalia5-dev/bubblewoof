@@ -1,0 +1,178 @@
+{
+ "title": "What the worlds share",
+ "sub": "The same things come back again and again",
+ "top": 172,
+ "ts": 66,
+ "bottom": 26,
+ "rows": [
+  {
+   "round": 1,
+   "head": 78,
+   "headtext": "The round door",
+   "hs": 42,
+   "foot": 84,
+   "pics": [
+    {
+     "file": "journey/door166.png",
+     "t": "the machine",
+     "z": 31,
+     "round": [
+      0.495,
+      0.8125,
+      0.46
+     ]
+    },
+    {
+     "file": "../ref/w1.png",
+     "t": "World 1",
+     "z": 31,
+     "round": [
+      0.605,
+      0.5425,
+      0.34
+     ]
+    },
+    {
+     "file": "../ref/w2.png",
+     "t": "World 2",
+     "z": 31,
+     "round": [
+      0.5,
+      0.6625,
+      0.4
+     ]
+    },
+    {
+     "file": "W3DOOR",
+     "t": "World 3",
+     "z": 31,
+     "round": [
+      0.5,
+      0.56,
+      0.46
+     ]
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "head": 78,
+   "headtext": "The rainbow ring",
+   "hs": 42,
+   "foot": 84,
+   "of": 4,
+   "pics": [
+    {
+     "file": "journey/app04.png",
+     "t": "World 1",
+     "z": 31,
+     "round": [
+      0.496,
+      0.726,
+      0.42
+     ]
+    },
+    {
+     "file": "journey/app10.png",
+     "t": "World 2",
+     "z": 31,
+     "round": [
+      0.5,
+      0.662,
+      0.37
+     ]
+    },
+    {
+     "file": "W3SPIN",
+     "t": "World 3",
+     "z": 31,
+     "round": [
+      0.494,
+      0.69,
+      0.34
+     ]
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "head": 78,
+   "headtext": "The stars",
+   "hs": 42,
+   "foot": 84,
+   "of": 4,
+   "pics": [
+    {
+     "file": "journey/lamp.png",
+     "t": "the girl's lamp",
+     "z": 31,
+     "round": [
+      0.5,
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "file": "../ref/w1.png",
+     "t": "World 1",
+     "z": 31,
+     "round": [
+      0.33,
+      0.25,
+      0.24
+     ]
+    },
+    {
+     "file": "W3DOOR",
+     "t": "World 3",
+     "z": 31,
+     "round": [
+      0.5,
+      0.165,
+      0.15
+     ]
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "head": 78,
+   "headtext": "Wool and laundry",
+   "hs": 42,
+   "foot": 66,
+   "of": 4,
+   "pics": [
+    {
+     "file": "journey/door166.png",
+     "t": "his blanket",
+     "z": 31,
+     "round": [
+      0.6,
+      0.9,
+      0.29
+     ]
+    },
+    {
+     "file": "../ref/w1.png",
+     "t": "World 1",
+     "z": 31,
+     "round": [
+      0.77,
+      0.205,
+      0.2
+     ]
+    },
+    {
+     "file": "journey/app11.png",
+     "t": "World 2",
+     "z": 31,
+     "round": [
+      0.7,
+      0.2,
+      0.2
+     ]
+    }
+   ]
+  }
+ ]
+}

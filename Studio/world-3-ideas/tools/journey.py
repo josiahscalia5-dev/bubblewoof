@@ -9,7 +9,7 @@ def font(z,w=800):
     return f
 c=json.load(open(sys.argv[1]));W=1290;gap=24;top,bot=(44,18,64),(20,10,40);gold=(255,212,90);white=(255,255,255);soft=(224,208,242)
 def size(r):
-    n=len(r['pics']);w=(W-gap*(n+1))//n;h=w if r.get('round') else int(w*r.get('ratio',16/9));return n,w,h
+    n=len(r['pics']);c4=r.get('of',n);w=(W-gap*(c4+1))//c4;h=w if r.get('round') else int(w*r.get('ratio',16/9));return n,w,h
 H=c['top']+sum(r.get('head',0)+size(r)[2]+r['foot'] for r in c['rows'])+c.get('bottom',gap)
 im=Image.new('RGB',(W,H));d=ImageDraw.Draw(im)
 for y in range(H):
@@ -22,9 +22,9 @@ for r in c['rows']:
         d.text((W/2,y+(33 if r.get('note') else r['head']/2)-2),r['headtext'],font=font(r.get('hs',42),850),fill=white,anchor='mm')
         if r.get('note'):d.text((W/2,y+80),r['note'],font=font(31,700),fill=gold,anchor='mm')
         y+=r['head']
-    n,w,h=size(r)
+    n,w,h=size(r);x0=(W-n*w-(n-1)*gap)//2
     for i,p in enumerate(r['pics']):
-        a=Image.open(p['file']).convert('RGB');x=gap+i*(w+gap);m=Image.new('L',(w*2,h*2),0);q=ImageDraw.Draw(m)
+        a=Image.open(p['file']).convert('RGB');x=x0+i*(w+gap);m=Image.new('L',(w*2,h*2),0);q=ImageDraw.Draw(m)
         if r.get('round'):
             cx,cy,rr=[v*a.width for v in p['round']];a=a.crop((int(cx-rr),int(cy-rr),int(cx+rr),int(cy+rr))).resize((w,h),Image.LANCZOS);q.ellipse((0,0,w*2-1,h*2-1),fill=255)
         else:
@@ -34,7 +34,7 @@ for r in c['rows']:
         if p.get('star'):d.rounded_rectangle((x-6,y-6,x+w+5,y+h+5),28,outline=gold,width=9)
         d.text((x+w/2,y+h+36),p['t'],font=font(p.get('z',36),900),fill=gold if p.get('star') else white,anchor='mm')
         for k,l in enumerate(p.get('s',[])):d.text((x+w/2,y+h+76+k*35),l,font=font(27,680),fill=soft,anchor='mm')
-        if i<n-1 and r.get('arrow'):
-            ax,ay=x+w+gap/2,y+h/2;d.ellipse((ax-25,ay-25,ax+25,ay+25),fill=gold);d.polygon([(ax-8,ay-13),(ax-8,ay+13),(ax+14,ay)],fill=(60,24,80))
+    for i in range(n-1 if r.get('arrow') else 0):
+        x=x0+i*(w+gap);ax,ay=x+w+gap/2,y+h/2;d.ellipse((ax-27,ay-27,ax+27,ay+27),fill=gold,outline=(60,24,80),width=4);d.polygon([(ax-8,ay-13),(ax-8,ay+13),(ax+14,ay)],fill=(60,24,80))
     y+=h+r['foot']
 im.save(sys.argv[2],quality=93);print(im.size)
