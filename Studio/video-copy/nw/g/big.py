@@ -101,6 +101,9 @@ def frameB(k):
         e=np.clip(cv2.GaussianBlur(a[...,0],(0,0),7),0,1); edge=(a[...,0]*(1-e)*2.2)[...,None]; C=np.dstack([screen(C[...,:3],s*edge*np.array([255,225,130],np.float32)*a),C[...,3:]]); P[0]=screen(P[0],s*(e*(1-a[...,0])*1.2)[...,None]*np.array([255,225,130],np.float32))
     C=np.clip(steer(C,k),0,255); P=[streaks(steer(p,k),k,c,.20+.30*float(smooth((k-TC)/20))) for p in P]; P[0]=over(P[0],C); P=[stamp(SP.draw(p,k)) for p in P]; return P[0],P[1],C[...,3]
 # ---------- second half ----------
+def gate(zw,zr,q):
+    """what is seen through a ring: sharp along the ring, but on the river the water of both sides runs into each other (in the approved ride there was a straight edge for a moment)"""
+    l=-np.log(np.maximum(zw,zr)*q); return lerp(smooth(l/.03),smooth((l+.17)/.40),smooth((zr/zw-1)/.05))
 def wallbig():
     q=np.load("g/wall.npz"); m=cv2.GaussianBlur(cv2.imread("um/164.png",0).astype(np.float32)/255,(0,0),2)[...,None]; o=picc(164).copy(); i=o[OY:OY+848,OX:OX+480]; i[:]=i+(q["wall"].astype(np.float32)-picS(164))*(1-m); return np.clip(o,0,255),q["swirl"]
 exec(fix(rd("ride2.py"),
@@ -115,6 +118,7 @@ exec(fix(rd("ride2.py"),
     ("np.float32([[1.02,0,x-W*.01],[0,1.02,y-H*.01]])","np.float32([[1.02,0,x-4.8-.02*OX],[0,1.02,y-8.48-.02*OY]])",1),
     ("N,_=near(2,k); w=float(smooth((k-KD)/6)); u=","N=nearB(2,k)[1]; w=float(smooth((k-KD)/6)); u=",1),
     ("q=[(rnd(x),v) for x,v in q]; Ps=[between_n(pic,x) for x,_ in q]; F=Ps[0] if len(q)==1 else between(Ps[0],Ps[1],q[1][1])","F=both([(rnd(x),v) for x,v in q])[1]",1),
+    ("m=smooth((-np.log(z*q2))/.03)","m=gate(zw,zr,q2)",2),("m=smooth((-np.log(z*q))/.03)","m=gate(zw,zr,q)",1),
     ("return water0(N,VPg)","return N",1),
     ("return water0(near3(k)[0],VP3,col=True)","return near3B(k)[1]",1),
     ("lerp(P,water0(P,VPg,np.maximum(sil(C),0) if w<1 else np.maximum(sil(C),BIG)),w0) if k>KD+4 else water0(P,VPg,sil(C))","lerp(P,clean(rnd(m)),w0) if k>KD+4 else clean(rnd(m))",1),
