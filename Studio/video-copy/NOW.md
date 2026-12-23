@@ -10,24 +10,38 @@ This answers the whole ride (`3-the-whole-ride.mp4`, 18.8 s) and the question "I
 - **The approved video itself is `Studio/originals/approved-new-worlds-whole-ride.mp4`** (18.8 s, 563 pictures, 30 a second, 480x848, with sound). The game has to look like it.
 - About 05:34 UTC the owner wrote: "Let's save everything too."
 - **NOW: build the three new worlds into the game** (playable: steer, jump, coins). Started 05:35 UTC.
-## BUILDING THE NEW WORLDS INTO THE GAME: exactly where it stands (23 Dec, 06:45 UTC)
+## BUILDING THE NEW WORLDS INTO THE GAME: exactly where it stands (23 Dec, 07:42 UTC)
 
-**The plan:** ONE room file `Game/web/art/ride.mp4` (563 pictures, 30 a second, timing exactly as in the approved video) replaces `tunnel.mp4` and `tube.mp4` (the two old rooms). The picture is packed like the old rooms (main, low, top, clean, him, mask, slide; `NOTES.md` section 2),
-only the number in the picture has 10 bits + parity. All tools: `Studio/video-copy/nw/g/` (workshop: `nw/g/`), in this order:
+**It is IN the game and it runs.** ONE film `Game/web/art/ride.mp4` (563 pictures, 30 a second, timing exactly as in the approved video) holds all three worlds; the two old rooms (`tunnel.mp4`, `tube.mp4`) with the old `room.js`, `bits.webp`, `turn.mp4`
+lie in `Studio/old-rooms/` (not used, kept). `Game/web/room.js` plays it: steer, jump, 52 star coins + 10 in the smash, held in the middle for the smash (pictures 202..308) and for the round door (522..563), burst of stars at 127. New camera turn `turn.mp4` (62 pictures): through the
+golden arch of light bulbs of the owner's swirl film into the rainbow world, its last 10 pictures are the ride's own first moments (`LEAD` in `story.js`). Clock 0:23. `node Game/test/files.cjs` and `node Game/test/ride.cjs` pass.
 
-| step | tool (in the workshop folder `nw/`) | gives | state |
-| --- | --- | --- | --- |
-| film without him, coins, marks | `g/body um, g/wflow.py, g/all.py, g/again.py, g/cc.py` | `cc/` (312 pictures) | done |
-| wider film pictures (x -48..528, y -104..1016) | `g/edge0.py`, `g/edge1.py` (World 1), `g/edge.py 78 170`, `g/edge.py 184 361`, `g/wall0.py` | `xc/` with him, `xcc/` without him | done |
-| the ride in layers | `P=4 python3 g/big.py L 0 563` (9 minutes) | `L/NNN.png` main, `NNNc.png` without him, `NNNa.png` his cover | done, looks like the approved video; the straight edge in the water at the rings (pictures 322..352) is gone |
-| sharpen the middle part | `g/crop.py 0 563`, `g/srov.py up 864 3 uin bf16 0-563` (OpenVINO from pypi in `pl_ov/`, its folder `openvino_telemetry` renamed, so that it reports nothing) | `up/` | running |
-| masks | `g/pack2.py masks 3` | `M/`, `g/box.json` | running |
-| numbers: coins, far point, water, hold | `g/info.py` (uses `g/river.py`), look with `g/wayview.py OUT.jpg k,k,k` | `g/info.json` | done, 52 coins |
-| sound without the coins' bells | `g/ridesound.py ride.wav` | `ride.wav` | done |
-| pack | `g/pack2.py pics 0 563`, `g/pack2.py video OUT.mp4 ride.wav` | `ride.mp4` | open |
+**What is left, in this order:**
+1. The rainbow water in front (World 1) had a straight line across it, below the film's lower edge: repaired by `g/edge2.py` (07:36). Pictures 0..135, the turn's last pictures and the videos are being made again with it (`L3/` = new layers).
+2. Record the whole game with sound (commands below), look at it, send it to the owner with an honest score. **The owner has not seen the playable version yet.**
+3. Real-time tests: `stage/chain.cjs play|quick|skip|pause|all`, `stage/lazy.cjs none|stuck|slow|busy|lost|noturn|late` (need `nw/ride_s.webm`, a small copy of the film for the test browser).
+4. New Android test app (`Game/scripts/build-android.sh`), send it with easy steps.
+5. Notes that still speak of the old rooms: `NOTES.md` (new section 12), `CONTINUE-HERE.md`, `START-HERE.md`, `Status.md`, `README.md`.
 
-**Then:** `room.js` (11 bits, 30 a second, far point per picture, star coins, held in the middle for the smash 202..308 and for the round door 522..563, burst of stars at 127), `index.html`, `KingdomActivity.java` and tests with the one file, clock 0:23, `turn.mp4` (the camera's way round him) must end in the new World 1:
-the owner's swirl film stays as it is; behind the arch of light bulbs the steel drum begins, the rainbow spreads in the water around him. Then recording, test app, honest scores.
+**How it is made** (workshop folder `nw/`, copies in `Studio/video-copy/nw/`; the scripts carry the path of this session's scratch folder, put your own in: `grep -rl 874436207331 | xargs sed -i ...`), in this order:
+
+| step | tool | gives |
+| --- | --- | --- |
+| film without him, coins, marks | `nw/build.sh`, then `g/body um, g/wflow.py, g/all.py, g/again.py, g/cc.py` | `cc/` (film pictures without him) |
+| last door behind him | `g/doortrack.py` (its 16 light bulbs), `g/doorfix.py 288 361` | `cc2/`, `xcc/` |
+| wider film pictures (x -48..528, y -104..1016) | `g/edge0.py`, `g/edge1.py`, **`g/edge2.py`** (World 1), `g/edge.py 78 170`, `g/edge.py 184 361`, `g/wall0.py` | `xc/` with him, `xcc/` without him |
+| his cut-out put right | `g/cutfix.py`, `g/armfix.py` (look: `g/cutsheet.py`, `g/armview.py`) | `s2/` |
+| the ride in layers | `P=4 python3 g/big.py L 0 563` (9 minutes) | `L/NNN.png` main, `NNNc.png` without him, `NNNa.png` his cover |
+| sharpen the middle part | `g/crop.py 0 563`, `g/srov.py up 864 3 uin bf16 0-563` (OpenVINO from pypi in `pl_ov/`, its folder `openvino_telemetry` renamed so that it reports nothing); only changed places: `g/resharp.py OLD NEW up upNEW THREADS 0-136` | `up/` |
+| masks, pictures | `g/pack2.py masks 3`, `g/pack2.py pics 0 563` | `M/`, `g/box.json`, `pk/` |
+| small pictures of the game (coins, KLING's marks) | `g/marks.py`, `g/bits.py` | `Game/web/art/bits.webp` |
+| numbers: coins, far point, water, hold, splash colours | `g/info.py` (uses `g/river.py`), look with `g/wayview.py OUT.jpg k,k,k` | `g/info.json` |
+| sound without the coins' bells | `g/ridesound.py ride.wav` | `ride.wav` |
+| pack | `g/pack2.py video ride.mp4 ride.wav`; if only numbers changed: `g/remux.sh` | `ride.mp4`, `ride.webm`, `g/quick.webm` |
+| camera turn | `g/twall.py, g/tway.py, tt/fig.cjs, g/tlast.py, g/tnear.py, g/srov.py` (tt/uin -> tt/up), `g/tarch.py, g/turn.py, g/tsound.py tt/turn.wav, g/tpack.sh` | `tt/turn.mp4` |
+| look at game pictures | `node g/look.cjs OUT.jpg X JUMP pictures...` | |
+| recording | `stage/plan.py` (finger plan), `stage/record.cjs`, `stage/mix.cjs` | the whole game, 45.2 s |
+
 **Idea to offer the owner, not decided:** leave the landing in the old pink tunnel out: we follow him through the golden ring of the swirl straight into World 1 (quicker, and everything is inside the machine).
 
 - **LATER, only when they say so:** the very ending of the last world (he goes through the round door): longer, with more in it. Tell them ideas first, build nothing of it before that.

@@ -1,7 +1,7 @@
-// chain.cjs : the whole row of files in real time with the real video player: how long is each change-over, does anything flash, does pause work everywhere
-'use strict';const {open}=require('./stage.cjs');const C='/tmp/claude-0/s/518830892029/scratchpad/cut/';
+// chain.cjs play|quick|skip|pause|all : the whole row of files in real time with the real video player: how long is each change-over, does anything flash, does pause work everywhere; all = Quick play with nobody steering, to the very end
+'use strict';const {open}=require('./stage.cjs');const C='/tmp/claude-0/s/518830892029/scratchpad/cut/',RIDE=process.env.RIDE||'/tmp/claude-0/s/518830892029/scratchpad/nw/ride_s.webm';
 (async()=>{
-  const how=process.argv[2]||'play',w=+(process.env.VW||200),S=await open({w,h:Math.round(w*2.1675),dpr:1,tube:process.env.TUBE,tunnel:process.env.TUNNEL,movies:{landing:C+'landing.webm',whirlpool:C+'whirlpool.webm',turn:C+'turn.webm'},real:true,query:process.env.Q||''}),p=S.page;
+  const how=process.argv[2]||'play',w=+(process.env.VW||200),S=await open({w,h:Math.round(w*2.1675),dpr:1,ride:RIDE,movies:{landing:C+'landing.webm',whirlpool:C+'whirlpool.webm',turn:C+'turn.webm'},real:true,query:process.env.Q||''}),p=S.page;
   await p.evaluate(()=>{
     window.rec=[];const a=BW.app,k=document.createElement('canvas');k.width=k.height=8;const kc=k.getContext('2d',{willReadFrequently:true});let was=null,n0=performance.now();
     const tick=()=>{const n=performance.now();kc.drawImage(document.getElementById('water'),0,0,8,8);kc.drawImage(document.getElementById('menu'),0,0,8,8);const d=kc.getImageData(0,0,8,8).data;let m=0,diff=0;for(let i=0;i<256;i+=4){const v=d[i]+d[i+1]+d[i+2];m+=v;if(was)diff+=Math.abs(v-was[i/4])}was=Array.from({length:64},(_,i)=>d[i*4]+d[i*4+1]+d[i*4+2]);
@@ -13,9 +13,8 @@
   await p.waitForTimeout(300);
   if(how==='play'){await press('#play');await until(()=>BW.app.mode==='play'&&BW.app.g.t>1.2)}
   if(how==='quick'){await press('#quick');await until(()=>BW.app.mode==='play'&&BW.app.g.t>1)}
-  // the change-over from room 1 to room 2: from two seconds before it to two seconds after it
-  if(how==='rooms'){await p.evaluate(()=>BW.app.ride(0));await until(()=>BW.app.g.t>1);await p.evaluate(()=>{const f=BW.app.film;f.now.v.currentTime=10.6;BW.app.g.t=10.6;window.trip=[];const k=()=>{const f=BW.app.film,o=f.past;trip.push([+BW.app.g.t.toFixed(3),f.at,+f.now.v.currentTime.toFixed(3),+f.over.toFixed(2),o?+o.v.currentTime.toFixed(3):null,+f.now.v.volume.toFixed(2),o?+o.v.volume.toFixed(2):null]);requestAnimationFrame(k)};k()});await until(()=>BW.app.g.t>15.2);
-    const t=await p.evaluate(()=>trip),i=t.findIndex(x=>x[1]===1);console.log('clock, room, its second, blend, old room second, volumes');for(let j=Math.max(0,i-3);j<i+16;j++)console.log(JSON.stringify(t[j]));let worst=0;for(let j=1;j<t.length;j++)worst=Math.max(worst,t[j][0]-t[j-1][0]);console.log('largest step of the clock',worst.toFixed(3),'offset after',(t[t.length-1][0]-t[t.length-1][2]).toFixed(3))}
+  if(how==='all'){await press('#quick');await until(()=>BW.app.mode==='play'&&BW.app.g.t>.5);await p.evaluate(()=>{window.late=0;const k=()=>{const f=BW.app.film,g=BW.app.g;if(BW.app.mode==='play'&&g.t<18.5)late=Math.max(late,Math.abs(g.t-f.now.time));requestAnimationFrame(k)};k()});
+    await until(()=>BW.app.mode==='home'&&BW.app.elapsed>3.6,60000);console.log('home; coins with nobody steering',await p.evaluate(()=>BW.app.g.score),'| largest difference between the game\'s clock and the film',await p.evaluate(()=>+late.toFixed(3)),'s')}
   if(how==='skip'){await press('#play');await p.waitForTimeout(1200);await tap(355,32);await until(()=>BW.app.mode==='play'&&BW.app.g.t>.6);
     await p.evaluate(()=>BW.app.set('title'));await p.waitForTimeout(400);await press('#play');await until(()=>BW.app.reel===0&&BW.app.video.currentTime>.5);console.log('second time, from the menu',await now());
     await p.evaluate(()=>{BW.app.video.currentTime=9.2});await until(()=>BW.app.reel===1&&BW.app.video.currentTime>.6);await tap(355,32);await until(()=>BW.app.mode==='play'&&BW.app.g.t>.6);console.log('skipped the whirlpool',await now())}
