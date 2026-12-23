@@ -9,6 +9,8 @@ The owner, after getting the prompts with start and end pictures: **"No, I want 
 
 - **The toy is left out of these prompts on purpose:** from words alone KLING would make a different toy. The game puts the owner's real toy in (the same cut-out of him as now), and nothing has to be cut out of the film. The owner was told so.
 - **So that the worlds connect:** World 1 from words only. World 2 starts on the last picture of KLING's own World 1 video, World 3 on the last picture of World 2. Cut that picture out for the owner as soon as a video comes (that is KLING's picture, not mine).
+- 01:50: "And I don't upload any images, right?" -> right, none for World 1. Then: **"Can you actually  for ChatGPT?"** (a word is missing; read as: the prompts for ChatGPT). Given: `Studio/for-chatgpt/brand-new-world-1-wash-picture.txt`, `-2-rinse-`, `-3-spin-`: three prompts for one ChatGPT chat, it makes the PICTURE of each world
+  (ChatGPT makes no videos any more, only pictures: checked on the web, 23 Dec). KLING then turns the ChatGPT picture into the video (start picture + the KLING prompt of that world). Costs no KLING credits until the owner likes the look. If the owner sends ChatGPT pictures: check them (tall 9:16? water in the middle, straight ahead? the three match?), then say what goes where in KLING.
 - **WAITING NOW for KLING's World 1 video.** Save it in `Studio/originals/`, look at every second (one shot? water in the middle, straight ahead? neat? door at the end?), honest score out of 10, then send the last picture for World 2 at once. Nothing in `Game/` changes before the owner's yes.
 - Everything in the next section (pictures 0 to 4, their prompts) is finished but NOT wanted. Keep it, do not offer it again.
 
