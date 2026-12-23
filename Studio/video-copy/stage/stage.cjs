@@ -5,7 +5,7 @@
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const WEB=process.env.WEB||'/home/user/bubblewoof/Game/web';
 const TYPES={html:'text/html',js:'application/javascript',webp:'image/webp',ttf:'font/ttf',mp4:'video/mp4',webm:'video/webm',jpg:'image/jpeg',png:'image/png'};
-// Which rooms to put into the page: ROOMS="tube" leaves the others out.
+// Which rooms to put into the page: ROOMS="ride" leaves others out.
 const ROOMS=(process.env.ROOMS||'').split(',').filter(Boolean);
 function serve(map={}){
   return new Promise(ok=>{
@@ -24,10 +24,10 @@ function serve(map={}){
     }).listen(0,'127.0.0.1',()=>ok(s));
   });
 }
-// stills: "tunnel=folder,tube=folder" (or one folder, then it is the tube's). tube, tunnel: the room files this browser can open.
-async function open({w=400,h=867,dpr=2,tube=process.env.TUBE,tunnel=process.env.TUNNEL,movies={},stills=null,movie=null,query='',real=false,launch={}}={}){
-  const map={};if(tube)map['art/tube.mp4']=tube;if(tunnel)map['art/tunnel.mp4']=tunnel;for(const k in movies)map['art/'+k+'.mp4']=movies[k];if(movie)map['movie/']=movie;
-  if(stills)for(const q of stills.split(',')){const [a,b]=q.includes('=')?q.split('='):['tube',q];map['still/'+a+'/']=b}
+// stills: "ride=folder" (or only the folder), pictures unpacked from the room file, STILL=jpg|png. ride: the room file this browser can open (webm).
+async function open({w=400,h=867,dpr=2,ride=process.env.RIDE,movies={},stills=null,movie=null,query='',real=false,launch={}}={}){
+  const map={};if(ride)map['art/ride.mp4']=ride;for(const k in movies)map['art/'+k+'.mp4']=movies[k];if(movie)map['movie/']=movie;
+  if(stills)for(const q of stills.split(',')){const [a,b]=q.includes('=')?q.split('='):['ride',q];map['still/'+a+'/']=b}
   const server=await serve(map),browser=await chromium.launch({...launch,args:['--autoplay-policy=no-user-gesture-required','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   const page=await browser.newPage({viewport:{width:w,height:h},deviceScaleFactor:dpr});
   const said=[];page.on('pageerror',e=>said.push('ERROR '+(e.stack||e.message).split('\n').slice(0,6).join(' | ')));page.on('console',m=>{if(['error','warning'].includes(m.type())&&!/ReadPixels/.test(m.text()))said.push(m.type()+' '+m.text())});
@@ -66,7 +66,7 @@ async function open({w=400,h=867,dpr=2,tube=process.env.TUBE,tunnel=process.env.
     window.roomStart=name=>name?trip.films.find((f,i)=>cards[i].name===name).from:0;
     window.cards=cards;
   });
-  if(!real&&stills)await page.evaluate(()=>{window.STILL='jpg';return Promise.all(cards.map(o=>o.load()))});
+  if(!real&&stills)await page.evaluate(type=>{window.STILL=type;return Promise.all(cards.map(o=>o.load()))},process.env.STILL||'jpg');
   // the three opening files, picture by picture, each behaving like the video player it stands for
   if(!real&&movie){
     const count=Object.fromEntries(['landing','whirlpool','turn'].map(n=>[n,fs.readdirSync(path.join(movie,n)).length]));

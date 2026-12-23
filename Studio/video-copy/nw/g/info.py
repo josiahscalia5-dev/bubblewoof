@@ -34,5 +34,5 @@ def coins():
 if __name__=="__main__":
     box=json.load(open("g/box.json"))["box"] if os.path.exists("g/box.json") else [110,380,260,280]; c=coins()
     info=dict(v=3,frames=N,fps=30,limit=23,far=2.6,box=box,seat=int(SEAT[1]),pose=dict(x=[2380]*N,y=ls((SEAT[1]+bob)*10),lean=[0]*N,ax=ls(A[:,0]*1000),ay=ls(A[:,1]*1000),ex=ls(E[:,0]*10),ey=ls(E[:,1]*10),w=ls(np.maximum(RUN*560/LINE,6e-5)*1e6)),
-              hold=[[202,220,KP],[522,550,N+99]],magic=[KH],giants=[[KD+5,10,238,470,0]],rings=[],buttons=c)
+              wake=[-168,-136],hold=[[202,220,KP],[522,550,N+99]],magic=[KH],giants=[[KD+5,10,238,470,0]],rings=[],buttons=c)
     json.dump(info,open("g/info.json","w"),separators=(",",":")); print(len(c),"coins, file",os.path.getsize("g/info.json")//1024,"KB"); print("run",{k:round(RUN[k]*560/LINE[k]*1e6) for k in range(0,N,40)}); print("axis",{k:A[k].round(2).tolist() for k in range(0,N,40)}); print("first pictures",[(round(b[0]*30),b[1],b[2],b[3][0],len(b[3][1])//5) for b in c][::6])
