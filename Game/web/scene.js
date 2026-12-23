@@ -3,11 +3,10 @@
 ((B)=>{
  const {PI,TAU,clamp,mix,smooth,hash}=B,{sin,cos,min,max,abs,floor,sqrt,hypot,exp,atan2}=Math,C=B.course;
  const {COUNT,LENS,SEAT,AWAY,OVER,TALL,dot,add,times,cross,unit,blend}=B.painterParts;
- const TOWELS=[[.98,.72,.12],[.16,.52,.95],[.98,.36,.60],[.62,.38,.95],[.30,.86,.62]].map(c=>c.map(v=>v*v));
  const LIGHT=[ // what each world's light does to him, to laundry, to drops: from below, on his edges, in his shade; laundry
-   {glow:[1.0,.62,.95],rim:[.62,.42,1.0],shade:[.80,.66,.98],cloth:[.98,.92,1.06],drop:[.86,.95,1.1],foam:[1,1,1.02]},
-   {glow:[.12,.75,1.1],rim:[.22,.80,1.15],shade:[.50,.70,1.0],cloth:[.72,.92,1.04],drop:[.62,.92,1.12],foam:[.86,.98,1.04]},
-   {glow:[1.1,.55,.42],rim:[1.1,.42,.85],shade:[.98,.60,.80],cloth:[1.04,.86,.98],drop:[1.1,.84,.95],foam:[1.06,.92,.98]}];
+   {glow:[1.0,.62,.95],rim:[.62,.42,1.0],shade:[.80,.66,.98],cloth:[.98,.92,1.06],drop:[.86,.95,1.1],foam:[.60,.74,1.06]},
+   {glow:[.12,.75,1.1],rim:[.22,.80,1.15],shade:[.50,.70,1.0],cloth:[.72,.92,1.04],drop:[.62,.92,1.12],foam:[.58,.86,1.06]},
+   {glow:[1.1,.55,.42],rim:[1.1,.42,.85],shade:[.98,.60,.80],cloth:[1.04,.86,.98],drop:[1.1,.84,.95],foam:[1.0,.72,.94]}];
  const P=B.Painter.prototype;
 
  // ---- everything that flies: drops, mist, sparkles. Places are river places: s along, x across, h above the water ----
@@ -22,7 +21,7 @@
      if(n.name==='coin'){
        const c=C.coins[n.coin];if(!c)continue;this.flash=max(this.flash,.25);const y=g.h+.65;
        for(let k=0;k<9;k++){const a=k/9*TAU+rnd(),v=1.6+2.4*rnd();this.throw_(k%3?'star':'spark',g.s+.2,g.x+cos(a)*.25,y+sin(a)*.25,g.v*.86,cos(a)*v,sin(a)*v+1,.42+.3*rnd(),k%3?.13+.12*rnd():.5,{fall:3,r:1.5,g:1.12,b:.45,glow:true,spin:6*(rnd()-.5)})}
-       this.throw_('glow',g.s+.1,g.x,y,g.v*.95,0,.4,.28,1.5,{fall:0,r:1.6,g:1.05,b:.35,a:.8,glow:true,grow:3});
+       this.throw_('glow',g.s+.9,g.x,y,g.v*1.02,0,.4,.24,1.2,{fall:0,r:1.5,g:.95,b:.30,a:.42,glow:true,grow:2.4});
      }else if(n.name==='land'){
        const big=n.value?1.5:1;this.crown={t:0,big};this.shake=.16*big;
        for(let k=0;k<46*big;k++){const side=k%2?1:-1,v=(1.6+3.6*rnd())*big;this.throw_('drop',g.s-.1+.5*rnd(),g.x+side*(.25+.3*rnd()),.08,g.v*(.55+.4*rnd()),side*v,(2.2+4*rnd())*sqrt(big),.5+.5*rnd(),.05+.10*rnd()*rnd(),{...this.wetTone(),a:.95})}
@@ -101,30 +100,32 @@
    }
    u=this.use('roll');const shells=nearest<34?this.fur??7:nearest<70?3:0;gl.uniform1f(u.uPuff,0);gl.uniform1f(u.uShell,0);this.roll.draw();
    for(let k=1;k<=shells;k++){const q=k/shells;gl.uniform1f(u.uPuff,.062*q);gl.uniform1f(u.uShell,q);this.roll.draw()}
-   // folded towels on the shelf, on both sides
-   this.stack.n=0;for(const d of this.deco.stacks){if(!this.sees(d.s,-.6)||d.s>f.cs+95)continue;const o=this.at(d.s),x=d.side*(o.half+1.18+.15*d.n),a=d.turn,X=add(times(o.r,cos(a)),o.f,sin(a)),Z=add(times(o.f,cos(a)),o.r,-sin(a));this.stack.put(this.on(o,x,.42),times(X,d.big),times(o.u,d.big),times(Z,d.big),d.s,d.look)}
-   u=this.use('stack');gl.uniform1f(u.uPuff,0);gl.uniform1f(u.uShell,0);this.stack.draw();for(let k=1,n=this.fur===0?0:4;k<=n;k++){gl.uniform1f(u.uPuff,.055*k/n);gl.uniform1f(u.uShell,k/n);this.stack.draw()}
    // star hoops
    this.hoop.n=0;for(const h of C.hoops){if(h.s<f.cs+.6||!this.sees(h.s))continue;const o=this.at(h.s),done=g.passed[h.id]===1,a=.06*sin(f.time*1.4+h.id),X=add(times(o.r,cos(a)),o.f,sin(a)),Z=add(times(o.f,cos(a)),o.r,-sin(a)),k=done?1.15:1+.02*sin(f.time*5);this.hoop.put(this.on(o,h.x,1.22),times(X,k),times(o.u,k),times(Z,k),h.s,done?.35:.10+.10*sin(f.time*5),h.s-f.cs)}
    u=this.use('hoop');this.hoop.draw();
    // ladles and paddles on the wall
    this.ladle.n=0;for(const d of this.deco.ladles){if(!this.sees(d.s,-1))continue;const {p,X,Y,Z}=this.ladlePlace(d);this.ladle.put(p,X,Y,Z,d.s)}
    u=this.use('fin');gl.uniform1f(u.uHoles,0);this.ladle.draw();
-   this.paddle.n=0;for(const d of this.deco.paddles){if(!this.sees(d.s,-1))continue;const o=this.at(d.s),a=(d.f+this.spin[C.world(d.s)]*0)*TAU,out=add(times(o.r,cos(a)),o.u,sin(a)),t=add(times(o.u,cos(a)),o.r,-sin(a)),mid=add(o.p,o.u,o.drum*C.LEVEL);this.paddle.put(add(mid,out,o.drum*1.0),times(out,-o.drum*.46),times(t,1),times(o.f,2.1),d.s)}
+   this.paddle.n=0;for(const d of this.deco.paddles){if(!this.sees(d.s,-1))continue;const o=this.at(d.s),a=(d.f+this.spin[C.world(d.s)]*0)*TAU,out=add(times(o.r,cos(a)),o.u,sin(a)),t=add(times(o.u,cos(a)),o.r,-sin(a)),mid=add(add(o.p,o.u,o.drum*C.LEVEL),o.r,o.mid);this.paddle.put(add(mid,out,o.drum*1.0),times(out,-o.drum*.46),times(t,1),times(o.f,2.1),d.s)}
    if(this.paddle.n){gl.uniform1f(u.uHoles,1);this.paddle.draw()}
    // the rings with the bulbs, and the great rings between the worlds
    u=this.use('ring');
    for(const r of C.rings){if(r.s<f.cs-.5||!this.sees(r.s))continue;const o=this.at(r.s),big=o.drum>7;gl.uniform4f(u.uPlace,r.s,o.drum+.10,0,0);gl.uniform2f(u.uSize,big?.95:.78,.85);
      const n=big?40:r.world===1?26:28,space=TAU*(o.drum-.3)/n;gl.uniform4f(u.uRing,n,space*2/(big?.95:.78),r.world===1?.75:1,r.s*.13);gl.uniform3f(u.uTint,...[[.185,.135,.235],[.015,.10,.21],[.34,.10,.30]][r.world]);gl.uniform3f(u.uTube,...[[.10,.85,1.3],[.15,.75,1.2],[1.3,.45,.75]][r.world]);this.ring.draw()}
    C.gates.forEach((s,k)=>{if(s<f.cs-1||!this.sees(s)||k>1)return;const o=this.at(s);gl.uniform4f(u.uPlace,s,o.drum+.12,0,0);gl.uniform2f(u.uSize,1.25,2.2);const n=34;gl.uniform4f(u.uRing,n,TAU*(o.drum-.5)/n*2/1.25,3.2,0);gl.uniform3f(u.uTint,...[[.03,.16,.42],[.55,.26,.10]][k]);gl.uniform3f(u.uTube,...[[.10,.95,1.9],[2.0,1.05,.35]][k]);this.ring.draw()});
+   // the light at the far end; it is painted before the river runs over it
+   const sP=min(f.cs+104,C.N*C.STEP-C.BEFORE-8,f.way+COUNT*C.STEP-6),wp=C.world(min(sP,C.END-1)),warmth=wp===1?smooth(C.gates[1]-170,C.gates[1]-60,sP):wp===2?smooth(C.END-130,C.END-20,sP):0,pick=(a,b)=>a.map((v,i)=>mix(v,b[i],warmth));
+   if(!this.disc){this.disc=gl.createVertexArray();gl.bindVertexArray(this.disc);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)}
+   const portal=()=>{const u=this.use('portal');gl.uniform4f(u.uPlace,sP,1,0,0);gl.uniform3fv(u.uDeep,wp===2?pick([.30,.03,.40],[.85,.30,.10]):pick([.008,.16,.58],[.75,.22,.06]));gl.uniform3fv(u.uRing,wp===2?pick([1.1,.32,.72],[1.5,.80,.30]):pick([.04,.62,1.15],[1.5,.75,.22]));gl.bindVertexArray(this.disc);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.depthMask(true);gl.disable(gl.BLEND)};
    const turned=()=>{gl.uniform3f(u.uSpin,...this.spin);gl.uniform3f(u.uEvery,...C.EVERY)};
    u=this.use('rail');gl.uniform2f(u.uRows,...rows);turned();this.rail.draw();
    u=this.use('water');gl.uniform2f(u.uRows,...rows);turned();gl.uniform1f(u.uFlow,flow);gl.uniform4f(u.uSeat,g.x,g.s+.02+.10*g.h,g.h,1-.55*smooth(0,3,g.h));this.water.draw();
    u=this.use('wall');gl.uniform2f(u.uRows,...rows);turned();this.wall.draw();
+   portal();
  };
  P.ladlePlace=function(d){
-   const o=this.at(d.s),lift=(d.jet&&d.jet.high>2?2.7:1.55)+.10*sin(d.s),y=lift-o.drum*C.LEVEL,wall=sqrt(max(1,o.drum*o.drum-y*y)),big=d.jet&&d.jet.high>2?1.35:1.05;
-   const a=-.26,X=add(times(o.r,-d.side*cos(a)),o.u,sin(a)),Y=add(times(o.u,cos(a)),o.r,d.side*sin(a)),x=d.side*(wall-.62*big);
+   const o=this.at(d.s),lift=(d.jet&&d.jet.high>2?3.5:2.3)+.12*sin(d.s),y=lift-o.drum*C.LEVEL,wall=sqrt(max(1,o.drum*o.drum-y*y)),big=d.jet&&d.jet.high>2?1.75:1.45;
+   const a=-.26,X=add(times(o.r,-d.side*cos(a)),o.u,sin(a)),Y=add(times(o.u,cos(a)),o.r,d.side*sin(a)),x=d.side*(wall-.62*big)+o.mid;
    return {o,x,lift,big,p:this.on(o,x,lift),X:times(X,big),Y:times(Y,big),Z:times(o.f,big)};
  };
 
@@ -135,12 +136,17 @@
    const L=LIGHT.map(l=>l),tone=(s,k)=>L[C.world(s)][k];
    // foam clouds along both edges
    for(const d of this.deco.clouds){
-     if(!this.sees(d.s,-.2)||d.s>f.cs+62)continue;const o=this.at(d.s),z=d.s-f.cs,pic='cloud'+d.k,[,,w,h]=B.PIC[pic],W=.95*d.big,x=d.side*(o.half+.02+d.out),q=this.on(o,x,.06+.16*d.big+C.swell(x,d.s,time)),t=tone(d.s,'foam'),a=smooth(.6,2.2,z)*(1-smooth(44,62,z));
+     if(!this.sees(d.s,-.2)||d.s>f.cs+62)continue;const o=this.at(d.s),z=d.s-f.cs,pic='cloud'+d.k,[,,w,h]=B.PIC[pic],W=.72*d.big,x=d.side*(o.half-.06+d.out),q=this.on(o,x,.06+.16*d.big+C.swell(x,d.s,time)),t=tone(d.s,'foam'),a=smooth(.6,2.2,z)*(1-smooth(44,62,z));
      this.card(pic,q,(d.flip?-1:1)*W,W*h/w,0,t[0],t[1],t[2],a);
+   }
+   // the film's plush towel stacks on the shelf
+   for(const d of this.deco.stacks){
+     if(!this.sees(d.s,-.8)||d.s>f.cs+80)continue;const o=this.at(d.s),z=d.s-f.cs,wall=.9075*o.drum+d.side*o.mid,[,,pw,ph]=B.PIC[d.look],W=min(2.7*d.big,(wall-o.half-.35)*1.25),H=W*ph/pw,q=this.on(o,d.side*mix(o.half+.75+W*.36,max(o.half+.75+W*.36,wall-.30*W),d.n),.42+H*.36),t=tone(d.s,'cloth');
+     this.card(d.look,q,W,H,0,t[0],t[1],t[2],smooth(.8,2.6,z)*(1-smooth(62,80,z)));
    }
    // laundry, stars that hang in the air
    for(const d of this.deco.float){
-     if(!this.sees(d.s,-1.2)||d.s>f.cs+90)continue;const o=this.at(d.s),z=d.s-f.cs,w3=d.w===2,a=(d.f+(w3?this.spin[2]*1.0:.012*sin(time*.5+d.t)))*TAU,ang=w3?a:mix(-.12,PI+.12,d.f)+.05*sin(time*.6+d.t),r=o.drum*d.deep,y=sin(ang)*r+o.drum*C.LEVEL,x=cos(ang)*r;
+     if(!this.sees(d.s,-1.2)||d.s>f.cs+90)continue;const o=this.at(d.s),z=d.s-f.cs,w3=d.w===2,a=(d.f+(w3?this.spin[2]*1.0:.012*sin(time*.5+d.t)))*TAU,ang=w3?a:mix(-.12,PI+.12,d.f)+.05*sin(time*.6+d.t),r=o.drum*d.deep,y=sin(ang)*r+o.drum*C.LEVEL,x=cos(ang)*r+o.mid;
      if(y<1.0&&abs(x)<o.half+.3)continue;if(y<.7)continue;const [,,pw,ph]=B.PIC[d.kind],q=this.on(o,x,y+.12*sin(time*1.1+d.t)),t=tone(d.s,'cloth'),k=d.big/max(pw,ph),turn=d.turn+.16*sin(time*.9+d.t*3)+(w3?a*.0:0),fade=smooth(.9,3.2,z)*(1-smooth(70,90,z));
      const star=d.kind.startsWith('star');if(star)this.card('glow',q,d.big*2.2,d.big*2.2,0,...(d.kind==='stary'?[1,.75,.25]:[1,.45,.8]),-.55*fade);
      this.card(d.kind,q,pw*k,ph*k,turn,t[0]*(star?1.25:1),t[1]*(star?1.25:1),t[2]*(star?1.25:1),fade);
@@ -161,10 +167,10 @@
    const jetEnd=this.ribbon.k;
    // his way through the water: the rainbow, white foam on both sides
    const seat=this.at(g.s),tr=g.trail,pts=[],across=[],flow=time*3.2;
-   if(g.h<.1)for(const [d,e] of [[-.25,0],[.02,.85]]){const o=this.at(g.s-d);pts.push([this.on(o,g.x,.030+C.swell(g.x,g.s-d,time)),.40+.10*d,g.s-d-flow,e]);across.push(o.r)}
+   if(g.h<.1)for(const [d,e] of [[-.25,0],[.02,.85]]){const o=this.at(g.s-d);pts.push([this.on(o,g.x,.030+C.swell(g.x,g.s-d,time)),.74+.14*d,g.s-d-flow,e]);across.push(o.r)}
    for(let i=tr.length-3;i>=0;i-=3){
      const s=tr[i],x=tr[i+1],on=tr[i+2],d=g.s-s;if(d<.05)continue;if(d>AWAY+1.2||s<f.way+.6)break;const o=this.at(s);
-     pts.push([this.on(o,x,.03+C.swell(x,s,time)),.40+.40*d,s-flow,on*(1-.25*smooth(2,6,d))]);across.push(o.r);
+     pts.push([this.on(o,x,.03+C.swell(x,s,time)),.74+.34*d,s-flow,on*(1-.25*smooth(2,6,d))]);across.push(o.r);
    }
    this.strip(pts,1,[1,1,1],across,8);const wakeEnd=this.ribbon.k;
    // light falls through the holes of the blue world

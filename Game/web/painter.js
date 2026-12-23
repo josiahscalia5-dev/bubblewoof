@@ -6,7 +6,7 @@
  const LAUNDRY={yellow168:[4,4,300,248],yellow184:[310,4,300,256],pink232:[616,4,300,214],blue:[4,266,300,248],lilac:[310,266,300,248],mint:[616,266,290,248],rose:[4,520,290,248],sockp:[300,520,119,230],sockb:[425,520,137,230],
    socko:[568,520,158,210],sockr:[732,520,200,160],sockd:[4,774,190,156],stary:[200,774,169,170],starp:[375,774,160,152]};
  const SPRAY={glow:[0,0,128,128],spark:[132,0,128,128],bubble:[264,0,128,128],drop:[396,0,64,64],ripple:[464,0,128,128],mist:[596,0,128,128],star:[728,0,128,128],line:[860,0,128,32],shade:[860,40,128,88],
-   cloud0:[4,136,220,130],cloud1:[232,136,220,130],cloud2:[460,136,220,130],cloud3:[688,136,220,130],cloud4:[4,274,220,130],cloud5:[232,274,220,130],crown0:[4,440,330,278],crown1:[340,440,330,278],crown2:[676,440,330,278],crown3:[4,724,330,278]};
+   cloud0:[4,136,220,130],cloud1:[232,136,220,130],cloud2:[460,136,220,130],cloud3:[688,136,220,130],cloud4:[4,274,220,130],cloud5:[232,274,220,130],crown0:[4,440,330,278],crown1:[340,440,330,278],crown2:[676,440,330,278],crown3:[4,724,330,278],stackA:[340,724,330,183],stackB:[676,724,330,215]};
  const PIC={};for(const k in LAUNDRY)PIC[k]=LAUNDRY[k];for(const k in SPRAY){const [x,y,w,h]=SPRAY[k];PIC[k]=[x+1024,y,w,h]}
  const COUNT=400,BACK=9;                   // the chip knows so many half metres of river at a time, and so many metres of them lie behind the lens
  const LENS=.80,SEAT=.73,AWAY=4.30,OVER=2.36,TALL=1.52;   // lens (heights of the screen), where he sits on the screen, how far the lens is behind and above him, height of his picture in metres
@@ -57,11 +57,6 @@
    const o=[];for(const side of [1,-1]){const p=grid(14,10,(a,b)=>{const z=b*2-1,x=a,w=x<.55?1:sqrt(max(0,1-((x-.55)/.45)**2)),q=z*w,edge=min(1,(1-abs(z))*4)*min(1,(1-a)*5),th=.07*sqrt(max(0,1-Math.pow(max(abs(z),a>.55?(a-.55)/.45:0),6)));
      return [x,.24*sin(x*PI*.55)*.7+side*th,q*.5,-.35*cos(x*PI*.55)*side*0,side,q*.22+z*(1-edge)*.7,x,b]});p.size=8;o.push(p)}
    return join(...o);
- }
- function stackMesh(){                               // folded towels, one on the other: x along the stack's width, y up
-   const o=[];const fold=(y,h,w,d,mark)=>{const g=grid(26,18,(a,b)=>{const f=a*TAU,p=(b-.5)*PI,cx=Math.sign(cos(f))*Math.pow(abs(cos(f)),.55),cz=Math.sign(sin(f))*Math.pow(abs(sin(f)),.55),cy=Math.sign(sin(p))*Math.pow(abs(sin(p)),.75),r=Math.pow(cos(p),.55);
-     return [cx*w*r,y+cy*h*.5,cz*d*r,cx*r/w,cy*1.6/h*.5,cz*r/d,a,mark+b*.999]});g.size=8;o.push(g)};
-   fold(.20,.44,.60,.46,0);fold(.585,.42,.56,.44,1);return join(...o);
  }
 
  class Shape{                                       // corners the chip keeps; with places: drawn many times at once
@@ -147,14 +142,14 @@
      this.wall=new Shape(gl,[2],grid(84,120,(a,b)=>[a,b]));
      this.water=new Shape(gl,[2],grid(30,150,(a,b)=>[a*2-1,b]));
      // the trough: inner side, round lip, flat shelf to the wall. [from the river's edge outwards, height, normal out, normal up]; outwards 99 = as far as the wall
-     const edge=[[.10,-.20,-.98,.2],[.16,.30,-.98,.2],[.20,.42,-.85,.52],[.30,.50,-.2,.98],[.42,.50,.25,.97],[.52,.44,.3,.95],[.60,.42,0,1],[99,.42,0,1]],v=[],i=[],M=edge.length,L=120;
+     const edge=[[.06,-.20,-.98,.2],[.12,.36,-.98,.2],[.17,.51,-.85,.52],[.27,.60,-.2,.98],[.52,.60,.25,.97],[.64,.52,.5,.86],[.72,.42,0,1],[99,.42,0,1]],v=[],i=[],M=edge.length,L=120;
      for(const side of [-1,1]){const o=v.length/7;for(let y=0;y<=L;y++)for(let k=0;k<M;k++){const e=edge[k];v.push(side,e[0],e[1],e[2],e[3],y/L,k/(M-1));if(y&&k){const q=o+y*M+k;i.push(q-M-1,q-M,q,q-M-1,q,q-1)}}}
      this.rail=new Shape(gl,[3,4],{v,i});
      // the ring with the bulbs: [along, inwards, normal along, normal inwards]
      const p=[[-.5,0,-1,0],[-.5,.93,-1,0],[-.43,1,-.7,.7],[-.30,1.03,0,1],[.30,1.03,0,1],[.43,1,.7,.7],[.5,.93,1,0],[.5,0,1,0]],rv=[],ri=[],K=112;
      for(let a=0;a<=K;a++)for(let k=0;k<p.length;k++){rv.push(a/K,k,...p[k]);if(a&&k){const q=a*p.length+k,n=p.length;ri.push(q-n-1,q-1,q,q-n-1,q,q-n)}}
      this.ring=new Shape(gl,[2,4],{v:rv,i:ri});
-     const thing=[3,3,2];this.coin=new Shape(gl,thing,coinMesh(),90);this.roll=new Shape(gl,thing,rollMesh(),12);this.hoop=new Shape(gl,thing,hoopMesh(),6);this.ladle=new Shape(gl,thing,ladleMesh(),24);this.paddle=new Shape(gl,thing,paddleMesh(),24);this.stack=new Shape(gl,thing,stackMesh(),30);
+     const thing=[3,3,2];this.coin=new Shape(gl,thing,coinMesh(),90);this.roll=new Shape(gl,thing,rollMesh(),12);this.hoop=new Shape(gl,thing,hoopMesh(),6);this.ladle=new Shape(gl,thing,ladleMesh(),24);this.paddle=new Shape(gl,thing,paddleMesh(),24);
      this.ribbon=new Loose(gl,[3,4,4],6000);this.cards=new Loose(gl,[3,3,4],4000);
      // him: a net of points, each with four numbers: how much pompom, left arm, right arm and hat move it
      const X=x=>x/1040,Y=y=>y/1120;
@@ -171,13 +166,13 @@
      const tight=(s,k)=>C.rings.some(q=>abs(q.s-s)<k)||C.gates.some(q=>abs(q-s)<k+1.5);
      for(let s=8,side=-1;s<a2-26;s+=13+5*r(),side=-side){let q=s;while(tight(q,2.1))q+=.5;if(!C.jets.some(j=>abs(j.s-q)<4))d.ladles.push({s:q,side,wet:true})}
      for(const j of C.jets)d.ladles.push({s:j.s,side:j.side,jet:j,wet:true});
-     for(let s=-6;s<C.END;s+=5+7*r()){const w=C.world(s);if(tight(s,1.6)||w===1&&s>a2+230)continue;for(const side of r()<.35?[-1,1]:[r()<.5?-1:1])if(!d.ladles.some(l=>l.side===side&&abs(l.s-s)<1.9))d.stacks.push({s,side,turn:(r()-.5)*.7,big:.86+.3*r(),look:floor(r()*5),n:r()})}
+     for(let s=-6;s<C.END;s+=5+7*r()){const w=C.world(s);if(tight(s,1.6)||w===1&&s>a2+230)continue;for(const side of r()<.35?[-1,1]:[r()<.5?-1:1])if(!d.ladles.some(l=>l.side===side&&abs(l.s-s)<1.9))d.stacks.push({s,side,look:r()<.5?'stackA':'stackB',big:.9+.35*r(),n:r()})}
      const towels=['yellow168','yellow184','blue','lilac','mint','rose'],socks=['sockp','sockb','socko','sockr','sockd'];
      for(let s=6;s<C.END+20;s+=2.6+3.4*r()){
        const w=C.world(s),k=r(),kind=w===0?(k<.55?pick(socks):k<.86?pick(['stary','starp']):pick(towels)):w===1?(k<.62?pick(towels):pick(socks)):(k<.45?pick(towels):k<.8?pick(socks):pick(['stary','starp']));
        d.float.push({s,kind,f:.12+.76*r(),deep:.62+.22*r(),big:(towels.includes(kind)?1.35:kind[0]==='s'&&kind[1]==='t'?.78:.95)*(.85+.4*r()),t:r()*TAU,turn:(r()-.5)*1.1,w,q:r()});
      }
-     for(let s=-8;s<C.END;s+=.42+.5*r())for(const side of [-1,1])if(r()<.72)d.clouds.push({s:s+r(),side,k:floor(r()*6),big:.60+.70*r()*r(),out:(r()-.5)*.35,flip:r()<.5});
+     for(let s=-8;s<C.END;s+=.34+.34*r())for(const side of [-1,1])if(r()<.80)d.clouds.push({s:s+r(),side,k:floor(r()*6),big:.60+.70*r()*r(),out:(r()-.5)*.35,flip:r()<.5});
      for(let s=a2+58;s<a3-20;s+=19+6*r())d.paddles.push({s:tight(s,1.9)?s+3.4:s,f:pick([.09,.41,.13,.37])});
    }
 
@@ -223,13 +218,13 @@
      f.view=new Float32Array([A*side[0],E*tall[0],-z*fwd[0],fwd[0],A*side[1],E*tall[1],-z*fwd[1],fwd[1],A*side[2],E*tall[2],-z*fwd[2],fwd[2],0,0,w,0]);
      // the piece of river the chip needs, seen from the lens
      const k0=max(0,floor((cs-BACK+C.BEFORE)/C.STEP)),W=this.win;f.way=k0*C.STEP-C.BEFORE;
-     for(let i=0;i<COUNT;i++){const k=min(C.N-1,k0+i),j=k*3,o=i*4,m=o+COUNT*4,n=o+COUNT*8;W[o]=C.P[j]-eye[0];W[o+1]=C.P[j+1]-eye[1];W[o+2]=C.P[j+2]-eye[2];W[o+3]=C.drum[k];W[m]=C.R[j];W[m+1]=C.R[j+1];W[m+2]=C.R[j+2];W[m+3]=C.half[k];W[n]=C.U[j];W[n+1]=C.U[j+1];W[n+2]=C.U[j+2]}
+     for(let i=0;i<COUNT;i++){const k=min(C.N-1,k0+i),j=k*3,o=i*4,m=o+COUNT*4,n=o+COUNT*8;W[o]=C.P[j]-eye[0];W[o+1]=C.P[j+1]-eye[1];W[o+2]=C.P[j+2]-eye[2];W[o+3]=C.drum[k];W[m]=C.R[j];W[m+1]=C.R[j+1];W[m+2]=C.R[j+2];W[m+3]=C.half[k];W[n]=C.U[j];W[n+1]=C.U[j+1];W[n+2]=C.U[j+2];W[n+3]=C.mid[k]}
      const gl=this.gl;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.units[0]);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,COUNT,3,gl.RGBA,gl.FLOAT,W);
    }
    // a place on the river, seen from the lens; also gives its right and up
    at(s){
      const W=this.win,q=clamp((s-this.frame.way)/C.STEP,0,COUNT-1.001),i=q|0,k=q-i,g=(o,j)=>{const a=W[o+i*4+j];return a+(W[o+i*4+4+j]-a)*k},m=COUNT*4,n=COUNT*8;
-     const r=[g(m,0),g(m,1),g(m,2)],u=[g(n,0),g(n,1),g(n,2)];return {p:[g(0,0),g(0,1),g(0,2)],drum:g(0,3),r,u,f:cross(u,r),half:g(m,3)};
+     const r=[g(m,0),g(m,1),g(m,2)],u=[g(n,0),g(n,1),g(n,2)];return {p:[g(0,0),g(0,1),g(0,2)],drum:g(0,3),r,u,f:cross(u,r),half:g(m,3),mid:g(n,3)};
    }
    on(o,x,h){return [o.p[0]+o.r[0]*x+o.u[0]*h,o.p[1]+o.r[1]*x+o.u[1]*h,o.p[2]+o.r[2]*x+o.u[2]*h]}
    sees(s,k=0){return s>this.frame.cs-k&&s<this.frame.way+COUNT*C.STEP-3}
