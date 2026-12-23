@@ -199,4 +199,7 @@ the picture's number at 1704..1888 x 1040..1056: 10 bits + parity. Coordinates e
 **Recording** (2 minutes for 45.2 s, 60 pictures a second): `export RIDE=nw/g/quick.webm STILLS=ride=nw/pk STILL=png MOVIE=cut/mv` (without the workshop's `pk/`: `STILLS=ride=nw/sn`, no `STILL`), four times `node r2/stage/record.cjs nw/rec/play FROM TO` side by side (0 1290, 1290 1760, 1760 2230, 2230 2712),
 then `AUD=r2/stage/aud node r2/stage/mix.cjs nw/rec/play 2712 nw/rec/play.wav`, contact sheets with `nw/g/recsheet.py`.
 
+**Free helpers used, with their sources:** ISNet cut-out (npm `@imgly/background-removal-node`, `nw/build.sh` fetches it), LaMa fill-in (if huggingface is not reachable: `https://registry.npmjs.org/@fytbob/ai-models/-/ai-models-1.0.0.tgz`, in it `package/models/lama_inpaint.onnx`,
+sha256 ef3973c7704d46ffebf247b4d985ecb9d562c01cfeb1517e1d2df22f3d77475e), Real-ESRGAN general for sharpening (`models/general`), OpenVINO (`pip install --target pl_ov openvino`, then rename every folder with `telemetry` in its name to `_telemetry_off...`, so that it reports nothing).
+
 **The app without dl.google.com:** some sessions may not load Google's Android tools (error 403). `get-tools-ubuntu.sh` takes them from Ubuntu, Google's storage and Maven Central; the app 1.4 was built that way (59.8 MB; its Java part is the one of 1.3, not a line changed).

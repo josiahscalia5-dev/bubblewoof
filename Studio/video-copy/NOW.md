@@ -9,19 +9,19 @@ Newest branch: `claude/brave-shannon-cvbxn9` (since 23 Dec, 04:00 UTC; it carrie
 This answers the whole ride (`3-the-whole-ride.mp4`, 18.8 s) and the question "Is the smash the way you want it? If yes, I'll build these worlds into the game, so you can steer him and catch the coins yourself."
 - **The approved video itself is `Studio/originals/approved-new-worlds-whole-ride.mp4`** (18.8 s, 563 pictures, 30 a second, 480x848, with sound). The game has to look like it.
 - About 05:34 UTC the owner wrote: "Let's save everything too."
-- **NOW: build the three new worlds into the game** (playable: steer, jump, coins). Started 05:35 UTC.
-## BUILDING THE NEW WORLDS INTO THE GAME: exactly where it stands (23 Dec, 07:42 UTC)
+- Built into the game from 05:35 to 10:43 UTC (see below).
+## THE NEW WORLDS ARE IN THE GAME (23 Dec, 10:50 UTC). SENT TO THE OWNER: a recording of the real game (45 s) and the app 1.4. WAITING for what they say
 
-**It is IN the game and it runs.** ONE film `Game/web/art/ride.mp4` (563 pictures, 30 a second, timing exactly as in the approved video) holds all three worlds; the two old rooms (`tunnel.mp4`, `tube.mp4`) with the old `room.js`, `bits.webp`, `turn.mp4`
-lie in `Studio/old-rooms/` (not used, kept). `Game/web/room.js` plays it: steer, jump, 52 star coins + 10 in the smash, held in the middle for the smash (pictures 202..308) and for the round door (522..563), burst of stars at 127. New camera turn `turn.mp4` (62 pictures): through the
-golden arch of light bulbs of the owner's swirl film into the rainbow world, its last 10 pictures are the ride's own first moments (`LEAD` in `story.js`). Clock 0:23. `node Game/test/files.cjs` and `node Game/test/ride.cjs` pass.
+**Sent at 10:43 UTC:** `the-game-with-the-3-new-worlds.mp4` (the game itself being played, 62 of 62 coins, 4 jumps). **Sent at 10:49 UTC:** `Bubble-Wash-Kingdom-1.4.apk` (59.8 MB) with the steps: delete the old app first (new test key), tap the file, Install, play. The app was not tried on a real phone (told the owner).
 
-**What is left, in this order:**
-1. The rainbow water in front (World 1) had a straight line across it, below the film's lower edge: repaired by `g/edge2.py` (07:36). Pictures 0..135, the turn's last pictures and the videos are being made again with it (`L3/` = new layers).
-2. Record the whole game with sound (commands below), look at it, send it to the owner with an honest score. **The owner has not seen the playable version yet.**
-3. Real-time tests: `stage/chain.cjs play|quick|skip|pause|all`, `stage/lazy.cjs none|stuck|slow|busy|lost|noturn|late` (need `nw/ride_s.webm`, a small copy of the film for the test browser).
-4. New Android test app (`Game/scripts/build-android.sh`), send it with easy steps.
-5. Notes that still speak of the old rooms: `NOTES.md` (new section 12), `CONTINUE-HERE.md`, `START-HERE.md`, `Status.md`, `README.md`.
+ONE film `Game/web/art/ride.mp4` (563 pictures, 30 a second, timing exactly as in the approved video) holds all three worlds; the two old rooms (`tunnel.mp4`, `tube.mp4`) with the old `room.js`, `bits.webp`, `turn.mp4` lie in `Studio/old-rooms/` (not used, kept).
+Steer, jump, 52 star coins + 10 in the smash, clock 0:23. New camera turn `turn.mp4`: through the golden arch of the owner's swirl film into the rainbow world. All tests pass (list: `NOTES.md` section 12, there is also everything about how it works). Looked at on a short old phone (360x640), a very long one (412x1005) and a tablet (768x1024), steered to both sides and in a jump: filled from edge to edge, nothing torn.
+Honest scores told to the owner: how the worlds look 9, how it plays 8, the ending 6 (still the old short one).
+
+**What comes next:**
+1. What the owner says about the recording and the app comes first.
+2. **The very ending of the last world** (he goes through the round door): the owner wants it longer, "with more stuff to it", "tomorrow. Or later on". When they bring it up: TELL IDEAS FIRST, simple words, one question, build nothing before their yes. KLING makes the pictures if new ones are needed (5 seconds, 480p, start and end picture).
+3. Idea to offer, not decided: leave the landing in the old pink knitted tunnel out; we follow him through the golden ring of the swirl straight into the rainbow world (quicker, and everything is inside the machine).
 
 **How it is made** (workshop folder `nw/`, copies in `Studio/video-copy/nw/`, paths are set by `setup.sh` as for all tools), in this order:
 
@@ -41,8 +41,6 @@ golden arch of light bulbs of the owner's swirl film into the rainbow world, its
 | camera turn | `g/twall.py, g/tway.py, tt/fig.cjs, g/tlast.py, g/tnear.py, g/srov.py` (tt/uin -> tt/up), `g/tarch.py, g/turn.py, g/tsound.py tt/turn.wav, g/tpack.sh` | `tt/turn.mp4` |
 | look at game pictures | `node g/look.cjs OUT.jpg X JUMP pictures...` | |
 | recording | `stage/plan.py` (finger plan), `stage/record.cjs`, `stage/mix.cjs` | the whole game, 45.2 s |
-
-**Idea to offer the owner, not decided:** leave the landing in the old pink tunnel out: we follow him through the golden ring of the swirl straight into World 1 (quicker, and everything is inside the machine).
 
 - **LATER, only when they say so:** the very ending of the last world (he goes through the round door): longer, with more in it. Tell them ideas first, build nothing of it before that.
 
