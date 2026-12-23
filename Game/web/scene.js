@@ -11,7 +11,7 @@
  const P=B.Painter.prototype;
 
  // ---- everything that flies: drops, mist, sparkles. Places are river places: s along, x across, h above the water ----
- P.throw_=function(pic,s,x,h,vs,vx,vh,life,size,o={}){if(this.bits.length<520)this.bits.push({pic,s,x,h,vs,vx,vh,life,t:0,size,grow:0,fall:9,r:1,g:1,b:1,a:1,turn:0,spin:0,glow:false,drag:.6,...o})};
+ P.throw_=function(pic,s,x,h,vs,vx,vh,life,size,o={}){if(pic==='drop'){o={...o,glow:true};size*=.8}if(this.bits.length<520)this.bits.push({pic,s,x,h,vs,vx,vh,life,t:0,size,grow:0,fall:9,r:1,g:1,b:1,a:1,turn:0,spin:0,glow:false,drag:.6,...o})};
  P.live=function(dt){
    for(const b of this.bits){b.t+=dt;b.vh-=b.fall*dt;const k=exp(-b.drag*dt);b.vs*=k;b.vx*=k;b.s+=b.vs*dt;b.x+=b.vx*dt;b.h+=b.vh*dt;b.turn+=b.spin*dt;b.size+=b.grow*dt;if(b.h<-.05&&b.fall>2)b.t=b.life}
    if(this.bits.length)this.bits=this.bits.filter(b=>b.t<b.life);
@@ -103,9 +103,9 @@
    for(let k=1;k<=shells;k++){const q=k/shells;gl.uniform1f(u.uPuff,.062*q);gl.uniform1f(u.uShell,q);this.roll.draw()}
    // folded towels on the shelf, on both sides
    this.stack.n=0;for(const d of this.deco.stacks){if(!this.sees(d.s,-.6)||d.s>f.cs+95)continue;const o=this.at(d.s),x=d.side*(o.half+1.18+.15*d.n),a=d.turn,X=add(times(o.r,cos(a)),o.f,sin(a)),Z=add(times(o.f,cos(a)),o.r,-sin(a));this.stack.put(this.on(o,x,.42),times(X,d.big),times(o.u,d.big),times(Z,d.big),d.s,d.look)}
-   u=this.use('stack');this.stack.draw();
+   u=this.use('stack');gl.uniform1f(u.uPuff,0);gl.uniform1f(u.uShell,0);this.stack.draw();for(let k=1,n=this.fur===0?0:4;k<=n;k++){gl.uniform1f(u.uPuff,.055*k/n);gl.uniform1f(u.uShell,k/n);this.stack.draw()}
    // star hoops
-   this.hoop.n=0;for(const h of C.hoops){if(h.s<f.cs+.6||!this.sees(h.s))continue;const o=this.at(h.s),done=g.passed[h.id]===1,a=.06*sin(f.time*1.4+h.id),X=add(times(o.r,cos(a)),o.f,sin(a)),Z=add(times(o.f,cos(a)),o.r,-sin(a)),k=done?1.15:1+.02*sin(f.time*5);this.hoop.put(this.on(o,h.x,1.22),times(X,k),times(o.u,k),times(Z,k),h.s,done?.6:.12+.12*sin(f.time*5))}
+   this.hoop.n=0;for(const h of C.hoops){if(h.s<f.cs+.6||!this.sees(h.s))continue;const o=this.at(h.s),done=g.passed[h.id]===1,a=.06*sin(f.time*1.4+h.id),X=add(times(o.r,cos(a)),o.f,sin(a)),Z=add(times(o.f,cos(a)),o.r,-sin(a)),k=done?1.15:1+.02*sin(f.time*5);this.hoop.put(this.on(o,h.x,1.22),times(X,k),times(o.u,k),times(Z,k),h.s,done?.35:.10+.10*sin(f.time*5),h.s-f.cs)}
    u=this.use('hoop');this.hoop.draw();
    // ladles and paddles on the wall
    this.ladle.n=0;for(const d of this.deco.ladles){if(!this.sees(d.s,-1))continue;const {p,X,Y,Z}=this.ladlePlace(d);this.ladle.put(p,X,Y,Z,d.s)}
@@ -117,9 +117,10 @@
    for(const r of C.rings){if(r.s<f.cs-.5||!this.sees(r.s))continue;const o=this.at(r.s),big=o.drum>7;gl.uniform4f(u.uPlace,r.s,o.drum+.10,0,0);gl.uniform2f(u.uSize,big?.95:.78,.85);
      const n=big?40:r.world===1?26:28,space=TAU*(o.drum-.3)/n;gl.uniform4f(u.uRing,n,space*2/(big?.95:.78),r.world===1?.75:1,r.s*.13);gl.uniform3f(u.uTint,...[[.185,.135,.235],[.015,.10,.21],[.34,.10,.30]][r.world]);gl.uniform3f(u.uTube,...[[.10,.85,1.3],[.15,.75,1.2],[1.3,.45,.75]][r.world]);this.ring.draw()}
    C.gates.forEach((s,k)=>{if(s<f.cs-1||!this.sees(s)||k>1)return;const o=this.at(s);gl.uniform4f(u.uPlace,s,o.drum+.12,0,0);gl.uniform2f(u.uSize,1.25,2.2);const n=34;gl.uniform4f(u.uRing,n,TAU*(o.drum-.5)/n*2/1.25,3.2,0);gl.uniform3f(u.uTint,...[[.03,.16,.42],[.55,.26,.10]][k]);gl.uniform3f(u.uTube,...[[.10,.95,1.9],[2.0,1.05,.35]][k]);this.ring.draw()});
-   u=this.use('rail');gl.uniform2f(u.uRows,...rows);this.rail.draw();
-   u=this.use('water');gl.uniform2f(u.uRows,...rows);gl.uniform1f(u.uFlow,flow);gl.uniform4f(u.uSeat,g.x,g.s+.02+.10*g.h,g.h,1-.55*smooth(0,3,g.h));this.water.draw();
-   u=this.use('wall');gl.uniform2f(u.uRows,...rows);gl.uniform3f(u.uSpin,...this.spin);gl.uniform3f(u.uEvery,...C.EVERY);this.wall.draw();
+   const turned=()=>{gl.uniform3f(u.uSpin,...this.spin);gl.uniform3f(u.uEvery,...C.EVERY)};
+   u=this.use('rail');gl.uniform2f(u.uRows,...rows);turned();this.rail.draw();
+   u=this.use('water');gl.uniform2f(u.uRows,...rows);turned();gl.uniform1f(u.uFlow,flow);gl.uniform4f(u.uSeat,g.x,g.s+.02+.10*g.h,g.h,1-.55*smooth(0,3,g.h));this.water.draw();
+   u=this.use('wall');gl.uniform2f(u.uRows,...rows);turned();this.wall.draw();
  };
  P.ladlePlace=function(d){
    const o=this.at(d.s),lift=(d.jet&&d.jet.high>2?2.7:1.55)+.10*sin(d.s),y=lift-o.drum*C.LEVEL,wall=sqrt(max(1,o.drum*o.drum-y*y)),big=d.jet&&d.jet.high>2?1.35:1.05;
@@ -153,14 +154,14 @@
      for(let i=0;i<=m;i++){const k=i/m,x=mix(x0,x1,k),h=high>0?h0*(1-k)+4*over*k*(1-k)*.62:h0*(1-k*k)+.08*k*(1-k)*4,wob=.035*sin(time*9+k*8+d.s)*k;pts.push([this.on(o,x+wob,max(.02,h)),wide*(1+.55*k+.15*sin(k*7-time*11+d.s)),k*(high>0?6:3)+d.s*.7,smooth(0,.05,k)*(1-.25*k)])}
      jets.push({z,pts,s:d.s});
      // where it falls in: rings, mist, drops
-     const q=this.on(o,x1,.16);this.card('mist',this.on(o,x1,.22),1.15*e.big,.8*e.big,sin(d.s+time*.6),1,1,1,.75*smooth(1,3,z));
+     const q=this.on(o,x1,.16);this.card('mist',this.on(o,x1,.22),1.15*e.big,.8*e.big,sin(d.s+time*.6),1,1,1,.75*smooth(1,3,z),.6);
      for(let i=0;i<8;i++){const k=(time*1.7+i/8+rnd(d.s*8,i))%1,a=i/8*TAU+d.s,r=k*.65;this.card('drop',this.on(o,x1+cos(a)*r,.05+1.5*k*(1-k)*(.5+rnd(d.s*8,i+20))),.10,.10,0,1.1,1.1,1.15,.9*(1-k)*smooth(1,3,z))}
    }
    jets.sort((a,b)=>b.z-a.z);for(const j of jets){this.strip(j.pts,0,[1,1,1]);}
    const jetEnd=this.ribbon.k;
    // his way through the water: the rainbow, white foam on both sides
    const seat=this.at(g.s),tr=g.trail,pts=[],across=[],flow=time*3.2;
-   if(g.h<.1){pts.push([this.on(seat,g.x,.030+C.swell(g.x,g.s,time)),.40,g.s-flow,1]);across.push(seat.r)}
+   if(g.h<.1)for(const [d,e] of [[-.25,0],[.02,.85]]){const o=this.at(g.s-d);pts.push([this.on(o,g.x,.030+C.swell(g.x,g.s-d,time)),.40+.10*d,g.s-d-flow,e]);across.push(o.r)}
    for(let i=tr.length-3;i>=0;i-=3){
      const s=tr[i],x=tr[i+1],on=tr[i+2],d=g.s-s;if(d<.05)continue;if(d>AWAY+1.2||s<f.way+.6)break;const o=this.at(s);
      pts.push([this.on(o,x,.03+C.swell(x,s,time)),.40+.40*d,s-flow,on*(1-.25*smooth(2,6,d))]);across.push(o.r);
@@ -169,10 +170,15 @@
    // light falls through the holes of the blue world
    if(this.shafts)this.shafts(g);const lightEnd=this.ribbon.k;
    // drops and sparkles
-   for(const b of this.bits){if(b.s<f.cs+.3||!this.sees(b.s))continue;const o=this.at(b.s),k=b.t/b.life,a=b.a*smooth(0,.08,k)*(1-smooth(.55,1,k));this.card(b.pic,this.on(o,b.x,b.h),b.size,b.size,b.turn,b.r,b.g,b.b,b.glow?-a:a,b.near||0)}
-   // water that flies up on both sides when he comes down
+   for(const b of this.bits){if(b.s<f.cs+.3||!this.sees(b.s))continue;const o=this.at(b.s),k=b.t/b.life,a=b.a*smooth(0,.08,k)*(1-smooth(.55,1,k));this.card(b.pic,this.on(o,b.x,b.h),b.size,b.size,b.turn,b.r,b.g,b.b,b.glow?-a:a,b.near??.2)}
    const mine=this.on(seat,g.x,0),mz=dot(mine,c.f);
-   if(this.crown){const {t,big}=this.crown,p=t/.62,q=clamp(p*4.4-.2,0,2.999),i=floor(q),k=q-i,w=2.5*big*(.72+.36*sqrt(p)),h=w*278/330,d=this.light.drop,a=(1-smooth(.55,1,p))*smooth(0,.06,p),at=this.on(seat,g.x,h*.36);
+   // two low fans of water beside him while he glides, always changing
+   if(g.h<.35&&g.v>4){
+     const k=(time*8.5)%4,i=floor(k),q=k-i,d=this.light.drop,fast=clamp(g.v/16,.4,1.35),w=1.75*(.86+.14*sin(time*7))*fast,h=w*.52,at=this.on(seat,g.x,h*.24+C.swell(g.x,g.s,time)),a=.74*(1-smooth(0,.35,g.h)),turn=-g.lean*.6,j=[0,1,2,1][i],j1=[0,1,2,1][(i+1)%4];
+     this.behind=mz+.01;this.card('crown'+j,at,w,h,turn,d[0],d[1],d[2],a*(1-q*q),.45);this.card('crown'+j1,at,w,h,turn,d[0],d[1],d[2],a*(1-(1-q)*(1-q)),.45);this.behind=0;
+   }
+   // water that flies up on both sides when he comes down
+      if(this.crown){const {t,big}=this.crown,p=t/.62,q=clamp(p*4.4-.2,0,2.999),i=floor(q),k=q-i,w=2.5*big*(.72+.36*sqrt(p)),h=w*278/330,d=this.light.drop,a=(1-smooth(.55,1,p))*smooth(0,.06,p),at=this.on(seat,g.x,h*.36);
      this.card('crown'+i,at,w,h,0,d[0],d[1],d[2],a*(1-k),.5);this.card('crown'+(i+1),at,w,h,0,d[0],d[1],d[2],a*k,.5)}
    const back=this.list.filter(q=>q.z>mz).sort((a,b)=>b.z-a.z),front=this.list.filter(q=>q.z<=mz).sort((a,b)=>b.z-a.z);
    this.fill(back);const backEnd=this.cards.k;this.fill(front);

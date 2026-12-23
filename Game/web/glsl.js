@@ -24,10 +24,10 @@
  // seven colours of the river, as in the film: pink, coral, yellow, green, turquoise, blue, violet
  vec3 rainbow(float u){
    u=clamp(u,0.,1.)*6.;
-   vec3 c=vec3(.93,.28,.72);
-   c=mix(c,vec3(1.,.47,.38),smoothstep(0.,1.1,u));c=mix(c,vec3(1.,.86,.30),smoothstep(1.,2.05,u));
-   c=mix(c,vec3(.36,.88,.52),smoothstep(2.05,3.,u));c=mix(c,vec3(.05,.72,.98),smoothstep(3.,4.,u));
-   c=mix(c,vec3(.12,.38,.98),smoothstep(4.,5.,u));c=mix(c,vec3(.55,.28,.96),smoothstep(5.,6.,u));return lin(c);
+   vec3 c=vec3(.93,.36,.77);
+   c=mix(c,vec3(1.,.49,.41),smoothstep(0.,1.1,u));c=mix(c,vec3(1.,.87,.36),smoothstep(1.,2.05,u));
+   c=mix(c,vec3(.40,.87,.54),smoothstep(2.05,3.,u));c=mix(c,vec3(.05,.71,.97),smoothstep(3.,4.,u));
+   c=mix(c,vec3(.12,.42,.98),smoothstep(4.,5.,u));c=mix(c,vec3(.56,.33,.96),smoothstep(5.,6.,u));return lin(c);
  }
  // the light that comes from far away, so that nothing ever ends in the dark; near a gate the colour of the next world shines into this one
  vec3 haze(float s){float w=world(s);return of(w,vec3(.050,.045,.235),vec3(.006,.105,.255),vec3(.150,.035,.215));}
@@ -45,6 +45,18 @@
    c+=of(w,vec3(.12,.42,.80),vec3(.10,.58,.82),vec3(.90,.42,.62))*pow(sat(go),9.)*.9;
    float lamp=pow(sat(1.-abs(go-.28)*3.6),3.)+.7*pow(sat(1.-abs(go+.35)*3.8),3.);
    c+=vec3(1.,.62,.36)*lamp*smoothstep(-.2,.35,up)*.75+vec3(.8,.78,1.)*pow(sat(1.-abs(side-.42)*5.),3.)*smoothstep(.0,.6,up)*.35;return c;
+ }
+ `;
+ // what a mirror on the river shows of the drum: where the ray meets the wall, its steel, holes, streaks and lamps. o: place seen from the drum's axis, r: right, up, along
+ const drum=`uniform vec3 uSpin,uEvery;
+ vec3 drumAt(vec2 o,vec3 r,float s,float R,float w,float d){
+   float a=max(dot(r.xy,r.xy),.03),b=dot(o,r.xy),t=min((-b+sqrt(max(b*b-a*(dot(o,o)-R*R),0.)))/a,45.);
+   vec2 h=o+r.xy*t;float f=atan(h.y,h.x)/TAU,z=s+r.z*t,l=clamp(log2((d+t)*.22),0.,5.),turn=f+of1(w,uSpin.x,uSpin.y,uSpin.z);
+   vec4 st=textureLod(tSteel,vec2(turn*8.,z/4.2),l+1.),ne=textureLod(tNeon,vec2(turn-uTime*.012,z/52.-uTime*.016),l);
+   float every=of1(w,uEvery.x,uEvery.y,uEvery.z),base=of1(w,9.,uGate.x+16.,uGate.y+16.),e=(z-base)/every;e=abs(e-floor(e+.5))*every;
+   vec3 c=of(w,vec3(.115,.085,.34),vec3(.006,.095,.25),vec3(.25,.05,.28))*(.5+.8*st.b)*(.6+.8*ne.a)*(1.-.85*st.r);
+   c+=of(w,vec3(.03,.62,1.),vec3(.12,.72,.95),vec3(1.,.34,.70))*ne.r*2.6*of1(w,1.,.34,1.15)+of(w,vec3(.70,.14,1.),vec3(.35,.80,1.),vec3(1.,.66,.24))*ne.g*2.4*of1(w,1.,.34,1.15);
+   c+=vec3(1.,.55,.24)*(exp(-e*.8)*.30+smoothstep(.42,.30,e)*(.25+2.2*pow(.5+.5*cos(f*TAU*28.),6.)));return c;
  }
  `;
  const paint=`layout(location=0) out vec4 colour;
@@ -96,13 +108,13 @@
  // ---- the river ----
  const swell=`float swell(float x,float s,float t){return .085*sin(.52*s+.45*x-1.9*t)+.055*sin(1.07*s-.71*x+2.7*t)+.035*sin(1.9*s+1.3*x-3.4*t);}
  `;
- const waterV=head+swell+`layout(location=0) in vec2 V;uniform vec2 uRows;out vec3 vP;out vec2 vQ;out vec2 vW;out vec3 vR;out vec3 vU;
+ const waterV=head+swell+`layout(location=0) in vec2 V;uniform vec2 uRows;out vec3 vP;out vec2 vQ;out vec3 vW;out vec3 vR;out vec3 vU;
  void main(){
    float s=uRows.x+uRows.y*pow(V.y,1.75);vec4 a,b,c;way(s,a,b,c);float wide=a.w*.915,x=V.x*wide;
    float h=swell(x,s,uTime)+.34*smoothstep(b.w-.2,wide,abs(x));
-   vec3 p=a.xyz+b.xyz*x+c.xyz*h;vP=p;vQ=vec2(x,s);vW=vec2(b.w,wide);vR=b.xyz;vU=c.xyz;gl_Position=uView*vec4(p,1.);
+   vec3 p=a.xyz+b.xyz*x+c.xyz*h;vP=p;vQ=vec2(x,s);vW=vec3(b.w,wide,a.w);vR=b.xyz;vU=c.xyz;gl_Position=uView*vec4(p,1.);
  }`;
- const waterF=head+paint+`in vec3 vP;in vec2 vQ;in vec2 vW;in vec3 vR;in vec3 vU;uniform float uFlow;uniform vec4 uSeat;
+ const waterF=head+drum+paint+`in vec3 vP;in vec2 vQ;in vec3 vW;in vec3 vR;in vec3 vU;uniform float uFlow;uniform vec4 uSeat;
  void main(){
    float x=vQ.x,s=vQ.y,w=world(s),d=length(vP);vec3 V=vP/d;
    vec2 q=vec2(x,s-uFlow);
@@ -111,10 +123,10 @@
    vec4 a2=texture(tWave,q*vec2(.40,.155)+vec2(uTime*.013,.2)),b2=texture(tWave,q*vec2(.57,-.235)+vec2(.7,uTime*.05));float close=smoothstep(26.,5.,d);
    vec2 g=(a.xy-.5)*vec2(.9,.42)+(b.xy-.5)*vec2(.7,.34)+((a2.xy-.5)*vec2(.6,.3)+(b2.xy-.5)*vec2(.4,.2))*close;
    float fade=1./(1.+d*.030);
-   vec3 R=normalize(vR),U=normalize(vU),F=cross(U,R),n=normalize(U-R*g.x*.80*fade-F*g.y*.80*fade);
+   vec3 R=normalize(vR),U=normalize(vU),F=cross(U,R),n=normalize(U-R*g.x*.62*fade-F*g.y*.62*fade);
    float t=texture(tFoam,vec2(x*.05,s*.017-uTime*.02)).b-.5;
    // where the rainbow runs: a broad band that swings a little from side to side, blue water beside it
-   float run=.55*sin(s*.047+1.)+.35*sin(s*.021),u=(x-run)/(vW.x*1.02)+g.x*.12+t*.16+(f.g-.25)*.07;
+   float run=.55*sin(s*.047+1.)+.35*sin(s*.021),u=(x-run)/(vW.x*.94)+g.x*.12+t*.16+(f.g-.25)*.07;
    vec3 bow=rainbow(u*.5+.5),pool=lin(vec3(.03,.42,.88));
    float band=smoothstep(1.22,.96,abs(u));
    vec3 c0=mix(pool,bow,band);
@@ -124,16 +136,17 @@
    vec3 c=of(w,mix(c0,c1,smoothstep(58.,6.,blue)*.85),mix(c1,c2,smoothstep(64.,4.,rose)*.9),mix(c2,lin(vec3(1.,.74,.42)),smoothstep(70.,8.,gold)*.75));
    // soft light and shade of the waves, silky lines along the current
    float lift=a.z*.6+b.z*.4;
-   c*=.86+.62*(lift-.5)+.42*(a2.z-.5)*close+.50*(f.g-.20)+.35*(f2.g-.2);
+   c*=max(.62,.90+.46*(lift-.5)+.10*(a2.z-.5)*close+.42*(f.g-.20)+.25*(f2.g-.2));
    vec3 shine=of(w,vec3(1.,.97,.92),vec3(.75,.98,1.),vec3(1.,.90,.80));
    // light nets, thin and white, only where the water rises
-   float net=(a.w*smoothstep(.30,.80,b.z)+.8*b.w*smoothstep(.40,.85,a.z))*(1.-.75*close)+(a2.w*smoothstep(.34,.75,b2.z+.25*(a.z-.5))+.75*b2.w*smoothstep(.45,.85,a2.z))*close;net*=smoothstep(.22,.70,f.b+.10);
-   c+=shine*net*net*of1(w,.85,.90,.75)*(.25+.75*fade)+shine*pow(sat(f.g*1.1),4.)*.50*fade;
+   float net=max(a.w,.7*b.w)*(1.-.45*close)+max(a2.w*(.35+.65*b.z),.6*b2.w*a.z)*close*.75;
+   net*=.45+.55*smoothstep(.25,.70,f.b);
+   c+=shine*net*net*of1(w,.80,.95,.75)*(.35+.65*fade)+shine*pow(sat(f.g*1.1),4.)*.42*fade;
    // the drum mirrors itself on the water, most of all far ahead
-   vec3 r=reflect(V,n);r=normalize(r+U*max(0.,.02-dot(r,U)));float fr=.02+.42*pow(1.-sat(-dot(V,n)),5.);
-   c=mix(c,mirror(r,w),fr*.55);
-   vec3 H=normalize(uFace*.72+U*.72);float sp=pow(sat(dot(r,H)),90.);c+=shine*sp*.7*fade;
-   c+=shine*f2.a*smoothstep(.55,.9,a.z)*.9*fade;
+   vec3 r=reflect(V,n);r=normalize(r+U*max(0.,.02-dot(r,U)));float fr=.03+.60*pow(1.-sat(-dot(V,n)),4.);
+   vec3 seen=drumAt(vec2(x,-.42*vW.z),vec3(dot(r,R),dot(r,U),dot(r,F)),s,vW.z,w,d);c=mix(c,seen,min(fr,.5));
+   vec3 H=normalize(uFace*.72+U*.72);float sp=pow(sat(dot(r,H)),90.);c+=shine*sp*.55*fade*(1.-.8*close);
+   float dust=texture(tFoam,q*vec2(.62,.44)).a;c+=shine*dust*smoothstep(.45,.85,b.z)*1.2*fade;
    c+=gleam(s)*(.20+.5*fr);
    // foam at the edge of the river
    float edge=abs(x)-vW.x,wob=(texture(tFoam,vec2(x*.09,s*.045)).b-.5)*1.5;
@@ -174,18 +187,21 @@
    c+=(neon*l1*1.1+vec3(.9,.88,1.)*l2*.55+uTube.zxy*l3*.9+neon*l4*.42)*uRing.z;
    colour=vec4(far(c,d,vS)+vec3(1.,.55,.2)*(face?.25*exp(-pow(up-.565,2.)*9.):0.)*exp(-d*.03),1.);
  }`;
- const railV=head+`layout(location=0) in vec3 V;layout(location=1) in vec4 Q;uniform vec2 uRows;out vec3 vP;out vec3 vN;out vec3 vQ;
+ const railV=head+`layout(location=0) in vec3 V;layout(location=1) in vec4 Q;uniform vec2 uRows;out vec3 vP;out vec3 vN;out vec3 vQ;out vec4 vB;
  // V: side, how far out from the river's edge, height; Q: normal outwards, normal up, along, place in the profile
  void main(){
    float s=uRows.x+uRows.y*pow(Q.z,1.75);vec4 a,b,c;way(s,a,b,c);float y=.42*a.w-V.z,wall=sqrt(max(1.,a.w*a.w-y*y)),x=V.x*(V.y>50.?wall+.05:min(b.w+V.y,wall-.02));
-   vec3 p=a.xyz+b.xyz*x+c.xyz*V.z;vP=p;vN=b.xyz*V.x*Q.x+c.xyz*Q.y;vQ=vec3(Q.w,s,x);gl_Position=uView*vec4(p,1.);
+   vec3 p=a.xyz+b.xyz*x+c.xyz*V.z;vP=p;vN=b.xyz*V.x*Q.x+c.xyz*Q.y;vQ=vec3(Q.w,s,x);vB=vec4(b.xyz,a.w);gl_Position=uView*vec4(p,1.);
  }`;
- const railF=head+paint+`in vec3 vP;in vec3 vN;in vec3 vQ;
+ const railF=head+drum+paint+`in vec3 vP;in vec3 vN;in vec3 vQ;in vec4 vB;
  void main(){float d=length(vP),s=vQ.y,w=world(s);vec3 V=vP/d,n=normalize(vN),r=reflect(V,n);float fres=pow(1.-sat(-dot(V,n)),3.);
-   float br=texture(tSteel,vec2(vQ.z*.31,s*.11)).b,shelf=smoothstep(.80,.88,vQ.x);
-   vec3 c=of(w,vec3(.15,.11,.36),vec3(.02,.14,.30),vec3(.30,.09,.29))*(.45+.55*br)+mirror(normalize(r+(br-.5)*.12),w)*mix(.72,.42,shelf)*(.7+.5*fres);
+   float br=texture(tSteel,vec2(vQ.z*.31,s*.11)).b,shelf=smoothstep(.80,.88,vQ.x),flat_=smoothstep(.55,.95,dot(n,uUp));
+   vec3 B=normalize(vB.xyz),U=normalize(uUp-B*dot(uUp,B)),r2=normalize(r+(br-.5)*.05*B),F=cross(U,B);
+   vec3 seen=drumAt(vec2(vQ.z,.45-.42*vB.w),vec3(dot(r2,B),max(.03,dot(r2,U)),dot(r2,F)),s,vB.w,w,d);
+   vec3 c=of(w,vec3(.115,.085,.27),vec3(.015,.11,.25),vec3(.24,.07,.24))*(.35+.65*br);
+   c+=mix(mirror(normalize(r+(br-.5)*.12),w)*.62,seen*mix(.85,.60,shelf),flat_)*(.62+.5*fres);
    float l=exp(-pow((vQ.x-.42)/.045,2.))+.8*exp(-pow((vQ.x-.66)/.04,2.));c+=of(w,mix(vec3(.25,.75,1.25),vec3(1.15,.40,1.15),.5+.5*sin(s*.21)),vec3(.30,.95,1.15),vec3(1.25,.55,.70))*l*.50;
-   float every=of1(w,23.,21.,20.),base=of1(w,9.,uGate.x+16.,uGate.y+16.),e=(s-base)/every;e=abs(e-floor(e+.5))*every;c+=vec3(1.,.58,.28)*exp(-e*.55)*(.10+.6*pow(sat(dot(r,uUp)),6.))*(.6+.6*br);
+   float every=of1(w,23.,21.,20.),base=of1(w,9.,uGate.x+16.,uGate.y+16.),e=(s-base)/every;e=abs(e-floor(e+.5))*every;c+=vec3(1.,.58,.28)*exp(-e*.55)*.12*(.6+.6*br);
    c*=1.-.55*shelf*smoothstep(.98,1.,vQ.x);c+=gleam(s)*.35;colour=vec4(far(c,d,s),1.);}`;
  // ---- things with a shape of their own: coins, towel rolls, star hoops, paddles ----
  const thingV=head+`layout(location=0) in vec3 V;layout(location=1) in vec3 N;layout(location=2) in vec2 T;layout(location=3) in vec4 I0;layout(location=4) in vec4 I1;layout(location=5) in vec4 I2;layout(location=6) in vec4 I3;
@@ -219,12 +235,12 @@
  }`;
  const hoopF=head+paint+`in vec3 vP;in vec3 vN;in vec2 vT;in vec4 vI;in vec3 vO;in vec3 vAx;
  void main(){
-   float d=length(vP),w=world(vI.x);vec3 V=vP/d,n=normalize(vN),r=reflect(V,n);float go=1.-vI.y;
+   float d=length(vP),w=world(vI.x);vec3 V=vP/d,n=normalize(vN),r=reflect(V,n);float gone=smoothstep(3.6,1.7,vI.z);if(fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))<gone)discard;
    vec3 gold=mix(vec3(.60,.18,.01),vec3(1.,.66,.10),sat(.5+.6*dot(r,uUp)))+vec3(1.,.85,.45)*pow(sat(dot(r,uUp)*.5+.5),8.)*1.4;
    vec3 c=gold*.95;
-   if(vT.y>1.5)c=vec3(1.25,.92,.30)*(.75+.35*sat(-dot(n,V)))+vec3(1.,.9,.6)*.35;                                            // the stars on it
+   if(vT.y>1.5)c=vec3(1.05,.68,.12)*(.55+.55*sat(-dot(n,V)))+vec3(1.,.85,.5)*.16;                                            // the stars on it
    else{float k=fract(vT.x*3.-uTime*.55);c+=vec3(1.1,.75,.30)*pow(k,5.)*1.6;}
-   c*=1.+vI.y*2.2;colour=vec4(far(c,d*.75,vI.x),1.);
+   c*=.92+vI.y*1.1;colour=vec4(far(c,d*.75,vI.x),1.);
  }`;
  const finF=head+paint+`uniform float uHoles;in vec3 vP;in vec3 vN;in vec2 vT;in vec4 vI;in vec3 vO;in vec3 vAx;
  void main(){
@@ -235,19 +251,22 @@
    c=mix(c,vec3(.003,.02,.06),h*.9);if(uHoles<.5&&vT.y>1.5){float f1=texture(tFoam,vO.xz*.5+vec2(-uTime*.9,0.)).g;c=mix(vec3(.05,.38,.85),vec3(.7,.92,1.1),f1);}c+=vec3(1.,.62,.32)*pow(sat(dot(r,normalize(uUp+uFace*.4))),24.)*1.3;c+=gleam(vI.x)*.25;
    colour=vec4(far(c,d,vI.x),1.);
  }`;
- const stackF=head+paint+`in vec3 vP;in vec3 vN;in vec2 vT;in vec4 vI;in vec3 vO;in vec3 vAx;
- vec3 tone(float k){k=mod(k,5.);return k<.5?vec3(.96,.56,.05):k<1.5?vec3(.05,.27,.86):k<2.5?vec3(.95,.15,.38):k<3.5?vec3(.40,.17,.88):vec3(.10,.70,.42);}
+ const stackF=head+paint+`uniform float uShell;in vec3 vP;in vec3 vN;in vec2 vT;in vec4 vI;in vec3 vO;in vec3 vAx;
+ vec3 tone(float k){k=mod(k,5.);return k<.5?vec3(.96,.56,.05):k<1.5?vec3(.06,.30,.88):k<2.5?vec3(.95,.17,.40):k<3.5?vec3(.42,.19,.90):vec3(.10,.70,.44);}
  void main(){
    float d=length(vP),w=world(vI.x);vec3 V=vP/d,n=normalize(vN);float part=floor(vT.y),q=fract(vT.y);
-   vec2 m=vec2(vT.x*4.4,q*1.5);vec4 a=texture(tFoam,m*.55),b=texture(tFoam,m*1.7+.3);float loops=a.r*.65+b.r*.45;
-   vec3 c=tone(vI.y+part);c*=.50+.75*loops;
-   float fold=smoothstep(.06,.0,abs(q-.5)-.02)*step(vO.z,.1);c*=1.-.55*fold;
-   float light=.40+.62*sat(dot(n,uUp)*.55+.45)+.18*sat(-dot(n,V));float gap=smoothstep(.0,.16,q)*smoothstep(1.,.84,q);c*=light*mix(.50,1.,gap)*1.25;
-   c+=tone(vI.y+part)*pow(1.-sat(-dot(V,n)),2.2)*.55;c*=of(w,vec3(1.02,.92,1.12),vec3(.62,.92,1.12),vec3(1.1,.85,1.));
+   vec2 m=vec2(vT.x*3.4,q*1.1);float a=texture(tFoam,m*.62).r,b=texture(tFoam,m*1.5+.3).r;
+   if(uShell>0.&&b*.70+a*.45<uShell*1.02)discard;
+   vec3 c=tone(vI.y+part*2.);
+   // three layers in front, round the fold on one side
+   float front=smoothstep(.0,-.25,vO.z),y=(q-.5)*2.,x=vO.x/.6,lay=0.;for(int i=0;i<2;i++){float o=(float(i)-.5)*.62;lay+=exp(-pow((y-o*(1.-smoothstep(.45,.95,x)))/.085,2.));}
+   c*=1.-.62*sat(lay)*front*(1.-uShell*.6);
+   float up=dot(n,uUp),light=.24+.62*smoothstep(-.8,.95,up)+.12*sat(-dot(n,V)),ao=mix(.55+.45*a,.66+.50*uShell,step(.001,uShell)),gap=smoothstep(.0,.13,q);c*=light*ao*mix(.42,1.,gap)*1.36;
+   c+=tone(vI.y+part*2.)*pow(1.-sat(-dot(V,n)),2.2)*.45;c*=of(w,vec3(1.02,.93,1.10),vec3(.62,.92,1.12),vec3(1.1,.85,1.));
    c+=gleam(vI.x)*.08;colour=vec4(far(c,d,vI.x),1.);
  }`;
  // ---- ribbons: water jets, the rainbow behind him, shafts of light, neon ----
- const ribbonV=head+`layout(location=0) in vec3 V;layout(location=1) in vec4 T;layout(location=2) in vec4 C;out vec4 vT;out vec4 vC;out float vD;void main(){vT=T;vC=C;vD=length(V);gl_Position=uView*vec4(V,1.);}`;
+ const ribbonV=head+`layout(location=0) in vec3 V;layout(location=1) in vec4 T;layout(location=2) in vec4 C;out vec4 vT;out vec4 vC;out float vD;void main(){vT=T;vC=C;vD=length(V);gl_Position=uView*vec4(V,1.);if(T.z>.5&&T.z<1.5){vec4 q=uView*vec4(V*(1.-.30/max(vD,.6)),1.);if(q.w>.13)gl_Position.z=q.z/q.w*gl_Position.w;}}`;
  const ribbonF=head+paint+`in vec4 vT;in vec4 vC;in float vD;
  // vT: across -1..1, along (metres), kind, strength
  void main(){
@@ -259,9 +278,9 @@
    }else if(k<1.5){ // the rainbow behind him, foam on both sides
      float q=abs(u),n=texture(tFoam,vec2(u*.35,v*.16+uTime*.5)).b,l=texture(tFoam,vec2(u*.42,v*.050)).g,s2=texture(tFoam,vec2(u*.9+.4,v*.10+.3)).g;
      float in1=smoothstep(.60,.42,q+(n-.5)*.10);vec3 c=rainbow(u/.52*.5+.5);c=c*(.72+1.0*l)+vec3(1.)*pow(s2,3.)*.80;
-     vec4 fo=texture(tFoam,vec2(u*.55,v*.42)),fp=texture(tFoam,vec2(u*1.3+.3,v*.95));float ray=texture(tFoam,vec2(u*1.5+.2,v*.07)).g;
-     float puff=fo.r*.6+fp.r*.5,side=smoothstep(.34,.60,q+(n-.5)*.12)*smoothstep(1.,.62,q+(n-.5)*.34),lace=sat(side*(.30+.60*smoothstep(.45,1.05,puff)+.70*ray)*(1.15-.35*q));
-     vec3 wh=mix(vec3(.36,.58,1.),vec3(.98,.99,1.),smoothstep(.40,1.,puff+ray*.4));float a1=in1*.94,al=max(a1,lace*.96);o=vec4(mix(c*a1,wh*lace*.96,sat(lace*1.25-a1*.25)),al)*e;
+     float fo=texture(tFoam,vec2(u*.55,v*.34)).r,ray=texture(tFoam,vec2(u*.95+.2,v*.05)).g,ray2=texture(tFoam,vec2(u*2.1+.6,v*.11)).g,big=texture(tFoam,vec2(u*.24,v*.15)).b;
+     float side=smoothstep(.30,.50,q+(n-.5)*.10)*smoothstep(1.,.46,q+(big-.5)*.62),lace=sat(side*(.66+.62*ray+.40*ray2+.45*(big-.45)+.30*(fo-.62)));
+     vec3 wh=mix(vec3(.46,.68,1.),vec3(1.),sat(.30+.8*ray+.6*ray2+.45*(fo-.5)));float a1=in1*.94,al=max(a1,lace*.93);o=vec4(mix(c*a1,wh*lace*.93,sat(lace*1.25-a1*.32)),al)*e;
    }else if(k<2.5){ // a shaft of light, only adds
      float m=exp(-u*u*3.2),n=.65+.5*texture(tFoam,vec2(u*.08+v*.01,v*.012+uTime*.02)).b;o=vec4(vC.rgb*m*n*e,0.);
    }else{ // a band of light, only adds
@@ -270,11 +289,13 @@
  }`;
  // ---- flat pictures that always face the lens: laundry, foam, drops, glows ----
  const cardV=`#version 300 es
- precision highp float;uniform mat4 uView;layout(location=0) in vec3 V;layout(location=1) in vec2 T;layout(location=2) in vec4 C;out vec2 vT;out vec4 vC;void main(){vT=T;vC=C;gl_Position=uView*vec4(V,1.);}`;
+ precision highp float;uniform mat4 uView;layout(location=0) in vec3 V;layout(location=1) in vec3 T;layout(location=2) in vec4 C;out vec2 vT;out vec4 vC;
+ // T.z: so many metres nearer to the lens it counts, so that the water does not cut it off
+ void main(){vT=T.xy;vC=C;gl_Position=uView*vec4(V,1.);if(T.z!=0.){vec4 q=uView*vec4(V*(1.-T.z/max(length(V),.5)),1.);if(q.w>.13)gl_Position.z=q.z/q.w*gl_Position.w;}}`;
  const cardF=`#version 300 es
- precision mediump float;uniform sampler2D tPic;in vec2 vT;in vec4 vC;layout(location=0) out vec4 colour;
+ precision highp float;uniform sampler2D tPic;in vec2 vT;in vec4 vC;layout(location=0) out vec4 colour;
  // a negative strength means: light that only adds
- void main(){vec4 t=texture(tPic,vT);float a=t.a*abs(vC.a);vec3 c=t.rgb*t.rgb*vC.rgb*a;colour=vec4(c,vC.a<0.?0.:a);}`;
+ void main(){vec4 t=texture(tPic,vT.xy);if(t.a<.004)discard;float a=t.a*abs(vC.a);vec3 c=t.rgb/t.a;c*=c*vC.rgb*a;colour=vec4(c,vC.a<0.?0.:a);}`;
  // ---- him ----
  const toyV=`#version 300 es
  precision highp float;uniform mat4 uView;uniform vec3 uAt,uRight,uTall;uniform vec4 uPose,uMove;uniform vec4 uLook;
@@ -287,12 +308,12 @@
    vec2 top=spin(p,vec2(0.,.40),uPose.w);p=mix(p,top,W.w);
    vec2 pom=spin(p,vec2(0.,.60),uPose.x);p=mix(p,pom+vec2(0.,uMove.x),W.x);
    float sq=uMove.y;p.x*=1.-sq*.42*(1.-.5*V.y*0.);p.y*=1.+sq*(p.y<.42?1.:.55+.19/max(p.y,.42));
-   vT=V;vL=p;vec3 q=uAt+uRight*p.x+uTall*p.y;gl_Position=uView*vec4(q,1.);
+   vT=V;vL=p;vec3 q=uAt+uRight*p.x+uTall*p.y;gl_Position=uView*vec4(q,1.);vec4 z=uView*vec4(q*(1.-.55/length(q)),1.);gl_Position.z=z.z/z.w*gl_Position.w;
  }`;
  const toyF=`#version 300 es
  precision highp float;uniform sampler2D tToy;uniform vec3 uGlow,uRim,uShade;uniform vec4 uWet;in vec2 vT;in vec2 vL;layout(location=0) out vec4 colour;
  void main(){
-   vec4 t=texture(tToy,vT);if(t.a<.01)discard;vec3 c=t.rgb*t.rgb;
+   vec4 t=texture(tToy,vT);if(t.a<.01)discard;vec3 c=t.rgb/t.a;c*=c;
    // light of the world on his edges: where the picture gets clear a few steps further out
    vec2 e=vec2(.020,.0186);float l=texture(tToy,vT+vec2(-e.x,-.3*e.y)).a,r=texture(tToy,vT+vec2(e.x,-.3*e.y)).a,u=texture(tToy,vT-vec2(0.,e.y)).a,b=texture(tToy,vT+vec2(0.,e.y)).a;
    float rim=sat3(1.-l)+sat3(1.-r)+.8*sat3(1.-u);float under=smoothstep(.30,-.02,vL.y);

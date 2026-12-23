@@ -61,7 +61,7 @@
  function stackMesh(){                               // folded towels, one on the other: x along the stack's width, y up
    const o=[];const fold=(y,h,w,d,mark)=>{const g=grid(26,18,(a,b)=>{const f=a*TAU,p=(b-.5)*PI,cx=Math.sign(cos(f))*Math.pow(abs(cos(f)),.55),cz=Math.sign(sin(f))*Math.pow(abs(sin(f)),.55),cy=Math.sign(sin(p))*Math.pow(abs(sin(p)),.75),r=Math.pow(cos(p),.55);
      return [cx*w*r,y+cy*h*.5,cz*d*r,cx*r/w,cy*1.6/h*.5,cz*r/d,a,mark+b*.999]});g.size=8;o.push(g)};
-   fold(.17,.34,.62,.52,0);fold(.49,.32,.58,.50,1);fold(.79,.30,.54,.47,2);return join(...o);
+   fold(.20,.44,.60,.46,0);fold(.585,.42,.56,.44,1);return join(...o);
  }
 
  class Shape{                                       // corners the chip keeps; with places: drawn many times at once
@@ -155,7 +155,7 @@
      for(let a=0;a<=K;a++)for(let k=0;k<p.length;k++){rv.push(a/K,k,...p[k]);if(a&&k){const q=a*p.length+k,n=p.length;ri.push(q-n-1,q-1,q,q-n-1,q,q-n)}}
      this.ring=new Shape(gl,[2,4],{v:rv,i:ri});
      const thing=[3,3,2];this.coin=new Shape(gl,thing,coinMesh(),90);this.roll=new Shape(gl,thing,rollMesh(),12);this.hoop=new Shape(gl,thing,hoopMesh(),6);this.ladle=new Shape(gl,thing,ladleMesh(),24);this.paddle=new Shape(gl,thing,paddleMesh(),24);this.stack=new Shape(gl,thing,stackMesh(),30);
-     this.ribbon=new Loose(gl,[3,4,4],6000);this.cards=new Loose(gl,[3,2,4],4000);
+     this.ribbon=new Loose(gl,[3,4,4],6000);this.cards=new Loose(gl,[3,3,4],4000);
      // him: a net of points, each with four numbers: how much pompom, left arm, right arm and hat move it
      const X=x=>x/1040,Y=y=>y/1120;
      const net=grid(26,28,(a,b)=>{
@@ -239,13 +239,13 @@
      const c=this.frame.cam,cs=cos(turn),sn=sin(turn),X=add(times(c.r,cs),c.u,sn),Y=add(times(c.u,cs),c.r,-sn);this.sheetCard(pic,p,times(X,w/2),times(Y,h/2),r,g,b,a,near);
    }
    sheetCard(pic,p,X,Y,r,g,b,a,near=0){
-     if(abs(a)<.004)return;const z=dot(p,this.frame.cam.f);if(z<.15)return;this.list.push({z:z-near,pic,p,X,Y,r,g,b,a});
+     if(abs(a)<.004)return;const z=dot(p,this.frame.cam.f);if(z<.15)return;this.list.push({z:this.behind?this.behind:z-near,pic,p,X,Y,r,g,b,a,near});
    }
    fill(list){
      const L=this.cards,D=L.data;let n=L.n*L.size;
      for(const q of list){
        if(L.n+4>L.max)break;const [x,y,w,h]=PIC[q.pic],u0=(x+1)/2048,u1=(x+w-1)/2048,v0=(y+1)/1024,v1=(y+h-1)/1024,o=L.n;
-       for(const [i,j,u,v] of [[-1,-1,u0,v1],[1,-1,u1,v1],[1,1,u1,v0],[-1,1,u0,v0]]){D[n++]=q.p[0]+q.X[0]*i+q.Y[0]*j;D[n++]=q.p[1]+q.X[1]*i+q.Y[1]*j;D[n++]=q.p[2]+q.X[2]*i+q.Y[2]*j;D[n++]=u;D[n++]=v;D[n++]=q.r;D[n++]=q.g;D[n++]=q.b;D[n++]=q.a}
+       for(const [i,j,u,v] of [[-1,-1,u0,v1],[1,-1,u1,v1],[1,1,u1,v0],[-1,1,u0,v0]]){D[n++]=q.p[0]+q.X[0]*i+q.Y[0]*j;D[n++]=q.p[1]+q.X[1]*i+q.Y[1]*j;D[n++]=q.p[2]+q.X[2]*i+q.Y[2]*j;D[n++]=u;D[n++]=v;D[n++]=q.near;D[n++]=q.r;D[n++]=q.g;D[n++]=q.b;D[n++]=q.a}
        L.index.set([o,o+1,o+2,o,o+2,o+3],L.k);L.k+=6;L.n+=4;
      }
    }
