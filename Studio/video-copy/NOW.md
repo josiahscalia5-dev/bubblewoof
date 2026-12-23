@@ -2,37 +2,26 @@
 
 Newest branch: `claude/brave-shannon-cvbxn9` (since 23 Dec, 04:00 UTC; it carries on from `claude/admiring-mayer-phhjfr`). The counts at the bottom of `STATE.txt` are written by every save.
 
-## NEWEST ORDER (23 Dec, 11:30 UTC): A REAL, LONG LEVEL. Start here
+## NEWEST ORDER (23 Dec, 12:40 UTC): THE ORIGINAL IS BACK, KLING DECIDES THE NEW LOOK. Start here
 
-The owner sent a new KLING film (`Studio/originals/new-film-rainbow-to-blue-drop.mp4`, 15 s, 480x848, 24 a second: rainbow world, through the blue wave ring, the drop, the blue whirlpool world with the golden whirlpool) and a written plan
-(`Studio/originals/the-owners-plan-23-dec.txt`, read it whole). A few minutes later, word for word:
+After eight pictures and an 11-second clip of the long 3D ride, word for word:
 
-> Okay, so the problem is, I do like what you just built me, but problem is, for some reason I feel like it should be longer for some of the worlds, or it's kind of quick. I don't know. Like, there's something to it where each time the pink character goes to a new world, it just feels too quick, or maybe it's blah, or maybe there needs to be more something to it. I don't know. It just seems like a very quick game, and it seems like there's not really much to my game, my first level.
+> No, I don't like it. Can you bring back the original I had before this new one? And also, can you give me... I want KLING to decide what it should look like, but I don't know how to tell KLING to make it, like, better. I mean, like, but I don't want to tell them what it should look like. I guess maybe the description of how I see my vision of how I want my game, like maybe, like I want it to be clean looking, fun looking, something related to my game, the features, make it where the layout structure in the game of the world when the character's going through with cool animation and cool, more exciting, thrilling, attractive, appealing, magical, fantastic looking game. And also the scenery and the look and the appearance and it's everything. But I don't want, like I said, I don't want you to tell me in the prompt for KLING what it should look like. I want KLING to surprise me.
 
-**What that means:** they like the look of what is in the game now (app 1.4), but it is too short and there is too little to do. The plan asks for a ride of 100 to 110 seconds (34 to 36 a world) that is REALLY played: "A recorded video can be the optional story, never the playable course."
-This is newer than the older rule "the videos ARE the game" and beats it for the ride. The films stay for the opening; their look, their toy, their towels, socks, coins and colours are the measure for the ride.
+**Done:**
+1. `Game/` is app 1.4 again (commit `b3c9e1d`), compared file for file with the app the owner has: the same. `files.cjs` and `ride.cjs` pass. The 3D ride lies in `Studio/old-rooms/long-3d-ride/` (README there), it is out of the game and nobody works on it.
+2. For KLING: `Studio/for-kling/surprise-me-prompt.txt` (only the character, what one does in the game, how it should feel, the camera; NOTHING about how the world looks) and `Studio/for-kling/surprise-me-start-picture.png` (only him, from behind, in an empty light room; made by `Studio/video-copy/ride3d/kling_start.py`).
+   Settings told to the owner: KLING 4.5 Preview, this start picture, no end picture, 480p, 15 seconds like their last two films (5 to save credits), none of the older pictures.
 
-**Told the owner at 11:40 UTC what I build** (they can say stop any time): 1. rainbow world: curves, hop over rolled towels, star hoops that speed him up. 2. blue world: the drop from the film, then down the giant whirlpool, side currents push him. 3. purple world: the drum spins, laundry flies, gaps between
-moving rolls, one last huge jump through an arc of coins, round door, home. World 1 comes first and is shown as soon as it can be played.
-**Asked:** "Your plan says keep it private, but anyone can see your project on GitHub. Should I switch it to private?" (the repository is public; do it only after a yes).
+**12:47 UTC, word for word:** "And also make sure you save everything from my other Claude account that has credits, because I'm about to run out of credits right now. And make sure you do it every 5 minutes." So the owner most likely goes on in the OTHER account now: everything is on this branch, "continue" there is enough. If they have no KLING video yet, give them the prompt and the start picture again (both files above) and start the 5-minute saving.
 
-**How it is built:** a real 3D ride in WebGL2 (new files in `Game/web/`), the toy and the laundry cut out of the owner's films. Progress: see "State of the 3D ride" right below.
+**WAITING for the KLING video.** Build nothing until then. When it comes:
+1. Save it in `Studio/originals/`, look at every second, give an honest score. Can it be a level? One shot without a cut, he sits, from behind, in the middle, always the same size, camera steady.
+2. It is one world per video. The next world starts from its last picture; prompts for it again WITHOUT describing the look.
+3. It becomes the ride the way app 1.4 was made (`NOTES.md`): the owner's film IS the world. Still true from 11:36 UTC: every world is too quick, "it seems like there's not really much to my game, my first level". So each world longer, with more to do.
 
-### State of the 3D ride
-**PAUSED BY THE OWNER, 23 Dec 2026, 12:26 UTC, word for word:** "Wait, pause everything and show me what you're building so far, because I want to make sure you're building the right thing."
-- Sent at 12:29 UTC: one page with eight pictures (their film, World 1 now, jump, star hoop, the rough Worlds 2 and 3, choice of worlds, pause). Sent at 12:32 UTC: `world1-being-played.mp4` (11 s, the real game played by a test player, no sound yet).
-- Asked: "Is this the right thing?" **Build nothing more until they answer.** Then: what they say about the pictures comes first. Still unanswered from before: may the GitHub project be switched to private?
-
-**What is there** (all in `Game/web/`, saved on this branch, not in any app file yet; the last app sent is 1.4 with the film ride):
-- `course.js` (the river as numbers), `ride.js` (rules, fixed step 1/120 s), `glsl.js` (surfaces), `painter.js` + `scene.js` (pictures), `hud.js` (clock, coins, three star places, hints, panels, choice of worlds); joined to `app.js`, `story.js`, `arrival.js`, `swipe.js` (a tap moves him there), `index.html`. New art about 1 MB: `wave foam steel neon goods laundry spray pip coin world1 world2 world3`.
-- The film ride's `room.js` lies in `Studio/old-rooms/film-ride/`; `art/ride.mp4` (42 MB) and `art/bits.webp` are still in `Game/web/art/` although nothing uses them any more: move them there too.
-- **World 1** can be played from start to end and looks close to the owner's film (colours measured: equal). **Worlds 2 and 3 are only rough:** river, coins, rolls and colours are there; missing: the drop with the falling water, a true whirlpool funnel (the piece `[170,-560,...]` in `course.js` is a placeholder, its tube runs through itself), light shafts, currents one can see, the spinning wall, the big door with the warm room.
-- **Missing everywhere:** music and sounds for the new ride, a button "Worlds" on the start picture, the hand-over from the camera film into the ride looked at with real films, `Game/test/*` for the new ride, app 1.5, one-file web version.
-- A test player who plays well is home after 94 s (wanted: 100 to 110), so the worlds have to become a little longer or the river a little slower.
-
-**How to look at it** (tools in `Studio/video-copy/ride3d/`, their paths point to a work folder `v3/` in the scratch folder): `node py/app.cjs NAME "js step" ...` = pictures of the whole game with its glass, `node py/shot.cjs NAME 405x877 24,72,300` = the ride alone at these metres, `node py/film.cjs OUT.mp4 150 338 24 400 867 1.2` = a film of it being played (12 s take about 3 minutes), `python3 py/grade.py` = colours against the film.
-Order in which the art is made: `bake.py`, `silk.py`, `art.py`, `scoop.py`, `spray.py` (needs `foam.py`), `stacks.py`, `pack.py`, `icons.py`. `setup.sh` does not bring this folder back yet.
-**Look list still open for World 1:** foam at the river's edge is too hard and too beady next to the film; thin white lines on the near water still look a little like scratches; the spray beside his wake looks like torn paper.
+**Lesson: never design a look myself, in a build or in a prompt.** Told KLING: feeling and rules. KLING shows: the look. The owner decides.
+**Still unanswered (asked 11:56 and 12:32 UTC):** may the GitHub project be switched to private? It is public. Only after a yes.
 
 ## THE OWNER SAID YES (23 Dec, 05:34 UTC), word for word
 
