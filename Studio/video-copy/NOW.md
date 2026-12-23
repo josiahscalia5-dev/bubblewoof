@@ -2,7 +2,7 @@
 
 Newest branch: `claude/hopeful-wright-wubq70` (since 22 Dec, 22:58 UTC; it carries on from `claude/determined-bell-0fswon`). The counts at the bottom of `STATE.txt` are written by every save.
 
-## NEWEST (23 Dec, 00:10 UTC): World 3 is THE DRUM. The owner is making it in KLING now
+## NEWEST (23 Dec, 00:15 UTC): World 3 is THE DRUM. Everything for KLING is finished and sent; waiting for the owner's videos
 
 What the owner wrote, word for word, in this order:
 1. 22 Dec, 22:56: "I'm just trying to figure out what the third world should be on the next one. I don't know what it should look like, and I'm having difficulty trying to figure out what it should be." Then: "Let's do the next world look like".
@@ -17,6 +17,8 @@ What the owner wrote, word for word, in this order:
 | --- | --- | --- | --- |
 | Video 1, first half | `Studio/for-kling/world-3-start-picture.png` (striped shirt, end of World 2) | `world-3-drum-video-1-end-picture.png` (drum) | `world-3-drum-video-1-prompt.txt` |
 | Video 2, second half | `world-3-drum-video-1-end-picture.png` (drum) | `world-3-drum-video-2-end-picture.png` (golden door) | `world-3-drum-video-2-prompt.txt` |
+
+All four pictures and both prompts are finished, and the toy in both new pictures is pixel for pixel the one of the start picture (checked: difference 0). The page `Studio/world-3-ideas/how-to-make-world-3.jpg` shows it at a glance.
 
 **Next steps:**
 - **When video 1 or 2 comes:** save it in `Studio/originals/`, look at every second (does it start and end on the pictures? is he upright, in the middle, always the same size? no cut?), give an honest score, say in simple words what is wrong if something is. If video 1 ends differently from the drum

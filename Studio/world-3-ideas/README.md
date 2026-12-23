@@ -12,7 +12,7 @@ The owner's measure, word for word: "I want something that the three worlds conn
   Video 2 = second half: `world-3-drum-video-1-end-picture.png` -> `world-3-drum-video-2-end-picture.png`, prompt `world-3-drum-video-2-prompt.txt`.
 - **Words:** the owner was confused by "end picture" ("Is that the end of level 3 or world 3? I'm confused."). Say "first half" and "second half of World 3", "starts here" and "ends here". Level and world are the same thing.
 - **Tools** (all in `tools/`): `tiles.py` (single pictures out of the small sheets in `Studio/guides`, four times larger), `layspin.py` + `lock.py` with `jobs4.json` / `prompts4.json` (the drum), `tidydrum.py`, `laundry.py` (blanket and sock of the opening film),
-  `laydoor.py` + `jobs5.json` (the door), `putat.py in out .4715 .7305 .5005 1` (his exact pixels in exactly the place of the start picture), `journey.py` (the pages, `page-*.json`).
+  `laydoor.py` + `jobs5.json` (the door), `tidydoor.py` (takes out the lilac lumps the painter invents in the water, water blue at the sides and golden in the middle), `putat.py in out .4715 .7305 .5005 1` (his exact pixels in exactly the place of the start picture), `journey.py` (the pages, `page-*.json`; put the two finished pictures in for `W3SPIN` and `W3DOOR`).
 
 The three ideas below came before that. The castle is not used now; the Kingdom of Lost Socks stays a possible idea for later.
 
