@@ -22,7 +22,10 @@ What "like I explained to you before" means (12:40 UTC, after eight pictures and
 
 **About 12:44 UTC, word for word:** "And also make sure you save everything from my other Claude account that has credits, because I'm about to run out of credits right now. And make sure you do it every 5 minutes." So the owner most likely goes on in the OTHER account: "continue" there is enough. If they have no KLING video yet, give them the prompt and the three pictures again and start the 5-minute saving.
 
-**WAITING for the KLING video of World 1.** Build nothing until then. When it comes:
+**About 13:00 UTC: the owner also tries the same prompt and picture in Google Flow** (it asked: use the picture as both start and end frame? Told: yes, the first choice). Told as well: portrait, the longest length, 720p.
+What the web says about Flow (not tried by me): 50 free credits a day; 10 seconds cost about 10 credits at 360p or 30 at 720p; 15 seconds only with a paid Google plan; start and end picture together up to 10 seconds. 720p is more than KLING's 480p, so a good Flow film is fine for the game. Compare both films honestly: is it still the same world and exactly the same toy?
+
+**WAITING for the KLING (or Flow) video of World 1.** Build nothing until then. When it comes:
 1. Save it in `Studio/originals/`, look at every second, give an honest score. One shot without a cut? He sits, from behind, about the same size, in the middle, camera steady? Still the same world? First and last picture like the start picture? Enough new things and a really amazing moment for him?
 2. Good: the owner makes Worlds 2 and 3 with the same prompt. Not good: change the prompt first (what was wrong), so that no credits are wasted.
 3. After the owner's yes: him cut out, world without him, coins of the game on top, the way app 1.4 was made (`NOTES.md`).
