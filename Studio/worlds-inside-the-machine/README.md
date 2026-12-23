@@ -1,5 +1,7 @@
 # All three worlds inside the washing machine (idea of 23 Dec, NOT in the game yet)
 
+**The owner's answer to the moving test (23 Dec, 00:35 UTC): "I don't really like part 1, and I like part 2 or World 2, but just so-so." So only new walls behind the old films are not enough. New scenery is being painted.**
+
 The owner's order, word for word (23 Dec, 00:16 UTC): "But I want to make the 3 worlds better. Like, I want to make it where it looks like it's more worlds or more connected to the laundry machine. So when the pink character first goes inside the laundry machine, I want to make the 3
 worlds looks like the scenery that would look like if the pink character inside the laundry machine."
 
