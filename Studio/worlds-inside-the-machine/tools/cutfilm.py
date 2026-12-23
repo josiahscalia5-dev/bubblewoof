@@ -15,7 +15,7 @@ def pic(w,i):
     if a>0:c,k=L[w];p=p*(1-k*a)+c*k*a
     return p.clip(0,255)
 out=sys.argv[1];n=len(A)+len(B)-X;t1=len(A)/24;x=X/24
-c=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','24','-i','-','-ss',str(A[0]/24),'-t',str(t1),'-i',S+'ref/room1-rainbow-tunnel.mp4','-ss',str(B[0]/24),'-t',str(len(B)/24),'-i',S+'ref/room2-laundry-tube.mp4','-filter_complex',f'[1:a][2:a]acrossfade=d={x}:c1=tri:c2=tri,afade=t=in:d=.2,afade=t=out:st={n/24-.5}:d=.5[a]','-map','0:v','-map','[a]','-c:v','libx264','-crf','18','-preset','fast','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart','-shortest',out]
+c=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','24','-i','-','-ss',str(A[0]/24),'-t',str(t1),'-i',S+'ref/room1-rainbow-tunnel.mp4','-ss',str(B[0]/24),'-t',str(len(B)/24),'-i',S+'ref/room2-laundry-tube.mp4','-filter_complex',f'[1:a][2:a]acrossfade=d={x}:c1=tri:c2=tri,afade=t=in:d=0.2,afade=t=out:st={n/24-.5}:d=0.5[a]','-map','0:v','-map','[a]','-c:v','libx264','-crf','18','-preset','fast','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart','-shortest',out]
 q=subprocess.Popen(c,stdin=subprocess.PIPE)
 for i in range(n):
     if i<len(A)-X:p=pic(0,i)
