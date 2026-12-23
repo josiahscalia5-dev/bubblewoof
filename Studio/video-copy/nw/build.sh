@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# build.sh WORKSHOP : makes everything ride.py and ride2.py need from the owner's film (pictures, picture marks, his cut-outs, the coin, the sound). About 6 minutes, finished steps are skipped.
+# build.sh WORKSHOP : makes everything ride.py and ride2.py need from the owner's film (pictures, picture marks, his cut-outs, the coin, the sound). About 7 minutes, finished steps are skipped.
 # Then: python3 run2.py ALL 0 563   (the whole ride, 4 to 6 minutes)   python3 mix2.py mix2.wav   and the video:
 # ffmpeg -framerate 30 -i ALL/%03d.png -i mix2.wav -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart the-whole-ride.mp4
 set -euo pipefail; cd "$(dirname "$0")"; W=${1:-$(cd .. && pwd)}; R=/home/user/bubblewoof; t0=$SECONDS; say(){ echo "[$((SECONDS-t0)) s] $*"; }; F=$R/Studio/originals/new-worlds-1-2-3.mp4
