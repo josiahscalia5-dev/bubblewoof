@@ -485,7 +485,8 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
  // Small pictures: the star coin while it turns (14 pictures), the sparkle, foam, sparks.
  const TURNS=14;
  const BIT={ // x,y,w,h in art/bits.webp
-   glow:[512,0,128,128],shade:[768,0,256,128],drop:[640,64,64,64],lit:[1024,0,256,192],star:[1280,0,128,128],spark:[1416,136,112,112]};
+   glow:[512,0,128,128],shade:[768,0,256,128],drop:[640,64,64,64],lit:[1024,0,256,192],star:[1280,0,128,128],spark:[1416,136,112,112],
+   ai:[1348,736,126,120],maker:[1348,264,84,456]};
  [[0,0],[128,0],[256,0],[384,0],[0,128],[128,128],[256,128],[384,128],[512,128],[640,128],[768,128],[896,128],[1280,128],[1408,0]].forEach(([x,y],i)=>{BIT['turn'+i]=[x+8,y+8,112,112]});
  for(let i=0;i<6;i++)BIT['crown'+i]=[2+444*(i%3),258+376*(i/3|0),440,370];   // water he throws up, six pictures
  const BW_=1536,BH_=1024;
@@ -718,9 +719,11 @@ void main(){color=vec4(texture(P,t).rgb,uSolid);}`;
      gl.uniform2f(this.him.u.uForm,(1+g.squash-up)*size,(1-g.squash+up*1.4)*size);
      gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
      gl.bindVertexArray(this.empty);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-     this.front(g,o,cam,sx,sy);this.flush(view);
+     this.front(g,o,cam,sx,sy);if(film.info.marks)this.marks();this.flush(view);
      gl.bindVertexArray(null);
    }
+   // The two marks of KLING stand still on the glass, whatever he does. (The second one lies turned in the sheet.)
+   marks(){this.quad('ai',35,34,20.67,19.67,0,.98,.98,.98,.576);this.quad('maker',390,824,13.67,75.67,-Math.PI/2,.98,.98,.98)}
    live(g){
      return g.fx.length>0||g.buttons.some(b=>!b.taken&&!b.gone&&b.t-g.t<b.far+.05&&b.t-g.t>-AWAY);
    }

@@ -9,4 +9,7 @@ for i,(x,y) in enumerate(CELLS):
     assert not A[y:y+128,x:x+128,3].any(),("not empty",i); A[y+8:y+120,x+8:x+120]=cv2.imread(f"coin/{i+1:02d}.png",-1)
 R=open("ride.py").read().split("\n"); g={"np":np,"cv2":cv2}; exec("\n".join(R[91:93]),g); s=cv2.resize(g["star"](79),(112,112),interpolation=cv2.INTER_CUBIC).clip(0,1); print("sparkle",s.shape,s.max())
 x,y=SPARK; assert not A[y:y+128,x:x+128,3].any(); A[y+8:y+120,x+8:x+120]=np.dstack([np.full((112,112,3),255,np.float32),s*255]).round().astype(np.uint8)
+T=cv2.rotate(cv2.imread("g/mark_text.png",0),cv2.ROTATE_90_CLOCKWISE)          # KLING's marks (g/marks.py), the long one turned
+for m,(x,y) in((T,(1348,264)),(cv2.imread("g/mark_ai.png",0),(1348,736))):
+    h,w=m.shape; assert not A[y-6:y+h+6,x-6:x+w+6,3].any(),"not empty"; A[y:y+h,x:x+w]=np.dstack([np.full((h,w,3),255,np.uint8),m]); print("mark",w,h)
 cv2.imwrite(G,A,[cv2.IMWRITE_WEBP_QUALITY,94]); print("bits.webp",os.path.getsize(G)//1024,"KB"); B=A.astype(np.float32); cv2.imwrite("g/bits.jpg",(B[:260,:,:3]*B[:260,:,3:]/255+70*(1-B[:260,:,3:]/255)).astype(np.uint8),[1,90])

@@ -14,7 +14,7 @@ exec(fix(rd("door.py").split("\nif __name__")[0],
     ('cv2.imread(f"c/{int(n):03d}.png")','cv2.imread(f"xc/{int(n):03d}.png")',1),
     ("return cv2.remap(img,mx.astype(np.float32),my.astype(np.float32),cv2.INTER_CUBIC,borderMode=border)","return cv2.remap(img,(mx+OX).astype(np.float32),(my+OY).astype(np.float32),cv2.INTER_CUBIC,borderMode=border)",1),
     ("cv2.remap(I,mx.astype(np.float32),my.astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT)","cv2.remap(I,(mx+OX).astype(np.float32),(my+OY).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT)",1),
-    ('MA=np.load("marka.npy")[...,None]','MA=np.zeros((H,W,1),np.float32); ',1),
+    ('MA=np.load("marka.npy")[...,None]','MA=np.zeros((H,W,1),np.float32)',1),
     ("np.interp(np.arange(H),[380,","np.interp(yy[:,0],[380,",1),
     ("(cx-X*B+dx*np.cos(a)+dy*np.sin(a)).astype(np.float32),(cy-Y*B-dx*np.sin(a)+dy*np.cos(a)).astype(np.float32)","(OX+cx-X*B+dx*np.cos(a)+dy*np.sin(a)).astype(np.float32),(OY+cy-Y*B-dx*np.sin(a)+dy*np.cos(a)).astype(np.float32)",1)))
 exec(fix(rd("magic.py"),
