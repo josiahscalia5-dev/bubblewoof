@@ -49,10 +49,13 @@ def law(y):
 LAW=law(yy)
 def blurx(P,w):
     w=int(round(w*K))|1; return P if w<3 else cv2.blur(P,(w,1),borderType=cv2.BORDER_REPLICATE)
+def edgeof(v,a,b):
+    """beyond a the picture is drawn out softly and never reaches its edge b (no mirror image: near things look long in a tunnel anyway)"""
+    return np.where(v<a,a-(a-b)*(1-np.exp(-np.maximum(a-v,0)/(a-b))),v).astype(np.float32)
 def newworld(n,wave):
     """the new world in picture n: swung aside by s, a little further back as long as the ride has not begun"""
     X=xx-FAR*s(n)*LAW; Y=yy; u=max(0,N9-n); k=-1.25*u*(1-u/(2*LIFE)) if u<LIFE else -1.25*LIFE/2; D=V1*k; P=CLEAN*(1-wave[...,None])+NOHIM*wave[...,None]
-    dx,dy=X-VP[0],Y-VP[1]; g=1/np.maximum(1+D*geo.z1(dx,dy),.5); X=VP[0]+dx*g; Y=VP[1]+dy*g; X=np.where(X<-20,-20+(-20-X)*.6,X); far=at(P,X,np.where(Y<-98,-196-Y,Y))
+    dx,dy=X-VP[0],Y-VP[1]; g=1/np.maximum(1+D*geo.z1(dx,dy),.5); X=VP[0]+dx*g; Y=VP[1]+dy*g; X=edgeof(X,-6.,-46.); far=at(P,X,edgeof(Y,-40.,-102.))
     if n>=N9: return far
     a=ss(200.2,205.6,n)*(1-ss(955,1008,Y)); a=np.maximum(a,1-ss(455,545,yy))[...,None]; q=max(n,184); B=cv2.resize(rd(T+f"near/{q}.png"),(864,1680),interpolation=cv2.INTER_CUBIC); w=np.clip((1272-np.arange(1272))/10.,0,1)[:,None,None]; B[156:1428]=B[156:1428]*(1-w)+rd(T+f"up/{q}.png")*w; x=xx-FAR*s(n)*LAW; return far*a+at(B,np.where(x<-44,-88-x,np.where(x>524,1048-x,x)),yy)*(1-a)          # near him: the film's own flowing water
 def line(n): return -188+528/408.*s(n)                                # left edge of the doorway (film px); it is nearer than the world behind it, so it goes past faster
