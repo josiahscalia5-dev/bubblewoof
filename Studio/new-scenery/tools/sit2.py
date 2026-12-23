@@ -1,0 +1,12 @@
+# sit2.py : the owner's World 1 picture (ChatGPT, 941x1672) with his exact toy from the game sitting in it. The lying toy is taken out with LaMa (free, Apache-2.0), the sitting one put in, foam of the same picture washes over his lowest edge. Everything else stays pixel for pixel the owner's picture
+import sys;sys.path.insert(0,'/tmp/claude-0/s/518830892029/scratchpad/bw/pylib')
+import cv2,numpy as np,onnxruntime as ort
+S='/tmp/claude-0/s/518830892029/scratchpad/';SRC='/home/user/bubblewoof/Studio/originals/new-world-1-look-the-owner-likes.png';A=cv2.imread(SRC);H,W=A.shape[:2]
+L=np.zeros((H,W),np.uint8);poly=lambda q:cv2.fillPoly(L,[np.array(q,np.int32)],255);ell=lambda c,a:cv2.ellipse(L,c,a,0,0,360,255,-1)
+ell((513,897),(108,98));poly([(310,1046),(316,1002),(341,956),(386,922),(430,900),(594,954),(614,1008),(618,1062),(604,1116),(560,1136),(500,1134),(420,1110),(343,1070)]);ell((445,1152),(160,116));poly([(226,1042),(232,1008),(275,1000),(329,1036),(324,1106),(275,1094)]);poly([(583,1076),(640,1062),(684,1080),(688,1114),(654,1142),(588,1156)]);ell((343,1248),(70,82));ell((476,1278),(66,86))
+def lama(im,m,x0,y0,n):                                  # square crop n x n -> 512 -> back
+    s=lama.s;c=cv2.resize(im[y0:y0+n,x0:x0+n],(512,512),interpolation=cv2.INTER_AREA if n>512 else cv2.INTER_CUBIC);k=(cv2.resize(m[y0:y0+n,x0:x0+n],(512,512),interpolation=cv2.INTER_NEAREST)>0).astype(np.float32);t=c[...,::-1].astype(np.float32)/255*(1-k[...,None]);r=s.run(None,{'image':t.transpose(2,0,1)[None].astype(np.float32),'mask':k[None,None]})[0][0].transpose(1,2,0)[...,::-1];r=r*(255 if r.max()<=2 else 1)
+    r=cv2.resize(r,(n,n),interpolation=cv2.INTER_CUBIC);o=im.astype(np.float32).copy();a=cv2.GaussianBlur((m[y0:y0+n,x0:x0+n]>0).astype(np.float32),(0,0),1.5)[...,None];o[y0:y0+n,x0:x0+n]=o[y0:y0+n,x0:x0+n]*(1-a)+r*a;return o.clip(0,255).astype(np.uint8)
+if __name__=='__main__':
+    o=ort.SessionOptions();o.log_severity_level=3;o.intra_op_num_threads=4;lama.s=ort.InferenceSession(S+'bw/dl/m_lama/model.onnx',o,providers=['CPUExecutionProvider'])
+    d=cv2.dilate(L,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(19,19)));v=A.copy();c,_=cv2.findContours(d,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE);cv2.drawContours(v,c,-1,(0,255,0),2);r=lama(A,d,90,740,720);cv2.imwrite(S+'look/empty.png',r);cv2.imwrite(S+'look/sit-check.jpg',np.hstack([v[740:1460,90:810],r[740:1460,90:810]]),[1,90]);print('ok')
