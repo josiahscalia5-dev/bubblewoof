@@ -2,7 +2,22 @@
 
 Newest branch: `claude/admiring-mayer-phhjfr` (since 23 Dec, 00:51 UTC; it carries on from `claude/hopeful-wright-wubq70`). The counts at the bottom of `STATE.txt` are written by every save.
 
-## NEWEST (23 Dec, 01:45 UTC): KLING makes the worlds BRAND NEW, from words only, no pictures
+## NEWEST (23 Dec, 02:12 UTC): THE LOOK IS CLEAR. World 1 = the inside of the machine in the owner's own two pictures
+
+The owner sent two pictures (`Studio/originals/machine-look-1-he-flies-in.jpg`, `machine-look-2-blue-ring.jpg`) and wrote: "See how it's like this? See how like the laundry machine? So obviously, if the pink character goes in the [...] laundry machine and he starts to go in there and he starts to go into a new world, I want the new world to be
+obviously connected to the [...] washer machine. So obviously, I want them the first world to be where like if the pink character goes through it, the new world, it looks like it would be in a laundry machine and it looks really cool. And it also makes sense [...] and it's very unique and also cool and attractive looking and eye-catching".
+
+**What the pictures show, the rule for everything new:** silver machine, shiny steel drum with rows of holes and big steel paddles, a ring of warm round bulbs and rainbow light around the door, a ring of electric blue light with small lightning bolts, strong water jets that cross, pastel striped socks (lavender, peach, pink), fluffy towels in yellow,
+pink, sky blue, bubbles, rainbow trail, golden sparkles.
+
+**Given (02:12):** one KLING prompt, `Studio/for-kling/world-1-into-the-machine-prompt.txt`. Start picture = the owner's own picture 1 (he flies to the machine), no end picture, 5 seconds, 480p. One shot: he dives through the door, the camera follows, we are in World 1 (steel tunnel, blue river, arches of water, rings of light, giant socks and towels),
+at the end the electric blue ring = the gate to World 2. This time the toy is in the video, because the start picture is the owner's own and KLING knows how he looks (for the game he is cut out as in the older films).
+**The older prompts of tonight (words only, and the text for ChatGPT) are replaced by this**, their colours do not match the two pictures.
+
+- **WAITING NOW for KLING's World 1 video.** Save it in `Studio/originals/`, look at every second, honest score out of 10. Then cut out its last picture and write World 2 (through the blue ring; rinse) in the same look, then World 3 (spin).
+- **Open question to the owner:** in the opening film in the game the machine is GREEN (`landing.mp4`), in these pictures it is SILVER with lights. Should the game start with the silver one too? Nothing in `Game/` changes before the owner's yes.
+
+## Before that (23 Dec, 01:45 UTC): KLING makes the worlds BRAND NEW, from words only, no pictures
 
 The owner, after getting the prompts with start and end pictures: **"No, I want KLNG to start brand new. Like, brand new. Officially brand new."** (before that: "I don't like what you're building me. That's why I want kling to build it.")
 -> No start picture, no end picture, nothing painted by me, nothing out of the old worlds. KLING invents the look. Prompts: `Studio/for-kling/brand-new-world-1-wash.txt`, `brand-new-world-2-rinse.txt`, `brand-new-world-3-spin.txt` (5 seconds, 480p, 9:16, no upload).
@@ -11,7 +26,7 @@ The owner, after getting the prompts with start and end pictures: **"No, I want 
 - **So that the worlds connect:** World 1 from words only. World 2 starts on the last picture of KLING's own World 1 video, World 3 on the last picture of World 2. Cut that picture out for the owner as soon as a video comes (that is KLING's picture, not mine).
 - 01:50: "And I don't upload any images, right?" -> right, none for World 1. 02:00: **"Can you actually  for ChatGPT?"** (a word is missing; on 22 Dec they had asked for "a file for ChatGPT"). Given: ONE text to paste into ChatGPT, `Studio/for-chatgpt/paste-this-into-chatgpt.txt`: it tells ChatGPT what the game is and lets it make one brand new PICTURE per world, all three matching.
   ChatGPT makes no videos any more, only pictures (checked on the web, 23 Dec). KLING turns each ChatGPT picture into the video: start picture + the KLING prompt of that world. That costs no KLING credits until the owner likes the look. If ChatGPT pictures come: check them (tall 9:16? water in the middle, straight ahead? do the three match?), then say what goes where in KLING.
-- **WAITING NOW for KLING's World 1 video.** Save it in `Studio/originals/`, look at every second (one shot? water in the middle, straight ahead? neat? door at the end?), honest score out of 10, then send the last picture for World 2 at once. Nothing in `Game/` changes before the owner's yes.
+- (Replaced by the section above.) When a video comes: save it in `Studio/originals/`, look at every second (one shot? water in the middle, straight ahead? neat? door at the end?), honest score out of 10, then send the last picture for World 2 at once. Nothing in `Game/` changes before the owner's yes.
 - Everything in the next section (pictures 0 to 4, their prompts) is finished but NOT wanted. Keep it, do not offer it again.
 
 ## Before that, NOT wanted by the owner (23 Dec, 01:35 UTC): one matching set of KLING prompts and pictures for ALL THREE worlds: "one machine, three lights"

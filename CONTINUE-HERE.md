@@ -103,7 +103,8 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
   part 2 or World 2, but just so-so." Then: "can I have maybe the prompt for kling to make new worlds?" and "Should I upload any images to those prompts for kling or not?" Then: "I want to make it where it looks neat for all 3 worlds. It doesn't look all messy [...] I don't want to make one world nice and another one looks like out of the
   ordinary." And: "Make each world really nice and very, like, friendly, not kiddish, but just very, happy, friendly, upbeat world. But they all can be connected to each other, and they make sense, and it makes sense to the laundry machine and the very beginning of my game too. So everything is connected and makes sense and not messy."
   Then: "I don't like what you're building me. That's why I want kling to build it." And: "No, I want KLNG to start brand new. Like, brand new. Officially brand new."
-  -> KLING invents the worlds from words only, no pictures from me: three prompts `Studio/for-kling/brand-new-world-*.txt`, see the top of `Studio/video-copy/NOW.md`. My part: prompts, honest checks, putting the finished videos and the real toy into the game.
+  Then (02:09) two pictures of their own with the machine they mean (`Studio/originals/machine-look-1-he-flies-in.jpg`, `machine-look-2-blue-ring.jpg`): "I want the new world to be obviously connected to the [...] washer machine [...] it looks like it would be in a laundry machine and it looks really cool [...] very unique and also cool and attractive looking and eye-catching".
+  -> KLING builds, never me. Everything new looks like those two pictures. World 1 prompt: `Studio/for-kling/world-1-into-the-machine-prompt.txt`, start picture = their picture 1; see the top of `Studio/video-copy/NOW.md`. My part: prompts, honest checks, putting the finished videos and the real toy into the game.
 
 ## Where it stands
 
