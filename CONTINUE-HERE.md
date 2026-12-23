@@ -8,7 +8,8 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
 
 ## Rules from the owner (these beat everything else)
 
-- **Newest (22 Dec, 19:43 UTC): the approved picture of the gameplay is `Studio/originals/approved-gameplay-clean-run.mp4`.** Order word for word at the top of `Studio/video-copy/NOW.md`: one connected world from the first picture, nothing
+- **NEWEST (23 Dec, 05:34 UTC): the approved picture of the gameplay is `Studio/originals/approved-new-worlds-whole-ride.mp4`** (three new worlds, "That was amazing, yes."). It is built into the game. The two old rooms (pink tunnel, laundry tube) are out of the game, kept in `Studio/old-rooms/`.
+- Before that (22 Dec, 19:43 UTC): the approved picture of the gameplay was `Studio/originals/approved-gameplay-clean-run.mp4`. Order word for word at the top of `Studio/video-copy/NOW.md`: one connected world from the first picture, nothing
   changes, flashes or pops in 0:00 to 0:04; the change into the blue world at 0:14 stays as in that video; no enemies; Pinky, opening, menus, controls and music unchanged.
 - The owner's own videos ARE the game. Exact copy, "not inspired by, not similar to". No own ideas, no redesign, nothing rebuilt that
   is already a video. Same toy, size, place, camera, speed, colours, light, water, trail, rings, bulbs, laundry, bubbles, order, timing.
@@ -17,8 +18,8 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
 - The pink toy ALWAYS sits on his bottom with his paw pads in front. Never on his belly, never walking, running, standing. In the ride he is
   seen from behind, the camera stays close behind him at the same distance.
 - When he steers or jumps, one must never see where he was in the video.
-- Order: opening movie (girl with the laundry, washer) → whirlpool (only while he sits, 6.375 s) → camera moves behind him →
-  ROOM 1 rainbow tunnel → golden doorway → ROOM 2 laundry tube → ending. The purple bubble cavern and the slow gold tunnel are dropped.
+- Order: opening movie (girl with the laundry, washer) → whirlpool (only while he sits, 6.375 s) → camera moves behind him, through the golden arch of light bulbs →
+  RAINBOW WORLD → a ring of blue light sweeps over him → BLUE WORLD → he smashes through the golden swirl → PURPLE WORLD (the drum spins) → round door → ending. The two older rooms (rainbow tunnel, laundry tube), the purple bubble cavern and the slow gold tunnel are dropped.
 - Every video stays its own file, so it can be swapped later without rebuilding the game.
 - **The owner's OK for ROOM 1 is given (22 Dec, 01:35 UTC).** The message, word for word:
 
@@ -110,7 +111,7 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
   -> KLING builds, never me. Everything new looks like those two pictures. World 1 prompt: `Studio/for-kling/world-1-into-the-machine-prompt.txt`, start picture = their picture 1; see the top of `Studio/video-copy/NOW.md`. My part: prompts, honest checks, putting the finished videos and the real toy into the game.
 
 - **YES to the new worlds as one ride (23 Dec, 05:34 UTC), word for word: "That was amazing, yes. But obviously we had to work on the very ending of the game. You know how the very, very ending of the last world, he goes through the pink character? I want to make it a
-  little bit longer with more stuff to it. But we'll work on that tomorrow. Or later on. But that was really good."** -> The three new worlds (ring of blue light, smash through the golden swirl, purple drum, round door) are now being built into the game. The longer
+  little bit longer with more stuff to it. But we'll work on that tomorrow. Or later on. But that was really good."** -> The three new worlds (ring of blue light, smash through the golden swirl, purple drum, round door) ARE in the game (23 Dec, 10:49 UTC: recording and app 1.4 sent to the owner). The longer
   ending waits until the owner wants to work on it. No giant soap bubbles, ever ("I don't want any like bubbles").
 
 ## Where it stands
@@ -120,17 +121,15 @@ step: `Studio/video-copy/NOW.md`. It is saved to GitHub every 5 minutes while a 
 | First screen | Done: the owner's own picture, byte for byte, water and three bubbles move gently (`front.js`) |
 | Opening movie | The owner's own film, all 228 pictures untouched, starts right after Play, full width shown |
 | Whirlpool | The owner's own film, pictures 0–152 untouched (cut without re-saving) |
-| Camera round him | Done: scenery from the owner's whirlpool video, clean and sharp, he sits in front of it. Ends on ROOM 1's first picture |
-| ROOM 1 rainbow tunnel | Done: the owner's video, pictures 12 to 330, steer, jump, gold buttons, splash at six rainbow rings |
-| Golden doorway | Done: ROOM 1 goes over into ROOM 2 while everything keeps moving |
-| ROOM 2 laundry tube | Loved by the owner. Small gold buttons added, he stays sitting in the jump. Nothing else changed |
-| Clock | 0:32 for both rooms, the ride takes 27.8 s |
-| Pause, Time's up | Show the place in the new rooms where he was. The four old rooms are out of the game |
+| Camera round him | Done: scenery from the owner's whirlpool video; the camera swings through its golden arch into the rainbow world, ends on the ride's own first pictures |
+| Rainbow world, blue world, purple world | Done, one film `ride.mp4` with the timing of the approved video: steer, jump, 52 star coins, 10 more in the smash. Waiting for what the owner says after playing |
+| The very ending of the last world (he goes through the round door) | LATER: longer, "with more stuff to it". Tell ideas first, when the owner wants to work on it |
+| Clock | 0:23, the ride takes 18.8 s |
+| Pause, Time's up | Show the place in the worlds where he was. All older rooms are out of the game |
 | Ending | Still the old one, on purpose. The owner will make a new ending movie |
 
 What comes next stands in `Studio/video-copy/NOW.md`.
 
-Also tell the owner: the small gold buttons (worth 1) are an addition, `plan.json` can switch them off; the giant buttons are the video's own.
 The strips above and below the video on tall phones are made here. One whirlpool upload arrived empty (0 bytes). The whirlpool video still has
 the KlingAI mark. The girl film in the project is 480×848; if a sharper file exists, it simply replaces `Game/web/art/landing.mp4`. The
 repository is public. Seen on the owner's real phone on 22 Dec, 10:55 UTC: it runs evenly there.
@@ -138,7 +137,7 @@ repository is public. Seen on the owner's real phone on 22 Dec, 10:55 UTC: it ru
 ## Files
 
 - `Game/web/` the game. `story.js` opening films and first screen effects, `room.js` the ride made from a prepared video, `app.js` screens.
-- `Game/web/art/` one file per video: `landing.mp4`, `whirlpool.mp4`, `turn.mp4`, `tunnel.mp4` (ROOM 1), `tube.mp4` (ROOM 2).
+- `Game/web/art/` one file per video: `landing.mp4`, `whirlpool.mp4`, `turn.mp4`, `ride.mp4` (all three worlds).
 - `Studio/originals/` the owner's clean videos. `Studio/video-copy/` all tools that prepare them, with a README.
 - `Game/test/ride.cjs` and `Game/test/files.cjs` test the rules and the files. The four earlier rooms are only on `main` and in the git history.
 - On the phone a file in `Android/data/com.bubblewashkingdom.ride/files/videos/<name>.mp4` replaces a built-in video.
@@ -146,7 +145,7 @@ repository is public. Seen on the owner's real phone on 22 Dec, 10:55 UTC: it ru
 ## Commands
 
 ```sh
-bash Studio/video-copy/get-sdk.sh                       # free Android SDK, only on a new machine
+bash Studio/video-copy/get-sdk.sh                       # free Android SDK, only on a new machine (ends with 403? then Studio/video-copy/get-tools-ubuntu.sh)
 cd Game && ANDROID_SDK_ROOT=/opt/android-sdk bash scripts/build-android.sh ../Bubble-Wash-Kingdom-test.apk
 python3 -m http.server 3000 --bind 127.0.0.1 --directory Game/web      # play in a browser
 bash Studio/video-copy/setup.sh /tmp/bw                 # preparing tools on a new machine

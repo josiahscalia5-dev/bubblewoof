@@ -25,5 +25,6 @@
   console.log(o.join('\n'));
   // the longest stand-still and the darkest picture between the first file and one second into the ride
   let still=0,worst=[0,0],dark=[999,0],prev=null,t0=null;for(const x of r){if(!/clip|play/.test(x[1])){prev=null;continue}const at=x[1]+x[2]+'|'+x[3];if(prev!==at){prev=at;t0=x[0]}else if(x[0]-t0>worst[0])worst=[x[0]-t0,x[1]+' '+x[2]+' '+x[3]];if(x[4]<dark[0])dark=[x[4],x[1]+' '+x[2]]}
+  if(process.env.DARK){const i=r.findIndex(x=>x[4]===dark[0]&&/clip|play/.test(x[1]));console.log('round the darkest picture (ms, mode, movie, ride, light, change, blend):');for(const x of r.slice(Math.max(0,i-4),i+5))console.log('  '+JSON.stringify(x));console.log('  dark ones:',r.filter(x=>x[4]<60&&/clip|play/.test(x[1])).length)}
   const d=r.slice(1).map((x,i)=>x[0]-r[i][0]).sort((a,b)=>a-b);console.log(how,'longest stand-still',worst,'darkest',dark,'middle ms',d[d.length>>1],S.said.filter(x=>!/404/.test(x)).slice(0,5));await S.close();
 })().catch(e=>{console.error(e);process.exit(1)});

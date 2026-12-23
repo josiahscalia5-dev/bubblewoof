@@ -170,3 +170,33 @@ without stars, comet and windows. `topwall.py all part parts` puts them above th
 - **A pale veil over the picture and dark boxes behind the panels there are the simulated phone's fault, not the game's.** Its pretended graphics chip fails with the soft shadows of the panels (what stands
   there is 63,63,63,63, the filler of untouched graphics memory). Checked with `phone/gpu.cjs`: the same browser version 113 on this computer, also drawing in the graphics process like Android, and
   the newest version draw every screen right with the graphics path. It goes away there once somebody has read the canvas back (then the processor draws it).
+
+## 12. The three new worlds: one film, `ride.mp4` (23 Dec). Sections 3, 7 and the two-room parts of 10 are about the old rooms (kept in `Studio/old-rooms/`)
+
+**What happens when** (30 pictures a second, 563 pictures = 18.77 s; the approved video is the measure, picture for picture):
+
+| pictures | what |
+| --- | --- |
+| 0..126 | rainbow world. 87 the blue light turns on far away, 119 it races, 127 the ring of blue light sweeps over him (burst of stars, `magic`) |
+| 127..201 | blue world, one ring of light bulbs |
+| 202..308 | the smash, not steered (`hold`): 202 he is led to the middle, 215 coins, 231 boost, 248 leap, 255 hit, 258 it bursts, slow motion until 275, 288 through the steel ring, 308 back at his place |
+| 308..521 | purple world: calm, 382.. the drum spins (from there ride picture k = film picture k - 201.61) |
+| 522..562 | the round door, led to the middle, then the ending |
+
+**One packed picture** (1920x1088): main 1272x864 (turned by 90 degrees) at 0,0; low 576x176 at 8,880; top 576x112 at 600,880; clean (without him) 520x646 at 1288,8; him (his cover) 405x418 at 1288,662; mask 144x179 at 1704,662 (what belongs to his wave); slide 144x179 at 1704,849 (where water is);
+the picture's number at 1704..1888 x 1040..1056: 10 bits + parity. Coordinates everywhere: the approved picture 480x848; the big sheet shows x -48..528, y -104..1016.
+
+**The numbers** (`nw/g/info.py` -> `info.json`, in the film's comment): `buttons` [second, x, height, way in the distance]; `pose` for each picture: his place, direction of the water, far point, speed of the water; `hold` [from, in the middle at, free at]; `giants` the big coin burst of the smash; `wake` where his old wave ends behind him;
+`splash` [from picture, red, green, blue]: colour of the water he throws up (the splash pictures come from turquoise water, in the pink river they must be cream); `marks` 1 = the game draws KLING's two marks fixed on the glass (they were taken out of the film, else they would move when he steers). Only numbers changed? `nw/g/remux.sh`, 5 seconds.
+
+**Learnt here:**
+- A straight edge between the film and what is drawn on beyond it shows as a line across the water. Let the edge run along the cheapest way through the ripples (`edge2.py`), change the colours over a wide way, never fill with a mirror image (V shapes).
+- What is behind him in the film (the round door with its 16 bulbs) must be drawn from its geometry (`doortrack.py`, `doorfix.py`), filled-in water runs along and smears it.
+- Two films that run a moment apart show him double while they change over: `story.js apart()` measures it, `app.js` then changes over in .05 s instead of .16 s.
+- `chain.cjs` reads the glass from outside and sometimes meets an emptied buffer ("darkest 4"); `dark.cjs` reads directly after the drawing: nothing darker than 103 of 255 in the whole ride.
+- Tests of 23 Dec, 10:49 UTC, all good: `Game/test/ride.cjs`, `files.cjs`, `FirstBytesTest`, `chain.cjs play|quick|skip|pause|all`, `lazy.cjs none|stuck|slow|busy|lost|noturn|late`, `dark.cjs`. Clock and film never more than .024 s apart.
+
+**Recording** (2 minutes for 45.2 s, 60 pictures a second): `export RIDE=nw/g/quick.webm STILLS=ride=nw/pk STILL=png MOVIE=cut/mv` (without the workshop's `pk/`: `STILLS=ride=nw/sn`, no `STILL`), four times `node r2/stage/record.cjs nw/rec/play FROM TO` side by side (0 1290, 1290 1760, 1760 2230, 2230 2712),
+then `AUD=r2/stage/aud node r2/stage/mix.cjs nw/rec/play 2712 nw/rec/play.wav`, contact sheets with `nw/g/recsheet.py`.
+
+**The app without dl.google.com:** some sessions may not load Google's Android tools (error 403). `get-tools-ubuntu.sh` takes them from Ubuntu, Google's storage and Maven Central; the app 1.4 was built that way (59.8 MB; its Java part is the one of 1.3, not a line changed).

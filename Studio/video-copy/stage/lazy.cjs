@@ -4,8 +4,8 @@
 //  "lost" = the film breaks off in the middle of the ride: main menu and Quick play must start a new ride;
 //  "noturn" = the phone never opens the camera's film, "late" = only after the first two seconds: Play, Skip
 'use strict';const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
-const WEB=process.env.WEB||'/home/user/bubblewoof/Game/web',HERE='/tmp/claude-0/s/518830892029/scratchpad/',C=HERE+'bw/cut/';
-const map={'art/ride.mp4':process.env.RIDE||HERE+'nw/ride_s.webm','art/landing.mp4':C+'landing.webm','art/whirlpool.mp4':C+'whirlpool.webm','art/turn.mp4':C+'turn.webm'};
+const WEB=process.env.WEB||'/home/user/bubblewoof/Game/web',C='/tmp/claude-0/s/518830892029/scratchpad/cut/',RIDE=process.env.RIDE||'/tmp/claude-0/s/518830892029/scratchpad/nw/ride_s.webm';
+const map={'art/ride.mp4':RIDE,'art/landing.mp4':C+'landing.webm','art/whirlpool.mp4':C+'whirlpool.webm','art/turn.mp4':C+'turn.webm'};
 const T={html:'text/html',js:'application/javascript',webp:'image/webp',ttf:'font/ttf',webm:'video/webm',png:'image/png'};
 (async()=>{
   const how=process.argv[2]||'none';let broken=how==='lost',noturn=how==='noturn'||how==='late',hold=how==='stuck'?1e9:how==='slow'?24000:0;
@@ -13,7 +13,7 @@ const T={html:'text/html',js:'application/javascript',webp:'image/webp',ttf:'fon
     if(!fs.existsSync(file)){r.writeHead(404);r.end();return}
     if(name==='index.html'){let t=fs.readFileSync(file,'utf8');if(how==='none')t=t.replaceAll('preload="auto"','preload="none"');if(how==='stuck')t=t.replace('<script>','<script>window.setTimeout=(f=>(g,ms,...a)=>f(g,ms>=60000?3000:ms,...a))(window.setTimeout);');r.writeHead(200,{'Content-Type':'text/html'});r.end(t);return}
     const size=fs.statSync(file).size,m=/bytes=(\d+)-(\d*)/.exec(q.headers.range||'');let a=0,b=size-1;if(m){a=+m[1];if(m[2])b=Math.min(b,+m[2])}
-    if(name==='art/ride.mp4'&&!/-524287$/.test(q.headers.range||'')&&hold){await new Promise(y=>{const t0=Date.now(),k=setInterval(()=>{if(Date.now()-t0>=hold){clearInterval(k);y()}},100)})}
+    if(name==='art/ride.mp4'&&!/-524287$/.test(q.headers.range||'')&&hold){await new Promise(y=>{const t0=Date.now(),k=setInterval(()=>{if(Date.now()-t0>=hold){clearInterval(k);y()}},100)});if(how==='slow')hold=0}
     if(name==='art/turn.mp4'&&noturn){r.writeHead(404);r.end();return}
     const h={'Content-Type':T[file.split('.').pop()],'Accept-Ranges':'bytes','Cache-Control':'no-store','Content-Length':b-a+1};if(m)h['Content-Range']=`bytes ${a}-${b}/${size}`;r.writeHead(m?206:200,h);const from=fs.createReadStream(file,{start:a,end:b}).on('error',()=>{});
     if(name==='art/ride.mp4'&&broken){let at=a;from.on('data',d=>{const x=Math.max(0,size*.4-at|0);if(at+d.length>size*.4)d.fill(0x5a,Math.min(x,d.length));at+=d.length;if(!r.write(d)){from.pause();r.once('drain',()=>from.resume())}});from.on('end',()=>r.end());r.on('close',()=>from.destroy())}
@@ -25,7 +25,7 @@ const T={html:'text/html',js:'application/javascript',webp:'image/webp',ttf:'fon
   await p.goto(`http://127.0.0.1:${s.address().port}/index.html`);
   if(how==='stuck'){
     await p.waitForFunction(()=>/try again/.test(document.getElementById('await').textContent),undefined,{timeout:20000});console.log(sec(),'says:',JSON.stringify(await p.locator('#await').innerText()));
-    await p.screenshot({path:HERE+'show/stuck.png'});hold=0;await p.mouse.click(100,250);console.log(sec(),'tapped');
+    await p.screenshot({path:C+'../stuck.png'});hold=0;await p.mouse.click(100,250);console.log(sec(),'tapped');
   }
   await p.waitForFunction(()=>typeof BW!=='undefined'&&BW.app,undefined,{timeout:60000});console.log(sec(),'started; the message box says',JSON.stringify(await p.evaluate(()=>document.getElementById('await').textContent)));
   const state=()=>p.evaluate(()=>[...document.querySelectorAll('video')].map(v=>(v.src.split('/').pop()||'-')+' ready '+v.readyState+' at '+v.currentTime.toFixed(2)+(v.paused?' stands':' runs')+(v.muted?' muted':'')).join(' | '));console.log(sec(),await state());

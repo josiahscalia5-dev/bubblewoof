@@ -3,11 +3,11 @@
 A phone game. The pink toy with the purple knitted hat falls into the washing machine, is whirled around and rides home on the water.
 **The owner's own videos are the game**: every room is one of the owner's films, and the player really steers, jumps and collects in it.
 
-Start screen → the girl and the washer → whirlpool → the camera turns behind him → **Room 1**, the rainbow tunnel → golden doorway →
-**Room 2**, the laundry room → home in the basket. Without gaps or cuts.
+Start screen → the girl and the washer → whirlpool → the camera swings behind him through a golden arch → **the rainbow world** → a ring of blue light races toward him and
+sweeps over him: **the blue world** → he smashes through the golden swirl → **the purple world**, the drum spins faster and faster → the round door → home in the basket. Without gaps or cuts.
 
 - Swipe left and right to steer, swipe up to jump. Keyboard: arrow keys, Up or Space to jump, Esc to pause, M for sound.
-- Gold buttons left, right and up high; big splash at the rainbow rings. The clock starts at 0:32, the ride takes about 28 seconds.
+- 52 star coins left, right and up high, 10 more in the smash. The clock starts at 0:23, the ride takes about 19 seconds.
 
 ## Where things are
 
@@ -23,7 +23,7 @@ Start screen → the girl and the washer → whirlpool → the camera turns behi
 
 ```sh
 python3 -m http.server 3000 --bind 127.0.0.1 --directory Game/web          # then open http://127.0.0.1:3000/
-bash Studio/video-copy/get-sdk.sh                                          # free Android tools, once per computer
+bash Studio/video-copy/get-sdk.sh                                          # free Android tools, once per computer (403? then get-tools-ubuntu.sh, it says how to go on)
 cd Game && ANDROID_SDK_ROOT=/opt/android-sdk bash scripts/build-android.sh ../Bubble-Wash-Kingdom-test.apk
 node Game/test/ride.cjs && node Game/test/files.cjs                        # the rules of the game, and whether all files are there
 D=$(mktemp -d); javac -d $D Game/app/src/main/java/com/bubblewashkingdom/ride/FirstBytes.java Game/test/FirstBytesTest.java && java -cp $D com.bubblewashkingdom.ride.FirstBytesTest   # how the app hands out parts of a film
