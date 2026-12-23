@@ -1,5 +1,23 @@
 # What should World 3 be? (ideas, NOT in the game)
 
+## The way the owner went (23 Dec, 00:00 UTC): World 3 is THE DRUM
+
+The owner's measure, word for word: "I want something that the three worlds connect together beautifully and goes with the laundry machine when the pink character gets thrown in laundry machine in the very begginging of my game". Then, after seeing the page
+`you-already-made-this.jpg` (the owner's own older KLING films inside the drum and of the golden door): "Can I have the prompt for kling to make this".
+
+- **The story:** one wash. He goes in through the round door; World 1 = wash (wool, foam), World 2 = rinse (clear water, socks), World 3 = spin (the drum, its lights are like stars), then the round door opens and he comes home. `one-wash-one-adventure.jpg`
+- **What ties the worlds together:** the round door (golden arch, golden ring, golden door), the rainbow ring and trail, the stars (the girl's lamp, neon stars, the star on the door), wool and laundry (his blanket, the knitted walls, the socks), same toy, seat and camera. `what-the-worlds-share.jpg`
+- **For KLING, two videos of 5 seconds (480p):** `how-to-make-world-3.jpg` shows which picture goes where.
+  Video 1 = first half: `Studio/for-kling/world-3-start-picture.png` -> `world-3-drum-video-1-end-picture.png`, prompt `world-3-drum-video-1-prompt.txt`.
+  Video 2 = second half: `world-3-drum-video-1-end-picture.png` -> `world-3-drum-video-2-end-picture.png`, prompt `world-3-drum-video-2-prompt.txt`.
+- **Words:** the owner was confused by "end picture" ("Is that the end of level 3 or world 3? I'm confused."). Say "first half" and "second half of World 3", "starts here" and "ends here". Level and world are the same thing.
+- **Tools** (all in `tools/`): `tiles.py` (single pictures out of the small sheets in `Studio/guides`, four times larger), `layspin.py` + `lock.py` with `jobs4.json` / `prompts4.json` (the drum), `tidydrum.py`, `laundry.py` (blanket and sock of the opening film),
+  `laydoor.py` + `jobs5.json` (the door), `putat.py in out .4715 .7305 .5005 1` (his exact pixels in exactly the place of the start picture), `journey.py` (the pages, `page-*.json`).
+
+The three ideas below came before that. The castle is not used now; the Kingdom of Lost Socks stays a possible idea for later.
+
+# The three ideas from before
+
 The owner, 22 Dec, 22:56 UTC, word for word: "I'm just trying to figure out what the third world should be on the next one. I don't know what it should look like, and I'm having difficulty trying to figure out what it should be."
 
 **Nothing of this is in the game. Build World 3 only after the owner has chosen and has sent the finished KLING video.**

@@ -1,0 +1,56 @@
+{
+ "title": "How to make World 3",
+ "sub": "Two short videos in Kling, 5 seconds each",
+ "top": 176,
+ "ts": 70,
+ "bottom": 20,
+ "rows": [
+  {
+   "head": 124,
+   "headtext": "VIDEO 1",
+   "note": "the first half of World 3",
+   "hs": 52,
+   "arrow": 1,
+   "ratio": 1.52,
+   "foot": 84,
+   "pics": [
+    {
+     "file": "../ref/world-3-start-picture.png",
+     "t": "starts here",
+     "z": 40,
+     "up": 0.35
+    },
+    {
+     "file": "out/w3-drum.png",
+     "t": "ends here",
+     "z": 40,
+     "up": 0.35
+    }
+   ]
+  },
+  {
+   "head": 124,
+   "headtext": "VIDEO 2",
+   "note": "the second half of World 3",
+   "hs": 52,
+   "arrow": 1,
+   "ratio": 1.52,
+   "foot": 84,
+   "pics": [
+    {
+     "file": "out/w3-drum.png",
+     "t": "starts here",
+     "z": 40,
+     "up": 0.35
+    },
+    {
+     "file": "W3DOOR",
+     "t": "World 3 ends here",
+     "z": 40,
+     "up": 0.06,
+     "star": 1
+    }
+   ]
+  }
+ ]
+}

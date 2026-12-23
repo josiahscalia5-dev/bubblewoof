@@ -2,39 +2,27 @@
 
 Newest branch: `claude/hopeful-wright-wubq70` (since 22 Dec, 22:58 UTC; it carries on from `claude/determined-bell-0fswon`). The counts at the bottom of `STATE.txt` are written by every save.
 
-## NEWEST (22 Dec, 22:56 UTC): the owner does not know yet what World 3 should be
+## NEWEST (23 Dec, 00:10 UTC): World 3 is THE DRUM. The owner is making it in KLING now
 
-Word for word: "I'm just trying to figure out what the third world should be on the next one. I don't know what it should look like, and I'm having difficulty trying to figure out what it should be."
+What the owner wrote, word for word, in this order:
+1. 22 Dec, 22:56: "I'm just trying to figure out what the third world should be on the next one. I don't know what it should look like, and I'm having difficulty trying to figure out what it should be." Then: "Let's do the next world look like".
+2. 23:35: "I want something that the three worlds connect together beautifully and goes with the laundry machine when the pink character gets thrown in laundry machine in the very begginging of  my game"
+3. 23:54, after the page with the owner's own older films (drum, golden door): "Can I have the prompt for kling to make this". 23:58: "No, I need the prompt for the kling so I can make the worlds, whatever."
+4. 00:00: "And plus, how does the first world match the world 2 and world 3, if that makes sense? I just want to make sure that the first world goes well with the world 2 and world 3."
+5. 00:05, after the drum picture: "Is that the end of level 3 or world 3? I'm confused." Answered: it is the MIDDLE of World 3. Level and world are the same. **From now on say "first half" and "second half" of World 3.**
 
-A little later the owner wrote (dictated, not quite clear): "Let's do the next world look like". That is not a choice yet.
+**The plan:** World 1 = wash, World 2 = rinse, World 3 = spin (the drum with lights like stars and rainbow rings), then the round golden door opens, he comes home. Two KLING videos of 5 seconds (480p). Everything (why, pictures, tools): `Studio/world-3-ideas/README.md`.
 
-**DONE and sent (22 Dec, 23:15 to 23:40 UTC), now WAITING FOR THE OWNER'S CHOICE:** three ideas with pictures: **1 the Kingdom of Lost Socks (my pick, 9.5), 2 the Golden Dryer (8.5), 3 the Fresh Meadow (7)**. Everything is explained in
-`Studio/world-3-ideas/README.md` (pictures, why, how it goes on, tools). For idea 1 the whole KLING set is ready and was sent: `Studio/for-kling/world-3-start-picture.png`, `Studio/for-kling/world-3-kingdom-end-picture.png`,
-`Studio/for-kling/world-3-kingdom-part-1-prompt-5-seconds.txt` (5 seconds, start AND end picture, smallest setting: 480p / Draft).
+| | starts with | ends with | prompt |
+| --- | --- | --- | --- |
+| Video 1, first half | `Studio/for-kling/world-3-start-picture.png` (striped shirt, end of World 2) | `world-3-drum-video-1-end-picture.png` (drum) | `world-3-drum-video-1-prompt.txt` |
+| Video 2, second half | `world-3-drum-video-1-end-picture.png` (drum) | `world-3-drum-video-2-end-picture.png` (golden door) | `world-3-drum-video-2-prompt.txt` |
 
-**THE OWNER'S ANSWER (22 Dec, about 23:35 UTC), word for word:** "I want something that the three worlds connect together beautifully and goes with the laundry machine when the pink character gets thrown in laundry machine in the very begginging of  my game"
-
-So this is the measure for World 3 now. IN PROGRESS: one idea made of the kingdom AND the machine: **World 3 is the inside of the washing machine at night.** The holes in the drum are the stars, the round door is the moon, the foam is the clouds. World 1 = wash,
-World 2 = rinse, World 3 = the last spin, then the round door opens and he comes home through the same door he went in. The golden ring with light bulbs (World 1, World 2) is the door. Being painted now; then: a story strip of the whole journey, a new end picture
-and a new prompt for KLING, all sent to the owner.
-
-**FOUND (23:50 UTC): the owner's own film inside the drum.** `20261221_125043973(1).mp4` (small pictures: `Studio/guides/spin.jpg`) and the golden round door that opens, `IMG_31609.mp4` (`Studio/guides/done.jpg`). Not in the project, only the small pictures.
-A page with both was sent at 23:51 UTC (`Studio/world-3-ideas/you-already-made-this.jpg`) with the request to look for them on the phone. **If the owner sends them:** save them in `Studio/originals/`, look at every second, and work out World 3 from them
-(passage from the last picture of World 2, the golden ring with the striped shirt, into the drum; the last seconds of the door film as the end). Show pictures and ask for the yes before building.
-
-**THE OWNER'S WISH AFTER THAT PAGE (about 23:54 UTC), word for word:** "Can I have the prompt for kling to make this". "This" = the drum with the star lights and the rainbow rings, and the golden door that opens. **So World 3 is the DRUM (the spin of the machine), not the castle.**
-Then (23:58 UTC): "No, I need the prompt for the kling so I can make the worlds, whatever." Both prompts were given in the chat at once, together with the start picture. They work with the start picture alone; the painted end pictures follow.
-Then (00:00 UTC, 23 Dec): "And plus, how does the first world match the world 2 and world 3, if that makes sense? I just want to make sure that the first world goes well with the world 2 and world 3." Answered with two pages: `Studio/world-3-ideas/one-wash-one-adventure.jpg`
-(the whole trip: in through the door, whirl, wash, rinse, spin, the door opens) and `what-the-worlds-share.jpg` (round door, rainbow ring, stars, wool in every world). Weakest point, told to the owner: World 3 has nothing soft from World 1; so one sentence was added to the prompt of
-video 1 (the purple knitted blanket and the red and white sock tumble past). The owner may already have started video 1 without it, which is fine.
-IN PROGRESS: two KLING videos of 5 seconds (480p). Video 1: World 2's last picture -> through the golden ring -> the drum with the rainbow ring. Video 2: the drum -> the round golden door opens. Prompts: `Studio/for-kling/world-3-drum-video-1-prompt.txt` and `...-video-2-prompt.txt`.
-**The end picture of video 1 is done and sent (00:05 UTC, 23 Dec): `Studio/for-kling/world-3-drum-video-1-end-picture.png`** (the blanket and the sock of the opening film are in it; it is also the start picture of video 2). The end picture of video 2 (golden door) is still being painted.
-How they are made: the two pictures (end of video 1 = start of video 2, end of video 2) are painted from the owner's own older films (`Studio/world-3-ideas/tools/layspin.py`, `lock.py`); the toy is in exactly the same place in all three.
-
-What happens next:
-- **The owner says "1" or sends the KLING video of the kingdom:** go on with step 1 of "PAUSED BY THE OWNER" below (save the video in `Studio/originals/`, look at it, then piece 2: through the golden gate into the great hall).
-- **The owner takes 2, 3, a mix, or changes something:** make a new end picture (tools and commands in that README) and a new prompt, send both.
-- Nothing of World 3 is in the game. Build it only after the owner has chosen AND sent the finished KLING video.
+**Next steps:**
+- **When video 1 or 2 comes:** save it in `Studio/originals/`, look at every second (does it start and end on the pictures? is he upright, in the middle, always the same size? no cut?), give an honest score, say in simple words what is wrong if something is. If video 1 ends differently from the drum
+  picture, cut its real last picture out and use that as the start of video 2.
+- **If the owner finds the two older films** (`20261221_125043973(1).mp4` = drum, `IMG_31609.mp4` = golden door; asked at 23:51 UTC): look at them first, they may save credits.
+- Build World 3 only after the videos are there and the owner has said yes. Nothing of World 3 is in the game.
 - The scenery jump at the start of the tunnel (0:00 to 0:04, "NEWEST ORDER" below) is still NOT repaired. It was not touched in this session; the owner was told so.
 
 ## PAUSED BY THE OWNER (22 Dec, 20:15 UTC): "Well, you might as well pause everything till I give you the kling video."

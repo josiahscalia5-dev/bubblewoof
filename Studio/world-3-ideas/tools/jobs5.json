@@ -1,0 +1,18 @@
+[
+ {
+  "keep": "/tmp/claude-0/s/248242175845/scratchpad/paint/refs/keep_exact.png",
+  "w": 432,
+  "h": 768,
+  "start": [
+   0.62,
+   0.42,
+   0.2
+  ],
+  "refs": [],
+  "self": 1,
+  "name": "door_b2",
+  "words": "door",
+  "seed": 43,
+  "layout": "/tmp/claude-0/s/248242175845/scratchpad/paint/refs/lay_door2.png"
+ }
+]
