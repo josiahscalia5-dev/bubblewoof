@@ -28,7 +28,8 @@ Then (00:00 UTC, 23 Dec): "And plus, how does the first world match the world 2 
 (the whole trip: in through the door, whirl, wash, rinse, spin, the door opens) and `what-the-worlds-share.jpg` (round door, rainbow ring, stars, wool in every world). Weakest point, told to the owner: World 3 has nothing soft from World 1; so one sentence was added to the prompt of
 video 1 (the purple knitted blanket and the red and white sock tumble past). The owner may already have started video 1 without it, which is fine.
 IN PROGRESS: two KLING videos of 5 seconds (480p). Video 1: World 2's last picture -> through the golden ring -> the drum with the rainbow ring. Video 2: the drum -> the round golden door opens. Prompts: `Studio/for-kling/world-3-drum-video-1-prompt.txt` and `...-video-2-prompt.txt`.
-The two pictures (end of video 1 = start of video 2, end of video 2) are being painted from the owner's own older films (`Studio/world-3-ideas/tools/layspin.py`, `lock.py`); the toy is in exactly the same place in all three.
+**The end picture of video 1 is done and sent (00:05 UTC, 23 Dec): `Studio/for-kling/world-3-drum-video-1-end-picture.png`** (the blanket and the sock of the opening film are in it; it is also the start picture of video 2). The end picture of video 2 (golden door) is still being painted.
+How they are made: the two pictures (end of video 1 = start of video 2, end of video 2) are painted from the owner's own older films (`Studio/world-3-ideas/tools/layspin.py`, `lock.py`); the toy is in exactly the same place in all three.
 
 What happens next:
 - **The owner says "1" or sends the KLING video of the kingdom:** go on with step 1 of "PAUSED BY THE OWNER" below (save the video in `Studio/originals/`, look at it, then piece 2: through the golden gate into the great hall).
